@@ -230,7 +230,11 @@ void prepare(const installed_flow::Game& g)
     ui::in_background("compress-prepare", [s, base, merges, update = g.game.update]() {
         const auto  t_start = std::chrono::steady_clock::now();
         std::string why;
-        if (!s->console.ok()) why = s->console.error();
+        if (ui::quitting()) {
+            s->cancel = true;
+            why = "cancelled";
+        }
+        else if (!s->console.ok()) why = s->console.error();
         else if (const auto keys = core_keys(); !keys) why = keys.error();
         else {
             s->keys = *keys;
@@ -241,6 +245,12 @@ void prepare(const installed_flow::Game& g)
             CompressCallbacks cb;
             cb.cancel = &s->cancel;
             cb.progress = [s](CompressStage stage, uint64_t done, uint64_t total) {
+                // Measuring reads the program twice, minutes for a large game, and writes nothing: it ends at the block
+                // it is at once the app quits, as when it is cancelled, since a thread that outlives the app ends it
+                // with an error where a forwarder started it (ui::finish_background waits 3 s only). The steps that
+                // write are not ended here: they hold the exit back until what they write is whole.
+                if (stage == CompressStage::Measuring && ui::quitting() && !s->cancel.exchange(true))
+                    klog::info("compress", "{:016X}: measuring left at {} of {} byte(s), the app quits", s->game, done, total);
                 const int now = total ? (int)std::min<uint64_t>(100, done * 100 / total) : 0;
                 if (now == s->percent.exchange(now)) return;
                 klog::verbose("compress", "{} {}% ({} / {} byte(s))", (int)stage, now, done, total);

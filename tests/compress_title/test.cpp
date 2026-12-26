@@ -459,6 +459,24 @@ void test_refusals_write_nothing()
         auto c = make(t.mem, j, {}, cb);
         nothing_written("cancel in prepare", t, j, c.prepare());
     }
+    {   // ... by the one who listens to it, as the app does when it quits: told before the first block, it reads none
+        Title t = install_title(300'000, 3);
+        MemJournal j;
+        std::atomic<bool> stop{false};
+        uint64_t          first = UINT64_MAX;
+        int               told = 0, reads = 0;
+        CompressCallbacks cb;
+        cb.cancel = &stop;
+        cb.progress = [&](CompressStage stage, uint64_t done, uint64_t) {
+            if (!told++) first = done, reads = t.mem.reads;
+            CHECK(stage == CompressStage::Measuring);
+            stop = true;
+        };
+        auto       c = make(t.mem, j, {}, cb);
+        const Done d = c.prepare();
+        CHECK(!d && d.error() == "cancelled" && told == 1 && first == 0 && t.mem.reads == reads);
+        nothing_written("cancel as measuring begins", t, j, d);
+    }
     {   // the title changed between prepare() and run()
         Title t = install_title(300'000, 3);
         MemJournal j;
