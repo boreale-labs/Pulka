@@ -1348,6 +1348,10 @@
         "give_games": {
             "what": "Cuando tu servidor no responde, otra consola de tu red puede tomar un juego de esta: Pulka vuelve a leer el juego instalado aquí y lo entrega tal como lo tenía el servidor. Cada trozo se comprueba antes de salir.",
             "limits": "Solo en tu red local, solo mientras Pulka esté abierto aquí, y solo a una consola que demuestre que tu servidor aún la deja descargar, hasta la fecha que dio. No por debajo del 20 % de batería, salvo si está cargando. Los juegos instalados antes de esta actualización y los que llegaron comprimidos no se dan."
+        },
+        "direct_link": {
+            "what": "Sin router ni servidor, dos consolas juntas se enlazan por radio: una da sus juegos instalados y la otra toma lo que espera en sus descargas.",
+            "limits": "Desactivado hasta que lo actives, y no se abre nada sin pulsar en cada consola. Ambas necesitan el permiso que tu servidor les dio antes. Salen de su Wi-Fi mientras dura el enlace. Aún no probado en consolas."
         }
     },
     "camp": {
@@ -1597,5 +1601,23 @@
         "starting": "Iniciando {}…",
         "failed": "La consola no inició {}",
         "while_downloading": "Pulka se cierra cuando empieza el juego. La descarga en curso queda en pausa: reanúdala cuando vuelvas."
+    },
+    "direct": {
+        "toggle": "Enlace directo, sin router",
+        "row": "Enlazar dos consolas",
+        "give_title": "Dar juegos",
+        "give_text": "La otra consola toma lo que espera en sus descargas.",
+        "take_title": "Recibir juegos",
+        "take_text": "Lo que espera en tus descargas llega desde la otra consola.",
+        "give_first": "Elige primero a quién dar, en la línea Dar mis juegos instalados.",
+        "give_not_offered": "Ningún servidor en el que has iniciado sesión permite a sus consolas dar juegos.",
+        "give_failed": "Esta consola no puede dar sus juegos ahora. El registro explica por qué.",
+        "give_nothing": "No hay ningún juego instalado listo para darse. Los que instales a partir de ahora lo estarán.",
+        "take_not_offered": "Ningún servidor en el que has iniciado sesión permite a esta consola tomar juegos de otra, o el plazo para hacerlo ha terminado.",
+        "take_nothing": "No hay nada en tus descargas. Añade juegos primero: el catálogo se sigue viendo sin el servidor.",
+        "giving": "{} juego(s) listo(s) para dar. Deja esta pantalla abierta.",
+        "receiving": "Faltan {} descarga(s)",
+        "receiving_at": "Faltan {} descarga(s) · {} %",
+        "received": "Ya está todo. Puedes cerrar el enlace."
     }
 }

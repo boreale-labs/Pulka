@@ -1348,6 +1348,10 @@
         "give_games": {
             "what": "Quand votre serveur ne répond pas, une autre console de votre réseau peut prendre un jeu sur celle-ci : Pulka relit le jeu installé ici et le redonne tel que le serveur l'avait. Chaque morceau est vérifié avant de partir.",
             "limits": "Seulement sur votre réseau local, seulement tant que Pulka est ouvert ici, et seulement à une console qui prouve que votre serveur la laisse encore télécharger, jusqu'à la date qu'il a donnée. Pas sous 20 % de batterie, sauf en charge. Les jeux installés avant cette mise à jour et ceux arrivés compressés ne sont pas donnés."
+        },
+        "direct_link": {
+            "what": "Sans box ni serveur, deux consoles côte à côte se relient par radio : l’une donne ses jeux installés, l’autre prend ce qui attend dans ses téléchargements.",
+            "limits": "Désactivée tant que vous ne l’activez pas, et rien ne s’ouvre sans un appui sur chaque console. Les deux ont besoin du droit que votre serveur leur a donné auparavant. Elles quittent leur Wi-Fi pendant la liaison. Pas encore essayée sur console."
         }
     },
     "camp": {
@@ -1597,5 +1601,23 @@
         "starting": "Lancement de {}…",
         "failed": "La console n'a pas lancé {}",
         "while_downloading": "Pulka se ferme quand le jeu démarre. Le téléchargement en cours se met en pause : reprenez-le à votre retour."
+    },
+    "direct": {
+        "toggle": "Liaison directe, sans box",
+        "row": "Relier deux consoles",
+        "give_title": "Donner des jeux",
+        "give_text": "L’autre console prend ce qui attend dans ses téléchargements.",
+        "take_title": "Recevoir des jeux",
+        "take_text": "Ce qui attend dans vos téléchargements vient de l’autre console.",
+        "give_first": "Choisissez d’abord à qui donner, à la ligne Donner mes jeux installés.",
+        "give_not_offered": "Aucun serveur auquel vous êtes connecté ne laisse ses consoles donner des jeux.",
+        "give_failed": "Cette console ne peut pas donner ses jeux pour le moment. Le journal dit pourquoi.",
+        "give_nothing": "Aucun jeu installé n’est prêt à être donné. Un jeu installé à partir de maintenant le sera.",
+        "take_not_offered": "Aucun serveur auquel vous êtes connecté ne permet à cette console de prendre des jeux chez une autre, ou la date pour le faire est passée.",
+        "take_nothing": "Rien n’attend dans vos téléchargements. Ajoutez-y d’abord des jeux : le catalogue reste affiché sans le serveur.",
+        "giving": "{} jeu(x) prêt(s) à être donné(s). Gardez cet écran ouvert.",
+        "receiving": "{} téléchargement(s) à recevoir",
+        "receiving_at": "{} téléchargement(s) à recevoir · {} %",
+        "received": "Tout est là. Vous pouvez fermer la liaison."
     }
 }

@@ -2,6 +2,7 @@
 #include "ui/keys.hpp"
 #include "activity/main_activity.hpp"
 
+#include "action/direct_flow.hpp"
 #include "action/changes_flow.hpp"
 #include "core/capabilities.h"
 #include "action/download_flow.hpp"
@@ -204,6 +205,7 @@ void MainActivity::onContentAvailable()
     link_flow::start();   // the state to Home Assistant, through the agent when one runs
     peer_flow::apply();   // serves the homebrew files to the network, and gives the installed games, when its user turned that on
     lantern_app::let_nearby(config::get().take_nearby, lantern_app::peers_of);
+    direct_flow::apply();
     this->update_title();
     s_live = this;
     s_revealed.clear();

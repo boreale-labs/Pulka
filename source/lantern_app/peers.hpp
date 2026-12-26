@@ -45,6 +45,10 @@ std::vector<PeerAddress> find_peers(lantern::UdpSocket& socket, const std::strin
 // Empty when the socket cannot be opened. Safe to call from a thread.
 std::vector<PeerAddress> peers_of(const std::string& server_uid);
 
+// The peer of `server_uid` at `host`, the other console of a direct link (SPEC.md § 19.8): asked at once, at that
+// address, with no cache. Empty when it does not answer. Safe to call from a thread.
+std::vector<PeerAddress> peers_at(const std::string& server_uid, const std::string& host);
+
 // The simulator's demo (sim/sim_lantern): its peers in place of the network's.
 void set_sim_peers(std::function<std::vector<PeerAddress>()> peers);
 

@@ -29,6 +29,8 @@ void apply();
 void shutdown();
 // A server's permit was read again, or taken back: the games given (action/give_flow) follow what it lets now.
 void permit_changed();
+// A link between two consoles came up or dropped: what is shared is served on it, or no longer.
+void set_link(bool up);
 
 // The grant key (64 hex digits) a paired server's handshake gave.
 void note_server(const std::string& server_uid, const std::string& key_hex);

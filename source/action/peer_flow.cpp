@@ -41,6 +41,7 @@ lantern_kit::SystemRandom                     s_random;
 std::shared_ptr<lantern_app::PeerTls>         s_tls;   // kept while the server is rebuilt around another book
 std::unique_ptr<lantern_app::PeerResponder>   s_responder;
 std::unique_ptr<lantern_app::PeerServer>      s_server;
+bool                                          s_linked = false;   // a direct link is up (action/direct_flow)
 
 std::string book_file() { return paths::data_dir() + "/peers.json"; }
 
@@ -143,6 +144,7 @@ void rebuild_locked()
     s_responder->set_enabled(true);
     s_responder->set_allowed(free_comm::allowed);
     s_responder->set_files(files);
+    s_responder->set_links(s_linked);
     if (lantern::OfflineHolder* holder = games ? give_flow::start(s_book.uid(), s_tls ? std::optional(s_tls->spki()) : std::nullopt) : nullptr) {
         s_responder->set_given(give_flow::shelf(), holder);
         s_responder->set_may_give(give_flow::may_give);
@@ -318,6 +320,23 @@ void apply()
     klog::debug("peer", "apply: share_files={}", config::get().share_files);
     load_locked();
     rebuild_locked();
+}
+
+void set_link(bool up)
+{
+    const std::lock_guard<std::mutex> guard(s_lock);
+    if (s_linked == up) return;
+    s_linked = up;
+    if (!s_responder) return;
+    s_responder->set_links(up);
+    // Its sockets were opened on the network the console just left, or on the link it just closed: opened again, and
+    // what checks the permits is left as it is.
+    s_server.reset();
+    s_server = std::make_unique<lantern_app::PeerServer>(*s_responder, lantern::discovery_port, lantern_app::PEER_PORT);
+    if (const std::string why = s_server->start(); !why.empty()) {
+        klog::warn("peer", "sharing could not start on the {}: {}", up ? "link" : "network", why);
+        s_server.reset();
+    }
 }
 
 void permit_changed()

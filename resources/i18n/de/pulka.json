@@ -1348,6 +1348,10 @@
         "give_games": {
             "what": "Wenn Ihr Server nicht antwortet, kann eine andere Konsole in Ihrem Netzwerk ein Spiel von dieser holen: Pulka liest das hier installierte Spiel und gibt es so weiter, wie der Server es hatte. Jedes Stück wird geprüft, bevor es rausgeht.",
             "limits": "Nur in Ihrem lokalen Netzwerk, nur solange Pulka hier geöffnet ist, und nur an eine Konsole, die nachweist, dass Ihr Server sie noch herunterladen lässt, bis zu dem Datum, das er genannt hat. Nicht unter 20 % Akku, außer beim Laden. Spiele, die vor diesem Update installiert wurden oder komprimiert ankamen, werden nicht weitergegeben."
+        },
+        "direct_link": {
+            "what": "Ohne Router und Server verbinden sich zwei Konsolen nebeneinander per Funk: Eine gibt ihre installierten Spiele, die andere holt, was in ihren Downloads wartet.",
+            "limits": "Aus, bis du sie einschaltest, und nichts öffnet sich ohne Tastendruck auf jeder Konsole. Beide brauchen die Erlaubnis, die dein Server ihnen vorher gegeben hat. Währenddessen verlassen sie ihr WLAN. Noch nicht auf Konsolen erprobt."
         }
     },
     "camp": {
@@ -1597,5 +1601,23 @@
         "starting": "{} wird gestartet…",
         "failed": "Die Konsole hat {} nicht gestartet",
         "while_downloading": "Pulka schließt sich, wenn das Spiel startet. Der laufende Download pausiert dann: Setze ihn fort, wenn du zurückkommst."
+    },
+    "direct": {
+        "toggle": "Direktverbindung ohne Router",
+        "row": "Zwei Konsolen verbinden",
+        "give_title": "Spiele geben",
+        "give_text": "Die andere Konsole holt, was in ihren Downloads wartet.",
+        "take_title": "Spiele empfangen",
+        "take_text": "Was in deinen Downloads wartet, kommt von der anderen Konsole.",
+        "give_first": "Wähle zuerst in der Zeile „Meine installierten Spiele geben“, an wen.",
+        "give_not_offered": "Kein Server, bei dem du angemeldet bist, erlaubt seinen Konsolen, Spiele zu geben.",
+        "give_failed": "Diese Konsole kann ihre Spiele gerade nicht geben. Das Protokoll sagt warum.",
+        "give_nothing": "Kein installiertes Spiel ist bereit. Ein ab jetzt installiertes Spiel ist es.",
+        "take_not_offered": "Kein Server, bei dem du angemeldet bist, erlaubt dieser Konsole, Spiele von einer anderen zu holen, oder die Frist dafür ist abgelaufen.",
+        "take_nothing": "In deinen Downloads wartet nichts. Füge dort zuerst Spiele hinzu: Der Katalog bleibt auch ohne Server sichtbar.",
+        "giving": "{} Spiel(e) bereit. Lass diesen Bildschirm offen.",
+        "receiving": "Noch {} Download(s)",
+        "receiving_at": "Noch {} Download(s) · {} %",
+        "received": "Alles ist da. Du kannst die Verbindung trennen."
     }
 }

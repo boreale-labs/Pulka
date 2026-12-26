@@ -1348,6 +1348,10 @@
         "give_games": {
             "what": "When your server doesn't answer, another console of your network can take a game from this one: Pulka reads the game installed here and gives it back as the server had it. Each piece is checked before it leaves.",
             "limits": "Only on your local network, only while Pulka is open here, and only to a console that proves your server still lets it download, until the date the server gave. Not under 20% of battery unless charging. Games installed before this update, and those that came compressed, aren't given."
+        },
+        "direct_link": {
+            "what": "Without a router or a server, two consoles side by side are linked by radio: one gives its installed games, the other takes what waits in its downloads.",
+            "limits": "Off until turned on, and nothing opens before a press on each console. Both need the right your server gave them beforehand. They leave their Wi-Fi while linked. Not tried on consoles yet."
         }
     },
     "camp": {
@@ -1597,5 +1601,23 @@
         "starting": "Starting {}…",
         "failed": "The console did not start {}",
         "while_downloading": "Pulka closes when the game starts. The download under way pauses there: resume it when you come back."
+    },
+    "direct": {
+        "toggle": "Direct link, without a router",
+        "row": "Link two consoles",
+        "give_title": "Give games",
+        "give_text": "The other console takes what is in its downloads.",
+        "take_title": "Get games",
+        "take_text": "What waits in your downloads comes from the other console.",
+        "give_first": "First choose whom to give to, on the line Give my installed games.",
+        "give_not_offered": "No server you are signed in to lets its consoles give games.",
+        "give_failed": "This console cannot give its games now. The journal says why.",
+        "give_nothing": "No installed game is ready to be given. A game installed from now on is.",
+        "take_not_offered": "No server you are signed in to lets this console take games from another, or the date to do so has passed.",
+        "take_nothing": "Nothing is waiting in your downloads. Add games there first: the catalogue stays shown without the server.",
+        "giving": "{} game(s) ready to give. Keep this screen open.",
+        "receiving": "{} download(s) to go",
+        "receiving_at": "{} download(s) to go · {} %",
+        "received": "Everything is here. You can close the link."
     }
 }

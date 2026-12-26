@@ -1348,6 +1348,10 @@
         "give_games": {
             "what": "Als je server niet antwoordt, kan een andere console in je netwerk een game bij deze ophalen: Pulka leest de hier geïnstalleerde game opnieuw en geeft hem door zoals de server hem had. Elk stuk wordt gecontroleerd voordat het vertrekt.",
             "limits": "Alleen in je lokale netwerk, alleen zolang Pulka hier open is, en alleen aan een console die aantoont dat je server haar nog laat downloaden, tot de datum die hij gaf. Niet onder 20% batterij, behalve tijdens het opladen. Games die vóór deze update zijn geïnstalleerd of gecomprimeerd binnenkwamen, worden niet doorgegeven."
+        },
+        "direct_link": {
+            "what": "Zonder router of server verbinden twee consoles naast elkaar via radio: de ene geeft zijn geïnstalleerde games, de andere neemt wat in zijn downloads wacht.",
+            "limits": "Uit totdat je het aanzet, en niets opent zonder een druk op elke console. Beide hebben de toestemming nodig die je server ze eerder gaf. Ze gaan van hun wifi af zolang ze verbonden zijn. Nog niet op consoles getest."
         }
     },
     "camp": {
@@ -1597,5 +1601,23 @@
         "starting": "{} wordt gestart…",
         "failed": "De console heeft {} niet gestart",
         "while_downloading": "Pulka sluit wanneer het spel start. De lopende download pauzeert dan: hervat hem als je terugkomt."
+    },
+    "direct": {
+        "toggle": "Directe verbinding, zonder router",
+        "row": "Twee consoles verbinden",
+        "give_title": "Games geven",
+        "give_text": "De andere console neemt wat in zijn downloads wacht.",
+        "take_title": "Games ontvangen",
+        "take_text": "Wat in je downloads wacht, komt van de andere console.",
+        "give_first": "Kies eerst aan wie je geeft, op de regel Mijn geïnstalleerde games geven.",
+        "give_not_offered": "Geen server waarop je bent ingelogd laat zijn consoles games geven.",
+        "give_failed": "Deze console kan nu geen games geven. Het logboek zegt waarom.",
+        "give_nothing": "Geen geïnstalleerde game staat klaar om te geven. Wat je vanaf nu installeert wel.",
+        "take_not_offered": "Geen server waarop je bent ingelogd laat deze console games van een andere nemen, of de termijn is verlopen.",
+        "take_nothing": "Er wacht niets in je downloads. Voeg daar eerst games toe: de catalogus blijft zichtbaar zonder server.",
+        "giving": "{} game(s) klaar om te geven. Laat dit scherm open.",
+        "receiving": "Nog {} download(s)",
+        "receiving_at": "Nog {} download(s) · {} %",
+        "received": "Alles is binnen. Je kunt de verbinding sluiten."
     }
 }

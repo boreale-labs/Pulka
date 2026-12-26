@@ -53,11 +53,18 @@ bool nearby_let();
 // consoles give. Asks the network, once a minute at most: off the UI thread.
 std::vector<PeerAddress> nearby_for(const Permit& permit);
 
+// A link between two consoles is up (action/direct_flow, SPEC.md § 19.8): while it is, the console at its other end
+// is the one asked, found by `find` — the user joined it by a press, so it is asked whether or not take_nearby is on.
+// Nothing again once the link drops. Any thread.
+void set_link(Nearby find);
+bool linked();
+
 // One file read so, with the permit it goes by.
 struct AwayFile
 {
-    AwayFile(lantern::SourceMemory& memory, const lantern::DownloadTarget& target, Permit p, std::int64_t now, std::vector<PeerAddress> near = {})
-        : permit(std::move(p)), nearby(std::move(near)), endpoints(endpoints_of(nearby)), file(memory, target, permit.get(), endpoints, now)
+    AwayFile(lantern::SourceMemory& memory, const lantern::DownloadTarget& target, Permit p, std::int64_t now, std::vector<PeerAddress> near = {},
+             bool link = false)
+        : permit(std::move(p)), nearby(std::move(near)), endpoints(endpoints_of(nearby)), file(memory, target, permit.get(), endpoints, now, {}, link)
     {
     }
     const Permit                             permit;      // outlives the file, as these two do
