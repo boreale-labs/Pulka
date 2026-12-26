@@ -1,4 +1,4 @@
-<!-- translated from docs/servers.md, sha256 8a97b49f3720 -->
+<!-- translated from docs/servers.md, sha256 cc72de22d04c -->
 # 游戏库服务器
 
 Pulka 从你自己运行的游戏库服务器安装游戏，这台服务器可以在电脑或 NAS 上，并支持 [Lantern](https://lantern.boreale.dev)：它读取服务器的目录，然后从中下载软件包，每个软件包都会对照服务器公布的大小和 SHA-256 进行检查。最多可以保存 16 个服务器，每个都有自己的地址。
@@ -45,6 +45,10 @@ Pulka 从不向服务器发送主机的序列号；未经你同意，也不会�
 | 两台服务器同时发送 | 服务器已关闭，来自镜像 |
 |---|---|
 | ![两台服务器同时发送](../../images/screenshots/together.png) | ![服务器已关闭，来自镜像](../../images/screenshots/away.png) |
+
+| 服务器不响应时 | 连接两台主机 |
+|---|---|
+| ![服务器不响应时](../../images/screenshots/nearby.png) | ![连接两台主机](../../images/screenshots/link.png) |
 
 ## 配对
 

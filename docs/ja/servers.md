@@ -1,4 +1,4 @@
-<!-- translated from docs/servers.md, sha256 8a97b49f3720 -->
+<!-- translated from docs/servers.md, sha256 cc72de22d04c -->
 # ライブラリサーバー
 
 Pulka は、コンピューターや NAS で自分で運用している、[Lantern](https://lantern.boreale.dev) に対応したライブラリサーバーからインストールします。サーバーのカタログを読み込み、そこからパッケージをダウンロードし、各パッケージをサーバーが示したサイズと SHA-256 で検証します。最大 16 台のサーバーを保存でき、それぞれに専用のアドレスを持てます。
@@ -45,6 +45,10 @@ Pulka は本体のシリアル番号をサーバーに送りません。本体�
 | 2台のサーバーから同時に | サーバーは停止中、ミラーから |
 |---|---|
 | ![2台のサーバーから同時に](../../images/screenshots/together.png) | ![サーバーは停止中、ミラーから](../../images/screenshots/away.png) |
+
+| サーバーが応答しないとき | 2台の本体を接続 |
+|---|---|
+| ![サーバーが応答しないとき](../../images/screenshots/nearby.png) | ![2台の本体を接続](../../images/screenshots/link.png) |
 
 ## ペアリング
 

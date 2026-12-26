@@ -24,6 +24,8 @@ SCREENS = {
     "sign_in": ((52, 86, 1176, 432), (64, 172, 740, 336)),
     "together": (WHOLE, (44, 88, 632, 408)),
     "away": (WHOLE, (52, 92, 632, 552)),
+    "nearby": (WHOLE, (36, 40, 1208, 424)),
+    "link": ((36, 0, 1208, 440), (52, 76, 760, 196)),
 }
 # The simulator's query that opens it on each screen, for whoever tries it
 # (web/README.md, `rec=`). The waits are for the demo server's answer, then for
@@ -33,6 +35,12 @@ QUEUE = "x.w3.right.x.w3.right*2.x.w3.right.x.w5.r"
 # In KB/s for each server, for the picture: slow enough for the second one to be seen helping on a busy machine, which
 # is otherwise what holds the download back. Whoever tries the screen waits less.
 TOGETHER_SPEED = 40
+# From the Catalogue to the Connections' "When a server doesn't answer", by Home and the menu: taking from the
+# consoles nearby turned on, then the direct link, whose own line then comes under it.
+TO_NEARBY = "b.w10.plus.w10.down*2.a.w10.down*2.a"
+TAKE_AND_LINK = "down.a.w10.down*2.a"
+TO_LINK = "down.a"
+_NEARBY = f"tab=catalogue&mirrors=near&rec=w40.{TO_NEARBY}.w10.{TAKE_AND_LINK}"
 # To the first game of the Catalogue's third row, wherever the focus is: it starts on a game or on a pill, by
 # what the servers have answered.
 PIXEL_PARADE = "up*6.down*3.left*5"
@@ -46,6 +54,8 @@ LIVE = {
     "saves": "tab=catalogue&rec=w40.up.a.w15.down*12.up*4.a.w20.down*2.a",
     "library": "tab=library",
     "sign_in": "tab=catalogue&sign_in=pending&rec=w50.right.a",
+    "nearby": _NEARBY,
+    "link": f"{_NEARBY}.w10.{TO_LINK}",
     # A big package two servers have, each giving its part of it.
     "together": f"servers=together&speed=64&rec=w40.r.w5.r.w15.{PIXEL_PARADE}.w5.x.w5.r",
 }

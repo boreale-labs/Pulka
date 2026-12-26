@@ -98,7 +98,7 @@ CSP = ("default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' 
 WAY = ["catalogue", "game_sheet", "downloads", "library"]
 # What else it does, a line each, with the page of the documentation about it.
 MORE = {"homebrew": "homebrew-sources", "sent": "servers", "wishes": "servers", "messages": "servers", "ha": "home-assistant", "look": "themes"}
-FAQ = ["what", "own", "cfw", "switch2", "https", "maintenance", "line", "away", "name"]
+FAQ = ["what", "own", "cfw", "switch2", "https", "maintenance", "line", "away", "consoles", "name"]
 # Until the first release, where it stands: what works, what is under way
 # and what comes next, as the README's warning says it.
 ROADMAP = ["done", "now", "next"]
@@ -669,6 +669,14 @@ def home_body(t, lang, to_root, assets):
         {picture('together')}
       </div>
       {landscape.facts(((t(f"several_{key}"), t(f"several_{key}_text")) for key in ("stops", "off", "names")), phone="swipe")}
+    </section>
+
+    <section id="consoles" class="section">
+      <div class="split flip middle">
+        <div class="section-head"><h2>{t('between_title')}</h2><p>{t('between_text')}</p></div>
+        {picture('link')}
+      </div>
+      {landscape.facts(((t(f"between_{key}"), t(f"between_{key}_text")) for key in ("near", "wire", "off")), phone="swipe")}
     </section>
 
     <section id="saves" class="section">

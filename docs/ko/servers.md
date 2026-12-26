@@ -1,4 +1,4 @@
-<!-- translated from docs/servers.md, sha256 8a97b49f3720 -->
+<!-- translated from docs/servers.md, sha256 cc72de22d04c -->
 # 라이브러리 서버
 
 Pulka는 컴퓨터나 NAS에서 직접 운영하는 [Lantern](https://lantern.boreale.dev) 라이브러리 서버에서 설치합니다. 서버의 카탈로그를 읽은 다음 거기서 패키지를 받으며, 각 패키지는 서버가 알린 크기와 SHA-256으로 확인합니다. 서버는 최대 16개까지, 각각 자기 주소로 보관할 수 있습니다.
@@ -45,6 +45,10 @@ Pulka는 본체의 일련번호를 서버에 절대 보내지 않으며, 동의 
 | 두 서버에서 동시에 | 서버가 꺼진 동안 미러에서 |
 |---|---|
 | ![두 서버에서 동시에](../../images/screenshots/together.png) | ![서버가 꺼진 동안 미러에서](../../images/screenshots/away.png) |
+
+| 서버가 응답하지 않을 때 | 두 본체 연결 |
+|---|---|
+| ![서버가 응답하지 않을 때](../../images/screenshots/nearby.png) | ![두 본체 연결](../../images/screenshots/link.png) |
 
 ## 페어링
 

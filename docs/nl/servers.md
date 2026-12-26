@@ -1,4 +1,4 @@
-<!-- translated from docs/servers.md, sha256 8a97b49f3720 -->
+<!-- translated from docs/servers.md, sha256 cc72de22d04c -->
 # Bibliotheekservers
 
 Pulka installeert vanaf een bibliotheekserver die je zelf draait, op een computer of een NAS, en die [Lantern](https://lantern.boreale.dev) spreekt: het leest de catalogus van de server en downloadt er dan de pakketten van, elk gecontroleerd aan de hand van de grootte en de SHA-256 die de server heeft opgegeven. Je kunt tot 16 servers bewaren, elk met een eigen adres.
@@ -45,6 +45,10 @@ De naam, afbeelding, beschrijving en waardering van een game komen van de eerste
 | Twee servers tegelijk | Server uit, via zijn mirrors |
 |---|---|
 | ![Twee servers tegelijk](../../images/screenshots/together.png) | ![Server uit, via zijn mirrors](../../images/screenshots/away.png) |
+
+| Als een server niet antwoordt | Twee consoles verbinden |
+|---|---|
+| ![Als een server niet antwoordt](../../images/screenshots/nearby.png) | ![Twee consoles verbinden](../../images/screenshots/link.png) |
 
 ## Koppeling
 
