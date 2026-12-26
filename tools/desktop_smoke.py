@@ -17,6 +17,10 @@ The "quit_reading" scenario closes the app while it still reads the installed ga
 (PULKA_SIM_PLAY_MS) as on a console that has two hundred: the read stops there, and no task is left running
 when the app is gone. Every scenario fails on a task left running at the end.
 
+The "kept_games" scenario reads the installed games from a console as slow as a real one (PULKA_SIM_GAME_MS): the
+Library lists them at once and says the read goes on; then a second start, which has them all from what the first
+one kept on the SD card (cache/installed.json) and asks the console for none of them again.
+
 The "atlas" scenario lets the demo's Atlas files come (the other scenarios turn them off, PULKA_SIM_NO_ATLAS) and
 opens, in the Catalogue ordered by the best known, the game the demo's Atlas says most of: its sheet with the score, its
 series row, its Details tab with the reviews' tiles; then the charts, from Home's row of them.
@@ -175,6 +179,7 @@ OUT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else "smoke")
 SCENARIO = sys.argv[2] if len(sys.argv) > 2 else ""
 LOADING = SCENARIO == "loading"
 QUIT_READING = SCENARIO == "quit_reading"
+KEPT_GAMES = SCENARIO == "kept_games"
 ATLAS = SCENARIO == "atlas"
 JOURNAL = SCENARIO == "journal"
 NUP = SCENARIO == "nup"
@@ -209,7 +214,7 @@ SOURCES = SCENARIO == "sources"
 CAMP = SCENARIO == "camp"
 FIRSTLOOK = SCENARIO == "firstlook"
 EARLIERLOOK = SCENARIO == "earlierlook"
-if SCENARIO not in ("", "loading", "quit_reading", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "parental", "console", "signin", "signin_catalogue", "signin_declined", "account", "messages", "server_backup", "server_sharing", "sent_games", "wishes", "server_charts", "server_down", "maintenance", "waiting_line", "two_servers", "server_lost", "two_at_once", "companion", "mirrors", "without_server", "sources", "camp", "horizon", "game_page", "tips", "firstlook", "earlierlook"):
+if SCENARIO not in ("", "loading", "quit_reading", "kept_games", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "parental", "console", "signin", "signin_catalogue", "signin_declined", "account", "messages", "server_backup", "server_sharing", "sent_games", "wishes", "server_charts", "server_down", "maintenance", "waiting_line", "two_servers", "server_lost", "two_at_once", "companion", "mirrors", "without_server", "sources", "camp", "horizon", "game_page", "tips", "firstlook", "earlierlook"):
     print("unknown scenario:", SCENARIO)
     sys.exit(2)
 os.makedirs(OUT, exist_ok=True)
@@ -379,6 +384,8 @@ elif TWO_AT_ONCE:
 env.setdefault("PULKA_SIM_SPEED", "0")
 if LOADING:
     env["PULKA_SIM_HOLD_LOADING"] = "1"
+if KEPT_GAMES:
+    env["PULKA_SIM_GAME_MS"] = "1000"   # a game's name and icon, then its size: two seconds a game
 if QUIT_READING:
     env["PULKA_SIM_PLAY_MS"] = "1500"   # a game: longer than half the app's wait for its tasks at the end
 if PEERS:
@@ -817,6 +824,7 @@ JOURNAL_BUDGET = {
     "": (350, 18000, None, None),   # its walk through the menus of settings and the Library's, three times: a line each focus (PULKA_SIM_FOCUS_LOG)
     "loading": (50, 3000, None, None),
     "quit_reading": (80, 5000, None, None),
+    "kept_games": (120, 8000, None, None),
     "atlas": (180, 10000, None, None),
     "nup": (180, 12000, None, None),
     "hiddentabs": (300, 16000, None, None),
@@ -950,6 +958,65 @@ if QUIT_READING:
         fail("the installed games were read before the app was closed: nothing left to stop")
     finish()
     # not reached
+
+if KEPT_GAMES:
+    SLOW_MS = int(env["PULKA_SIM_GAME_MS"])
+    kept_file = os.path.join(run_dir, "pulka_data", "cache", "installed.json")
+
+    def read_line():
+        """The games read, those asked of the console, and how long it took, from the journal's line of the read's end."""
+        for _ in range(120):
+            m = re.search(r"(\d+) installed game\(s\) read, (\d+) fresh from ns, in (\d+) ms", journal_text())
+            if m:
+                return tuple(int(g) for g in m.groups())
+            if not alive():
+                fail("the app died while it read the installed games")
+            time.sleep(0.5)
+        fail("the installed games were not read in 60 s")
+
+    # A first start: nothing kept, every game listed at once, each then asked of the console.
+    if os.path.exists(kept_file):
+        fail("installed.json is there before the first read ended")
+    if not logged("on the console, 0 known from the last read", 15):
+        fail("the first start did not say how many games it knew")
+    if logged("installed game(s) read"):
+        fail("the installed games were read before the Library was shown: the console is not slow enough")
+    key("Down")                  # the Library
+    time.sleep(1.5)
+    shot("01_first_start_reading")   # every game there, the read said to go on
+    games, fresh, took = read_line()
+    if games < 3 or fresh != games or took < games * SLOW_MS:
+        fail(f"first start: {games} games, {fresh} asked of the console, in {took} ms")
+    time.sleep(1.5)
+    shot("02_first_start_read")
+    kept = read_json(kept_file)
+    if kept.get("schema") != 1 or len(kept.get("games", {})) != games:
+        fail(f"installed.json does not keep the {games} games: {kept}")
+    icons = glob.glob(os.path.join(run_dir, "pulka_data", "cache", "installed", "*.jpg"))
+    with_icon = sum(1 for g in kept["games"].values() if g.get("icon"))
+    if len(icons) != with_icon:
+        fail(f"{len(icons)} icons kept for {with_icon} games that have one")
+    quit_app()
+    check_journal_cost()
+
+    # A second start: the same games, none asked of the console again.
+    sessions = os.path.join(run_dir, "pulka_data", "logs", "sessions", "session_*.txt")
+    earlier = len(glob.glob(sessions))
+    time.sleep(1.1)              # a journal is named by its second: this start's is another one
+    log = open(os.path.join(OUT, "app.log"), "w")
+    proc = subprocess.Popen(cmd, cwd=run_dir, env=env, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+    if not logged("start-up: first screen ready", 30) or len(glob.glob(sessions)) == earlier:
+        fail("no second start")
+    if not logged(f"on the console, {games} known from the last read", 15):
+        fail("the second start did not know the games the first one kept")
+    again, fresh, took = read_line()
+    if again != games or fresh != 0 or took >= SLOW_MS:
+        fail(f"second start: {again} games, {fresh} asked of the console again, in {took} ms")
+    time.sleep(2)
+    key("Down")                  # the Library
+    time.sleep(1.5)
+    shot("03_second_start")
+    finish()
 
 if JOURNAL:
     time.sleep(4)                # the demo's pictures come

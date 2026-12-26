@@ -172,6 +172,13 @@ LibraryTab::LibraryTab()
     }));
     // Atlas' games.json came after the list (fetched, or read from the
     // cache): titledb's names of the games known only by their title id.
+    // The console's games as their first read goes: shown as they come.
+    this->installed_listener = installed_flow::listen(ui::guarded(this->alive, [this]() {
+        const auto now = installed_flow::games();
+        if (!this->shown() || !now || now == this->shown_games) return;
+        klog::verbose("library", "console games changed while shown: {} game(s)", now->size());
+        this->show_games(now);
+    }));
     this->popular_listener = popular_flow::listen(ui::guarded(this->alive, [this]() {
         if (!this->shown_games) return;
         std::vector<uint64_t> unnamed;
@@ -190,6 +197,7 @@ LibraryTab::~LibraryTab()
     titledb_flow::unlisten(this->titledb_listener);
     nlib_flow::unlisten(this->nlib_listener);
     popular_flow::unlisten(this->popular_listener);
+    installed_flow::unlisten(this->installed_listener);
 }
 
 void LibraryTab::preset(library::Filter::State state)
@@ -369,7 +377,11 @@ void LibraryTab::show_games(std::shared_ptr<const std::vector<installed_flow::Ga
     ui::set_visible(filter_cell, count > 0);
     // Kept even with no game: the focus has a place when the covers go.
     std::string line = count == 1 ? "pulka/installed/count_one"_i18n : aurore::getStr("pulka/installed/count", count);
-    if (to_get) line += " · " + aurore::getStr("pulka/installed/to_get", to_get);
+    // The first read of a run under way: the games are there, what the console says of each still comes. Said
+    // right after their number, where the line is not cut short; the rest once the read is over.
+    if (const installed_flow::Progress p = installed_flow::progress(); p.reading)
+        line += " · " + "pulka/installed/reading"_i18n + std::format(" {}/{}", p.done, p.total);
+    else if (to_get) line += " · " + aurore::getStr("pulka/installed/to_get", to_get);
     if (this->entries.size() != count) line += " · " + aurore::getStr("pulka/filters/shown", this->entries.size());
     summary->set_value(line);
 

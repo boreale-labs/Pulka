@@ -62,12 +62,15 @@ ShoreLibrary::ShoreLibrary(shore_parts::Home, horizon_scene::Canvas& laid, horiz
 {
     this->set_keys("pulka/home/search"_i18n);
     this->nlib_listener = nlib_flow::listen(ui::guarded(this->alive, [this]() { this->facts_came(); }));
+    // The console's games as their first read goes: refresh() makes the list again when they changed.
+    this->installed_listener = installed_flow::listen(ui::guarded(this->alive, [this]() { this->refresh(); }));
     this->refresh();
 }
 
 ShoreLibrary::~ShoreLibrary()
 {
     nlib_flow::unlisten(this->nlib_listener);
+    installed_flow::unlisten(this->installed_listener);
 }
 
 void ShoreLibrary::refresh()

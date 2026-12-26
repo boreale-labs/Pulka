@@ -3,7 +3,9 @@
 // Catalogue tab updated with it) and put together by game
 // (library/installed), each game's name and icon from the console
 // (core/games), read once a run, and how much each was played (core/play)
-// and the room it takes, read with them, with the SD card's room.
+// and the room it takes, read with them, with the SD card's room. What the
+// console said is kept on the SD card (library/kept_games): a game that did
+// not change is not asked again but for its play time.
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #pragma once
 
@@ -58,7 +60,19 @@ std::string version_text(const Game& g);
 // The same for a game by its base title id, without the "v": "" when it has none, or is not on the console.
 std::string version_of(uint64_t title_id);
 
-// The last read's, nullptr before the first.
+// The first read of a run shows the games as it goes: at once as the last start left them (their names,
+// versions and room kept on the SD card, cache/installed.json and cache/installed/<ID>.jpg), then what the
+// console says of each. `changed` is told on the UI thread each time games() changed, the end of a read included.
+int  listen(std::function<void()> changed);
+void unlisten(int id);
+// Where that goes: `reading` while games() does not yet hold what the console says of every game.
+struct Progress
+{
+    bool   reading = false;
+    size_t done = 0, total = 0;
+};
+Progress progress();
+// The last read's, or what the read under way has so far; nullptr before the first.
 std::shared_ptr<const std::vector<Game>> games();
 
 }   // namespace installed_flow

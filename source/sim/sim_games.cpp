@@ -8,18 +8,32 @@
 // (1 to 16 GB, the same at every run); the SD card holds 128 GB, 9.6 GB of
 // them free (under a tenth: the bell says so). A game deleted: its content meta
 // records (meta/) gone, its base game's, its update's and its add-ons'.
+// PULKA_SIM_GAME_MS=<ms>: a game's control data and its size each take that
+// long to read, as on a console (about half a second a game for both).
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #include <cstdio>
 #include <cstdlib>
 #include <dirent.h>
+#include <chrono>
 #include <cstring>
 #include <string>
+#include <thread>
 
 #include "core/games.h"
 #include "core/sim_env.h"
 #include "library/catalog.hpp"
 #include "util/klog.hpp"
 #include "util/paths.hpp"
+
+namespace
+{
+// What the console takes to answer, when the simulator is asked to be as slow.
+void slow_as_a_console()
+{
+    if (const long long ms = sim_env_int("PULKA_SIM_GAME_MS", 0, 0, 10000))
+        std::this_thread::sleep_for(std::chrono::milliseconds(ms));
+}
+}   // namespace
 
 u8 core_game_language(void)
 {
@@ -32,6 +46,7 @@ bool core_game_control(u64 app_id, char* name, size_t name_size, char* version, 
     if (name_size) name[0] = 0;
     if (version_size) version[0] = 0;
     *icon_size = 0;
+    slow_as_a_console();
     char id[17];
     std::snprintf(id, sizeof id, "%016llx", (unsigned long long)app_id);
     const std::string base = paths::data_dir() + "/sim_console/control/" + id;
@@ -76,6 +91,7 @@ Result core_game_delete(u64 app_id)
 
 bool core_game_size(u64 app_id, u64* bytes)
 {
+    slow_as_a_console();
     u64 h = app_id * 0x9E3779B97F4A7C15ULL;
     h ^= h >> 31;
     *bytes = (h % 1500 + 100) * 10000000ULL;   // 1 to 16 GB, by 10 MB
