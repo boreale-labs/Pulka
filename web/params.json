@@ -76,6 +76,7 @@
   {"name": "focus_log", "group": "capture", "type": "bool", "panel": false},
   {"name": "ams_git", "group": "capture", "type": "text", "panel": false},
   {"name": "battery_low", "group": "capture", "type": "bool", "panel": false},
+  {"name": "direct_link", "group": "capture", "type": "select", "options": ["", "loop", "alone", "lost", "restricted", "unread", "airplane", "noradio", "slow", "stuck"], "panel": false},
   {"name": "keep_awake_fail", "group": "capture", "type": "bool", "panel": false},
   {"name": "home_block_fail", "group": "capture", "type": "bool", "panel": false},
   {"name": "restart_fail", "group": "capture", "type": "bool", "panel": false},

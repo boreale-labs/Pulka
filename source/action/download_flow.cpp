@@ -36,6 +36,7 @@
 #include "install/console_core.hpp"
 #include "install/installer.hpp"
 #include "install/prefix_source.hpp"
+#include "lantern_app/without_server.hpp"
 #include "lantern_app/package.hpp"
 #include "lantern_app/range_source.hpp"
 #include "library/catalog.hpp"
@@ -467,7 +468,7 @@ void take_turn()
 void look_elsewhere(const std::string& server_id, InLine& line, bool priority)
 {
     if (line.looking || now_seconds() - line.looked < LOOK_ELSEWHERE) return;
-    const bool without = config::get().without_server;
+    const bool without = config::get().without_server || lantern_app::linked();
     const auto others  = [priority](const download::Job& j) { return priority ? std::vector<download::Place>{} : others_of(j); };   // a pass is not wasted
     const auto job = std::ranges::find_if(s_jobs, [&](const download::Job& j) {
         return j.server_id == server_id && in_line(j) && (!others(j).empty() || (without && library_flow::without_server(j)));
@@ -709,7 +710,7 @@ void fetch_ahead()
                             changed();
                         });
                     };
-                    const auto permit = download_sources::permit_for(*from, its.sha256, config::get().without_server);
+                    const auto permit = download_sources::permit_for(*from, its.sha256, config::get().without_server || lantern_app::linked());
                     const auto part = download_sources::fetch_or_without(*from, permit, [&](const lantern_app::Permit& without) -> download_sources::Fetched {
                         its.without = without;
                         const auto one = lantern_app::fetch_package(platform, *from, its, path, stop.get(), told);

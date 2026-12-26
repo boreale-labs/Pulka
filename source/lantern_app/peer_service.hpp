@@ -78,6 +78,9 @@ class PeerResponder
     // The games it gives on a permit, and who checks the permits: both null, as when made, for none. `holder` must
     // outlive it; call its follow() from another thread.
     void set_given(std::shared_ptr<GivenShelf> shelf, lantern::OfflineHolder* holder);
+    // Whether its user opened or joined a link between two consoles (SPEC.md § 19.8): the link's addresses are then
+    // answered too. Off unless said; any thread.
+    void set_links(bool links) { this->links_ = links; }
     // Whether it gives now beside what the console allows (its battery: action/peer_flow), asked as allowed() is.
     void set_may_give(std::function<bool()> may) { this->may_give_ = std::move(may); }
     // The range of a game the last answer_request() said to send, each chunk checked first.
@@ -97,6 +100,7 @@ class PeerResponder
     class Held;
     std::string                    sd_root_, name_, uid_;
     uint16_t                       port_ = PEER_PORT;
+    std::atomic<bool>              links_{false};
     std::vector<std::string>       server_uids_;
     std::vector<lantern::GrantKey> keys_;
     std::shared_ptr<PeerTls>       tls_;

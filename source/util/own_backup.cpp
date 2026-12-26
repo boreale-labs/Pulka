@@ -22,7 +22,7 @@ namespace
 // The keys of config.json a backup carries: how Pulka looks and works. Left
 // out: the addresses the user typed (title_sources, ntp_server,
 // custom_servers: a server's own may hold an access), what is served to the
-// network (share_files, give_games, take_nearby: a yes given for one console), the developer's keys,
+// network (share_files, give_games, take_nearby, direct_link: a yes given for one console), the developer's keys,
 // and what was seen or read on this console.
 constexpr const char* SETTING_KEYS[] = {
     "language", "theme", "theme_file", "text_size", "effects", "density", "rail", "cadran_glow", "intro", "start_tab",

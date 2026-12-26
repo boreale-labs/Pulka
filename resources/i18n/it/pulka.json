@@ -1352,6 +1352,10 @@
         "give_games": {
             "what": "Quando il tuo server non risponde, un'altra console della tua rete può prendere un gioco da questa: Pulka rilegge il gioco installato qui e lo consegna com'era sul server. Ogni pezzo è verificato prima di partire.",
             "limits": "Solo sulla tua rete locale, solo finché Pulka è aperto qui, e solo a una console che dimostra che il tuo server la lascia ancora scaricare, fino alla data che ha indicato. Non sotto il 20% di batteria, salvo in carica. I giochi installati prima di questo aggiornamento e quelli arrivati compressi non vengono dati."
+        },
+        "direct_link": {
+            "what": "Senza router né server, due console vicine si collegano via radio: una dà i giochi installati, l’altra prende ciò che attende nei suoi download.",
+            "limits": "Disattivato finché non lo attivi, e nulla si apre senza premere su ogni console. Entrambe hanno bisogno del permesso dato prima dal tuo server. Durante il collegamento lasciano il Wi-Fi. Non ancora provato su console."
         }
     },
     "camp": {
@@ -1601,5 +1605,23 @@
         "starting": "Avvio di {}…",
         "failed": "La console non ha avviato {}",
         "while_downloading": "Pulka si chiude quando il gioco si avvia. Il download in corso va in pausa: riprendilo quando torni."
+    },
+    "direct": {
+        "toggle": "Collegamento diretto, senza router",
+        "row": "Collega due console",
+        "give_title": "Dare giochi",
+        "give_text": "L’altra console prende ciò che attende nei suoi download.",
+        "take_title": "Ricevere giochi",
+        "take_text": "Ciò che attende nei tuoi download arriva dall’altra console.",
+        "give_first": "Scegli prima a chi dare, alla riga Dai i miei giochi installati.",
+        "give_not_offered": "Nessun server a cui hai effettuato l’accesso permette alle sue console di dare giochi.",
+        "give_failed": "Questa console non può dare i suoi giochi ora. Il registro spiega perché.",
+        "give_nothing": "Nessun gioco installato è pronto da dare. Quelli installati da ora lo saranno.",
+        "take_not_offered": "Nessun server a cui hai effettuato l’accesso permette a questa console di prendere giochi da un’altra, o il termine è scaduto.",
+        "take_nothing": "Non c’è nulla nei tuoi download. Aggiungi prima dei giochi: il catalogo resta visibile senza server.",
+        "giving": "{} gioco/giochi pronti da dare. Tieni aperta questa schermata.",
+        "receiving": "Mancano {} download",
+        "receiving_at": "Mancano {} download · {} %",
+        "received": "C’è tutto. Puoi chiudere il collegamento."
     }
 }

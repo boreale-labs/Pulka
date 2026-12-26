@@ -1352,6 +1352,10 @@
         "give_games": {
             "what": "Quando o seu servidor não responde, outra consola da sua rede pode ir buscar um jogo a esta: o Pulka volta a ler o jogo instalado aqui e entrega-o tal como o servidor o tinha. Cada pedaço é verificado antes de sair.",
             "limits": "Só na sua rede local, só enquanto o Pulka estiver aberto aqui, e só a uma consola que prove que o seu servidor ainda a deixa transferir, até à data que ele indicou. Não abaixo de 20% de bateria, exceto a carregar. Os jogos instalados antes desta atualização e os que chegaram comprimidos não são dados."
+        },
+        "direct_link": {
+            "what": "Sem router nem servidor, duas consolas lado a lado ligam-se por rádio: uma dá os jogos instalados e a outra recebe o que espera nas transferências.",
+            "limits": "Desativada até a ativar, e nada abre sem carregar em cada consola. Ambas precisam da permissão que o seu servidor lhes deu antes. Saem do Wi-Fi durante a ligação. Ainda não testada em consolas."
         }
     },
     "camp": {
@@ -1601,5 +1605,23 @@
         "starting": "A iniciar {}…",
         "failed": "A consola não iniciou {}",
         "while_downloading": "O Pulka fecha quando o jogo começa. A transferência em curso fica em pausa: retome-a quando voltar."
+    },
+    "direct": {
+        "toggle": "Ligação direta, sem router",
+        "row": "Ligar duas consolas",
+        "give_title": "Dar jogos",
+        "give_text": "A outra consola recebe o que espera nas transferências dela.",
+        "take_title": "Receber jogos",
+        "take_text": "O que espera nas suas transferências vem da outra consola.",
+        "give_first": "Escolha primeiro a quem dar, na linha Dar os meus jogos instalados.",
+        "give_not_offered": "Nenhum servidor em que iniciou sessão permite que as suas consolas deem jogos.",
+        "give_failed": "Esta consola não pode dar os jogos agora. O diário diz porquê.",
+        "give_nothing": "Nenhum jogo instalado está pronto a ser dado. Os que instalar a partir de agora estarão.",
+        "take_not_offered": "Nenhum servidor em que iniciou sessão permite que esta consola receba jogos de outra, ou o prazo terminou.",
+        "take_nothing": "Não há nada nas suas transferências. Adicione primeiro jogos: o catálogo continua visível sem o servidor.",
+        "giving": "{} jogo(s) pronto(s) a dar. Mantenha este ecrã aberto.",
+        "receiving": "Faltam {} transferência(s)",
+        "receiving_at": "Faltam {} transferência(s) · {} %",
+        "received": "Já está tudo. Pode fechar a ligação."
     }
 }

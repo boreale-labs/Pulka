@@ -105,7 +105,7 @@ SharedIndex::FoundAway SharedIndex::find_away(lantern::Client& client, const std
 {
     const std::lock_guard hold(lock);
     FoundAway             out{ nullptr, !doubted };
-    auto                  file = std::make_unique<AwayFile>(mirror_memory(uid), target, permit, client.server_time(), nearby_for(permit));
+    auto                  file = std::make_unique<AwayFile>(mirror_memory(uid), target, permit, client.server_time(), nearby_for(permit), linked());
     if (file->file.left() == 0) {   // the server would be asked alone, which is not for here
         klog::info("download", "without the server: nobody to ask");
         return out;

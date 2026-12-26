@@ -1352,6 +1352,10 @@
         "give_games": {
             "what": "Quando seu servidor não responde, outro console da sua rede pode pegar um jogo deste: o Pulka relê o jogo instalado aqui e o entrega como o servidor o tinha. Cada pedaço é verificado antes de sair.",
             "limits": "Somente na sua rede local, somente enquanto o Pulka estiver aberto aqui, e somente para um console que prove que seu servidor ainda o deixa baixar, até a data que ele informou. Não abaixo de 20% de bateria, exceto carregando. Os jogos instalados antes desta atualização e os que chegaram compactados não são dados."
+        },
+        "direct_link": {
+            "what": "Sem roteador nem servidor, dois consoles lado a lado se conectam por rádio: um dá os jogos instalados e o outro pega o que está nos downloads.",
+            "limits": "Desativada até você ativar, e nada abre sem apertar em cada console. Os dois precisam da permissão que seu servidor deu antes. Eles saem do Wi-Fi durante a conexão. Ainda não testada em consoles."
         }
     },
     "camp": {
@@ -1601,5 +1605,23 @@
         "starting": "Iniciando {}…",
         "failed": "O console não iniciou {}",
         "while_downloading": "O Pulka fecha quando o jogo começa. O download em andamento fica pausado: retome quando voltar."
+    },
+    "direct": {
+        "toggle": "Conexão direta, sem roteador",
+        "row": "Conectar dois consoles",
+        "give_title": "Dar jogos",
+        "give_text": "O outro console pega o que está esperando nos downloads dele.",
+        "take_title": "Receber jogos",
+        "take_text": "O que está esperando nos seus downloads vem do outro console.",
+        "give_first": "Escolha primeiro para quem dar, na linha Dar meus jogos instalados.",
+        "give_not_offered": "Nenhum servidor em que você entrou permite que os consoles dele deem jogos.",
+        "give_failed": "Este console não pode dar os jogos agora. O registro diz o motivo.",
+        "give_nothing": "Nenhum jogo instalado está pronto para ser dado. Os instalados a partir de agora estarão.",
+        "take_not_offered": "Nenhum servidor em que você entrou permite que este console pegue jogos de outro, ou o prazo acabou.",
+        "take_nothing": "Não há nada nos seus downloads. Adicione jogos primeiro: o catálogo continua visível sem o servidor.",
+        "giving": "{} jogo(s) pronto(s) para dar. Mantenha esta tela aberta.",
+        "receiving": "Faltam {} download(s)",
+        "receiving_at": "Faltam {} download(s) · {} %",
+        "received": "Chegou tudo. Você pode encerrar a conexão."
     }
 }
