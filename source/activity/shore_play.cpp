@@ -378,6 +378,18 @@ void ShorePlay::set_keys()
         aurore::sync([]() { SearchActivity::ask(); });
         return true;
     });
+    // −: Preferences, said by the row itself: a hint of the screen's own is
+    // left out of a full footer, and the bell of the header already counts the
+    // notifications.
+    const auto preferences = [](aurore::View*) {
+        klog::info("home", "-: opening Preferences");
+        ui::open_tab(tabs::preferences);
+        return true;
+    };
+    row->registerAction("pulka/tabs/preferences"_i18n, keys::PREFERENCES, preferences);
+#if !defined(__SWITCH__) && !defined(__EMSCRIPTEN__)
+    row->registerAction(aurore::AuroreKeyCombination(aurore::AURORE_KBD_KEY_MINUS), preferences);
+#endif
     // ZR: everything that has an update. With none, the key does nothing and
     // is not in the footer.
     const size_t updates = insights::now()->updates;
