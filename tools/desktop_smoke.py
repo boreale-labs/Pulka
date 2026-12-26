@@ -17,6 +17,10 @@ The "quit_reading" scenario closes the app while it still reads the installed ga
 (PULKA_SIM_PLAY_MS) as on a console that has two hundred: the read stops there, and no task is left running
 when the app is gone. Every scenario fails on a task left running at the end.
 
+The "quit_checking" scenario installs a game of megabytes (PULKA_SIM_SERVERS=together), has its files checked from its
+page, each piece slow to read (PULKA_SIM_READ_MS) as a game of gigabytes is on a console, and closes the app
+meanwhile: the check ends at the piece it is at.
+
 The "kept_games" scenario reads the installed games from a console as slow as a real one (PULKA_SIM_GAME_MS): the
 Library lists them at once and says the read goes on; then a second start, which has them all from what the first
 one kept on the SD card (cache/installed.json) and asks the console for none of them again.
@@ -179,6 +183,7 @@ OUT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else "smoke")
 SCENARIO = sys.argv[2] if len(sys.argv) > 2 else ""
 LOADING = SCENARIO == "loading"
 QUIT_READING = SCENARIO == "quit_reading"
+QUIT_CHECKING = SCENARIO == "quit_checking"
 KEPT_GAMES = SCENARIO == "kept_games"
 ATLAS = SCENARIO == "atlas"
 JOURNAL = SCENARIO == "journal"
@@ -214,7 +219,7 @@ SOURCES = SCENARIO == "sources"
 CAMP = SCENARIO == "camp"
 FIRSTLOOK = SCENARIO == "firstlook"
 EARLIERLOOK = SCENARIO == "earlierlook"
-if SCENARIO not in ("", "loading", "quit_reading", "kept_games", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "parental", "console", "signin", "signin_catalogue", "signin_declined", "account", "messages", "server_backup", "server_sharing", "sent_games", "wishes", "server_charts", "server_down", "maintenance", "waiting_line", "two_servers", "server_lost", "two_at_once", "companion", "mirrors", "without_server", "sources", "camp", "horizon", "game_page", "tips", "firstlook", "earlierlook"):
+if SCENARIO not in ("", "loading", "quit_reading", "quit_checking", "kept_games", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "parental", "console", "signin", "signin_catalogue", "signin_declined", "account", "messages", "server_backup", "server_sharing", "sent_games", "wishes", "server_charts", "server_down", "maintenance", "waiting_line", "two_servers", "server_lost", "two_at_once", "companion", "mirrors", "without_server", "sources", "camp", "horizon", "game_page", "tips", "firstlook", "earlierlook"):
     print("unknown scenario:", SCENARIO)
     sys.exit(2)
 os.makedirs(OUT, exist_ok=True)
@@ -388,6 +393,8 @@ if KEPT_GAMES:
     env["PULKA_SIM_GAME_MS"] = "1000"   # a game's name and icon, then its size: two seconds a game
 if QUIT_READING:
     env["PULKA_SIM_PLAY_MS"] = "1500"   # a game: longer than half the app's wait for its tasks at the end
+if QUIT_CHECKING:
+    env["PULKA_SIM_READ_MS"] = "2000"   # a piece of a game's files: three of them are longer than the app's wait for its tasks at the end
 if PEERS:
     env.setdefault("PULKA_SIM_PEER", "new")
     env.setdefault("PULKA_SIM_FW", "20.5.0")
@@ -437,8 +444,8 @@ if SERVER_LOST:
     env.setdefault("PULKA_SIM_SERVERS", "late")
     env.setdefault("PULKA_SIM_CUT", "40000")        # of Pixel Parade's 100104 bytes
 
-if TWO_AT_ONCE:
-    env.setdefault("PULKA_SIM_SERVERS", "together")
+if TWO_AT_ONCE or QUIT_CHECKING:
+    env.setdefault("PULKA_SIM_SERVERS", "together")   # a game of megabytes: Pixel Parade
 
 if COMPANION:
     env.setdefault("PULKA_SIM_SERVERS", "companion")
@@ -824,6 +831,7 @@ JOURNAL_BUDGET = {
     "": (350, 18000, None, None),   # its walk through the menus of settings and the Library's, three times: a line each focus (PULKA_SIM_FOCUS_LOG)
     "loading": (50, 3000, None, None),
     "quit_reading": (80, 5000, None, None),
+    "quit_checking": (200, 13000, None, None),
     "kept_games": (120, 8000, None, None),
     "atlas": (180, 10000, None, None),
     "nup": (180, 12000, None, None),
@@ -957,6 +965,43 @@ if QUIT_READING:
     if logged("installed game(s) read"):
         fail("the installed games were read before the app was closed: nothing left to stop")
     finish()
+    # not reached
+
+if QUIT_CHECKING:
+    GAME = "0100DE0000060000"    # Pixel Parade, of megabytes there: read in several pieces
+    time.sleep(4)
+    key("Down", 2)               # the Catalogue
+    key("Right")
+    key("Down", 3)               # Pixel Parade
+    key("Return")                # its page
+    time.sleep(1)
+    key("Return")                # the base game
+    if not logged("Pixel Parade installed", 20):
+        fail("the game was not installed")
+    time.sleep(2)
+    key("Escape")                # the rail
+    key("Up")                    # the Library
+    key("Right")
+    key("Down")
+    key("Right", 3)              # the game installed, among the console's by name
+    key("Return")                # its page
+    if not logged(f"game page of the console's {GAME}", 5):
+        fail("the page of the game installed was not opened")
+    time.sleep(1.5)
+    go_to("Check the files")
+    key("Return")
+    go_to("Check", "Right", 3)
+    key("Return")
+    if not logged(f"check of {GAME} starts", 5):
+        fail("the check did not start")
+    time.sleep(0.5)
+    shot("01_checking")
+
+    def left():
+        if "check left at" not in journal_text():
+            fail("the app was closed once the game was read whole: nothing left to stop")
+
+    finish(left)
     # not reached
 
 if KEPT_GAMES:

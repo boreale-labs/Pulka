@@ -339,6 +339,7 @@ jobs:
           smoke smoke
           smoke smoke-loading loading
           smoke smoke-quit-reading quit_reading
+          smoke smoke-quit-checking quit_checking
           smoke smoke-kept-games kept_games
           smoke smoke-atlas atlas
           smoke smoke-nup nup

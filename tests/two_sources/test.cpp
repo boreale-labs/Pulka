@@ -164,6 +164,7 @@ struct Reading
     std::map<std::string, uint64_t> given;
     double               took = 0;
     std::string          why;
+    std::function<void()> once_kept;   // on the thread that tells it
 
     Reading(World& w, std::vector<Server*> o) : world(w), others(std::move(o))
     {
@@ -174,8 +175,11 @@ struct Reading
             return TwoSources::Second{ "other" + std::to_string(opened), std::make_unique<Lane>(world, s, connections) };
         };
         options.told = [this](const std::string& id, TwoSources::Said how, const std::string& because) {
-            const std::lock_guard g(lock);
-            told.push_back({ id, because, how });
+            {
+                const std::lock_guard g(lock);
+                told.push_back({ id, because, how });
+            }
+            if (how == TwoSources::Said::Kept && once_kept) once_kept();
         };
         options.least_file = 100'000'000 / (uint64_t)BYTES;
         options.least_left = (64u << 20) / (uint64_t)BYTES;
@@ -257,10 +261,14 @@ void test_second_fails()
     for (const int how : { 0, 1, 2 }) {
         World  w;
         Server a(8), b(8), c(8);
-        if (how == 2) b.wrong = s_body.size() * 2 / 3;
-        else b.lives = 20;
         b.silent = how == 1;
         Reading r(w, { &b, &c });
+        if (how == 2) b.wrong = s_body.size() * 2 / 3;
+        // It fails once it is kept, whenever that is: one that goes before is given back as no faster, which is not what
+        // is looked at here, and a count of requests would say which of the two only by how fast the machine runs.
+        else r.once_kept = [&b]() { b.lives = 4; };
+        // Silent, its pieces are let time out: taken back as late, they would end cancelled and it would only be left in case.
+        if (how == 1) r.options.grace = 10;
         // Whoever has the piece that is wrong: the first one is right
         CHECK(right(r.go(a)) && r.why.empty());
         const auto failed = std::ranges::find(r.told, TwoSources::Said::Failed, &Told::how);
