@@ -27,6 +27,8 @@ namespace peer_flow
 // config share_files is on.
 void apply();
 void shutdown();
+// A server's permit was read again, or taken back: the games given (action/give_flow) follow what it lets now.
+void permit_changed();
 
 // The grant key (64 hex digits) a paired server's handshake gave.
 void note_server(const std::string& server_uid, const std::string& key_hex);

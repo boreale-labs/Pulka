@@ -14,19 +14,51 @@ using Clock = std::chrono::steady_clock;
 
 std::mutex                               s_lock;
 std::map<std::string, Clock::time_point> s_away;   // by the server's uid: when it last did not answer
+bool                                     s_nearby = false;
+Nearby                                   s_find;
 }   // namespace
+
+void let_nearby(bool on, Nearby find)
+{
+    const std::lock_guard g(s_lock);
+    s_nearby = on;
+    if (find) s_find = std::move(find);
+    klog::debug("download", "without the server: consoles nearby {}", on ? "may be asked" : "are not asked");
+}
+
+bool nearby_let()
+{
+    const std::lock_guard g(s_lock);
+    return s_nearby;
+}
+
+std::vector<PeerAddress> nearby_for(const Permit& permit)
+{
+    Nearby find;
+    {
+        const std::lock_guard g(s_lock);
+        if (!s_nearby || !permit || !permit->peers) return {};
+        find = s_find;
+    }
+    auto found = find ? find(std::string(permit->uid)) : std::vector<PeerAddress>{};
+    klog::info("download", "without the server: {} console(s) nearby share for it", found.size());
+    return found;
+}
 
 const char* const SERVER_BACK = "the server answers again";
 const char* const NOBODY = "away: the server does not answer, and nobody else gives this file";
 
-bool opens_some(const Permit& permit, std::int64_t now) { return permit && permit->good(now) && !permit->mirrors.empty(); }
+bool opens_some(const Permit& permit, std::int64_t now)
+{
+    return permit && permit->good(now) && (!permit->mirrors.empty() || (permit->peers && nearby_let()));
+}
 
 bool opens(const Permit& permit, const std::string& sha256, std::int64_t now)
 {
     const auto digest = lantern::digest_from_hex(sha256);
     const bool may = digest && opens_some(permit, now) && permit->lists(*digest);
     klog::verbose("download", "without the server: {}", may ? "its permit opens the file" : !permit ? "no permit kept" : !permit->good(now) ? "the permit is over"
-                                                        : permit->mirrors.empty() ? "no mirror takes the permit" : "the permit has not this file");
+                                                        : !opens_some(permit, now) ? "no mirror takes the permit, and no console nearby is asked" : "the permit has not this file");
     return may;
 }
 

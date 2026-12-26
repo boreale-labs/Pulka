@@ -236,6 +236,7 @@ $(TESTOUT)/lantern_ports: $(LANTERN_LIB)
 # it (libmbedtls-dev), read with the SDK's own mbedTLS transport.
 LANTERN_ADAPTERS := library/lantern-sdk/cpp/adapters
 lantern_peers_serve_SRC   := source/lantern_app/peer_book.cpp source/lantern_app/peer_service.cpp source/lantern_app/peer_tls.cpp source/lantern_app/peer_session.cpp \
+                             source/lantern_app/given_games.cpp source/install/given.cpp source/install/cnmt.cpp \
                              $(LANTERN_ADAPTERS)/mbedtls/mbedtls_transport.cpp $(LANTERN_ADAPTERS)/http1/http1.cpp $(LANTERN_ADAPTERS)/http1/tcp.cpp \
                              $(KIT)/util/paths.cpp tests/lantern_peers_serve/test.cpp
 lantern_peers_serve_FLAGS := $(TEST_CXXFLAGS) $(LANTERN_INC) -DPULKA_PEER_TLS -I$(LANTERN_ADAPTERS)/mbedtls -I$(LANTERN_ADAPTERS)/http1
@@ -355,6 +356,15 @@ compress_title_LIBS := -llz4 -pthread
 install_txn_SRC  := $(INSTALL_FORMATS) source/install/content_stream.cpp source/install/package.cpp \
                     source/install/installer.cpp source/install/relay_source.cpp tests/install_txn/test.cpp
 install_txn_LIBS := -lzstd
+# An installed game read again as the package it came from (what a console gives to another).
+install_given_SRC  := $(filter-out tests/%,$(install_txn_SRC)) source/install/given.cpp tests/install_given/test.cpp
+install_given_LIBS := -lzstd
+# A console gives a game it installed to another on a permit, over loopback and HTTPS; the other installs it.
+lantern_given_SRC   := $(filter-out tests/%,$(lantern_peers_serve_SRC)) $(filter-out source/install/cnmt.cpp tests/%,$(install_txn_SRC)) \
+                       tests/lantern_given/test.cpp
+lantern_given_FLAGS := $(lantern_peers_serve_FLAGS)
+lantern_given_LIBS  := $(lantern_peers_serve_LIBS) -lzstd -Wl,--wrap=connect
+$(TESTOUT)/lantern_given: $(LANTERN_LIB)
 # The library's neutral parts (source/library/: addresses, endpoints, title ids).
 LIBRARY_FORMATS := source/library/catalog.cpp
 library_SRC := $(LIBRARY_FORMATS) tests/library/test.cpp

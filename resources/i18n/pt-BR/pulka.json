@@ -593,7 +593,8 @@
             "server_gone": "O servidor de biblioteca deste download foi removido do Pulka: remova o download ou adicione o servidor de novo.",
             "queued": "O servidor tem downloads demais ao mesmo tempo. Este começa sozinho quando chegar a vez dele, de onde parou.",
             "maintenance": "O servidor está em manutenção. Depois, o download continua sozinho de onde parou.",
-            "away": "O servidor não responde e nenhum dos espelhos dele fornece este arquivo. O Pulka tenta de novo sozinho três vezes, de onde parou."
+            "away": "O servidor não responde e nenhum dos espelhos dele fornece este arquivo. O Pulka tenta de novo sozinho três vezes, de onde parou.",
+            "away_nearby": "Talvez um console próximo tenha este jogo: abra o Pulka nele, na mesma rede, com “Dar meus jogos instalados” ativado."
         },
         "saves_before_update": "Copiar os saves antes de uma atualização",
         "sd_launcher": "Tenho um launcher para pacotes NUP",
@@ -1343,6 +1344,14 @@
         "without_server": {
             "what": "Um espelho é uma cópia dos arquivos do seu servidor guardada em outro lugar. Quando o servidor para de responder, o Pulka mostra os jogos como estavam, busca-os nos espelhos e volta ao servidor assim que ele responde.",
             "limits": "Só com um servidor que permita isso, e até a data que ele informou. Um servidor em manutenção não é contornado. Tudo o que chega é verificado."
+        },
+        "take_nearby": {
+            "what": "Quando seu servidor não responde, o Pulka também pergunta aos consoles da sua rede que instalaram o jogo e o pega deles. O outro console precisa estar com o Pulka aberto e com “Dar meus jogos instalados” ativado.",
+            "limits": "Somente na sua rede local, somente com um servidor que permita, e até a data que ele informou. Só é consultado um console com um cartão assinado pelo seu servidor, e tudo o que chega é verificado pedaço por pedaço."
+        },
+        "give_games": {
+            "what": "Quando seu servidor não responde, outro console da sua rede pode pegar um jogo deste: o Pulka relê o jogo instalado aqui e o entrega como o servidor o tinha. Cada pedaço é verificado antes de sair.",
+            "limits": "Somente na sua rede local, somente enquanto o Pulka estiver aberto aqui, e somente para um console que prove que seu servidor ainda o deixa baixar, até a data que ele informou. Não abaixo de 20% de bateria, exceto carregando. Os jogos instalados antes desta atualização e os que chegaram compactados não são dados."
         }
     },
     "camp": {
@@ -1556,12 +1565,28 @@
         "title": "Quando um servidor não responde",
         "toggle": "Continuar com os espelhos dele",
         "until": "Até {0} · espelhos: {1}",
+        "until_nearby": "Até {0} · espelhos: {1} · consoles próximos",
         "not_offered": "Não oferecido",
         "over": "Data vencida",
         "offered": "{0} permite que este console continue sem ele até {1}.\n\nSempre que ele responde, essa data avança sozinha.",
         "not_offered_info": "{0} não oferece isso, ou este console não leu o catálogo dele recentemente.\n\nO administrador ativa o recurso e adiciona espelhos.",
         "short": "Não responde, pelos espelhos",
-        "shown": "Este servidor não responde. Estes são os jogos dele como estavam: os espelhos os fornecem até {}."
+        "short_nearby": "Não responde, a partir de consoles próximos",
+        "shown": "Este servidor não responde. Estes são os jogos dele como estavam: os espelhos os fornecem até {}.",
+        "shown_nearby": "Este servidor não responde. Aqui estão os jogos dele como estavam: um console próximo que tenha instalado um pode dá-lo até {}."
+    },
+    "take": {
+        "toggle": "Pegar dos consoles próximos"
+    },
+    "give": {
+        "title": "Dar meus jogos instalados",
+        "nobody": "Para ninguém",
+        "mine": "Para os consoles da minha conta",
+        "everyone": "Para todos os consoles do servidor",
+        "games": "Jogos prontos: {}",
+        "not_now": "Impossível no momento",
+        "refused": "Recusado pelo servidor",
+        "battery": "Em pausa: bateria fraca"
     },
     "stand": {
         "to_update": "Atualização {} para instalar",

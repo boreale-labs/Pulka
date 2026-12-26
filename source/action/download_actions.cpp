@@ -17,6 +17,7 @@
 #include "action/safe_sheet.hpp"
 #include "action/space_logic.hpp"
 #include "ui/ui.hpp"
+#include "util/config.hpp"
 #include "util/klog.hpp"
 #include "util/title_id.hpp"
 #include "view/line_text.hpp"
@@ -355,6 +356,8 @@ void open_job(const std::string& job_id)
                  : c == download::Cause::Other    ? j->error
                                                   : aurore::getStr(std::string("pulka/downloads/help/") + download::cause_name(c));
         if (c == download::Cause::NoSpace) subtitle += space_hint(*j);
+        // A console nearby may have it: it gives only while Pulka is open there.
+        if (c == download::Cause::Away && config::get().take_nearby) subtitle += "\n\n" + "pulka/downloads/help/away_nearby"_i18n;
     }
     else if (j->state != download::State::Done) add_paragraph(subtitle, elsewhere_text(*j));
     add_paragraph(subtitle, served_text(*j));

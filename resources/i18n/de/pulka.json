@@ -593,7 +593,8 @@
             "server_gone": "Der Bibliotheksserver dieses Downloads wurde aus Pulka entfernt: Entfernen Sie den Download oder fügen Sie den Server erneut hinzu.",
             "queued": "Der Server hat zu viele Downloads gleichzeitig. Dieser startet von selbst, wenn er an der Reihe ist, dort, wo er aufgehört hat.",
             "maintenance": "Der Server wird gerade gewartet. Der Download läuft danach von selbst dort weiter, wo er aufgehört hat.",
-            "away": "Der Server antwortet nicht, und keiner seiner Spiegelserver liefert diese Datei. Pulka versucht es von selbst dreimal erneut, dort, wo es aufgehört hat."
+            "away": "Der Server antwortet nicht, und keiner seiner Spiegelserver liefert diese Datei. Pulka versucht es von selbst dreimal erneut, dort, wo es aufgehört hat.",
+            "away_nearby": "Eine Konsole in der Nähe hat dieses Spiel vielleicht: Öffnen Sie Pulka auf ihr, im selben Netzwerk, mit eingeschaltetem „Meine installierten Spiele weitergeben“."
         },
         "saves_before_update": "Spielstände vor einem Update kopieren",
         "sd_launcher": "Ich habe einen Launcher für NUP-Pakete",
@@ -1343,6 +1344,14 @@
         "without_server": {
             "what": "Ein Spiegelserver ist eine Kopie der Dateien Ihres Servers an einem anderen Ort. Antwortet der Server nicht mehr, zeigt Pulka seine Spiele nach dem letzten Stand, holt sie von den Spiegelservern und kehrt zum Server zurück, sobald er antwortet.",
             "limits": "Nur mit einem Server, der es erlaubt, und nur bis zu dem Datum, das er genannt hat. Ein Server in Wartung wird nicht umgangen. Alles, was ankommt, wird geprüft."
+        },
+        "take_nearby": {
+            "what": "Wenn Ihr Server nicht antwortet, fragt Pulka auch die Konsolen in Ihrem Netzwerk, die das Spiel installiert haben, und holt es von ihnen. Auf der anderen Konsole muss Pulka geöffnet und „Meine installierten Spiele weitergeben“ eingeschaltet sein.",
+            "limits": "Nur in Ihrem lokalen Netzwerk, nur mit einem Server, der es erlaubt, und bis zu dem Datum, das er genannt hat. Gefragt wird nur eine Konsole mit einer von Ihrem Server signierten Karte, und alles Empfangene wird Stück für Stück geprüft."
+        },
+        "give_games": {
+            "what": "Wenn Ihr Server nicht antwortet, kann eine andere Konsole in Ihrem Netzwerk ein Spiel von dieser holen: Pulka liest das hier installierte Spiel und gibt es so weiter, wie der Server es hatte. Jedes Stück wird geprüft, bevor es rausgeht.",
+            "limits": "Nur in Ihrem lokalen Netzwerk, nur solange Pulka hier geöffnet ist, und nur an eine Konsole, die nachweist, dass Ihr Server sie noch herunterladen lässt, bis zu dem Datum, das er genannt hat. Nicht unter 20 % Akku, außer beim Laden. Spiele, die vor diesem Update installiert wurden oder komprimiert ankamen, werden nicht weitergegeben."
         }
     },
     "camp": {
@@ -1556,12 +1565,28 @@
         "title": "Wenn ein Server nicht antwortet",
         "toggle": "Mit seinen Spiegelservern weitermachen",
         "until": "Bis {0} · Spiegelserver: {1}",
+        "until_nearby": "Bis {0} · Spiegelserver: {1} · Konsolen in der Nähe",
         "not_offered": "Nicht angeboten",
         "over": "Abgelaufen",
         "offered": "{0} erlaubt dieser Konsole, bis {1} ohne ihn weiterzumachen.\n\nJedes Mal, wenn er antwortet, verschiebt sich dieses Datum von selbst nach hinten.",
         "not_offered_info": "{0} bietet es nicht an, oder diese Konsole hat seinen Katalog in letzter Zeit nicht gelesen.\n\nSein Administrator schaltet es ein und gibt ihm Spiegelserver.",
         "short": "Antwortet nicht, über Spiegelserver",
-        "shown": "Dieser Server antwortet nicht. Hier sind seine Spiele nach dem letzten Stand: Seine Spiegelserver liefern sie bis {}."
+        "short_nearby": "Antwortet nicht, von Konsolen in der Nähe",
+        "shown": "Dieser Server antwortet nicht. Hier sind seine Spiele nach dem letzten Stand: Seine Spiegelserver liefern sie bis {}.",
+        "shown_nearby": "Dieser Server antwortet nicht. Hier sind seine Spiele, wie sie zuletzt waren: Eine Konsole in der Nähe, die eines installiert hat, kann es bis {} weitergeben."
+    },
+    "take": {
+        "toggle": "Von Konsolen in der Nähe holen"
+    },
+    "give": {
+        "title": "Meine installierten Spiele weitergeben",
+        "nobody": "An niemanden",
+        "mine": "An die Konsolen meines Kontos",
+        "everyone": "An alle Konsolen des Servers",
+        "games": "Bereite Spiele: {}",
+        "not_now": "Gerade nicht möglich",
+        "refused": "Vom Server abgelehnt",
+        "battery": "Pausiert: Akku schwach"
     },
     "stand": {
         "to_update": "Update {} zu installieren",

@@ -132,6 +132,8 @@ class Supplies
     lantern_app::RangeStats       stats() const;
     // What each one gave, as the relay counted it.
     std::vector<download::Served> served(const install::RelaySource& relay) const;
+    // The list of the file's chunks, when a server gave one that every byte read matched.
+    std::optional<lantern::ChunkIndex> chunks() { return index.had(); }
 
   private:
     class ServerSource;

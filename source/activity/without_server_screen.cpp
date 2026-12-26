@@ -6,7 +6,9 @@
 #include <utility>
 #include <vector>
 
+#include "action/give_flow.hpp"
 #include "action/library_flow.hpp"
+#include "action/peer_flow.hpp"
 #include "action/safe_sheet.hpp"
 #include "activity/prefs_screens.hpp"
 #include "lantern_app/kept_catalogue.hpp"
@@ -44,9 +46,10 @@ std::vector<lantern_kit::Server> signed_in()
 std::string state_of(const lantern_kit::Server& server)
 {
     const auto permit = lantern_app::known_permit(server.id);
-    if (!permit || permit->mirrors.empty()) return "pulka/without/not_offered"_i18n;
+    const bool near = permit && permit->peers && config::get().take_nearby;
+    if (!permit || (permit->mirrors.empty() && !near)) return "pulka/without/not_offered"_i18n;
     if (!permit->good(std::time(nullptr))) return "pulka/without/over"_i18n;
-    return aurore::getStr("pulka/without/until", day_of(*permit), permit->mirrors.size());
+    return aurore::getStr(near ? "pulka/without/until_nearby" : "pulka/without/until", day_of(*permit), permit->mirrors.size());
 }
 
 void explain(const lantern_kit::Server& server)
@@ -57,6 +60,44 @@ void explain(const lantern_kit::Server& server)
     else ui::info(aurore::getStr("pulka/without/not_offered_info", server.name));
 }
 
+// Off until its user says so: a console nearby is asked for nothing before.
+Line take_nearby()
+{
+    Line line = settings_lines::toggle("ws_near", "download", "pulka/take/toggle"_i18n, []() { return config::get().take_nearby; }, [](bool now) {
+        klog::info("prefs", "take_nearby: {} -> {}", config::get().take_nearby, now);
+        config::get().take_nearby = now;
+        ui::save_config();
+        lantern_app::let_nearby(now);
+    });
+    line.help = "pulka/help/take_nearby";
+    return line;
+}
+
+std::string whom_text(int whom)
+{
+    return whom == give_flow::Mine ? "pulka/give/mine"_i18n : whom == give_flow::Everyone ? "pulka/give/everyone"_i18n : "pulka/give/nobody"_i18n;
+}
+
+// Off until its user says so, and to whom: nothing leaves this console before.
+Line give_games()
+{
+    Line line = settings_lines::value("ws_give", "upload", "pulka/give/title"_i18n, []() {
+        const std::string says = give_flow::says();
+        return says.empty() ? whom_text(give_flow::Nobody) : says;
+    }, [](After after) {
+        ui::pick("pulka/give/title"_i18n, { whom_text(give_flow::Nobody), whom_text(give_flow::Mine), whom_text(give_flow::Everyone) }, config::get().give_games,
+                 [after = std::move(after)](int i) {
+                     klog::info("prefs", "give_games: {} -> {}", config::get().give_games, i);
+                     config::get().give_games = i;
+                     ui::save_config();
+                     peer_flow::apply();
+                     after();
+                 });
+    });
+    line.help = "pulka/help/give_games";
+    return line;
+}
+
 Lines lines()
 {
     Line on = settings_lines::toggle("ws_on", "download", "pulka/without/toggle"_i18n, []() { return config::get().without_server; }, [](bool now) {
@@ -65,7 +106,7 @@ Lines lines()
         ui::save_config();
     });
     on.help = "pulka/help/without_server";
-    Lines out{ on };
+    Lines out{ on, take_nearby(), give_games() };
     for (const lantern_kit::Server& s : signed_in())
         out.push_back(settings_lines::value("ws_" + s.id, "server", s.name, [s]() { return state_of(s); }, [s](After) { explain(s); }));
     return out;
@@ -90,13 +131,14 @@ Line line()
 
 std::string short_text(const lantern_kit::Server& server)
 {
-    return library_flow::without_server(server) ? "pulka/without/short"_i18n : "";
+    const auto permit = library_flow::without_server(server);
+    return !permit ? "" : permit->mirrors.empty() ? "pulka/without/short_nearby"_i18n : "pulka/without/short"_i18n;
 }
 
 std::string full_text(const lantern_kit::Server& server)
 {
     const auto permit = library_flow::without_server(server);
-    return permit ? aurore::getStr("pulka/without/shown", day_of(*permit)) : "";
+    return permit ? aurore::getStr(permit->mirrors.empty() ? "pulka/without/shown_nearby" : "pulka/without/shown", day_of(*permit)) : "";
 }
 
 void open(const lantern_kit::Server& server, std::function<void()> again)
