@@ -33,6 +33,7 @@
 #include "sim/sim_mirrors.hpp"
 #include "sim/sim_rich_messages.hpp"
 #include "sim/sim_server_saves.hpp"
+#include "ui/ui.hpp"
 #include "util/paths.hpp"
 #include "util/sha256.hpp"
 
@@ -62,6 +63,18 @@ bool size_of(const std::string& path, uint64_t* size)
     return true;
 }
 
+// Waits until `until`, or until the app quits: a slice at a slow speed takes many seconds, and a real server's bytes
+// stop coming as soon as the download lets go of it. One long sleep kept the worker past the wait at the exit.
+void wait_until(std::chrono::steady_clock::time_point until)
+{
+    using Clock = std::chrono::steady_clock;
+    while (!ui::quitting()) {
+        const auto left = until - Clock::now();
+        if (left <= Clock::duration::zero()) return;
+        std::this_thread::sleep_for(std::min<Clock::duration>(left, std::chrono::milliseconds(50)));
+    }
+}
+
 // As long as `n` bytes take at the simulated speed: each connection's, or shared by all of a server's when two give a
 // package at once.
 void pace(size_t n, bool of_first)
@@ -70,7 +83,7 @@ void pace(size_t n, bool of_first)
     const long long kbs = sim_env_int("PULKA_SIM_SPEED", 96, 0, 1000000);
     if (kbs <= 0) return;
     const auto takes = std::chrono::microseconds((long long)n * 1000000 / (kbs * 1024));
-    if (!second::together()) return std::this_thread::sleep_for(takes);
+    if (!second::together()) return wait_until(Clock::now() + takes);
     static std::mutex                       lock;
     static std::array<Clock::time_point, 2> free;   // when each one's line is
     Clock::time_point                       until;
@@ -79,7 +92,7 @@ void pace(size_t n, bool of_first)
         Clock::time_point&    of = free[of_first ? 0 : 1];
         until = of = std::max(of, Clock::now()) + takes;
     }
-    std::this_thread::sleep_until(until);
+    wait_until(until);
 }
 
 std::string header_of(const lantern::Request& r, std::string_view name)
