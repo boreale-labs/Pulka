@@ -13,6 +13,10 @@ The "loading" scenario stops the start-up on the loading screen
 other scenario waits for the first screen after it, at least 2 s later (the
 intro).
 
+The "quit_reading" scenario closes the app while it still reads the installed games, each one slow
+(PULKA_SIM_PLAY_MS) as on a console that has two hundred: the read stops there, and no task is left running
+when the app is gone. Every scenario fails on a task left running at the end.
+
 The "atlas" scenario lets the demo's Atlas files come (the other scenarios turn them off, PULKA_SIM_NO_ATLAS) and
 opens, in the Catalogue ordered by the best known, the game the demo's Atlas says most of: its sheet with the score, its
 series row, its Details tab with the reviews' tiles; then the charts, from Home's row of them.
@@ -170,6 +174,7 @@ APP = os.path.join(ROOT, "build-desktop", "pulka")
 OUT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else "smoke")
 SCENARIO = sys.argv[2] if len(sys.argv) > 2 else ""
 LOADING = SCENARIO == "loading"
+QUIT_READING = SCENARIO == "quit_reading"
 ATLAS = SCENARIO == "atlas"
 JOURNAL = SCENARIO == "journal"
 NUP = SCENARIO == "nup"
@@ -204,7 +209,7 @@ SOURCES = SCENARIO == "sources"
 CAMP = SCENARIO == "camp"
 FIRSTLOOK = SCENARIO == "firstlook"
 EARLIERLOOK = SCENARIO == "earlierlook"
-if SCENARIO not in ("", "loading", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "parental", "console", "signin", "signin_catalogue", "signin_declined", "account", "messages", "server_backup", "server_sharing", "sent_games", "wishes", "server_charts", "server_down", "maintenance", "waiting_line", "two_servers", "server_lost", "two_at_once", "companion", "mirrors", "without_server", "sources", "camp", "horizon", "game_page", "tips", "firstlook", "earlierlook"):
+if SCENARIO not in ("", "loading", "quit_reading", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "parental", "console", "signin", "signin_catalogue", "signin_declined", "account", "messages", "server_backup", "server_sharing", "sent_games", "wishes", "server_charts", "server_down", "maintenance", "waiting_line", "two_servers", "server_lost", "two_at_once", "companion", "mirrors", "without_server", "sources", "camp", "horizon", "game_page", "tips", "firstlook", "earlierlook"):
     print("unknown scenario:", SCENARIO)
     sys.exit(2)
 os.makedirs(OUT, exist_ok=True)
@@ -374,6 +379,8 @@ elif TWO_AT_ONCE:
 env.setdefault("PULKA_SIM_SPEED", "0")
 if LOADING:
     env["PULKA_SIM_HOLD_LOADING"] = "1"
+if QUIT_READING:
+    env["PULKA_SIM_PLAY_MS"] = "1500"   # a game: longer than half the app's wait for its tasks at the end
 if PEERS:
     env.setdefault("PULKA_SIM_PEER", "new")
     env.setdefault("PULKA_SIM_FW", "20.5.0")
@@ -809,6 +816,7 @@ def quit_app():
 JOURNAL_BUDGET = {
     "": (350, 18000, None, None),   # its walk through the menus of settings and the Library's, three times: a line each focus (PULKA_SIM_FOCUS_LOG)
     "loading": (50, 3000, None, None),
+    "quit_reading": (80, 5000, None, None),
     "atlas": (180, 10000, None, None),
     "nup": (180, 12000, None, None),
     "hiddentabs": (300, 16000, None, None),
@@ -858,6 +866,9 @@ def check_journal_cost():
         lines, size, writes, slow = (int(g) for g in m.groups())
     elif "=== end: clean exit ===" not in text:
         fail("the app did not leave cleanly: its journal has no end line")
+    # A thread that outlives the app ends it with an error on a console started from a forwarder.
+    if "background task(s) still running" in text:
+        fail("the app left with a background task still running (its journal says which wait gave up)")
     print(f"journal: {lines} lines (max {max_lines}), {size} bytes (max {max_bytes})"
           + (f", {writes} writes (max {max_writes}), {slow} over 16 ms (max {max_slow})" if m else ""))
     over = [f"{what} {got} > {cap}" for what, got, cap in
@@ -933,6 +944,12 @@ if LOADING:
     else:
         fail("Ⓑ did not quit from the loading screen")
     finish()
+
+if QUIT_READING:
+    if logged("installed game(s) read"):
+        fail("the installed games were read before the app was closed: nothing left to stop")
+    finish()
+    # not reached
 
 if JOURNAL:
     time.sleep(4)                # the demo's pictures come

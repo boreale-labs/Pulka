@@ -122,7 +122,16 @@ void read(std::function<void(std::shared_ptr<const std::vector<Game>>)> done, bo
             const bool play = core_play_open();
             klog::debug("library", "play statistics {}", play ? "open" : "not available");
             std::vector<std::pair<uint64_t, Control>> read;
-            for (library::InstalledGame& g : library::installed_games(*installed)) {
+            auto games = library::installed_games(*installed);
+            for (library::InstalledGame& g : games) {
+                // Each game costs about half a second on a console (ns and pdm), two minutes for two hundred:
+                // the read ends at the game it is at once the app quits, since a thread that outlives the app
+                // ends it with an error where a forwarder started it (ui::finish_background waits 3 s only).
+                if (ui::quitting()) {
+                    klog::info("library", "installed games: read left at {} of {}, the app quits", out->size(), games.size());
+                    if (play) core_play_close();
+                    return;
+                }
                 Game game;
                 bool          fresh = false;
                 const Control c = control_of(g.id, library::running_version(g), &fresh);
