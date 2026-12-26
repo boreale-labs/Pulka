@@ -512,6 +512,9 @@ Done TitleCompressor::prepare()
         m.rc->with_update([upd](uint64_t off, std::span<uint8_t> out) { return upd->read(off, out); }, patch_program_size);
     }
     if (auto d = m.rc->inspect(); !d) return bad("this title cannot be compressed: " + d.error());
+    // Said before the first block is read, for the one who listens to end it there.
+    m.progress(CompressStage::Measuring, 0, *prog_size * 2);
+    if (m.cancelled()) return fail("cancelled");
     // The RomFS to make the program from, against its own integrity tree: a damaged game, or an update read wrong, stops here.
     if (const Done src = m.rc->check_source([&](uint64_t d, uint64_t t) { m.progress(CompressStage::Measuring, d, t * 2); }, m.cb.cancel); !src)
         return fail(m.cancelled() ? "cancelled" : src.error());

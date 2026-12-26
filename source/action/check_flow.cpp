@@ -210,6 +210,10 @@ void start(uint64_t game, const std::string& name, const std::shared_ptr<const l
         } else {
             const std::vector<MetaKey> keys = keys_of(game, *installed);
             for (const MetaKey& key : keys) {
+                if (ui::quitting()) {
+                    klog::info("check", "check left at {:016X}, the app quits", key.id);
+                    run->cancel = true;
+                }
                 if (run->cancel) {
                     klog::info("check", "cancelled");
                     break;
@@ -218,6 +222,11 @@ void start(uint64_t game, const std::string& name, const std::shared_ptr<const l
                 const auto verdict = verify_title(
                     console, key,
                     [run](uint64_t done, uint64_t total) {
+                        // A game takes minutes to read whole, and a thread that outlives the app ends it with an error
+                        // where a forwarder started it (ui::finish_background waits 3 s only): the check, which writes
+                        // nothing, ends at the piece it is at once the app quits, as when it is cancelled.
+                        if (ui::quitting() && !run->cancel.exchange(true))
+                            klog::info("check", "check left at {} of {} byte(s), the app quits", done, total);
                         const int pct = total ? (int)(done * 100 / total) : 100;
                         if (pct == run->percent.exchange(pct)) return;   // at most once a percent
                         klog::verbose("check", "verify {}% ({} / {} byte(s))", pct, done, total);

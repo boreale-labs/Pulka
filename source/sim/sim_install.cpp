@@ -8,8 +8,12 @@
 // Its keys are the host tests' (tests/install/builders.hpp): it installs the
 // packages those build, not a console's. PULKA_SIM_FREE_MB sets its
 // free space (32 GiB by default); the system version is the simulated one
-// (PULKA_SIM_FW).
+// (PULKA_SIM_FW). PULKA_SIM_READ_MS=<ms>: each read of 64 KiB or more of a
+// registered content takes that long, so that a game of megabytes is read as
+// slowly as one of gigabytes on a console (checking a game, measuring before
+// a compression); its records and headers, smaller, are read at once.
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
+#include <chrono>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -18,6 +22,7 @@
 #include <map>
 #include <string>
 #include <sys/stat.h>
+#include <thread>
 #include <unistd.h>
 #include <vector>
 
@@ -150,6 +155,8 @@ Result core_content_size(const u8 id[16], u64* out)
 
 Result core_content_read(const u8 id[16], u64 offset, void* buf, size_t size)
 {
+    if (size >= (64u << 10))
+        if (const long long ms = sim_env_int("PULKA_SIM_READ_MS", 0, 0, 10000)) std::this_thread::sleep_for(std::chrono::milliseconds(ms));
     FILE* f = std::fopen(content(id).c_str(), "rb");
     if (!f) return FAIL;
     const bool ok = std::fseek(f, (long)offset, SEEK_SET) == 0 && std::fread(buf, 1, size, f) == size;
