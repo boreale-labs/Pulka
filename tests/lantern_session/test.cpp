@@ -182,6 +182,32 @@ void test_paired()
     CHECK(f.titles[0].facts.release_date == 20240308 && f.catalog.items[0].icon_url == "https://wan.example.org/icons/a.jpg");
 }
 
+// The server started again between two pages and does not know the next one any more: read from the start, once.
+void test_pages_lost()
+{
+    for (const uint16_t how : { 400, 410 }) {
+        for (const bool for_ever : { false, true }) {
+            World w;
+            int   refused = 0, first = 0;
+            w.net.respond = [&](const std::string& url) {
+                first += url.find("/v1/apps?") != std::string::npos && url.find("cursor=") == std::string::npos;
+                if (url.find("cursor=c2") != std::string::npos && (for_ever || !refused)) {
+                    refused++;
+                    return Reply{ how, "{\"status\":" + std::to_string(how) + "}" };
+                }
+                return lantern_server(url, "u-1", "wan.example.org");
+            };
+            lantern::Credentials c;
+            c.token = "et_fictional";
+            w.store.kept["u-1"] = c;
+            const Fetched f = fetch(server("", "https://wan.example.org", "u-1"), w.env, w.store);
+            CHECK(first == 2 && refused == (for_ever ? 2 : 1));
+            CHECK(for_ever ? f.status == Status::Failed : f.status == Status::Ok && f.catalog.items.size() == 3 && f.catalog.motd == "Welcome");
+            CHECK(for_ever || (f.catalog.sections.size() == 1 && f.catalog.sections[0].items == std::vector<size_t>({ 2, 0 })));
+        }
+    }
+}
+
 // A token the server no longer takes (revoked there): the session is closed,
 // not a mere failure; a clock it disagrees with is one.
 void test_closed()
@@ -307,6 +333,7 @@ int main()
     test_untrusted();
     test_private_server();
     test_paired();
+    test_pages_lost();
     test_closed();
     test_other_server();
     test_down_and_no_address();

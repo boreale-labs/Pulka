@@ -174,6 +174,13 @@ void test_cut()
     w.mine.rev  = 1;
     l = w.look();
     CHECK(l.read && l.whole && l.said.size() == 2 && !l.done.empty());
+    w.net.fails = { { "GET /sync/wishes?since", 400 } };   // a server put back as it was before: it never gave that one
+    w.mine.rev  = 9;
+    l = w.look();
+    CHECK(l.read && l.whole && l.rev == 6 && l.said.size() == 2);
+    w.net.fails = { { "GET /sync/wishes", 400 } };   // refused whatever is asked
+    w.net.asked.clear();
+    CHECK(!w.look().read && w.net.asked.size() == 2);
     w.net.fails = { { "GET /sync", 500 } };
     l = w.look();
     CHECK(l.got == Got::Yes && !l.read && l.done.empty() && !l.gone);

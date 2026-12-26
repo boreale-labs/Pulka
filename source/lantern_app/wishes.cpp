@@ -73,8 +73,9 @@ bool read_list(lantern::Client& client, std::optional<uint64_t> since, WishLook*
         lantern::PageQuery query;
         query.cursor      = cursor;
         const auto answer = client.sync_items(lantern::sync_wishes, since, query);
-        if (!answer && since && answer.error().status() == 410) {
-            klog::debug("wishes", "the server forgot what changed since {}: read whole", *since);
+        // 410: too long ago for it; 400: never given by it, since it was put back as it was before (SPEC.md § 20.3)
+        if (!answer && since && (answer.error().status() == 410 || answer.error().status() == 400)) {
+            klog::debug("wishes", "the server does not know what changed since {} ({}): read whole", *since, answer.error().status());
             return read_list(client, std::nullopt, look);
         }
         if (!answer || !*answer) {

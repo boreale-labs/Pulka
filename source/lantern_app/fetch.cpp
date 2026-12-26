@@ -126,11 +126,23 @@ Fetched fetch(const lantern_kit::Server& server, Env& env, lantern::CredentialSt
     lantern::AppsQuery query;
     query.page_size = APPS_PER_PAGE;
     std::string cursor;
+    bool        again = false;
     for (int page = 0; page < MAX_PAGES; page++) {
         query.cursor = cursor;
         const auto p0   = std::chrono::steady_clock::now();
         const auto apps = client.apps(query);
         if (!apps) {
+            // It does not know its own cursor any more (it expired, or the server started again): from the start, once.
+            if (const auto status = apps.error().status(); !cursor.empty() && !again && (status == 400 || status == 410)) {
+                klog::info("lantern", "fetch: apps page {} refused ({}), the list is read again from its start", page, status);
+                again = true;
+                index = {};
+                f.catalog.items.clear();
+                f.catalog.skipped = 0;
+                cursor.clear();
+                page = -1;
+                continue;
+            }
             f.why = describe(apps.error());
             if (session_closed(apps.error())) f.status = Status::Closed;
             f.took_back = lantern::offline_erases(apps.error());
