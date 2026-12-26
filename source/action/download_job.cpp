@@ -11,6 +11,7 @@
 #include <sys/stat.h>
 #include <sys/statvfs.h>
 
+#include "action/give_flow.hpp"
 #include "core/local_time.h"
 #include "core/net_link.h"
 #include "core/platform.h"
@@ -240,7 +241,10 @@ Outcome run(const download::Job& job, const lantern_kit::Server& server, const s
     install::RelaySource       remote(job.size, [&supplies](const install::RelaySource::Failure* failed) { return supplies.next(failed); });
     const auto   t_read = std::chrono::steady_clock::now();
     PrefixSource prefixed(path, have, remote);
-    CutSource    src(prefixed, *ctl, &cut_why);
+    CutSource    cut(prefixed, *ctl, &cut_why);
+    // What passes of the tables and of each content's first bytes is remembered: the game may be given to a console
+    // nearby later (action/give_flow), from its installed contents and these few bytes.
+    install::HeadsSource src(cut);
     const auto pkg = package_open(src);
     if (!pkg) {
         const download::Cause c = download::cause_of(pkg.error());
@@ -379,6 +383,7 @@ Outcome run(const download::Job& job, const lantern_kit::Server& server, const s
     o.ok = ran.has_value();
     if (!ran) o.why = ran.error();
     if (o.ok) o.programs = inst.programs();
+    if (o.ok && !ui::quitting()) give_flow::note(job, src, *pkg, console, supplies.chunks());
     klog::debug("download", "install ran for {:.1f} s: {}, paused {}, cut {}", seconds, o.ok ? "ok" : o.why,
                 inst.paused(),
                 ctl->cut.load());

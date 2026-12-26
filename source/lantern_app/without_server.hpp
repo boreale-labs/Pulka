@@ -3,6 +3,10 @@
 // client does the asking: the server first, its mirrors when it does not answer, the server again each minute. A mirror
 // is trusted for nothing: each chunk is checked by the list the catalogue names.
 //
+// Consoles nearby that installed the game may give it too, two at most, when the server lets its consoles do so and
+// this console's user turned that on (let_nearby, off until then): only one that shows a card the server signed for
+// the very certificate of its connection is sent the permit, and it is trusted for nothing either.
+//
 // This is for as long as the server is away and no longer: such a reading takes no place in its line (§ 25), so that who
 // reads stops with SERVER_BACK once it answers, and opens the file there as ever. In maintenance the server has said what
 // it wants of its consoles, and none of this is used.
@@ -10,11 +14,15 @@
 #pragma once
 
 #include <chrono>
+#include <functional>
 #include <memory>
 #include <string>
 #include <utility>
+#include <vector>
 
 #include <lantern/lantern.hpp>
+
+#include "lantern_app/peers.hpp"
 
 namespace lantern_app
 {
@@ -36,15 +44,34 @@ constexpr std::chrono::seconds AWAY_FOR{60};
 void note_away(const std::string& uid, bool away);
 bool lately_away(const std::string& uid);
 
+// Whether this console's user lets it take a game from a console nearby (config take_nearby), and how those of a
+// server's network are found: lantern_app::peers_of on the console, none in a test. Off, with nobody, until set. Any thread.
+using Nearby = std::function<std::vector<PeerAddress>(const std::string& server_uid)>;
+void let_nearby(bool on, Nearby find = {});
+bool nearby_let();
+// The consoles that may be asked for a file of `permit`'s server: none unless let, and unless that server lets its
+// consoles give. Asks the network, once a minute at most: off the UI thread.
+std::vector<PeerAddress> nearby_for(const Permit& permit);
+
 // One file read so, with the permit it goes by.
 struct AwayFile
 {
-    AwayFile(lantern::SourceMemory& memory, const lantern::DownloadTarget& target, Permit p, std::int64_t now)
-        : permit(std::move(p)), file(memory, target, permit.get(), {}, now)
+    AwayFile(lantern::SourceMemory& memory, const lantern::DownloadTarget& target, Permit p, std::int64_t now, std::vector<PeerAddress> near = {})
+        : permit(std::move(p)), nearby(std::move(near)), endpoints(endpoints_of(nearby)), file(memory, target, permit.get(), endpoints, now)
     {
     }
-    const Permit        permit;   // outlives the file
-    lantern::NearbyFile file;
+    const Permit                             permit;      // outlives the file, as these two do
+    const std::vector<PeerAddress>           nearby;
+    const std::vector<lantern::PeerEndpoint> endpoints;   // views of `nearby`
+    lantern::NearbyFile                      file;
+
+  private:
+    static std::vector<lantern::PeerEndpoint> endpoints_of(const std::vector<PeerAddress>& all)
+    {
+        std::vector<lantern::PeerEndpoint> out;
+        for (const PeerAddress& a : all) out.push_back(a.endpoint());
+        return out;
+    }
 };
 
 }   // namespace lantern_app

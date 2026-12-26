@@ -593,7 +593,8 @@
             "server_gone": "Le serveur de bibliothèque de ce téléchargement a été supprimé de Pulka : retirez le téléchargement, ou ajoutez le serveur de nouveau.",
             "queued": "Le serveur a trop de téléchargements à la fois. Celui-ci démarre tout seul quand son tour vient, là où il s'était arrêté.",
             "maintenance": "Le serveur est en maintenance. Le téléchargement reprendra ensuite de lui-même, là où il s'était arrêté.",
-            "away": "Le serveur ne répond pas et aucun de ses miroirs ne donne ce fichier. Pulka réessaie de lui-même trois fois, là où il s'était arrêté."
+            "away": "Le serveur ne répond pas et aucun de ses miroirs ne donne ce fichier. Pulka réessaie de lui-même trois fois, là où il s'était arrêté.",
+            "away_nearby": "Une console proche a peut-être ce jeu : ouvrez Pulka sur elle, sur le même réseau, avec « Donner mes jeux installés » activé."
         },
         "saves_before_update": "Copier les sauvegardes avant une mise à jour",
         "sd_launcher": "J'ai un launcher pour les paquets NUP",
@@ -1343,6 +1344,14 @@
         "without_server": {
             "what": "Un miroir est une copie des fichiers de votre serveur, gardée ailleurs. Quand le serveur ne répond plus, Pulka montre ses jeux tels qu'ils étaient et les prend chez ses miroirs, puis revient au serveur dès qu'il répond.",
             "limits": "Seulement avec un serveur qui le permet, et jusqu'à la date qu'il a donnée. Un serveur en maintenance n'est pas contourné. Tout ce qui arrive est vérifié."
+        },
+        "take_nearby": {
+            "what": "Quand votre serveur ne répond pas, Pulka demande aussi aux consoles de votre réseau qui ont installé le jeu, et le prend chez elles. L'autre console doit avoir Pulka ouvert et « Donner mes jeux installés » activé.",
+            "limits": "Seulement sur votre réseau local, seulement avec un serveur qui le permet, et jusqu'à la date qu'il a donnée. Seule une console qui porte une carte signée par votre serveur est sollicitée, et tout ce qui arrive est vérifié morceau par morceau."
+        },
+        "give_games": {
+            "what": "Quand votre serveur ne répond pas, une autre console de votre réseau peut prendre un jeu sur celle-ci : Pulka relit le jeu installé ici et le redonne tel que le serveur l'avait. Chaque morceau est vérifié avant de partir.",
+            "limits": "Seulement sur votre réseau local, seulement tant que Pulka est ouvert ici, et seulement à une console qui prouve que votre serveur la laisse encore télécharger, jusqu'à la date qu'il a donnée. Pas sous 20 % de batterie, sauf en charge. Les jeux installés avant cette mise à jour et ceux arrivés compressés ne sont pas donnés."
         }
     },
     "camp": {
@@ -1556,12 +1565,28 @@
         "title": "Quand un serveur ne répond pas",
         "toggle": "Continuer avec ses miroirs",
         "until": "Jusqu'au {0} · miroirs : {1}",
+        "until_nearby": "Jusqu'au {0} · miroirs : {1} · consoles proches",
         "not_offered": "Pas proposé",
         "over": "Date dépassée",
         "offered": "{0} permet à cette console de continuer sans lui jusqu'au {1}.\n\nChaque fois qu'il répond, cette date recule d'elle-même.",
         "not_offered_info": "{0} ne le propose pas, ou cette console n'a pas lu son catalogue récemment.\n\nSon administrateur l'active et lui donne des miroirs.",
         "short": "Ne répond pas, depuis ses miroirs",
-        "shown": "Ce serveur ne répond pas. Voici ses jeux tels qu'ils étaient : ses miroirs les donnent jusqu'au {}."
+        "short_nearby": "Ne répond pas, depuis les consoles proches",
+        "shown": "Ce serveur ne répond pas. Voici ses jeux tels qu'ils étaient : ses miroirs les donnent jusqu'au {}.",
+        "shown_nearby": "Ce serveur ne répond pas. Voici ses jeux tels qu'ils étaient : une console proche qui en a installé un peut le donner jusqu'au {}."
+    },
+    "take": {
+        "toggle": "Prendre chez les consoles proches"
+    },
+    "give": {
+        "title": "Donner mes jeux installés",
+        "nobody": "À personne",
+        "mine": "Aux consoles de mon compte",
+        "everyone": "À toutes les consoles du serveur",
+        "games": "Jeux prêts : {}",
+        "not_now": "Impossible pour l'instant",
+        "refused": "Refusé par le serveur",
+        "battery": "En pause : batterie faible"
     },
     "stand": {
         "to_update": "Mise à jour {} à installer",

@@ -300,7 +300,7 @@
       "options": {
         "": "Ninguno",
         "on": "Dos",
-        "wrong": "Dos, el primero envía bytes erróneos"
+        "wrong": "Dos, el primero envía bytes erróneos", "near": "Dos, y sus consolas pueden darse sus juegos"
       }
     },
     "away": {

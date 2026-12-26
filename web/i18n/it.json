@@ -300,7 +300,7 @@
       "options": {
         "": "Nessuno",
         "on": "Due",
-        "wrong": "Due, il primo invia byte sbagliati"
+        "wrong": "Due, il primo invia byte sbagliati", "near": "Due, e le sue console possono darsi i giochi"
       }
     },
     "away": {

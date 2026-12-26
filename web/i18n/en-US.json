@@ -300,7 +300,7 @@
       "options": {
         "": "None",
         "on": "Two",
-        "wrong": "Two, the first sends wrong bytes"
+        "wrong": "Two, the first sends wrong bytes", "near": "Two, and its consoles may give each other their games"
       }
     },
     "away": {

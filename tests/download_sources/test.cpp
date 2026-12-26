@@ -772,6 +772,41 @@ void test_away_file()
     }).ok && asked == "s");
 }
 
+// A console nearby is asked only once this console's user said so, and only for a server that lets its consoles give.
+void test_nearby_let()
+{
+    const auto now = (std::int64_t)std::time(nullptr);
+    auto       kept = std::make_shared<lantern::KeptPermit>();
+    kept->uid = "club-uid";
+    kept->claims.exp = now + 3600;
+    int        asked = 0;
+    const auto find = [&](const std::string& uid) {
+        asked++;
+        lantern_app::PeerAddress near;
+        near.uid = uid;
+        near.host = "192.168.1.20";
+        return std::vector<lantern_app::PeerAddress>{ near };
+    };
+    // Off at first: no mirror, so nothing opens, and nobody is looked for
+    lantern_app::let_nearby(false, find);
+    kept->peers = true;
+    CHECK(!lantern_app::nearby_let() && !lantern_app::opens_some(kept, now));
+    CHECK(lantern_app::nearby_for(kept).empty() && asked == 0);
+    // On: the consoles of that server's network
+    lantern_app::let_nearby(true);
+    CHECK(lantern_app::opens_some(kept, now));
+    const auto near = lantern_app::nearby_for(kept);
+    CHECK(near.size() == 1 && near[0].uid == "club-uid" && asked == 1);
+    // Not past its date, and not for a server that does not let its consoles give
+    CHECK(!lantern_app::opens_some(kept, now + 7200));
+    kept->peers = false;
+    CHECK(!lantern_app::opens_some(kept, now) && lantern_app::nearby_for(kept).empty() && asked == 1);
+    CHECK(lantern_app::nearby_for(nullptr).empty());
+    lantern_app::let_nearby(false);
+    kept->peers = true;
+    CHECK(!lantern_app::opens_some(kept, now) && lantern_app::nearby_for(kept).empty() && asked == 1);
+}
+
 // The whole of a package on the card by the mirrors, taken up where it stood.
 void test_away_package()
 {
@@ -1009,5 +1044,6 @@ int main()
     test_together_after_doubt();
     test_stopped();
     test_whole_file();
+    test_nearby_let();
     return CHECK_DONE("download sources: on from another server at the same byte, each with its own token, those set apart not asked passed");
 }

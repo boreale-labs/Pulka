@@ -152,6 +152,7 @@ void sanitize(Config& c)
     for (int k : LOG_KEEP_FILES) keep_ok |= c.log_keep_files == k;
     if (!keep_ok) c.log_keep_files = 3;
     if (c.connections < 1 || c.connections > 8) c.connections = 4;
+    if (c.give_games < 0 || c.give_games > 2) c.give_games = 0;
     if (c.prefetch < 0 || c.prefetch > 2) c.prefetch = 0;
     if (c.compress_threads < 1 || c.compress_threads > 4) c.compress_threads = 1;
     if (c.screen_off_minutes < 0 || c.screen_off_minutes > 30) c.screen_off_minutes = 0;
@@ -296,6 +297,8 @@ static void load_shared()
     read_int(j, "connections", c.connections);
     read_int(j, "prefetch", c.prefetch);
     read_bool(j, "without_server", c.without_server);
+    read_int(j, "give_games", c.give_games);
+    read_bool(j, "take_nearby", c.take_nearby);
     read_bool(j, "download_tips", c.download_tips);
     read_int(j, "compress_threads", c.compress_threads);
     read_int(j, "screen_off_minutes", c.screen_off_minutes);
@@ -397,6 +400,8 @@ bool snapshot(Snapshot& snap)
     j["connections"] = s_config.connections;
     j["prefetch"] = s_config.prefetch;
     j["without_server"] = s_config.without_server;
+    j["give_games"] = s_config.give_games;
+    j["take_nearby"] = s_config.take_nearby;
     j["download_tips"] = s_config.download_tips;
     j["compress_threads"] = s_config.compress_threads;
     j["screen_off_minutes"] = s_config.screen_off_minutes;

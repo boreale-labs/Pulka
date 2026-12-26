@@ -300,7 +300,7 @@
       "options": {
         "": "Aucun",
         "on": "Deux",
-        "wrong": "Deux, le premier envoie des octets faux"
+        "wrong": "Deux, le premier envoie des octets faux", "near": "Deux, et ses consoles peuvent se donner leurs jeux"
       }
     },
     "away": {

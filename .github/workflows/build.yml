@@ -364,6 +364,7 @@ jobs:
           smoke smoke-companion companion
           smoke smoke-mirrors mirrors
           smoke smoke-without-server without_server
+          smoke smoke-nearby nearby
           smoke smoke-sources sources
           smoke smoke-camp camp
           smoke smoke-horizon horizon

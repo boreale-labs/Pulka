@@ -73,6 +73,8 @@ class PeerResponder
     bool allowed() const { return !this->allowed_ || this->allowed_(); }
     // The port the reply gives (the server sets it once it listens).
     void set_port(uint16_t port) { this->port_ = port; }
+    // Whether the files of the book are given (on, as when made): off for a console that gives its games alone.
+    void set_files(bool on);
     // The games it gives on a permit, and who checks the permits: both null, as when made, for none. `holder` must
     // outlive it; call its follow() from another thread.
     void set_given(std::shared_ptr<GivenShelf> shelf, lantern::OfflineHolder* holder);

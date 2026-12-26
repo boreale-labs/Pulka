@@ -65,6 +65,7 @@ class PeerResponder::Held final : public lantern::HeldFiles
   public:
     std::shared_ptr<GivenShelf> shelf;   // the games given on a permit, or null
     bool on_permit = false;              // the request looked at shows one: a grant opens the book's files alone
+    bool files = true;                   // the book's files are given
 
     Held(const PeerBook& book, std::string sd_root) : book_(book), root_(std::move(sd_root))
     {
@@ -74,7 +75,7 @@ class PeerResponder::Held final : public lantern::HeldFiles
     std::optional<uint64_t> size_of(const lantern::Digest& sha256) override
     {
         const auto hex = lantern::to_hex(sha256);
-        const HeldFile* f = book_.find(std::string(hex.data(), hex.size()));
+        const HeldFile* f = files ? book_.find(std::string(hex.data(), hex.size())) : nullptr;
         if (!f) {
             if (shelf && on_permit)
                 if (const auto size = shelf->size_of(sha256)) return size;
@@ -135,6 +136,8 @@ PeerResponder::PeerResponder(const PeerBook& book, std::string sd_root, std::str
 }
 
 PeerResponder::~PeerResponder() = default;
+
+void PeerResponder::set_files(bool on) { this->held_->files = on; }
 
 void PeerResponder::set_given(std::shared_ptr<GivenShelf> shelf, lantern::OfflineHolder* holder)
 {
