@@ -3612,6 +3612,7 @@ shot("06_about")
 key("minus")
 shot("07_minus_preferences")
 key("Escape")
+key("Down")                   # the rail, from Preferences: Help and about again
 # Seven presses of Y on About's header (boreale-kit's card, the first thing
 # the focus reaches) turn the developer mode on.
 key("Right")
