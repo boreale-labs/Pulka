@@ -91,6 +91,7 @@ static void test_defaults()
     CHECK(c.look.theme_file.empty());   // the boards' own palette
     CHECK(c.start_tab == "home" && c.logs_keep == 20 && c.logs_keep_days == 0 && c.logs_keep_mb == 0 && c.hidden_tabs.empty());
     CHECK(c.update_via.empty() && c.update_latest.empty() && !c.update_daily && c.sphaira_entry);   // the update method: asked the first time
+    CHECK(c.pack_keep);   // Pulka keeps its settings and the agent when a pack is installed until told not to
     CHECK(c.log_level == "info" && c.log_max_kb == 512 && c.log_keep_files == 3);   // the journal: Info, 512 KB, 3 parts
 
     CHECK(config::loaded() == config::Loaded::Missing);   // a first run: nothing to tell
@@ -185,7 +186,7 @@ static void test_fields()
 {
     write_config(R"({"language": "fr", "theme": 3, "text_size": "largest", "effects": "reduced", "density": "dense", "rail": "icons", "dev_mode": "yes",
                     "frame_stats": true, "intro": false, "start_tab": "about", "logs_keep": 5, "logs_keep_days": 7,
-                    "logs_keep_mb": "20", "update_daily": true, "sphaira_entry": false, "update_via": "sphaira", "connections": 8, "prefetch": 2, "download_tips": false, "crypto": "software"})");
+                    "logs_keep_mb": "20", "update_daily": true, "sphaira_entry": false, "pack_keep": false, "update_via": "sphaira", "connections": 8, "prefetch": 2, "download_tips": false, "crypto": "software"})");
     config::load();
     const auto& c = config::get();
     CHECK(config::loaded() == config::Loaded::Read);
@@ -193,6 +194,7 @@ static void test_fields()
     CHECK(c.look.density == "dense" && c.look.rail == "icons");
     CHECK(!c.dev_mode && c.frame_stats && !c.intro && c.start_tab == "about");
     CHECK(c.logs_keep == 5 && c.logs_keep_days == 7 && c.logs_keep_mb == 0);
+    CHECK(!c.pack_keep);
     CHECK(c.update_daily && !c.sphaira_entry && c.update_via == "sphaira" && c.connections == 8 && c.prefetch == 2 && !c.download_tips);
     CHECK(c.crypto == "software");
     // No title_sources: CyberFoil-DB's, NXMeta's, then Ghostland's.
