@@ -98,6 +98,10 @@ jobs:
           # The app's files are compiled with a precompiled header, which ccache refuses
           # unless told so (and clang must leave the header's date out of it: CMakeLists.txt).
           CCACHE_SLOPPINESS: pch_defines,time_macros
+          # For what CMake builds on the host for the demo too (the Lantern SDK's
+          # library: three minutes otherwise); CMAKE_ARGS below is the simulator's alone.
+          CMAKE_C_COMPILER_LAUNCHER: ccache
+          CMAKE_CXX_COMPILER_LAUNCHER: ccache
         run: |
           # After emsdk_env.sh, which unsets EM_CACHE: set before, the ports
           # were built in emsdk's own folder and the cache above stayed empty.

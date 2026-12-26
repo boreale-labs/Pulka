@@ -150,6 +150,10 @@ jobs:
           CCACHE_BASEDIR: ${{ github.workspace }}
           CCACHE_COMPRESS: "1"
           CCACHE_MAXSIZE: 300M
+          # For the Lantern SDK's library, which CMake builds for the suites
+          # (the Makefile's CCACHE= is for the suites' own files): three minutes otherwise.
+          CMAKE_C_COMPILER_LAUNCHER: ccache
+          CMAKE_CXX_COMPILER_LAUNCHER: ccache
         run: |
           start=$(date +%s)
           ccache --zero-stats > /dev/null   # this run's figures, not every run's since the cache began
@@ -219,6 +223,10 @@ jobs:
           CCACHE_BASEDIR: ${{ github.workspace }}
           CCACHE_COMPRESS: "1"
           CCACHE_MAXSIZE: 300M
+          # For the Lantern SDK's library, which CMake builds for the suites
+          # (the Makefile's CCACHE= is for the suites' own files): three minutes otherwise.
+          CMAKE_C_COMPILER_LAUNCHER: ccache
+          CMAKE_CXX_COMPILER_LAUNCHER: ccache
         run: |
           start=$(date +%s)
           ccache --zero-stats > /dev/null
