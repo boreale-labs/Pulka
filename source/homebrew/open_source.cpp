@@ -24,7 +24,9 @@ using json_util::integer_or;
 using json_util::object_at;
 using json_util::string_at;
 
-constexpr size_t MAX_LINKS = 64, MAX_FILES = 16, MAX_TEXTS = 2000, MAX_ID = 64;
+constexpr size_t MAX_LINKS = 64, MAX_FILES = 16, MAX_ID = 64;
+// A console's texts in one file: 1,900 for the 850 homebrew of the Switch, so room for MAX_ROWS of them.
+constexpr size_t MAX_TEXTS = 16000;
 constexpr size_t SHORT = 128, LONG = 400;
 
 std::string lower(std::string s)
@@ -217,6 +219,8 @@ std::optional<Source> read_source(const std::string& text, std::string* why)
     s.updated = text_at(*doc, "updated", 10);
     s.sheets = string_at(*doc, "sheets");
     s.texts = string_at(*doc, "texts");
+    // Without both of its places it names one file for every language or console: as if not announced.
+    if (const std::string all = string_at(*doc, "sheet_texts"); all.contains("{language}") && all.contains("{console}")) s.sheet_texts = all;
     s.pictures = string_at(*doc, "pictures");
     s.moved = https_at(*doc, "moved");
     if (const json* lists = array_at(*doc, "lists"))
@@ -432,6 +436,12 @@ std::string text_path(const Source& source, const std::string& language, const s
 {
     if (source.texts.empty() || language.empty()) return "";
     return filled(filled(source.texts, "{language}", language), "{file}", file);
+}
+
+std::string sheet_texts_path(const Source& source, const std::string& language, const std::string& console)
+{
+    if (source.sheet_texts.empty() || language.empty() || console.empty()) return "";
+    return filled(filled(source.sheet_texts, "{language}", language), "{console}", console);
 }
 
 std::string picture(const Source& source, const std::string& source_json, const std::string& file)

@@ -217,7 +217,7 @@ def write_source(folder, head, apps, draw):
     its documents' folder; another source's as its author made them."""
     webp = head["id"] == "dev.boreale.bivouac"
     icons, shots = ("webp", "webp") if webp else ("png", "jpg")
-    texts, rows, sheets = {}, [], []
+    texts, rows, sheets, whole = {}, [], [], {}
 
     def say(pair):
         if pair[1]:
@@ -266,8 +266,7 @@ def write_source(folder, head, apps, draw):
             links["replacements"] = [{"id": app["replaced_by"]}]
         body = compact(sheet)
         put(f"{folder}/app/{app['id']}.json", body)
-        if head.get("languages"):
-            put(f"{folder}/text/fr/app/{app['id']}.json", compact({"schema": 1, "texts": texts}))
+        whole.update(texts)
         row = {"id": app["id"], "rev": hashlib.sha256(body).hexdigest()[:16], "name": app["name"], "summary": app["summary"][0],
                "category": app["category"], "author": app["author"], "icon": f"{app['id']}/icon.{icons}", "version": app["version"], "date": app["date"],
                "size": len(data), "sha256": fingerprint, "installs": install is not None}
@@ -288,7 +287,9 @@ def write_source(folder, head, apps, draw):
                       "sha256": hashlib.sha256(body).hexdigest()})
     if head.get("languages"):
         put(f"{folder}/text/fr/apps-switch.json", compact({"schema": 1, "summaries": {a["id"]: a["summary"][1] for a in apps}}))
-        head["texts"] = "text/{language}/{file}"
+        # The texts of all the console's homebrew in one file, as Bivouac publishes them
+        put(f"{folder}/text/fr/sheets-switch.json", compact({"schema": 1, "texts": whole}))
+        head.update(texts="text/{language}/{file}", sheet_texts="text/{language}/sheets-{console}.json")
     put(f"{folder}/source.json", compact({**head, "schema": 1, "updated": "2026-10-08", "pictures": "../../pictures/" if webp else "pictures/", "lists": lists, "sheets": "app/{id}.json"}))
 
 
