@@ -321,9 +321,16 @@ target_link_libraries(${PROJECT_NAME} PRIVATE Aurore::aurore ${PULKA_LIBS})
 # On the desktop: Aurore and the standard headers most files include,
 # parsed once (a precompiled header) instead of in each of the 200-odd C++
 # files: a change to a header many include (ui/ui.hpp, app.hpp) rebuilds in
-# about half the time. The Switch and the web keep compiling as before (their
-# toolchains, and the release's reproducibility check, are left alone); a
-# file that forgets an #include the header gives the desktop fails there.
+# about half the time, on the web too (the desktop build, compiled by
+# Emscripten). The Switch keeps compiling as before (its toolchain, and the
+# release's reproducibility check, are left alone); a file that forgets an
+# #include the header gives the desktop fails there. ccache takes these
+# compilations with CCACHE_SLOPPINESS=pch_defines,time_macros (CI sets it),
+# and clang must not write the header's date into the precompiled one:
+# every file would be compiled again after each new copy of it.
+if (PLATFORM_DESKTOP AND CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+    target_compile_options(${PROJECT_NAME} PRIVATE "$<$<COMPILE_LANGUAGE:CXX>:SHELL:-Xclang -fno-pch-timestamp>")
+endif ()
 if (PLATFORM_DESKTOP AND NOT CMAKE_VERSION VERSION_LESS 3.16)
     target_precompile_headers(${PROJECT_NAME} PRIVATE
         "$<$<COMPILE_LANGUAGE:CXX>:<aurore.hpp$<ANGLE-R>>"
