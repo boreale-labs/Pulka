@@ -9,6 +9,10 @@
 // connection at a time (so `slots` is 1), every read and write with a
 // timeout. With a PeerTls the connections are HTTPS and the reply gives the
 // fingerprint of its key (19.6); without one they are plain HTTP. Host-tested over loopback (tests/lantern_peers_serve).
+//
+// With a GivenShelf and an OfflineHolder it also gives the games installed on this console to who shows a permit of
+// its server while that server is away (§ 27.4, tests/lantern_given): the same gate checks the permit, the shelf
+// checks each chunk before it leaves, and the connection stays open from one chunk to the next.
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #pragma once
 
@@ -24,6 +28,7 @@
 
 #include <lantern/lantern.hpp>
 
+#include "lantern_app/given_games.hpp"
 #include "lantern_app/peer_book.hpp"
 #include "lantern_app/peer_tls.hpp"
 
@@ -41,6 +46,10 @@ struct PeerResponse
     std::string file;          // when set, the file to stream from the SD card ...
     uint64_t    offset = 0;    // ... [offset, offset + length)
     uint64_t    length = 0;
+    bool        given = false; // ... or the same range of a game on the shelf, or of its list of chunks (`index`)
+    bool        index = false;
+    lantern::Digest sha256{};
+    bool        keep_open = false;   // the next request may come on the same connection
     bool        slot = false;  // give it back with release() once sent
 };
 
@@ -64,6 +73,13 @@ class PeerResponder
     bool allowed() const { return !this->allowed_ || this->allowed_(); }
     // The port the reply gives (the server sets it once it listens).
     void set_port(uint16_t port) { this->port_ = port; }
+    // The games it gives on a permit, and who checks the permits: both null, as when made, for none. `holder` must
+    // outlive it; call its follow() from another thread.
+    void set_given(std::shared_ptr<GivenShelf> shelf, lantern::OfflineHolder* holder);
+    // Whether it gives now beside what the console allows (its battery: action/peer_flow), asked as allowed() is.
+    void set_may_give(std::function<bool()> may) { this->may_give_ = std::move(may); }
+    // The range of a game the last answer_request() said to send, each chunk checked first.
+    bool send_given(const PeerResponse& r, const std::function<bool(const char*, size_t)>& sink);
 
     // The reply to a discovery datagram that asks for peers, "" otherwise
     // (a request that does not ask, bytes that are not one, a console that is
@@ -71,8 +87,8 @@ class PeerResponder
     std::string answer_datagram(std::span<const std::byte> datagram) const;
 
     // `head` is the request as received up to the empty line; `remote` is the
-    // client's address as text.
-    PeerResponse answer_request(std::string_view head, std::string_view remote);
+    // client's address as text; `tls` whether it came over HTTPS.
+    PeerResponse answer_request(std::string_view head, std::string_view remote, bool tls = false);
     void         release();
 
   private:
@@ -82,7 +98,8 @@ class PeerResponder
     std::vector<std::string>       server_uids_;
     std::vector<lantern::GrantKey> keys_;
     std::shared_ptr<PeerTls>       tls_;
-    std::function<bool()>          allowed_;
+    std::function<bool()>          allowed_, may_give_;
+    std::shared_ptr<GivenShelf>    shelf_;
     std::unique_ptr<Held>          held_;
     std::unique_ptr<lantern::PeerGate> gate_;
     friend class PeerServer;
@@ -101,6 +118,7 @@ class PeerServer
     void        stop();
     uint16_t    tcp_port() const { return this->tcp_port_; }
     uint16_t    udp_port() const { return this->udp_port_; }
+    size_t      accepted() const { return this->accepted_; }   // connections taken so far
 
   private:
     void run();
@@ -109,8 +127,9 @@ class PeerServer
     PeerResponder&    responder_;
     uint16_t          udp_port_, tcp_port_;
     int               udp_ = -1, tcp_ = -1;
-    std::atomic<bool> stop_{false};
-    std::thread       thread_;
+    std::atomic<bool>   stop_{false};
+    std::atomic<size_t> accepted_{0};
+    std::thread         thread_;
 };
 
 }   // namespace lantern_app
