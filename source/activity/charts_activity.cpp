@@ -1,4 +1,5 @@
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
+#include "ui/keys.hpp"
 #include "activity/charts_activity.hpp"
 
 #include <algorithm>
@@ -85,7 +86,7 @@ void ChartsActivity::onContentAvailable()
         if (first < this->tiles.size()) aurore::Application::giveFocus(this->tiles[first]);
         return true;
     });
-    this->getContentView()->registerAction("pulka/filters/row"_i18n, aurore::BUTTON_Y, [this](aurore::View*) {
+    this->getContentView()->registerAction("pulka/filters/row"_i18n, keys::SORT_FILTER, [this](aurore::View*) {
         klog::info("charts", "Y: filter sheet");
         this->pick_filter();
         return true;

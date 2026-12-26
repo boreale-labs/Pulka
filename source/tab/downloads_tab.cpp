@@ -1,4 +1,5 @@
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
+#include "ui/keys.hpp"
 #include "tab/downloads_tab.hpp"
 
 #include "core/led.h"
@@ -96,7 +97,7 @@ void DownloadsTab::set_hints()
                              else download_flow::resume_all();
                              return true;
                          }, x_hint.empty());
-    root->registerAction("pulka/downloads/clear"_i18n, aurore::BUTTON_Y, [](aurore::View*) {
+    root->registerAction("pulka/downloads/clear"_i18n, keys::CLEAR, [](aurore::View*) {
         klog::info("downloads", "Y: clear finished downloads");
         download_flow::clear_finished();
         return true;

@@ -20,8 +20,7 @@
         "catalogue": "伺服器上的遊戲",
         "connections": "伺服器、其他主機、Home Assistant",
         "preferences": "外觀、下載、通知",
-        "about": "更新、說明、記錄",
-        "look": "還有文字大小和密度"
+        "about": "更新、說明、記錄"
     },
     "hints": {
         "refresh": "重新整理",
@@ -344,9 +343,6 @@
         "install": "安裝",
         "sign_in": "登入 GitHub 以取得 main 與提取要求的建置",
         "open_github": "在 GitHub 上查看"
-    },
-    "quick": {
-        "hint": "語言和主題"
     },
     "backup": {
         "title": "加密備份",

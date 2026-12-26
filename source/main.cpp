@@ -29,6 +29,7 @@
 #include <aurore/cadran/view/loading_bar.hpp>
 #include <aurore/cadran/view/scroll_view.hpp>
 
+#include "ui/keys.hpp"
 #include "action/dev_hooks.hpp"
 #include "action/appearance_flow.hpp"
 #include "action/crypto_flow.hpp"
@@ -363,6 +364,7 @@ void register_views()
     aurore::Application::registerXMLView("CatalogueTab",    CatalogueTab::create);
     aurore::Application::registerXMLView("DownloadsTab",    DownloadsTab::create);
     aurore::Application::registerXMLView("ConnectionsTab",  ConnectionsTab::create);
+    keys::map_keyboard();   // L3 and R3 on a keyboard (desktop, web)
     aurore::Application::registerXMLView("PreferencesTab",  PreferencesTab::create);
     aurore::Application::registerXMLView("AboutTab",        AboutTab::create);
 

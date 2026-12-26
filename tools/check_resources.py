@@ -336,9 +336,9 @@ DYNAMIC_KEYS = {
     # The code's lists (the days, months, languages, themes and text sizes
     # are Aurore's Cadran's, in its own cadran.json).
     "tabs/": array_of("source/util/config.hpp", "START_TABS"),
-    # The ＋ menu of the Horizon look: a line for each tab, one for the bell and
-    # one for the quick settings (source/activity/shore_home.cpp).
-    "sections/": array_of("source/util/config.hpp", "START_TABS") + ["notices", "look"],
+    # The ＋ menu of the Horizon look: a line for each tab and one for the bell
+    # (source/activity/shore_home.cpp).
+    "sections/": array_of("source/util/config.hpp", "START_TABS") + ["notices"],
     "help/": help_suffixes(),
     "library/sort_values/": array_of("source/tab/shelf_choice.cpp", "CATALOGUE_WORDS") + array_of("source/tab/shelf_choice.cpp", "HOMEBREW_WORDS"),
     "logs/level_values/": array_of("source/util/config.hpp", "LOG_LEVELS"),

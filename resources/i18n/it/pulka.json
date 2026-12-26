@@ -20,8 +20,7 @@
         "catalogue": "I giochi dei tuoi server",
         "connections": "Server, altre console, Home Assistant",
         "preferences": "Aspetto, download, notifiche",
-        "about": "Aggiornamenti, aiuto, registri",
-        "look": "Anche dimensione del testo e densità"
+        "about": "Aggiornamenti, aiuto, registri"
     },
     "hints": {
         "refresh": "Aggiorna",
@@ -344,9 +343,6 @@
         "install": "Installa",
         "sign_in": "Accedi a GitHub per le build di main e delle pull request",
         "open_github": "Vedi su GitHub"
-    },
-    "quick": {
-        "hint": "Lingua e tema"
     },
     "backup": {
         "title": "Backup cifrati",

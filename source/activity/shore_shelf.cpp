@@ -1,4 +1,5 @@
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
+#include "ui/keys.hpp"
 #include "activity/shore_shelf.hpp"
 
 #include <algorithm>
@@ -155,8 +156,8 @@ void ShoreShelf::set_keys(const std::string& y_text)
         return true;
     }, true);
     for (aurore::View* view : { (aurore::View*)this->scroll, (aurore::View*)this->chips }) {
-        view->registerAction(y_text, aurore::BUTTON_Y, [this](aurore::View*) {
-            klog::info("home", "Y: search");
+        view->registerAction(y_text, keys::SEARCH, [this](aurore::View*) {
+            klog::info("home", "R3: search");
             aurore::sync(ui::guarded(this->alive, [this]() { this->search(); }));
             return true;
         });
@@ -164,7 +165,7 @@ void ShoreShelf::set_keys(const std::string& y_text)
             this->sort_and_filter();
             return true;
         };
-        view->registerAction("pulka/shore/sort"_i18n, aurore::BUTTON_BACK, sort);
+        view->registerAction("pulka/shore/sort"_i18n, keys::SORT_FILTER, sort);
 #if !defined(__SWITCH__) && !defined(__EMSCRIPTEN__)
         view->registerAction(aurore::AuroreKeyCombination(aurore::AURORE_KBD_KEY_MINUS), sort);
 #endif

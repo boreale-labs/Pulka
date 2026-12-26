@@ -2,7 +2,7 @@
 """Headless UI smoke test of the desktop build (simulated backend).
 
 Starts build-desktop/pulka on an X display (Xvfb), opens every tab, the
-short screens of Preferences and Connections, the quick settings (−), About › Help & diagnostics
+short screens of Preferences and Connections, Preferences by −, About › Help & diagnostics
 and, with the developer mode turned on by seven presses of Y on About's
 header, About › Developer and the diagnostic report; it fails if the app
 dies on the way (Aurore throws on unknown XML attributes, missing views,
@@ -3326,7 +3326,7 @@ if SERVER_CHARTS:
     key("Down", 9)               # Home's row of charts: nothing was looked at yet, so the server's most played
     time.sleep(1)
     shot("01_home_chart")
-    key("y")
+    key("v")
     time.sleep(2)
     shot("02_most_played")
     key("Down")
@@ -3390,7 +3390,7 @@ if SERVER_CHARTS:
                 time.sleep(1)
             key("Right")
             key("Down", 9)       # Home's charts
-            key("y")
+            key("v")
             time.sleep(2)
             if not ranks:
                 key("Up", 6)     # Atlas' list is the one open: the server's line is above
@@ -3456,7 +3456,7 @@ if ATLAS:
     key("Down", 9)               # down to the charts' row
     time.sleep(1)
     shot("09_home_chart")
-    key("y")
+    key("v")
     time.sleep(2)
     key("Down", 3)               # past Trending and the critics', to the players'
     time.sleep(1)
@@ -3608,9 +3608,9 @@ key("Escape")
 key("Left")                  # back to the rail, on Connections
 key("Down", 2)               # Help and about
 shot("06_about")
-# The quick settings (−): the language, the theme, the text size.
+# −: Preferences, from anywhere on the main screen.
 key("minus")
-shot("07_quick_settings")
+shot("07_minus_preferences")
 key("Escape")
 # Seven presses of Y on About's header (boreale-kit's card, the first thing
 # the focus reaches) turn the developer mode on.

@@ -20,8 +20,7 @@
         "catalogue": "Los juegos de tus servidores",
         "connections": "Servidores, otras consolas, Home Assistant",
         "preferences": "Apariencia, descargas, notificaciones",
-        "about": "Actualizaciones, ayuda, registros",
-        "look": "También el tamaño del texto y la densidad"
+        "about": "Actualizaciones, ayuda, registros"
     },
     "hints": {
         "refresh": "Actualizar",
@@ -344,9 +343,6 @@
         "install": "Instalar",
         "sign_in": "Iniciar sesión en GitHub para las compilaciones de main y de las pull requests",
         "open_github": "Ver en GitHub"
-    },
-    "quick": {
-        "hint": "Idioma y tema"
     },
     "backup": {
         "title": "Respaldos cifrados",

@@ -20,8 +20,7 @@
         "catalogue": "Les jeux de vos serveurs",
         "connections": "Serveurs, autres consoles, Home Assistant",
         "preferences": "Apparence, téléchargements, notifications",
-        "about": "Mises à jour, aide, journaux",
-        "look": "Taille du texte et densité aussi"
+        "about": "Mises à jour, aide, journaux"
     },
     "hints": {
         "refresh": "Actualiser",
@@ -344,9 +343,6 @@
         "install": "Installer",
         "sign_in": "Se connecter à GitHub pour les builds de main et des pull requests",
         "open_github": "Voir sur GitHub"
-    },
-    "quick": {
-        "hint": "Langue et thème"
     },
     "backup": {
         "title": "Sauvegardes chiffrées",

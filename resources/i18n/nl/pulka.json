@@ -20,8 +20,7 @@
         "catalogue": "De games van je servers",
         "connections": "Servers, andere consoles, Home Assistant",
         "preferences": "Uiterlijk, downloads, meldingen",
-        "about": "Updates, hulp, logboeken",
-        "look": "Ook tekstgrootte en dichtheid"
+        "about": "Updates, hulp, logboeken"
     },
     "hints": {
         "refresh": "Vernieuwen",
@@ -344,9 +343,6 @@
         "install": "Installeren",
         "sign_in": "Aanmelden bij GitHub voor de builds van main en pull requests",
         "open_github": "Bekijken op GitHub"
-    },
-    "quick": {
-        "hint": "Taal en thema"
     },
     "backup": {
         "title": "Versleutelde back-ups",

@@ -20,8 +20,7 @@
         "catalogue": "サーバーにあるゲーム",
         "connections": "サーバー、ほかの本体、Home Assistant",
         "preferences": "外観、ダウンロード、お知らせ",
-        "about": "更新、ヘルプ、ログ",
-        "look": "文字の大きさと表示密度も"
+        "about": "更新、ヘルプ、ログ"
     },
     "hints": {
         "refresh": "更新",
@@ -344,9 +343,6 @@
         "install": "インストール",
         "sign_in": "main とプルリクエストのビルドを使うには GitHub にログイン",
         "open_github": "GitHub で見る"
-    },
-    "quick": {
-        "hint": "言語とテーマ"
     },
     "backup": {
         "title": "暗号化バックアップ",

@@ -1,4 +1,5 @@
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
+#include "ui/keys.hpp"
 #include "tab/catalogue_tab.hpp"
 
 #include <algorithm>
@@ -192,12 +193,12 @@ CatalogueTab::CatalogueTab()
         }
         return true;
     });
-    this->registerAction("pulka/library/search"_i18n, aurore::BUTTON_Y, [this](aurore::View*) {
+    this->registerAction("pulka/library/search"_i18n, keys::SEARCH, [this](aurore::View*) {
         klog::info("catalogue", "Y: search");
         if (!this->servers.all().empty() || s_homebrew) this->search();
         return true;
     });
-    this->registerAction("pulka/library/reload"_i18n, aurore::BUTTON_X, [this](aurore::View*) {
+    this->registerAction("pulka/library/reload"_i18n, keys::REFRESH, [this](aurore::View*) {
         klog::info("catalogue", "X: reload, {}", s_homebrew ? "homebrew" : "games");
         if (s_homebrew) this->homebrew_panel->reload();
         else if (!this->servers.all().empty()) this->servers.again();

@@ -20,8 +20,7 @@
         "catalogue": "서버에 있는 게임",
         "connections": "서버, 다른 본체, Home Assistant",
         "preferences": "모양, 다운로드, 알림",
-        "about": "업데이트, 도움말, 로그",
-        "look": "글자 크기와 밀도도"
+        "about": "업데이트, 도움말, 로그"
     },
     "hints": {
         "refresh": "새로 고침",
@@ -344,9 +343,6 @@
         "install": "설치",
         "sign_in": "main과 풀 리퀘스트 빌드를 보려면 GitHub에 로그인",
         "open_github": "GitHub에서 보기"
-    },
-    "quick": {
-        "hint": "언어 및 테마"
     },
     "backup": {
         "title": "암호화된 백업",

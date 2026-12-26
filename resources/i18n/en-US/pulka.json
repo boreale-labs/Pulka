@@ -20,8 +20,7 @@
         "catalogue": "The games of your servers",
         "connections": "Servers, other consoles, Home Assistant",
         "preferences": "Appearance, downloads, notifications",
-        "about": "Updates, help, logs",
-        "look": "Text size and density too"
+        "about": "Updates, help, logs"
     },
     "hints": {
         "refresh": "Refresh",
@@ -344,9 +343,6 @@
         "install": "Install",
         "sign_in": "Sign in to GitHub for the builds of main and pull requests",
         "open_github": "See on GitHub"
-    },
-    "quick": {
-        "hint": "Language & theme"
     },
     "backup": {
         "title": "Encrypted backups",
