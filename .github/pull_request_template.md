@@ -28,7 +28,7 @@ Screens: none
 
 <!-- The screens this change alters on purpose, compared with main's by CI's visual check (tests/visual/README.md):
 `Screens: smoke/01_library, loading/*` (scenario/name patterns), `any` for every screen, `none` for no change meant.
-A screen that changes without being named here fails the desktop job. -->
+A screen that changes without being named here fails the `screens` job. -->
 
 ## ✅ Checked
 
