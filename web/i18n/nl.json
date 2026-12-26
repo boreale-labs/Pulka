@@ -300,7 +300,7 @@
       "options": {
         "": "Geen",
         "on": "Twee",
-        "wrong": "Twee, de eerste stuurt verkeerde bytes"
+        "wrong": "Twee, de eerste stuurt verkeerde bytes", "near": "Twee, en zijn consoles mogen elkaar hun games geven"
       }
     },
     "away": {

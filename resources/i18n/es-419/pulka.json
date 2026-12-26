@@ -593,7 +593,8 @@
             "server_gone": "El servidor de biblioteca de esta descarga se eliminó de Pulka: quita la descarga o vuelve a añadir el servidor.",
             "queued": "El servidor tiene demasiadas descargas a la vez. Esta empieza sola cuando llega su turno, desde donde se paró.",
             "maintenance": "El servidor está en mantenimiento. La descarga continuará sola después, desde donde se detuvo.",
-            "away": "El servidor no responde y ninguno de sus espejos da este archivo. Pulka lo vuelve a intentar por sí solo tres veces, desde donde se detuvo."
+            "away": "El servidor no responde y ninguno de sus espejos da este archivo. Pulka lo vuelve a intentar por sí solo tres veces, desde donde se detuvo.",
+            "away_nearby": "Puede que una consola cercana tenga este juego: abre Pulka en ella, en la misma red, con «Dar mis juegos instalados» activado."
         },
         "saves_before_update": "Copiar las partidas antes de una actualización",
         "sd_launcher": "Tengo un launcher para los paquetes NUP",
@@ -1343,6 +1344,14 @@
         "without_server": {
             "what": "Un servidor espejo es una copia de los archivos de tu servidor guardada en otro sitio. Cuando el servidor deja de responder, Pulka muestra sus juegos tal como estaban, los toma de los espejos y vuelve al servidor en cuanto responde.",
             "limits": "Solo con un servidor que lo permita y hasta la fecha que haya dado. Un servidor en mantenimiento no se elude. Todo lo que llega se comprueba."
+        },
+        "take_nearby": {
+            "what": "Cuando tu servidor no responde, Pulka pregunta también a las consolas de tu red que instalaron el juego y lo toma de ellas. La otra consola debe tener Pulka abierto y «Dar mis juegos instalados» activado.",
+            "limits": "Solo en tu red local, solo con un servidor que lo permita, y hasta la fecha que dio. Solo se pregunta a una consola con una tarjeta firmada por tu servidor, y todo lo recibido se comprueba trozo a trozo."
+        },
+        "give_games": {
+            "what": "Cuando tu servidor no responde, otra consola de tu red puede tomar un juego de esta: Pulka vuelve a leer el juego instalado aquí y lo entrega tal como lo tenía el servidor. Cada trozo se comprueba antes de salir.",
+            "limits": "Solo en tu red local, solo mientras Pulka esté abierto aquí, y solo a una consola que demuestre que tu servidor aún la deja descargar, hasta la fecha que dio. No por debajo del 20 % de batería, salvo si está cargando. Los juegos instalados antes de esta actualización y los que llegaron comprimidos no se dan."
         }
     },
     "camp": {
@@ -1556,12 +1565,28 @@
         "title": "Cuando un servidor no responde",
         "toggle": "Seguir con sus servidores espejo",
         "until": "Hasta el {0} · espejos: {1}",
+        "until_nearby": "Hasta el {0} · espejos: {1} · consolas cercanas",
         "not_offered": "No lo ofrece",
         "over": "Fecha superada",
         "offered": "{0} permite que esta consola siga sin él hasta el {1}.\n\nCada vez que responde, esa fecha se aplaza por sí sola.",
         "not_offered_info": "{0} no lo ofrece, o esta consola no ha leído su catálogo últimamente.\n\nSu administrador lo activa y le añade servidores espejo.",
         "short": "No responde, desde sus espejos",
-        "shown": "Este servidor no responde. Estos son sus juegos tal como estaban: sus servidores espejo los dan hasta el {}."
+        "short_nearby": "No responde, desde consolas cercanas",
+        "shown": "Este servidor no responde. Estos son sus juegos tal como estaban: sus servidores espejo los dan hasta el {}.",
+        "shown_nearby": "Este servidor no responde. Estos son sus juegos tal como estaban: una consola cercana que haya instalado uno puede darlo hasta el {}."
+    },
+    "take": {
+        "toggle": "Tomar de las consolas cercanas"
+    },
+    "give": {
+        "title": "Dar mis juegos instalados",
+        "nobody": "A nadie",
+        "mine": "A las consolas de mi cuenta",
+        "everyone": "A todas las consolas del servidor",
+        "games": "Juegos listos: {}",
+        "not_now": "Imposible por ahora",
+        "refused": "Rechazado por el servidor",
+        "battery": "En pausa: batería baja"
     },
     "stand": {
         "to_update": "Actualización {} por instalar",

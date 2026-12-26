@@ -27,6 +27,8 @@ constexpr size_t MAX_HEAD = 8192;
 constexpr int    IO_TIMEOUT_MS = 10'000;
 constexpr int    HANDSHAKE_TIMEOUT_MS = 5'000;   // one client at a time: a slow one does not hold the others long
 constexpr size_t MAX_SERVERS = 16;   // in a reply (SPEC.md 19.5)
+constexpr int    NEXT_REQUEST_MS = 2'000;        // how long a connection kept open waits for its next request
+constexpr int    MAX_REQUESTS = 4096;            // on one connection
 
 const char* reason(int status)
 {
@@ -61,6 +63,10 @@ std::string trim(std::string_view v)
 class PeerResponder::Held final : public lantern::HeldFiles
 {
   public:
+    std::shared_ptr<GivenShelf> shelf;   // the games given on a permit, or null
+    bool on_permit = false;              // the request looked at shows one: a grant opens the book's files alone
+    bool files = true;                   // the book's files are given
+
     Held(const PeerBook& book, std::string sd_root) : book_(book), root_(std::move(sd_root))
     {
         while (!root_.empty() && root_.back() == '/') root_.pop_back();
@@ -69,8 +75,10 @@ class PeerResponder::Held final : public lantern::HeldFiles
     std::optional<uint64_t> size_of(const lantern::Digest& sha256) override
     {
         const auto hex = lantern::to_hex(sha256);
-        const HeldFile* f = book_.find(std::string(hex.data(), hex.size()));
+        const HeldFile* f = files ? book_.find(std::string(hex.data(), hex.size())) : nullptr;
         if (!f) {
+            if (shelf && on_permit)
+                if (const auto size = shelf->size_of(sha256)) return size;
             klog::verbose("peer", "held: hash not in the book");
             return std::nullopt;
         }
@@ -80,6 +88,11 @@ class PeerResponder::Held final : public lantern::HeldFiles
             return std::nullopt;
         }
         return f->size;
+    }
+
+    std::optional<uint64_t> index_size_of(const lantern::Digest& sha256) override
+    {
+        return shelf && on_permit ? shelf->index_size_of(sha256) : std::nullopt;
     }
 
     std::string path_of(const HeldFile& f) const { return root_ + f.path; }
@@ -124,6 +137,21 @@ PeerResponder::PeerResponder(const PeerBook& book, std::string sd_root, std::str
 
 PeerResponder::~PeerResponder() = default;
 
+void PeerResponder::set_files(bool on) { this->held_->files = on; }
+
+void PeerResponder::set_given(std::shared_ptr<GivenShelf> shelf, lantern::OfflineHolder* holder)
+{
+    this->shelf_ = shelf;
+    this->held_->shelf = std::move(shelf);
+    this->gate_->set_offline(holder);
+    klog::debug("peer", "responder: games given on a permit: {}", holder && this->shelf_ ? "yes" : "no");
+}
+
+bool PeerResponder::send_given(const PeerResponse& r, const std::function<bool(const char*, size_t)>& sink)
+{
+    return this->shelf_ && this->shelf_->read(r.sha256, r.index, r.offset, r.length, sink);
+}
+
 std::string PeerResponder::answer_datagram(std::span<const std::byte> datagram) const
 {
     if (!this->gate_->enabled() || this->server_uids_.empty() || this->uid_.empty()) {
@@ -164,7 +192,7 @@ std::string PeerResponder::answer_datagram(std::span<const std::byte> datagram) 
     return text;
 }
 
-PeerResponse PeerResponder::answer_request(std::string_view head, std::string_view remote)
+PeerResponse PeerResponder::answer_request(std::string_view head, std::string_view remote, bool tls)
 {
     PeerResponse out;
     klog::verbose("peer", "request: {} bytes of head", head.size());
@@ -173,7 +201,7 @@ PeerResponse PeerResponder::answer_request(std::string_view head, std::string_vi
     const std::string_view line = head.substr(0, eol);
     const size_t sp1 = line.find(' ');
     const size_t sp2 = sp1 == std::string_view::npos ? sp1 : line.find(' ', sp1 + 1);
-    std::string method, target, grant, range, if_range;
+    std::string method, target, grant, range, if_range, host, permit, proof, holder, signature_input, signature;
     if (sp1 != std::string_view::npos && sp2 != std::string_view::npos) {
         method = std::string(line.substr(0, sp1));
         target = std::string(line.substr(sp1 + 1, sp2 - sp1 - 1));
@@ -188,6 +216,12 @@ PeerResponse PeerResponder::answer_request(std::string_view head, std::string_vi
             if (name == "lantern-grant") grant = trim(h.substr(colon + 1));
             else if (name == "range") range = trim(h.substr(colon + 1));
             else if (name == "if-range") if_range = trim(h.substr(colon + 1));
+            else if (name == "host") host = trim(h.substr(colon + 1));
+            else if (name == "lantern-permit") permit = trim(h.substr(colon + 1));
+            else if (name == "lantern-proof") proof = trim(h.substr(colon + 1));
+            else if (name == "lantern-holder") holder = trim(h.substr(colon + 1));
+            else if (name == "signature-input") signature_input = trim(h.substr(colon + 1));
+            else if (name == "signature") signature = trim(h.substr(colon + 1));
         }
         if (next == std::string_view::npos) break;
         pos = next + 2;
@@ -200,15 +234,37 @@ PeerResponse PeerResponder::answer_request(std::string_view head, std::string_vi
     request.range          = range;
     request.if_range       = if_range;
     request.remote_address = remote;
+    // A permit is looked at only while this console gives its games now: without one of these the gate sees a
+    // request with no grant, and answers as to anybody.
+    const bool on_permit = !permit.empty() && this->shelf_ && (!this->may_give_ || this->may_give_());
+    if (on_permit) {
+        request.host            = host;
+        request.permit          = permit;
+        request.proof           = proof;
+        request.holder          = holder;
+        request.signature_input = signature_input;
+        request.signature       = signature;
+    } else if (!permit.empty()) {
+        klog::debug("peer", "request on a permit not looked at: this console gives no game now");
+    }
+    request.tls = tls;
+    this->held_->on_permit = on_permit;
     lantern::PeerAnswer answer = this->gate_->handle(request);
+    this->held_->on_permit = false;
 
     out.head = "HTTP/1.1 " + std::to_string(answer.status) + " " + reason(answer.status) + "\r\n";
     for (const lantern::Header& h : answer.headers()) out.head += std::string(h.name) + ": " + std::string(h.value) + "\r\n";
-    out.head += "Connection: close\r\n\r\n";
-    out.body = std::string(answer.body);
+    // Who reads a game on a permit asks chunk after chunk: its connection is kept (a handshake for each costs a
+    // quarter of the time). Everything else is one request, as ever.
+    out.keep_open = on_permit && answer.status < 400;
+    out.head += out.keep_open ? "Connection: keep-alive\r\n\r\n" : "Connection: close\r\n\r\n";
+    out.body = !answer.document.empty() ? std::string(answer.document.data(), answer.document.size()) : std::string(answer.body);
     out.slot = answer.slot;
     if (answer.serve) {
         out.file   = this->held_->path_for(answer.sha256);
+        out.given  = out.file.empty();   // not a file of the book: a game on the shelf, or its list
+        out.index  = answer.index;
+        out.sha256 = answer.sha256;
         out.offset = answer.offset;
         out.length = answer.length;
     }
@@ -354,6 +410,7 @@ void PeerServer::run()
             }
             char text[INET_ADDRSTRLEN] = {};
             ::inet_ntop(AF_INET, &from.sin_addr, text, sizeof text);
+            this->accepted_++;
             this->serve(fd, text);
             ::close(fd);
         }
@@ -372,44 +429,60 @@ void PeerServer::serve(int fd, const std::string& remote)
     if (!link) return;
     std::string head;
     char        buffer[1024];
-    while (head.find("\r\n\r\n") == std::string::npos) {
-        if (head.size() > MAX_HEAD) {
-            klog::debug("peer", "serve: head too long ({} bytes read)", head.size());
-            return;
-        }
-        const size_t n = link->read(buffer, sizeof buffer, IO_TIMEOUT_MS);
-        if (n == 0) {
-            klog::verbose("peer", "serve: peer closed or silent before the head was complete ({} bytes read)", head.size());
-            return;
-        }
-        head.append(buffer, n);
-    }
-    PeerResponse r = this->responder_.answer_request(head, remote);
-    bool ok = link->write(r.head.data(), r.head.size(), IO_TIMEOUT_MS);
-    if (ok && !r.body.empty() && head.compare(0, 5, "HEAD ") != 0) ok = link->write(r.body.data(), r.body.size(), IO_TIMEOUT_MS);
-    if (ok && !r.file.empty()) {
-        FILE* f = std::fopen(r.file.c_str(), "rb");
-        if (f && std::fseek(f, (long)r.offset, SEEK_SET) == 0) {
-            uint64_t left = r.length;
-            while (ok && left > 0) {
-                if (!this->responder_.allowed()) {
-                    klog::info("peer", "serve: transfer stopped by the parental controls");
-                    ok = false;
-                    break;
-                }
-                const size_t want = (size_t)std::min<uint64_t>(left, sizeof buffer * 16);
-                static thread_local std::vector<char> chunk(sizeof buffer * 16);
-                const size_t got = std::fread(chunk.data(), 1, want, f);
-                if (got == 0) break;
-                ok = link->write(chunk.data(), got, IO_TIMEOUT_MS);
-                left -= got;
+    for (int served = 0; served < MAX_REQUESTS && !this->stop_; served++) {
+        // The first request has ten seconds to come; the next of a connection kept open, two: one client at a time.
+        while (head.find("\r\n\r\n") == std::string::npos) {
+            if (head.size() > MAX_HEAD) {
+                klog::debug("peer", "serve: head too long ({} bytes read)", head.size());
+                return;
             }
+            const size_t n = link->read(buffer, sizeof buffer, served == 0 || !head.empty() ? IO_TIMEOUT_MS : NEXT_REQUEST_MS);
+            if (n == 0) {
+                if (served == 0) klog::verbose("peer", "serve: peer closed or silent before the head was complete ({} bytes read)", head.size());
+                return;
+            }
+            head.append(buffer, n);
         }
-        if (f) std::fclose(f);
+        const size_t end = head.find("\r\n\r\n") + 4;
+        PeerResponse r = this->responder_.answer_request(std::string_view(head).substr(0, end), remote, this->responder_.tls_ != nullptr);
+        const bool   is_head = head.compare(0, 5, "HEAD ") == 0;
+        head.erase(0, end);   // a request has no body here: what follows is the next one
+        bool ok = link->write(r.head.data(), r.head.size(), IO_TIMEOUT_MS);
+        if (ok && !r.body.empty() && !is_head) ok = link->write(r.body.data(), r.body.size(), IO_TIMEOUT_MS);
+        if (ok && r.given) {
+            ok = this->responder_.send_given(r, [&](const char* data, size_t n) {
+                if (this->stop_ || !this->responder_.allowed()) return false;
+                return link->write(data, n, IO_TIMEOUT_MS);
+            });
+            if (!ok) klog::info("peer", "serve: a game's chunk was not given whole (cut, stopped, or not what its server listed)");
+        } else if (ok && !r.file.empty()) {
+            FILE* f = std::fopen(r.file.c_str(), "rb");
+            if (f && std::fseek(f, (long)r.offset, SEEK_SET) == 0) {
+                uint64_t left = r.length;
+                while (ok && left > 0) {
+                    if (!this->responder_.allowed()) {
+                        klog::info("peer", "serve: transfer stopped by the parental controls");
+                        ok = false;
+                        break;
+                    }
+                    const size_t want = (size_t)std::min<uint64_t>(left, sizeof buffer * 16);
+                    static thread_local std::vector<char> chunk(sizeof buffer * 16);
+                    const size_t got = std::fread(chunk.data(), 1, want, f);
+                    if (got == 0) break;
+                    ok = link->write(chunk.data(), got, IO_TIMEOUT_MS);
+                    left -= got;
+                }
+                ok = ok && left == 0;   // a file cut short is not the length that was announced
+            } else {
+                ok = false;
+            }
+            if (f) std::fclose(f);
+        }
+        if (!ok) klog::debug("peer", "serve: transfer to the peer was cut short");
+        else klog::verbose("peer", "serve: done ({} bytes)", r.file.empty() && !r.given ? 0u : (uint64_t)r.length);
+        if (r.slot) this->responder_.release();
+        if (!ok || !r.keep_open) return;
     }
-    if (!ok) klog::debug("peer", "serve: transfer to the peer was cut short");
-    else klog::verbose("peer", "serve: done ({} bytes of file)", r.file.empty() ? 0u : (uint64_t)r.length);
-    if (r.slot) this->responder_.release();
 }
 
 }   // namespace lantern_app

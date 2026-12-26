@@ -22,6 +22,7 @@
 #include "action/nlib_flow.hpp"
 #include "action/open_in_flow.hpp"
 #include "action/pairing_flow.hpp"
+#include "action/peer_flow.hpp"
 #include "action/popular_flow.hpp"
 #include "action/rebuilt.hpp"
 #include "action/titledb_flow.hpp"
@@ -407,13 +408,17 @@ void read(const lantern_kit::Server& server, const Done& all)
         auto                  l = std::make_shared<Loaded>();
         l->server = server;
         l->fetch = lantern_app::fetch(server, platform.env(), platform.store(), lantern_app::kept_permit(server.id, server.uid));
-        if (l->fetch.took_back) lantern_app::drop_permit(server.id);
+        if (l->fetch.took_back) {
+            lantern_app::drop_permit(server.id);
+            aurore::sync([]() { peer_flow::permit_changed(); });
+        }
         if (l->fetch.status == lantern_kit::Status::Ok) {
             (void)lantern_app::keep_catalogue(server.id, l->fetch);
             // Those of the servers gone since.
             std::vector<std::string> ids;
             for (const lantern_kit::Server& s : lantern_kit::load_servers()) ids.push_back(s.id);
             lantern_app::drop_other_catalogues(ids);
+            aurore::sync([]() { peer_flow::permit_changed(); });   // what it lets its consoles give may have changed
         } else if (l->fetch.closed) {
             // In maintenance: as it was last read, nothing downloads until it is over.
             if (auto kept = lantern_app::kept_catalogue(server.id, server.uid)) {

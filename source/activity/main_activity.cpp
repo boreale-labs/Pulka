@@ -48,6 +48,8 @@
 #include "activity/whats_new_activity.hpp"
 #include "activity/wishes_activity.hpp"
 #include "app.hpp"
+#include "lantern_app/peers.hpp"
+#include "lantern_app/without_server.hpp"
 #include "tab/tab_base.hpp"
 #include "ui/ui.hpp"
 #include "util/appearance.hpp"
@@ -199,7 +201,8 @@ void MainActivity::onContentAvailable()
     download_flow::init();
     agent_setup::install();   // boreale-kit's Components screen: the agent and where it is carried, the probe
     link_flow::start();   // the state to Home Assistant, through the agent when one runs
-    peer_flow::apply();   // serves the homebrew files to the network when its user turned that on
+    peer_flow::apply();   // serves the homebrew files to the network, and gives the installed games, when its user turned that on
+    lantern_app::let_nearby(config::get().take_nearby, lantern_app::peers_of);
     this->update_title();
     s_live = this;
     s_revealed.clear();

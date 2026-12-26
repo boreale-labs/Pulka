@@ -593,7 +593,8 @@
             "server_gone": "Il server della libreria di questo download è stato rimosso da Pulka: rimuovi il download, o aggiungi di nuovo il server.",
             "queued": "Il server ha troppi download insieme. Questo parte da solo quando arriva il suo turno, da dove si era fermato.",
             "maintenance": "Il server è in manutenzione. Il download riprenderà poi da solo, da dove si era fermato.",
-            "away": "Il server non risponde e nessuno dei suoi mirror dà questo file. Pulka riprova da solo tre volte, da dove si era fermato."
+            "away": "Il server non risponde e nessuno dei suoi mirror dà questo file. Pulka riprova da solo tre volte, da dove si era fermato.",
+            "away_nearby": "Forse una console vicina ha questo gioco: apri Pulka su di essa, sulla stessa rete, con «Dare i miei giochi installati» attivo."
         },
         "saves_before_update": "Copia i salvataggi prima di un aggiornamento",
         "sd_launcher": "Ho un launcher per i pacchetti NUP",
@@ -1343,6 +1344,14 @@
         "without_server": {
             "what": "Un mirror è una copia dei file del tuo server conservata altrove. Quando il server non risponde più, Pulka mostra i suoi giochi com'erano, li prende dai mirror e torna al server appena risponde.",
             "limits": "Solo con un server che lo permette e fino alla data che ha indicato. Un server in manutenzione non viene aggirato. Tutto ciò che arriva viene controllato."
+        },
+        "take_nearby": {
+            "what": "Quando il tuo server non risponde, Pulka chiede anche alle console della tua rete che hanno installato il gioco e lo prende da loro. L'altra console deve avere Pulka aperto e «Dare i miei giochi installati» attivo.",
+            "limits": "Solo sulla tua rete locale, solo con un server che lo permette, e fino alla data che ha indicato. Viene interpellata solo una console con una scheda firmata dal tuo server, e tutto ciò che arriva è verificato pezzo per pezzo."
+        },
+        "give_games": {
+            "what": "Quando il tuo server non risponde, un'altra console della tua rete può prendere un gioco da questa: Pulka rilegge il gioco installato qui e lo consegna com'era sul server. Ogni pezzo è verificato prima di partire.",
+            "limits": "Solo sulla tua rete locale, solo finché Pulka è aperto qui, e solo a una console che dimostra che il tuo server la lascia ancora scaricare, fino alla data che ha indicato. Non sotto il 20% di batteria, salvo in carica. I giochi installati prima di questo aggiornamento e quelli arrivati compressi non vengono dati."
         }
     },
     "camp": {
@@ -1556,12 +1565,28 @@
         "title": "Quando un server non risponde",
         "toggle": "Continuare con i suoi mirror",
         "until": "Fino al {0} · mirror: {1}",
+        "until_nearby": "Fino al {0} · mirror: {1} · console vicine",
         "not_offered": "Non offerto",
         "over": "Data superata",
         "offered": "{0} permette a questa console di continuare senza di lui fino al {1}.\n\nOgni volta che risponde, questa data si sposta da sola in avanti.",
         "not_offered_info": "{0} non lo offre, oppure questa console non ha letto di recente il suo catalogo.\n\nIl suo amministratore lo attiva e gli aggiunge dei mirror.",
         "short": "Non risponde, dai suoi mirror",
-        "shown": "Questo server non risponde. Ecco i suoi giochi com'erano: i suoi mirror li danno fino al {}."
+        "short_nearby": "Non risponde, dalle console vicine",
+        "shown": "Questo server non risponde. Ecco i suoi giochi com'erano: i suoi mirror li danno fino al {}.",
+        "shown_nearby": "Questo server non risponde. Ecco i suoi giochi com'erano: una console vicina che ne ha installato uno può darlo fino al {}."
+    },
+    "take": {
+        "toggle": "Prendere dalle console vicine"
+    },
+    "give": {
+        "title": "Dare i miei giochi installati",
+        "nobody": "A nessuno",
+        "mine": "Alle console del mio account",
+        "everyone": "A tutte le console del server",
+        "games": "Giochi pronti: {}",
+        "not_now": "Impossibile per ora",
+        "refused": "Rifiutato dal server",
+        "battery": "In pausa: batteria scarica"
     },
     "stand": {
         "to_update": "Aggiornamento {} da installare",

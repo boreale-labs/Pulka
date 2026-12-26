@@ -593,7 +593,8 @@
             "server_gone": "De bibliotheekserver van deze download is uit Pulka verwijderd: verwijder de download of voeg de server opnieuw toe.",
             "queued": "De server heeft te veel downloads tegelijk. Deze begint vanzelf als hij aan de beurt is, waar hij gebleven was.",
             "maintenance": "De server is in onderhoud. De download gaat daarna vanzelf verder waar hij stopte.",
-            "away": "De server antwoordt niet en geen van zijn mirrors geeft dit bestand. Pulka probeert het zelf drie keer opnieuw, vanaf waar het stopte."
+            "away": "De server antwoordt niet en geen van zijn mirrors geeft dit bestand. Pulka probeert het zelf drie keer opnieuw, vanaf waar het stopte.",
+            "away_nearby": "Misschien heeft een console in de buurt deze game: open Pulka daarop, in hetzelfde netwerk, met ‘Mijn geïnstalleerde games doorgeven’ aan."
         },
         "saves_before_update": "Savegames kopiëren vóór een update",
         "sd_launcher": "Ik heb een launcher voor NUP-pakketten",
@@ -1343,6 +1344,14 @@
         "without_server": {
             "what": "Een mirror is een kopie van de bestanden van je server die ergens anders staat. Als de server niet meer antwoordt, toont Pulka zijn games zoals laatst gezien, haalt ze bij zijn mirrors en gaat terug naar de server zodra die antwoordt.",
             "limits": "Alleen met een server die het toestaat, en tot de datum die hij gaf. Een server in onderhoud wordt niet omzeild. Alles wat binnenkomt, wordt gecontroleerd."
+        },
+        "take_nearby": {
+            "what": "Als je server niet antwoordt, vraagt Pulka het ook aan de consoles in je netwerk die de game hebben geïnstalleerd, en haalt hem daar op. Op de andere console moet Pulka open staan en ‘Mijn geïnstalleerde games doorgeven’ aan staan.",
+            "limits": "Alleen in je lokale netwerk, alleen met een server die het toestaat, en tot de datum die hij gaf. Alleen een console met een door je server ondertekende kaart wordt gevraagd, en alles wat binnenkomt wordt stuk voor stuk gecontroleerd."
+        },
+        "give_games": {
+            "what": "Als je server niet antwoordt, kan een andere console in je netwerk een game bij deze ophalen: Pulka leest de hier geïnstalleerde game opnieuw en geeft hem door zoals de server hem had. Elk stuk wordt gecontroleerd voordat het vertrekt.",
+            "limits": "Alleen in je lokale netwerk, alleen zolang Pulka hier open is, en alleen aan een console die aantoont dat je server haar nog laat downloaden, tot de datum die hij gaf. Niet onder 20% batterij, behalve tijdens het opladen. Games die vóór deze update zijn geïnstalleerd of gecomprimeerd binnenkwamen, worden niet doorgegeven."
         }
     },
     "camp": {
@@ -1556,12 +1565,28 @@
         "title": "Als een server niet antwoordt",
         "toggle": "Doorgaan met zijn mirrors",
         "until": "Tot {0} · mirrors: {1}",
+        "until_nearby": "Tot {0} · mirrors: {1} · consoles in de buurt",
         "not_offered": "Niet aangeboden",
         "over": "Verlopen",
         "offered": "{0} laat deze console tot {1} zonder hem doorgaan.\n\nElke keer dat hij antwoordt, schuift die datum vanzelf op.",
         "not_offered_info": "{0} biedt het niet aan, of deze console heeft zijn catalogus de laatste tijd niet gelezen.\n\nZijn beheerder zet het aan en geeft hem mirrors.",
         "short": "Antwoordt niet, via zijn mirrors",
-        "shown": "Deze server antwoordt niet. Dit zijn zijn games zoals laatst gezien: zijn mirrors geven ze tot {}."
+        "short_nearby": "Antwoordt niet, via consoles in de buurt",
+        "shown": "Deze server antwoordt niet. Dit zijn zijn games zoals laatst gezien: zijn mirrors geven ze tot {}.",
+        "shown_nearby": "Deze server antwoordt niet. Dit zijn zijn games zoals ze waren: een console in de buurt die er een heeft geïnstalleerd, kan hem tot {} doorgeven."
+    },
+    "take": {
+        "toggle": "Ophalen bij consoles in de buurt"
+    },
+    "give": {
+        "title": "Mijn geïnstalleerde games doorgeven",
+        "nobody": "Aan niemand",
+        "mine": "Aan de consoles van mijn account",
+        "everyone": "Aan alle consoles van de server",
+        "games": "Games klaar: {}",
+        "not_now": "Kan nu even niet",
+        "refused": "Geweigerd door de server",
+        "battery": "Gepauzeerd: batterij bijna leeg"
     },
     "stand": {
         "to_update": "Update {} te installeren",

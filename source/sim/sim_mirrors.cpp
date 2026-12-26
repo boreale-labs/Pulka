@@ -147,7 +147,7 @@ std::string handshake(const std::string& text)
     auto doc = nlohmann::json::parse(text, nullptr, false);
     if (!there() || !doc.is_object()) return text;
     doc["features"]["offline"] = 1;
-    doc["offline"] = { { "lifetime", PERMIT_S }, { "peers", false } };
+    doc["offline"] = { { "lifetime", PERMIT_S }, { "peers", mode() == "near" } };
     return doc.dump();
 }
 

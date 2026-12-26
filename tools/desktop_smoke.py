@@ -125,6 +125,10 @@ The "without_server" scenario has a server that no longer answers once its catal
 console's permit (PULKA_SIM_MIRRORS=on, PULKA_SIM_AWAY=now), in the Horizon look: a package installed from them all the same, its
 games shown as last read once the Catalogue is read again, what is said of it, and the setting in Connections.
 
+The "nearby" scenario has a server that lets its consoles give each other the games they installed (PULKA_SIM_MIRRORS=near),
+in the Horizon look: both settings off at first, a game installed, taking from the consoles nearby turned on, then giving
+chosen for the consoles of the account, the game ready to be given, and what each setting is for.
+
 The "sources" scenario is on the homebrew of the Catalogue, in the Horizon look: a second source added by its address, asked first and
 said not to be checked; one homebrew installed from each, their files those the source announced, asked first when it writes where
 the console starts from, and once, by holding, when it may block the console; one removed.
@@ -210,11 +214,12 @@ COMPANION = SCENARIO == "companion"
 MIRRORS = SCENARIO == "mirrors"
 TWO_AT_ONCE = SCENARIO == "two_at_once"
 WITHOUT_SERVER = SCENARIO == "without_server"
+NEARBY = SCENARIO == "nearby"
 SOURCES = SCENARIO == "sources"
 CAMP = SCENARIO == "camp"
 FIRSTLOOK = SCENARIO == "firstlook"
 EARLIERLOOK = SCENARIO == "earlierlook"
-if SCENARIO not in ("", "loading", "quit_reading", "kept_games", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "parental", "console", "signin", "signin_catalogue", "signin_declined", "account", "messages", "server_backup", "server_sharing", "sent_games", "wishes", "server_charts", "server_down", "maintenance", "waiting_line", "two_servers", "server_lost", "two_at_once", "companion", "mirrors", "without_server", "sources", "camp", "horizon", "game_page", "tips", "firstlook", "earlierlook"):
+if SCENARIO not in ("", "loading", "quit_reading", "kept_games", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "parental", "console", "signin", "signin_catalogue", "signin_declined", "account", "messages", "server_backup", "server_sharing", "sent_games", "wishes", "server_charts", "server_down", "maintenance", "waiting_line", "two_servers", "server_lost", "two_at_once", "companion", "mirrors", "without_server", "nearby", "sources", "camp", "horizon", "game_page", "tips", "firstlook", "earlierlook"):
     print("unknown scenario:", SCENARIO)
     sys.exit(2)
 os.makedirs(OUT, exist_ok=True)
@@ -265,7 +270,7 @@ if SIGNIN_CATALOGUE or SIGNIN_DECLINED:
     open(os.path.join(run_dir, "pulka_data", "config.json"), "w").write('{"schema": 1, "start_tab": "catalogue"}\n')
 
 # The "horizon" scenario: the look with its places over a landscape.
-if HORIZON or GAME_PAGE or TIPS or SERVER_DOWN or MAINTENANCE or WAITING_LINE or TWO_SERVERS or SERVER_LOST or TWO_AT_ONCE or COMPANION or MIRRORS or WITHOUT_SERVER or SENT_GAMES or WISHES or SOURCES or CAMP:
+if HORIZON or GAME_PAGE or TIPS or SERVER_DOWN or MAINTENANCE or WAITING_LINE or TWO_SERVERS or SERVER_LOST or TWO_AT_ONCE or COMPANION or MIRRORS or WITHOUT_SERVER or NEARBY or SENT_GAMES or WISHES or SOURCES or CAMP:
     open(os.path.join(run_dir, "pulka_data", "config.json"), "w").write(
         json.dumps({"schema": 1, "theme": os.environ.get("SMOKE_THEME", "dark"),
                     "look_extra": {"schema": 1, "values": {"kit/appearance": os.environ.get("SMOKE_LOOK", "horizon")}}}) + "\n")
@@ -450,6 +455,9 @@ if MIRRORS:
 if WITHOUT_SERVER:
     env.setdefault("PULKA_SIM_MIRRORS", "on")
     env.setdefault("PULKA_SIM_AWAY", "now")
+
+if NEARBY:
+    env.setdefault("PULKA_SIM_MIRRORS", "near")
 
 if CONSOLE:
     env.setdefault("PULKA_SIM_PEER", "switch2")
@@ -851,6 +859,7 @@ JOURNAL_BUDGET = {
     "companion": (420, 30000, None, None),
     "mirrors": (300, 22000, None, None),
     "without_server": (420, 30000, None, None),
+    "nearby": (420, 30000, None, None),
     "sources": (420, 30000, None, None),
     "camp": (420, 30000, None, None),
     "horizon": (330, 23000, None, None),   # its main screen made three times
@@ -1416,6 +1425,65 @@ if WITHOUT_SERVER:
     time.sleep(1)
     open_screen("When a server doesn't answer")
     shot("04_setting")
+    finish()
+
+if NEARBY:
+    time.sleep(2)
+    key("r", 2)                  # the Catalogue
+    if not logged("permit: ", 20):
+        fail("no permit came with the catalogue")
+    key("x")                     # the first game: what it lacks
+    key("r")                     # the downloads
+    queue_file = os.path.join(run_dir, "pulka_data", "queue.json")
+    for _ in range(80):
+        jobs = (read_json(queue_file) if os.path.exists(queue_file) else {}).get("jobs", [])
+        if jobs and all(j["state"] in ("done", "failed") for j in jobs):
+            break
+        time.sleep(0.5)
+    if not jobs or any(j["state"] != "done" for j in jobs):
+        fail(f"the packages are {[j.get('state') for j in jobs]}")
+    given = os.path.join(run_dir, "pulka_data", "given")
+    maps = [f for f in (os.listdir(given) if os.path.isdir(given) else []) if f.endswith(".json")]
+    if not maps:
+        fail("no map of an installed package was kept")
+    if "give: games given" in journal_text():
+        fail("something was given before its user said so")
+    key("l")
+    key("Escape")
+    key("Escape")                # B: Home
+    key("p")                     # the rest, in a sheet
+    key("Down", 2)               # Connections, on its own screen
+    key("Return")
+    time.sleep(1)
+    open_screen("When a server doesn't answer")
+    shot("01_both_off")          # nothing taken, nothing given
+    go_to("Take from consoles nearby")
+    setting_help()
+    time.sleep(0.8)
+    shot("02_take_help")
+    key("Escape")
+    key("Return")                # on
+    if not logged("take_nearby: false -> true", 5):
+        fail("taking from the consoles nearby was not turned on")
+    go_to("Give my installed games")
+    setting_help()
+    time.sleep(0.8)
+    shot("03_give_help")
+    key("Escape")
+    key("Return")
+    time.sleep(0.8)
+    shot("04_to_whom")
+    key("Down")                  # to this account's consoles
+    key("Return")
+    if not logged("give_games: 0 -> 1", 5):
+        fail("giving was not turned on")
+    if not logged("give: games given to this account's consoles", 10):
+        fail("the console does not give its games")
+    time.sleep(1.5)
+    shot("05_ready")
+    config = read_json(os.path.join(run_dir, "pulka_data", "config.json"))
+    if config.get("give_games") != 1 or config.get("take_nearby") is not True:
+        fail(f"the settings kept are {config.get('give_games')!r} and {config.get('take_nearby')!r}")
     finish()
 
 if SERVER_LOST:

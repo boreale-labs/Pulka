@@ -12,6 +12,7 @@
 #include <aurore/cadran/ui/cadran_kit.hpp>
 #include <lantern/tls.hpp>
 
+#include "action/give_flow.hpp"
 #include "action/library_flow.hpp"
 #include "lantern_app/peer_book.hpp"
 #include "lantern_app/peers.hpp"
@@ -119,14 +120,17 @@ void stop_locked()
     if (s_server || s_responder) klog::info("peer", "sharing stopped");
     s_server.reset();
     s_responder.reset();
+    give_flow::stop();   // what checked the permits, once the gate that asked it is gone
 }
 
 // The server runs on the book as it is now, or not at all.
 void rebuild_locked()
 {
     stop_locked();
-    if (!config::get().share_files || s_book.newer) {
-        klog::debug("peer", "sharing off (share_files={}, newer book={})", config::get().share_files, s_book.newer);
+    // It listens for its files, for the games it gives (action/give_flow), or for both.
+    const bool files = config::get().share_files, games = config::get().give_games != give_flow::Nobody;
+    if ((!files && !games) || s_book.newer) {
+        klog::debug("peer", "sharing off (share_files={}, give_games={}, newer book={})", files, config::get().give_games, s_book.newer);
         return;
     }
     if (s_book.uid().empty()) {
@@ -138,6 +142,15 @@ void rebuild_locked()
     s_responder = std::make_unique<lantern_app::PeerResponder>(s_book, paths::sd_root(), "Pulka", s_clock, s_tls);
     s_responder->set_enabled(true);
     s_responder->set_allowed(free_comm::allowed);
+    s_responder->set_files(files);
+    if (lantern::OfflineHolder* holder = games ? give_flow::start(s_book.uid(), s_tls ? std::optional(s_tls->spki()) : std::nullopt) : nullptr) {
+        s_responder->set_given(give_flow::shelf(), holder);
+        s_responder->set_may_give(give_flow::may_give);
+    } else if (!files) {
+        klog::debug("peer", "sharing off: no game can be given now, and no file is shared");
+        s_responder.reset();
+        return;
+    }
     s_server = std::make_unique<lantern_app::PeerServer>(*s_responder, lantern::discovery_port, lantern_app::PEER_PORT);
     const std::string why = s_server->start();
     if (!why.empty()) {
@@ -303,6 +316,16 @@ void apply()
 {
     const std::lock_guard<std::mutex> guard(s_lock);
     klog::debug("peer", "apply: share_files={}", config::get().share_files);
+    load_locked();
+    rebuild_locked();
+}
+
+void permit_changed()
+{
+    if (config::get().give_games == give_flow::Nobody) return;
+    const std::lock_guard<std::mutex> guard(s_lock);
+    if (give_flow::giving() == give_flow::offered()) return;
+    klog::debug("peer", "a server's permit changed what this console may give");
     load_locked();
     rebuild_locked();
 }

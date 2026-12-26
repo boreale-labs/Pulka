@@ -300,7 +300,7 @@
       "options": {
         "": "Keine",
         "on": "Zwei",
-        "wrong": "Zwei, der erste sendet falsche Bytes"
+        "wrong": "Zwei, der erste sendet falsche Bytes", "near": "Zwei, und seine Konsolen dürfen einander ihre Spiele weitergeben"
       }
     },
     "away": {

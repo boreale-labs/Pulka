@@ -81,6 +81,12 @@ std::unique_ptr<lantern::FileSources> SharedIndex::beside(const std::string& uid
     return file->use_index(*index) ? std::move(file) : nullptr;
 }
 
+std::optional<lantern::ChunkIndex> SharedIndex::had()
+{
+    const std::lock_guard hold(lock);
+    return doubted ? std::nullopt : index;
+}
+
 bool SharedIndex::agrees(const lantern::ChunkIndex& its, const std::string& sha256)
 {
     if (index && its.chunker_size == index->chunker_size && !same_chunks(its, *index)) {
@@ -99,7 +105,7 @@ SharedIndex::FoundAway SharedIndex::find_away(lantern::Client& client, const std
 {
     const std::lock_guard hold(lock);
     FoundAway             out{ nullptr, !doubted };
-    auto                  file = std::make_unique<AwayFile>(mirror_memory(uid), target, permit, client.server_time());
+    auto                  file = std::make_unique<AwayFile>(mirror_memory(uid), target, permit, client.server_time(), nearby_for(permit));
     if (file->file.left() == 0) {   // the server would be asked alone, which is not for here
         klog::info("download", "without the server: nobody to ask");
         return out;
@@ -118,7 +124,7 @@ SharedIndex::FoundAway SharedIndex::find_away(lantern::Client& client, const std
         return out;
     }
     const auto* index_had = file->file.index();
-    klog::info("download", "without the server: {} mirror(s) may have the file, {}", file->file.left(),
+    klog::info("download", "without the server: {} mirror(s) or console(s) nearby may have the file, {}", file->file.left(),
                usable(index_had) ? std::to_string(index_had->chunks.size()) + " chunks" : "no list of its chunks");
     out.file = std::move(file);
     return out;

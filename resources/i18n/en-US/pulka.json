@@ -593,7 +593,8 @@
             "server_gone": "The library server of this download was removed from Pulka: remove the download, or add the server again.",
             "queued": "The server has too many downloads at once. This one starts by itself when its turn comes, from where it stopped.",
             "maintenance": "The server is in maintenance. The download goes on by itself afterwards, from where it stopped.",
-            "away": "The server doesn't answer, and none of its mirrors gives this file. Pulka tries again by itself three times, from where it stopped."
+            "away": "The server doesn't answer, and none of its mirrors gives this file. Pulka tries again by itself three times, from where it stopped.",
+            "away_nearby": "A console nearby may have this game: open Pulka on it, on the same network, with “Give my installed games” turned on."
         },
         "saves_before_update": "Copy the saves before an update",
         "sd_launcher": "I have a launcher for NUP packages",
@@ -1343,6 +1344,14 @@
         "without_server": {
             "what": "A mirror is a copy of your server's files kept elsewhere. When the server stops answering, Pulka shows its games as last seen and gets them from its mirrors, then goes back to the server as soon as it answers.",
             "limits": "Only with a server that allows it, and only until the date it gave. A server in maintenance isn't bypassed. Everything received is checked."
+        },
+        "take_nearby": {
+            "what": "When your server doesn't answer, Pulka also asks the consoles of your network that installed the game, and takes it from them. The other console needs Pulka open and “Give my installed games” turned on.",
+            "limits": "Only on your local network, only with a server that allows it, and until the date it gave. Only a console holding a card signed by your server is asked, and everything received is checked piece by piece."
+        },
+        "give_games": {
+            "what": "When your server doesn't answer, another console of your network can take a game from this one: Pulka reads the game installed here and gives it back as the server had it. Each piece is checked before it leaves.",
+            "limits": "Only on your local network, only while Pulka is open here, and only to a console that proves your server still lets it download, until the date the server gave. Not under 20% of battery unless charging. Games installed before this update, and those that came compressed, aren't given."
         }
     },
     "camp": {
@@ -1556,12 +1565,28 @@
         "title": "When a server doesn't answer",
         "toggle": "Carry on with its mirrors",
         "until": "Until {0} · mirrors: {1}",
+        "until_nearby": "Until {0} · mirrors: {1} · consoles nearby",
         "not_offered": "Not offered",
         "over": "Expired",
         "offered": "{0} lets this console carry on without it until {1}.\n\nEach time it answers, that date moves on by itself.",
         "not_offered_info": "{0} doesn't offer it, or this console hasn't read its catalogue lately.\n\nIts administrator turns it on, and gives it mirrors.",
         "short": "Not answering, from its mirrors",
-        "shown": "This server doesn't answer. Here are its games as last seen: its mirrors give them until {}."
+        "short_nearby": "Not answering, from consoles nearby",
+        "shown": "This server doesn't answer. Here are its games as last seen: its mirrors give them until {}.",
+        "shown_nearby": "This server doesn't answer. Here are its games as last seen: a console nearby that installed one can give it until {}."
+    },
+    "take": {
+        "toggle": "Take from consoles nearby"
+    },
+    "give": {
+        "title": "Give my installed games",
+        "nobody": "To nobody",
+        "mine": "To my account's consoles",
+        "everyone": "To all the server's consoles",
+        "games": "Games ready: {}",
+        "not_now": "Not possible right now",
+        "refused": "Refused by the server",
+        "battery": "Paused: battery low"
     },
     "stand": {
         "to_update": "Update {} to install",
