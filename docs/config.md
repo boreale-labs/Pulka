@@ -52,6 +52,7 @@ Pulka keeps its settings in `sd:/config/pulka/config.json` (`./pulka_data/config
 | `crash_seen` | a crash file's name | none | The newest crash file already said |
 | `update_daily` | `true`, `false` | `false` | *Help and about › Updates › Check for updates every day* |
 | `sphaira_entry` | `true`, `false` | `true` | *Help and about › Updates › Entry in sphaira's GitHub menu*: with sphaira on the SD card, Pulka keeps `/config/sphaira/github/pulka.json` (the entry its release zip ships, which the Homebrew App Store leaves out) at start-up, so sphaira offers each release as soon as it is on GitHub; `false` removes it |
+| `pack_keep` | `true`, `false` | `true` | *Help and about › Updates › Stay in place when a pack is installed*: with AIO-Switch-Updater or OQB-updater on the SD card, Pulka keeps its own lines in `/config/aio-switch-updater/preserve.txt` (`/config/boreale`, `/config/pulka`, `/switch/pulka` and the agent's folder in `/atmosphere/contents/` when it is installed), so installing a pack with OQB-updater erases neither its settings nor the agent; written at start-up and after the agent is installed or removed; `false` removes the lines Pulka added, never yours |
 | `update_via` | `inplace`, `auto`, `sphaira`, `appstore`, `manual` | none | *Help and about › Updates › Update with* (none: asked at the first update) |
 | `update_checked` | `YYYY-MM-DD` | none | The day of the last check |
 | `update_latest` | a version | none | The latest release the last check found |
