@@ -38,6 +38,7 @@ struct Source
     std::string              sheets;              // "app/{id}.json"
     std::vector<std::string> languages;
     std::string              texts, pictures;     // "" none; the pictures' folder
+    std::string              sheet_texts;         // "text/{language}/sheets-{console}.json", "" none
     std::string              moved;               // its new address, "" none
 
     const List* list_of(const std::string& console) const;
@@ -141,8 +142,9 @@ using Texts = std::map<std::string, std::string>;
 std::optional<Source>           read_source(const std::string& json, std::string* why);
 std::optional<std::vector<Row>> read_list(const std::string& json, const std::string& console, std::string* why);
 std::optional<Sheet>            read_sheet(const std::string& json, const std::string& id, std::string* why);
-// text/<language>/apps-<console>.json (each summary by its id) and
-// text/<language>/app/<id>.json (each translation by its English): empty when not read.
+// text/<language>/apps-<console>.json (each summary by its id), text/<language>/sheets-<console>.json
+// (each translation by its English, for all of a console's homebrew) and, from a source that has no
+// such file, text/<language>/app/<id>.json (the same for one homebrew): empty when not read.
 Texts read_texts(const std::string& json);
 
 void translate(std::vector<Row>& rows, const Texts& summaries);
@@ -152,6 +154,8 @@ void translate(Sheet& sheet, const Texts& texts);
 std::string address(const std::string& source_json, const std::string& path);
 std::string sheet_path(const Source& source, const std::string& id);
 std::string text_path(const Source& source, const std::string& language, const std::string& file);
+// The texts of all of a console's homebrew, in one file; "" when the source has a file for each instead.
+std::string sheet_texts_path(const Source& source, const std::string& language, const std::string& console);
 std::string picture(const Source& source, const std::string& source_json, const std::string& file);
 // The one of the source's languages for a player's ("fr-CA": its own, else "fr"); "" English.
 std::string language_for(const Source& source, const std::string& locale);

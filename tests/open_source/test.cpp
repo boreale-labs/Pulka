@@ -36,6 +36,17 @@ void test_source()
     CHECK(address(AT, sheet_path(*s, "paper-lamp")) == "https://homebrew.example.org/api/app/paper-lamp.json");
     CHECK(address(AT, text_path(*s, "fr", "app/paper-lamp.json")) == "https://homebrew.example.org/api/text/fr/app/paper-lamp.json");
     CHECK(text_path(*s, "", "x").empty());
+    // No file of a console's texts: a file for each homebrew, as above
+    CHECK(s->sheet_texts.empty() && sheet_texts_path(*s, "fr", "switch").empty());
+    const std::string head = R"({"schema":1,"id":"org.example.homebrew","name":"Example source","sheets":"app/{id}.json","languages":["fr"],"texts":"text/{language}/{file}",)";
+    const auto        whole = read_source(head + R"("sheet_texts":"text/{language}/sheets-{console}.json"})", &why);
+    CHECK(whole && address(AT, sheet_texts_path(*whole, "fr", "switch")) == "https://homebrew.example.org/api/text/fr/sheets-switch.json");
+    CHECK(whole && sheet_texts_path(*whole, "", "switch").empty() && sheet_texts_path(*whole, "fr", "").empty());   // English, or no console
+    // One file for every console, every language, or not a path: as if not announced
+    for (const char* odd : { R"("text/{language}/sheets.json")", R"("text/sheets-{console}.json")", "7", R"({"a":1})" }) {
+        const auto other = read_source(head + R"("sheet_texts":)" + odd + "}", &why);
+        CHECK(other && other->sheet_texts.empty() && sheet_texts_path(*other, "fr", "switch").empty());
+    }
     CHECK(picture(*s, AT, "a/icon.webp") == "https://homebrew.example.org/pictures/a/icon.webp");
     CHECK(picture(*s, AT, "").empty());
     CHECK(language_for(*s, "fr-CA") == "fr" && language_for(*s, "es-ES") == "es-419" && language_for(*s, "en-US").empty() && language_for(*s, "ja").empty());
@@ -64,6 +75,11 @@ void test_list()
     translate(*rows, read_texts(R"({"schema":1,"summaries":{"tide-clock":"Marées","gone":"x"}})"));
     CHECK((*rows)[0].summary == "Marées");
     CHECK(read_texts(R"({"schema":2,"summaries":{"tide-clock":"Marées"}})").empty());
+    // A console's texts in one file: thousands, all of them read
+    std::string whole = R"({"schema":1,"texts":{)";
+    for (int k = 0; k < 9000; k++) whole += (k ? "," : "") + ("\"Text " + std::to_string(k) + "\":\"Texte " + std::to_string(k) + "\"");
+    const Texts all = read_texts(whole + "}}");
+    CHECK(all.size() == 9000 && all.at("Text 8999") == "Texte 8999");
     CHECK(!read_list(R"({"schema":1,"console":"ps5","apps":[]})", "switch", &why));
     CHECK(!read_list(R"({"schema":3,"console":"switch","apps":[]})", "switch", &why));
 }

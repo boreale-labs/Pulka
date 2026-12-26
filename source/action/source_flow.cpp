@@ -5,6 +5,7 @@
 #include <chrono>
 #include <cstdio>
 #include <map>
+#include <mutex>
 #include <set>
 #include <sys/stat.h>
 #include <thread>
@@ -126,6 +127,73 @@ std::string texts_of(const std::string& address, const open_source::Source& sour
         keep(at, text);
     }
     return text;
+}
+
+// A console's texts as read from its one file, and the list they were read beside.
+struct Words
+{
+    std::string                              of;
+    std::shared_ptr<const open_source::Texts> texts;
+};
+std::mutex                   s_words_lock;
+std::map<std::string, Words> s_words;   // by address: the language and console shown
+
+// The files of texts kept one a homebrew, by a version from before a console's came in one file.
+// Goes once Bivouac has stopped publishing them and consoles have had the time to open a homebrew:
+// with Pulka 1.0.0.
+void forget_each(const std::string& at, const open_source::Source& source)
+{
+    std::vector<std::string> starts;
+    std::set<std::string>    ours;   // what is still read: never those, whatever the source's paths
+    for (const std::string& language : source.languages) {
+        const std::string one = flat(open_source::text_path(source, language, open_source::sheet_path(source, "")));
+        if (const size_t dot = one.rfind(".json"); dot != std::string::npos && dot > 0) starts.push_back(one.substr(0, dot));
+        ours.insert(flat(open_source::sheet_texts_path(source, language, console())));
+        ours.insert(flat(open_source::text_path(source, language, console() + ".json")));
+        if (const open_source::List* list = source.list_of(console())) ours.insert(flat(open_source::text_path(source, language, list->file)));
+    }
+    size_t gone = 0;
+    for (const std::string& name : paths::list_files(at, ".json"))
+        if (!ours.contains(name) && std::ranges::any_of(starts, [&](const std::string& start) { return name.starts_with(start); }) && std::remove((at + "/" + name).c_str()) == 0)
+            gone++;
+    if (gone) klog::info("sources", "{}: {} file(s) of texts from before a console's came in one are removed", source.name, gone);
+}
+
+// The texts of all this console's homebrew, on a worker thread: nullptr when the source has a file for
+// each homebrew instead. Read from the source once for a list, parsed once for a session; the next to
+// ask waits for the first instead of reading it too. Empty when it could not be read: English then.
+std::shared_ptr<const open_source::Texts> sheet_words(const Read& from, const std::string& language)
+{
+    const std::string path = open_source::sheet_texts_path(from.source, language, console());
+    if (path.empty()) return nullptr;
+    const open_source::List* list = from.source.list_of(console());
+    const std::string        of = path + "\n" + (list && !list->sha256.empty() ? list->sha256 : from.source.updated);
+    const std::lock_guard    lock(s_words_lock);
+    if (const auto it = s_words.find(from.address); it != s_words.end() && it->second.of == of) return it->second.texts;
+    const auto        t0 = std::chrono::steady_clock::now();
+    const std::string at = folder(from.address) + "/" + flat(path), beside = at + ".of";
+    // The one kept, and whether it is this list's: when not, or not read, it serves until the next is.
+    auto       texts = std::make_shared<open_source::Texts>(open_source::read_texts(kept_file(at)));
+    const bool same = !texts->empty() && kept_file(beside) == of;
+    if (!same) {
+        std::string failed;
+        if (Got got = fetch(open_source::address(from.address, path), open_source::LIST_MOST); !got.ok()) {
+            failed = got.why;
+        } else if (auto read = open_source::read_texts(got.text); read.empty()) {
+            failed = "no text in it";
+        } else {
+            *texts = std::move(read);
+            keep(at, got.text);
+            keep(beside, of);
+            forget_each(folder(from.address), from.source);
+        }
+        if (!failed.empty())
+            klog::warn("sources", "{}: {} not read: {}{}", from.source.name, path, failed, texts->empty() ? ", its homebrew are in English" : ", the last one is kept");
+    }
+    klog::debug("sources", "{}: {} text(s) of {} {} in {} ms", from.source.name, texts->size(), path, same ? "kept" : "read",
+                std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count());
+    s_words[from.address] = { of, texts };
+    return texts;
 }
 
 std::shared_ptr<Read> parse(const std::string& address, const std::string& source_text, const std::string& list_text, const std::string& texts, std::string* why)
@@ -446,7 +514,10 @@ std::optional<Sheet> read_sheet(const Data& from, const std::string& id, const s
         *why = failed;
         return std::nullopt;
     }
-    if (const std::string words = texts_of(from->address, from->source, open_source::language_for(from->source, locale), path, !same); !words.empty())
+    const std::string language = open_source::language_for(from->source, locale);
+    if (const auto all = sheet_words(*from, language))
+        open_source::translate(*sheet, *all);
+    else if (const std::string words = texts_of(from->address, from->source, language, path, !same); !words.empty())   // a file for each homebrew
         open_source::translate(*sheet, open_source::read_texts(words));
     return sheet;
 }
