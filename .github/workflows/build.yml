@@ -338,6 +338,7 @@ jobs:
           }
           smoke smoke
           smoke smoke-loading loading
+          smoke smoke-quit-reading quit_reading
           smoke smoke-atlas atlas
           smoke smoke-nup nup
           smoke smoke-peers peers
