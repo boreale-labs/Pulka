@@ -95,11 +95,15 @@ jobs:
         env:
           PULKA_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
           PULKA_PR: ${{ github.event.pull_request.number }}
+          # The app's files are compiled with a precompiled header, which ccache refuses
+          # unless told so (and clang must leave the header's date out of it: CMakeLists.txt).
+          CCACHE_SLOPPINESS: pch_defines,time_macros
         run: |
           # After emsdk_env.sh, which unsets EM_CACHE: set before, the ports
           # were built in emsdk's own folder and the cache above stayed empty.
           source "$RUNNER_TEMP/emsdk/emsdk_env.sh"
           export EM_CACHE="$HOME/.emscripten_cache"
+          ccache --zero-stats > /dev/null || true
           make web JOBS="$(nproc)" ART_PYTHON="$RUNNER_TEMP/playwright/bin/python" CMAKE_ARGS="-DPULKA_WERROR=ON -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache"
           ccache --show-stats || true
           test -f build-web/simulator/cjk.otf || { echo "::error::no CJK font in the web build"; exit 1; }
@@ -117,18 +121,6 @@ jobs:
         with:
           path: ~/.cache/ccache
           key: ccache-web-${{ env.EMSDK_VERSION }}-${{ github.sha }}
-      # The simulator in headless Chromium (tools/web_smoke.py): every kind
-      # of start, every tab, a game of the demo server installed, a live
-      # setting, the steps link, the tour, the CJK font, keep=1, a phone, the
-      # service worker. Its scenarios a few at once; one that hangs is
-      # stopped and fails, rather than the job's timeout.
-      - name: The simulator in a browser
-        timeout-minutes: 15
-        run: |
-          "$RUNNER_TEMP/playwright/bin/python" -u tools/web_smoke.py build-web/simulator build-web/shots
-          if [ -f build-web/shots/timings.json ]; then
-            { echo; echo "Starts (s): $(python3 -c 'import json; print(", ".join(f"{k} {v}" for k, v in json.load(open("build-web/shots/timings.json")).items()))')"; } >> "$GITHUB_STEP_SUMMARY"
-          fi
       # The website's screenshots (the job below) are taken again only when what
       # they show can change: the simulator's sources, the submodule, the
       # site's languages, the scripts and the versions of Emscripten and
@@ -151,12 +143,50 @@ jobs:
           key: ${{ steps.shots-inputs.outputs.key }}
           lookup-only: true
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always()
         with:
           name: simulator
-          path: |
-            build-web/simulator
-            build-web/shots
+          path: build-web/simulator
+          retention-days: 14
+
+  # The simulator in headless Chromium (tools/web_smoke.py): every kind
+  # of start, every tab, a game of the demo server installed, a live
+  # setting, the steps link, the tour, the CJK font, keep=1, a phone, the
+  # service worker. Its scenarios a few at once; one that hangs is
+  # stopped and fails, rather than the job's timeout. Beside the website's
+  # screenshots, which were waiting for it (3 to 5 minutes).
+  browser:
+    name: simulator in a browser
+    needs: simulator
+    runs-on: ubuntu-26.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Playwright's version: Aurore's file, as above.
+      - name: Playwright
+        run: |
+          git submodule update --init --depth 1 library/aurore
+          source <(grep -E '^PLAYWRIGHT_VERSION=' library/aurore/tools/versions.env)
+          python3 -m venv "$RUNNER_TEMP/playwright"
+          "$RUNNER_TEMP/playwright/bin/pip" install -q "playwright==$PLAYWRIGHT_VERSION"
+          sudo "$RUNNER_TEMP/playwright/bin/python" -m playwright install-deps chromium
+          "$RUNNER_TEMP/playwright/bin/python" -m playwright install chromium
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: simulator
+          path: build-web/simulator
+      - name: The simulator in a browser
+        timeout-minutes: 15
+        run: |
+          "$RUNNER_TEMP/playwright/bin/python" -u tools/web_smoke.py build-web/simulator build-web/shots
+          if [ -f build-web/shots/timings.json ]; then
+            { echo; echo "Starts (s): $(python3 -c 'import json; print(", ".join(f"{k} {v}" for k, v in json.load(open("build-web/shots/timings.json")).items()))')"; } >> "$GITHUB_STEP_SUMMARY"
+          fi
+      # What it saw: the website serves them beside the simulator.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: simulator-shots
+          path: build-web/shots
           if-no-files-found: ignore
           retention-days: 14
 
@@ -188,7 +218,7 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: simulator
-          path: build-web
+          path: build-web/simulator
       - name: The website's screenshots
         timeout-minutes: 20
         run: |
@@ -209,9 +239,9 @@ jobs:
   # The website, with the simulator and the screenshots in it: the `site`
   # artifact.
   website:
-    needs: [ simulator, screenshots ]
+    needs: [ simulator, browser, screenshots ]
     # The screenshots are skipped when they are reused.
-    if: ${{ !cancelled() && needs.simulator.result == 'success' && contains(fromJSON('["success", "skipped"]'), needs.screenshots.result) }}
+    if: ${{ !cancelled() && needs.simulator.result == 'success' && needs.browser.result == 'success' && contains(fromJSON('["success", "skipped"]'), needs.screenshots.result) }}
     runs-on: ubuntu-26.04
     timeout-minutes: 20
     permissions:
@@ -235,7 +265,11 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: simulator
-          path: build-web
+          path: build-web/simulator
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: simulator-shots
+          path: build-web/shots
       - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         if: needs.screenshots.result == 'skipped'
         with:
