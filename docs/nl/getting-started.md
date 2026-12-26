@@ -53,6 +53,8 @@ De **Catalogus** toont de games van de server als covers, met hun grootte en hun
 
 **Exporteren**, in het menu van de laatste knop van de Bibliotheek (**…**; het leest ook de games opnieuw en maakt van de covers een lijst), schrijft een lijst naar de map `exports/` van Pulka op de SD-kaart, als CSV, JSON, XLSX (Excel) of PDF: de bibliotheek zoals ze getoond wordt (met haar filters en volgorde; per game de versie, extra content, grootte en speeltijd), de updates en extra content op te halen, of de verlanglijst; met *Tonen* op *Homebrew*, de geïnstalleerde homebrew. Een bestand zegt of een server een game heeft, nooit welke, en niets over de console of haar gebruikers. De PDF schrijft alleen Latijnse letters: kies voor namen in het Japans, Chinees, Koreaans of Russisch XLSX of CSV.
 
+De eerste keer vraagt Pulka de console naar elke game (naam, afbeelding, grootte, speeltijd), wat ongeveer een halve seconde per game duurt: de Bibliotheek toont de games meteen, meldt **Bezig met lezen…** met de voortgang en vult ze gaandeweg aan. Wat de console antwoordde wordt op de SD-kaart bewaard: bij de volgende starts staan de games er meteen, en alleen een game die is bijgewerkt of extra inhoud heeft gekregen wordt opnieuw opgevraagd.
+
 | Catalogus | De pagina van een game |
 |---|---|
 | ![De Catalogus](../../images/screenshots/catalogue.png) | ![De pagina van een game](../../images/screenshots/game_sheet.png) |

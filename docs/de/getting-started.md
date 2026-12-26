@@ -53,6 +53,8 @@ Der **Katalog** zeigt die Spiele des Servers als Cover, mit ihrer Größe und ih
 
 **Exportieren**, im Menü der letzten Pille der Bibliothek (**…**; es liest auch die Spiele neu und macht aus den Covern eine Liste), schreibt eine Liste in den Ordner `exports/` von Pulka auf der SD-Karte, als CSV, JSON, XLSX (Excel) oder PDF: die Bibliothek, wie sie angezeigt wird (mit Filtern und Reihenfolge; zu jedem Spiel Version, Zusatzinhalte, Größe und Spielzeit), die Updates und Zusatzinhalte zu holen oder die Wunschliste; steht *Anzeigen* auf *Homebrew*, das installierte Homebrew. Eine Datei sagt, ob ein Server ein Spiel hat, nie welcher, und nichts über die Konsole oder ihre Nutzer. Das PDF schreibt nur lateinische Buchstaben: Nehmen Sie für Namen auf Japanisch, Chinesisch, Koreanisch oder Russisch XLSX oder CSV.
 
+Beim ersten Mal fragt Pulka die Konsole nach jedem Spiel (Name, Bild, Größe, Spielzeit), was etwa eine halbe Sekunde pro Spiel dauert: Die Bibliothek listet die Spiele sofort auf, zeigt **Wird gelesen…** mit dem Fortschritt und ergänzt sie nach und nach. Die Antworten der Konsole werden auf der SD-Karte aufbewahrt: Bei den nächsten Starts erscheinen die Spiele sofort, und nur ein Spiel, das aktualisiert wurde oder einen Zusatzinhalt bekommen hat, wird erneut abgefragt.
+
 | Katalog | Die Seite eines Spiels |
 |---|---|
 | ![Der Katalog](../../images/screenshots/catalogue.png) | ![Die Seite eines Spiels](../../images/screenshots/game_sheet.png) |

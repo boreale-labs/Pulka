@@ -492,6 +492,8 @@ void start()
         if (installed_one) installed_flow::read([](const std::shared_ptr<const std::vector<installed_flow::Game>>&) { soon(); }, true);
         else soon();
     });
+    // The console's games as their read goes (the first of a run shows them at once, then fills them in).
+    installed_flow::listen([]() { soon(); });
     installed_flow::read([](const std::shared_ptr<const std::vector<installed_flow::Game>>&) {
         soon();
         read_all();

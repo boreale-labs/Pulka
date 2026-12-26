@@ -40,4 +40,5 @@ class ShoreLibrary : public ShoreShelf
 
     std::string key;
     int         nlib_listener = 0;
+    int         installed_listener = 0;
 };

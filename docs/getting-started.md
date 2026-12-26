@@ -53,6 +53,8 @@ The **Catalogue** shows the server's games as covers, with their size and their 
 
 **Export**, in the menu of the Library's last pill (**…**; it also reads the games again and turns the covers into a list), writes a list to Pulka's `exports/` folder on the SD card, as CSV, JSON, XLSX (Excel) or PDF: the library as it is shown (its filters and order applied; each game's version, add-ons, size and play time), the updates and add-ons to get, or the wishlist; with *Show* on *Homebrew*, the homebrew installed. A file says whether a server has a game, never which one, and nothing about the console or its users. The PDF writes Latin letters only: for names in Japanese, Chinese, Korean or Russian, take XLSX or CSV.
 
+The first time, Pulka asks the console about each game (its name, its picture, its size, its play time), which takes about half a second a game: the Library lists the games at once and says **Reading…** with how far it is, and fills them in as they come. What the console said is kept on the SD card, so the next starts show the games at once and only ask again about a game that was updated or got an add-on.
+
 | Catalogue | A game's page |
 |---|---|
 | ![The Catalogue](../images/screenshots/catalogue.png) | ![A game's page](../images/screenshots/game_sheet.png) |

@@ -42,6 +42,7 @@
   {"name": "no_game", "group": "console", "type": "bool"},
   {"name": "no_play", "group": "console", "type": "bool"},
   {"name": "play_ms", "group": "console", "type": "number", "min": 0, "max": 10000, "panel": false},
+  {"name": "game_ms", "group": "console", "type": "number", "min": 0, "max": 10000, "panel": false},
   {"name": "background", "live": true, "group": "console", "type": "bool"},
   {"name": "hbloader", "live": true, "group": "console", "type": "bool"},
   {"name": "docked", "group": "console", "type": "bool"},
