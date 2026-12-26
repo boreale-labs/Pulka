@@ -45,6 +45,10 @@ A game's name, picture, description and rating come from the first server that h
 |---|---|
 | ![Two servers at once](../images/screenshots/together.png) | ![Server off, from its mirrors](../images/screenshots/away.png) |
 
+| When a server doesn't answer | Link two consoles |
+|---|---|
+| ![When a server doesn't answer](../images/screenshots/nearby.png) | ![Link two consoles](../images/screenshots/link.png) |
+
 ## Pairing
 
 A server lets a console in once a person has agreed on the server's side:

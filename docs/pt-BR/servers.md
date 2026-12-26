@@ -1,4 +1,4 @@
-<!-- translated from docs/servers.md, sha256 8a97b49f3720 -->
+<!-- translated from docs/servers.md, sha256 cc72de22d04c -->
 # Servidores de biblioteca
 
 O Pulka instala a partir de um servidor de biblioteca que você mesmo mantém, em um computador ou um NAS, e que fale [Lantern](https://lantern.boreale.dev): ele lê o catálogo do servidor e depois baixa os pacotes dele, cada um conferido com o tamanho e o SHA-256 que o servidor anunciou. Até 16 servidores podem ser guardados, cada um com o seu endereço.
@@ -45,6 +45,10 @@ O nome, a imagem, a descrição e a nota de um jogo vêm do primeiro servidor qu
 | Dois servidores ao mesmo tempo | Servidor desligado, pelos espelhos |
 |---|---|
 | ![Dois servidores ao mesmo tempo](../../images/screenshots/together.png) | ![Servidor desligado, pelos espelhos](../../images/screenshots/away.png) |
+
+| Quando um servidor não responde | Conectar dois consoles |
+|---|---|
+| ![Quando um servidor não responde](../../images/screenshots/nearby.png) | ![Conectar dois consoles](../../images/screenshots/link.png) |
 
 ## Pareamento
 

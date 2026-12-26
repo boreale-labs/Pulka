@@ -22,9 +22,10 @@ moves in it, in the picture: a press missed or one too many is a start taken
 again, never a screen under its neighbour's name. The sign-in has a start of its
 own (a console not signed in yet), and the real clock: the time left to approve
 it is counted from the browser's, which a frozen one would falsify; the
-picture leaves the footer and its clock out. Two more starts have servers of
-their own: two that give the same big package at once, and one that stops
-answering, its games still there from its mirrors.
+picture leaves the footer and its clock out. Three more starts have servers of
+their own: two that give the same big package at once, one that lets its
+consoles give each other games, and one that stops answering, its games still
+there from its mirrors.
 
 --clips films two of them instead, a few silent seconds of the screen in use
 (site_shots.CLIPS), into <out-dir>/<language>/<screen>-<theme>.mp4 and
@@ -448,6 +449,25 @@ def take(browser, base, lang, theme, out):
         shot(page, "together")
         if not come(page, 0.05):
             raise Wrong("together: the package came whole before its picture")
+    except Wrong:
+        keep_wrong(page, lang, theme)
+        raise
+    finally:
+        page.context.close()
+
+    # A server that lets its consoles give each other games: the two settings that are off until turned on, then the
+    # screen of the direct link.
+    page = start(browser, base, lang, theme, "tab=catalogue&mirrors=near", frozen=True)
+    try:
+        if not journalled(page, "permit: ", ANSWER_S):
+            raise Wrong("nearby: no permit came with the games")
+        settle(page)
+        press(page, site_shots.TO_NEARBY)
+        settle(page)
+        reach(page, site_shots.TAKE_AND_LINK, "direct_link: false -> true", "nearby")
+        shot(page, "nearby")
+        reach(page, site_shots.TO_LINK, "direct_link screen opened", "link")
+        shot(page, "link")
     except Wrong:
         keep_wrong(page, lang, theme)
         raise

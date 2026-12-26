@@ -1,4 +1,4 @@
-<!-- translated from docs/servers.md, sha256 8a97b49f3720 -->
+<!-- translated from docs/servers.md, sha256 cc72de22d04c -->
 # Server della libreria
 
 Pulka installa da un server della libreria che gestisci tu, su un computer o un NAS, e che parla [Lantern](https://lantern.boreale.dev): legge il catalogo del server, poi ne scarica i pacchetti, ciascuno verificato rispetto alla dimensione e allo SHA-256 che il server ha annunciato. Si possono conservare fino a 16 server, ciascuno con il proprio indirizzo.
@@ -45,6 +45,10 @@ Il nome, l'immagine, la descrizione e il voto di un gioco vengono dal primo serv
 | Due server insieme | Server spento, dai suoi mirror |
 |---|---|
 | ![Due server insieme](../../images/screenshots/together.png) | ![Server spento, dai suoi mirror](../../images/screenshots/away.png) |
+
+| Quando un server non risponde | Collega due console |
+|---|---|
+| ![Quando un server non risponde](../../images/screenshots/nearby.png) | ![Collega due console](../../images/screenshots/link.png) |
 
 ## Abbinamento
 
