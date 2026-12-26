@@ -355,6 +355,9 @@ compress_title_LIBS := -llz4 -pthread
 install_txn_SRC  := $(INSTALL_FORMATS) source/install/content_stream.cpp source/install/package.cpp \
                     source/install/installer.cpp source/install/relay_source.cpp tests/install_txn/test.cpp
 install_txn_LIBS := -lzstd
+# An installed game read again as the package it came from (what a console gives to another).
+install_given_SRC  := $(filter-out tests/%,$(install_txn_SRC)) source/install/given.cpp tests/install_given/test.cpp
+install_given_LIBS := -lzstd
 # The library's neutral parts (source/library/: addresses, endpoints, title ids).
 LIBRARY_FORMATS := source/library/catalog.cpp
 library_SRC := $(LIBRARY_FORMATS) tests/library/test.cpp
