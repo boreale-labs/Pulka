@@ -29,6 +29,7 @@
 #include <aurore/cadran/view/loading_bar.hpp>
 #include <aurore/cadran/view/scroll_view.hpp>
 
+#include "action/direct_flow.hpp"
 #include "action/dev_hooks.hpp"
 #include "action/appearance_flow.hpp"
 #include "action/crypto_flow.hpp"
@@ -389,6 +390,7 @@ void shut_down()
     ui::finish_background(std::chrono::seconds(3));
     dev_hooks::remove();
     frame_stats_flow::stop();
+    direct_flow::shutdown();   // the link between two consoles, and their network back
     peer_flow::shutdown();
     screen_flow::stop();
     led_flow::shutdown();   // every light out, the restart one stays

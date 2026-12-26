@@ -19,6 +19,19 @@ std::function<std::vector<PeerAddress>()> s_sim;
 
 void set_sim_peers(std::function<std::vector<PeerAddress>()> peers) { s_sim = std::move(peers); }
 
+std::vector<PeerAddress> peers_at(const std::string& server_uid, const std::string& host)
+{
+    if (s_sim) return s_sim();
+    auto socket = BroadcastSocket::open();
+    if (!socket) {
+        klog::warn("peer", "lookup on the link: no UDP socket");
+        return {};
+    }
+    auto found = find_peers(*socket, server_uid, host);
+    klog::debug("peer", "lookup on the link: {} peers found", found.size());
+    return found;
+}
+
 std::vector<PeerAddress> peers_of(const std::string& server_uid)
 {
     if (s_sim) return s_sim();

@@ -805,6 +805,22 @@ void test_nearby_let()
     lantern_app::let_nearby(false);
     kept->peers = true;
     CHECK(!lantern_app::opens_some(kept, now) && lantern_app::nearby_for(kept).empty() && asked == 1);
+    // Two consoles linked by radio: the one at the other end is asked, though nothing nearby is let, and only there.
+    lantern_app::set_link([](const std::string& uid) {
+        lantern_app::PeerAddress other;
+        other.uid = uid;
+        other.host = "169.254.77.2";
+        return std::vector<lantern_app::PeerAddress>{ other };
+    });
+    CHECK(lantern_app::linked() && !lantern_app::nearby_let() && lantern_app::opens_some(kept, now));
+    const auto other = lantern_app::nearby_for(kept);
+    CHECK(other.size() == 1 && other[0].host == "169.254.77.2" && asked == 1);
+    // A server that does not let its consoles give is not overruled by a link
+    kept->peers = false;
+    CHECK(!lantern_app::opens_some(kept, now) && lantern_app::nearby_for(kept).empty());
+    kept->peers = true;
+    lantern_app::set_link({});
+    CHECK(!lantern_app::linked() && !lantern_app::opens_some(kept, now));
 }
 
 // The whole of a package on the card by the mirrors, taken up where it stood.

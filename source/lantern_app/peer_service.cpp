@@ -194,6 +194,7 @@ std::string PeerResponder::answer_datagram(std::span<const std::byte> datagram) 
 
 PeerResponse PeerResponder::answer_request(std::string_view head, std::string_view remote, bool tls)
 {
+    this->gate_->set_links(this->links_);
     PeerResponse out;
     klog::verbose("peer", "request: {} bytes of head", head.size());
     // The request line, then the three headers a peer reads.

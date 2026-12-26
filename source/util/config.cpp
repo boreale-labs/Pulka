@@ -299,6 +299,7 @@ static void load_shared()
     read_bool(j, "without_server", c.without_server);
     read_int(j, "give_games", c.give_games);
     read_bool(j, "take_nearby", c.take_nearby);
+    read_bool(j, "direct_link", c.direct_link);
     read_bool(j, "download_tips", c.download_tips);
     read_int(j, "compress_threads", c.compress_threads);
     read_int(j, "screen_off_minutes", c.screen_off_minutes);
@@ -402,6 +403,7 @@ bool snapshot(Snapshot& snap)
     j["without_server"] = s_config.without_server;
     j["give_games"] = s_config.give_games;
     j["take_nearby"] = s_config.take_nearby;
+    j["direct_link"] = s_config.direct_link;
     j["download_tips"] = s_config.download_tips;
     j["compress_threads"] = s_config.compress_threads;
     j["screen_off_minutes"] = s_config.screen_off_minutes;

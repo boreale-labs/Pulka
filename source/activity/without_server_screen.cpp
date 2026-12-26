@@ -6,6 +6,7 @@
 #include <utility>
 #include <vector>
 
+#include "action/direct_flow.hpp"
 #include "action/give_flow.hpp"
 #include "action/library_flow.hpp"
 #include "action/peer_flow.hpp"
@@ -98,6 +99,26 @@ Line give_games()
     return line;
 }
 
+// Off until turned on. Two consoles with no router around them: linked by radio, from a screen of their own.
+Line direct_link_on()
+{
+    Line line = settings_lines::toggle("ws_direct", "gamepad", "pulka/direct/toggle"_i18n, []() { return config::get().direct_link; }, [](bool now) {
+        klog::info("prefs", "direct_link: {} -> {}", config::get().direct_link, now);
+        config::get().direct_link = now;
+        ui::save_config();
+        direct_flow::apply();
+    });
+    line.help = "pulka/help/direct_link";
+    return line;
+}
+
+Line direct_link_open()
+{
+    Line line = settings_lines::value("ws_link", "refresh", "pulka/direct/row"_i18n, []() { return std::string(); }, [](After) { direct_flow::open(); });
+    line.applies = []() { return config::get().direct_link; };
+    return line;
+}
+
 Lines lines()
 {
     Line on = settings_lines::toggle("ws_on", "download", "pulka/without/toggle"_i18n, []() { return config::get().without_server; }, [](bool now) {
@@ -106,7 +127,7 @@ Lines lines()
         ui::save_config();
     });
     on.help = "pulka/help/without_server";
-    Lines out{ on, take_nearby(), give_games() };
+    Lines out{ on, take_nearby(), give_games(), direct_link_on(), direct_link_open() };
     for (const lantern_kit::Server& s : signed_in())
         out.push_back(settings_lines::value("ws_" + s.id, "server", s.name, [s]() { return state_of(s); }, [s](After) { explain(s); }));
     return out;

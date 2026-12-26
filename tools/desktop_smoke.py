@@ -131,7 +131,8 @@ games shown as last read once the Catalogue is read again, what is said of it, a
 
 The "nearby" scenario has a server that lets its consoles give each other the games they installed (PULKA_SIM_MIRRORS=near),
 in the Horizon look: both settings off at first, a game installed, taking from the consoles nearby turned on, then giving
-chosen for the consoles of the account, the game ready to be given, and what each setting is for.
+chosen for the consoles of the account, the game ready to be given, and what each setting is for; then the direct link
+turned on and its screen: the two ways, the wait, the two consoles linked (the radio is simulated) and the link closed.
 
 The "sources" scenario is on the homebrew of the Catalogue, in the Horizon look: a second source added by its address, asked first and
 said not to be checked; one homebrew installed from each, their files those the source announced, asked first when it writes where
@@ -1529,6 +1530,33 @@ if NEARBY:
     config = read_json(os.path.join(run_dir, "pulka_data", "config.json"))
     if config.get("give_games") != 1 or config.get("take_nearby") is not True:
         fail(f"the settings kept are {config.get('give_games')!r} and {config.get('take_nearby')!r}")
+    go_to("Direct link, without a router")
+    key("Return")                # on
+    if not logged("direct_link: false -> true", 5):
+        fail("the direct link was not turned on")
+    go_to("Link two consoles")
+    key("Return")
+    if not logged("screen opened", 5):
+        fail("the screen of the direct link did not open")
+    time.sleep(1)
+    shot("06_link_choose")
+    key("Return")                # Give games
+    if not logged("asked from the screen: open", 5):
+        fail("no link was asked for")
+    time.sleep(0.8)
+    shot("07_link_waiting")
+    if not logged("linked: role=open", 15):
+        fail("the simulated console never came")
+    time.sleep(1.5)
+    shot("08_linked")
+    key("Escape")                # B: asked before the link is closed
+    time.sleep(0.8)
+    key("Right")
+    key("Return")
+    if not logged("network back after", 20):
+        fail("the console did not go back to its network")
+    time.sleep(1.5)
+    shot("09_link_closed")
     finish()
 
 if SERVER_LOST:
