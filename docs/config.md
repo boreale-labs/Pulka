@@ -67,6 +67,8 @@ Pulka keeps its settings in `sd:/config/pulka/config.json` (`./pulka_data/config
 | `cadran_glow` | `true`, `false` | `true` | *Developer › Background glow* |
 | `library_view` | `grid`, `list` | `grid` | *Library*, L3: the games as covers or as a list |
 | `catalogue_servers` | `all`, `each`, or a server's id | `all` | *Catalogue*, the servers' pill, with two servers or more: every server's games together, a row a server, or one server. A server that is not there any more gives way to all of them |
+| `home_kinds` | `games`, `homebrews`, `both` | `games` | *Preferences*: what Home lists of the console's titles, the games, the homebrew icons of the HOME menu, or both |
+| `library_order` | `name`, `publisher`, `newest`, `to_get_first`, `most_played`, `recently_played`, `best_known`, `best_reviewed`, `best_rated`, `largest` | `most_played` | *Preferences*: the order the Library opens in |
 | `home_chart` | `atlas/score`, `atlas/trending`, `atlas/critics`, `atlas/players`, `atlas/gems`, `atlas/local`, or `<server id>/most-played`, `/rising`, `/most-installed`, `/most-downloaded` | empty | The chart Home shows: the last one looked at in **Charts**, a server's own or Atlas'. Empty, the first there is: the first server's, else Atlas' best score. One that is not there (fewer than three games, or a server signed out of) gives way to the first that is, and the setting stays |
 | `dev_builds_order` | `newest`, `number` | `newest` | The order of the pull requests in *Install another build* |
 | `export_format` | `0` (CSV), `1` (JSON), `2` (XLSX), `3` (PDF) | `0` | The format a list (the Library's *Export*, the journal's lines) was last exported in, offered first the next time |

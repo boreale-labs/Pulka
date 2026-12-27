@@ -12,6 +12,7 @@
 #include "action/download_flow.hpp"
 #include "action/library_flow.hpp"
 #include "library/catalog.hpp"
+#include "ui/keys.hpp"
 #include "ui/ui.hpp"
 #include "view/game_parts.hpp"
 #include "view/game_tile.hpp"
@@ -134,6 +135,7 @@ ShoreShelf::ShoreShelf(horizon_scene::Canvas& laid, LastGame& kept) : canvas(lai
     this->homebrew->beside(COLUMNS, [this](const HomebrewPanel::Item* item) {
         ui::set_visible(this->homebrew_pane, item && this->homebrew_box->getVisibility() == aurore::Visibility::VISIBLE);
         if (item) this->homebrew_pane->show_item(*item);
+        aurore::sync(ui::guarded(this->alive, [this]() { this->homebrew_listed(this->homebrew->count()); }));
     });
     this->lay_for(false);
     this->listener = download_flow::listen(ui::guarded(this->alive, [this]() {
@@ -166,6 +168,16 @@ void ShoreShelf::set_keys(const std::string& y_text)
             return true;
         };
         view->registerAction("pulka/shore/sort"_i18n, keys::SORT_FILTER, sort);
+        if (this->cycles()) {
+            view->registerAction("pulka/shore/next_filter"_i18n, keys::NEXT_FILTER, [this](aurore::View*) {
+                aurore::sync(ui::guarded(this->alive, [this]() { this->next_filter(); }));   // the pill under the focus goes with it
+                return true;
+            });
+            view->registerAction("pulka/shore/next_sort"_i18n, keys::NEXT_SORT, [this](aurore::View*) {
+                aurore::sync(ui::guarded(this->alive, [this]() { this->next_order(); }));
+                return true;
+            });
+        }
 #if !defined(__SWITCH__) && !defined(__EMSCRIPTEN__)
         view->registerAction(aurore::AuroreKeyCombination(aurore::AURORE_KBD_KEY_MINUS), sort);
 #endif
@@ -242,6 +254,13 @@ void ShoreShelf::chip(const std::string& id, const std::string& icon, const std:
 }
 
 // ---- What is shown
+
+void ShoreShelf::focus_chip(const std::string& id)
+{
+    if (!this->chips->isChildFocused()) return;
+    for (aurore::View* pill : this->chips->getChildren())
+        if (pill->getId().ends_with("/chip_" + id)) return aurore::Application::giveFocus(pill);
+}
 
 bool ShoreShelf::again_chips()
 {

@@ -1,4 +1,4 @@
-<!-- translated from docs/servers.md, sha256 8a97b49f3720 -->
+<!-- translated from docs/servers.md, sha256 2bd44f3aaabf -->
 # Servidores de biblioteca
 
 O Pulka instala a partir de um servidor de biblioteca que você mesmo mantém, em um computador ou um NAS, e que fale [Lantern](https://lantern.boreale.dev): ele lê o catálogo do servidor e depois baixa os pacotes dele, cada um conferido com o tamanho e o SHA-256 que o servidor anunciou. Até 16 servidores podem ser guardados, cada um com o seu endereço.
@@ -34,7 +34,7 @@ O nome, a imagem, a descrição e a nota de um jogo vêm do primeiro servidor qu
 
 **Quando um servidor indica outro seu**, um segundo com as mesmas contas (SPEC § 26), o Pulka pergunta uma única vez se deve adicioná-lo também, com o nome, o endereço e o servidor que o indica: logo depois de parear o primeiro, ou pelo sino. Não é preciso digitar nada de novo: o primeiro servidor responde por este console, e o Pulka não dá nada ao outro antes de verificar que é o indicado. Depois de adicionado, é um servidor como os outros: seus jogos continuam de lá quando o primeiro não funciona. Se você recusar, ele não pergunta de novo: **Servidores não adicionados**, em *Conexões*, guarda o servidor e o adiciona se você mudar de ideia. Se ele mudar de endereço, o Pulka usa o novo sozinho quando ele prova que é o mesmo servidor, e pergunta a você caso contrário.
 
-**Quando um servidor tem espelhos**, cópias dos seus arquivos em outras máquinas que ele indica com cada arquivo (SPEC § 19.7), o Pulka lê primeiro deles, o que o servidor recomenda antes dos outros, passa para outro quando um fica lento e volta ao servidor para o que nenhum fornece. Um espelho nunca vê o seu acesso ao servidor. Quando o servidor dá a impressão digital de cada pedaço de um arquivo (SPEC § 22.1), o Pulka verifica cada pedaço antes de instalar ou gravar, não importa quem o enviou: o que não confere é pedido em outro lugar, só ele. O menu do pacote, nos *Downloads*, diz quanto veio pelos espelhos.
+**Quando um servidor tem espelhos**, cópias dos seus arquivos em outras máquinas que ele indica com cada arquivo (SPEC § 19.7), o Pulka lê primeiro deles, o que o servidor recomenda antes dos outros, passa para outro quando um fica lento e volta ao servidor para o que nenhum fornece. Um espelho nunca vê o seu acesso ao servidor. Quando o servidor dá a impressão digital de cada pedaço de um arquivo (SPEC § 22.1), o Pulka verifica cada pedaço antes de instalar ou gravar, não importa quem o enviou: o que não confere é pedido em outro lugar, só ele. O menu do pacote, nos *Downloads*, diz quanto veio pelos espelhos. Enquanto o servidor faz seu console esperar a vez, um arquivo que os espelhos dele tenham chega deles nesse meio-tempo, e seu lugar fica guardado para os outros.
 
 **Quando o servidor não responde** (desligado ou com a conexão cortada), o Pulka pode continuar com os espelhos dele se o servidor permitir (SPEC § 27). Enquanto responde, ele dá a este console um passe, válido até uma data que ele escolhe e renovado com o tempo, que abre os arquivos a que a sua conta tem direito. O Pulka o guarda com o catálogo. Quando o servidor se cala, um download em andamento continua pelos espelhos no ponto em que estava, o *Catálogo* mostra os jogos do servidor como estavam e avisa, e o Pulka volta ao servidor assim que ele responde. Seu acesso nunca é enviado a um espelho e tudo o que chega é verificado. Um servidor em manutenção, ou que recusa este console, não é contornado. *Conexões › Quando um servidor não responde* desativa isso e diz, para cada servidor, até quando é possível. Um arquivo com mais de 16 MB cujos pedaços o servidor não lista espera pelo servidor.
 
@@ -45,6 +45,10 @@ O nome, a imagem, a descrição e a nota de um jogo vêm do primeiro servidor qu
 | Dois servidores ao mesmo tempo | Servidor desligado, pelos espelhos |
 |---|---|
 | ![Dois servidores ao mesmo tempo](../../images/screenshots/together.png) | ![Servidor desligado, pelos espelhos](../../images/screenshots/away.png) |
+
+| Quando um servidor não responde | Conectar dois consoles |
+|---|---|
+| ![Quando um servidor não responde](../../images/screenshots/nearby.png) | ![Conectar dois consoles](../../images/screenshots/link.png) |
 
 ## Pareamento
 

@@ -1,4 +1,4 @@
-<!-- translated from docs/servers.md, sha256 8a97b49f3720 -->
+<!-- translated from docs/servers.md, sha256 2bd44f3aaabf -->
 # Bibliotheekservers
 
 Pulka installeert vanaf een bibliotheekserver die je zelf draait, op een computer of een NAS, en die [Lantern](https://lantern.boreale.dev) spreekt: het leest de catalogus van de server en downloadt er dan de pakketten van, elk gecontroleerd aan de hand van de grootte en de SHA-256 die de server heeft opgegeven. Je kunt tot 16 servers bewaren, elk met een eigen adres.
@@ -34,7 +34,7 @@ De naam, afbeelding, beschrijving en waardering van een game komen van de eerste
 
 **Als een server een andere van jou noemt**, een tweede met dezelfde accounts (SPEC § 26), vraagt Pulka één keer of die ook moet worden toegevoegd, met zijn naam, zijn adres en de server die hem noemt: meteen na het koppelen van de eerste, of vanuit de bel. Je typt niets opnieuw: de eerste server staat in voor deze console, en Pulka geeft de andere niets voordat is nagegaan dat het de genoemde server is. Eenmaal toegevoegd is het een server als de andere: je games gaan van daaruit verder als de eerste uitvalt. Zeg je nee, dan wordt het niet opnieuw gevraagd: **Niet toegevoegde servers**, bij *Verbindingen*, houdt hem bij en voegt hem toe als je van gedachten verandert. Verhuist hij, dan neemt Pulka zelf het nieuwe adres over als hij bewijst dat hij dezelfde server is, en vraagt het je anders.
 
-**Als een server mirrors heeft**, kopieën van zijn bestanden op andere machines die hij bij elk bestand noemt (SPEC § 19.7), leest Pulka eerst daarvan, de mirror die de server aanraadt vóór de andere, stapt over op een andere als er een trager wordt, en keert terug naar de server voor wat geen ervan geeft. Een mirror ziet nooit uw toegang tot de server. Als de server de controlesom van elk stuk van een bestand geeft (SPEC § 22.1), controleert Pulka elk stuk voordat het wordt geïnstalleerd of geschreven, wie het ook stuurde: een stuk dat niet klopt, wordt elders opnieuw gevraagd, alleen dat stuk. Het menu van het pakket, in de *Downloads*, zegt hoeveel via de mirrors kwam.
+**Als een server mirrors heeft**, kopieën van zijn bestanden op andere machines die hij bij elk bestand noemt (SPEC § 19.7), leest Pulka eerst daarvan, de mirror die de server aanraadt vóór de andere, stapt over op een andere als er een trager wordt, en keert terug naar de server voor wat geen ervan geeft. Een mirror ziet nooit uw toegang tot de server. Als de server de controlesom van elk stuk van een bestand geeft (SPEC § 22.1), controleert Pulka elk stuk voordat het wordt geïnstalleerd of geschreven, wie het ook stuurde: een stuk dat niet klopt, wordt elders opnieuw gevraagd, alleen dat stuk. Het menu van het pakket, in de *Downloads*, zegt hoeveel via de mirrors kwam. Zolang de server je console op haar beurt laat wachten, komt een bestand dat zijn mirrors hebben ondertussen van daar, en je plaats blijft bewaard voor de rest.
 
 **Als de server niet antwoordt** (uitgeschakeld of verbinding verbroken), kan Pulka doorgaan met zijn mirrors als de server dat toestaat (SPEC § 27). Zolang hij antwoordt, geeft hij deze console een pasje, geldig tot een datum die hij kiest en gaandeweg vernieuwd, dat de bestanden opent waar je account recht op heeft. Pulka bewaart het bij de catalogus. Als de server zwijgt, gaat een lopende download via zijn mirrors verder waar hij was, toont de *Catalogus* de games zoals laatst gezien en zegt dat erbij, en gaat Pulka terug naar de server zodra die antwoordt. Je toegang wordt nooit naar een mirror gestuurd en alles wat binnenkomt, wordt gecontroleerd. Een server in onderhoud, of een die deze console weigert, wordt niet omzeild. *Verbindingen › Als een server niet antwoordt* zet dit uit en zegt per server tot wanneer het kan. Een bestand van meer dan 16 MB waarvan de server de stukken niet opsomt, wacht op de server.
 
@@ -45,6 +45,10 @@ De naam, afbeelding, beschrijving en waardering van een game komen van de eerste
 | Twee servers tegelijk | Server uit, via zijn mirrors |
 |---|---|
 | ![Twee servers tegelijk](../../images/screenshots/together.png) | ![Server uit, via zijn mirrors](../../images/screenshots/away.png) |
+
+| Als een server niet antwoordt | Twee consoles verbinden |
+|---|---|
+| ![Als een server niet antwoordt](../../images/screenshots/nearby.png) | ![Twee consoles verbinden](../../images/screenshots/link.png) |
 
 ## Koppeling
 

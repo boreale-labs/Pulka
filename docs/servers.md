@@ -33,7 +33,7 @@ A game's name, picture, description and rating come from the first server that h
 
 **When a server names another of yours**, a second one with the same accounts (SPEC § 26), Pulka asks once whether to add it too, with its name, its address and the server that names it: right after you pair the first one, or from the bell. Nothing is typed again: the first server vouches for this console, and Pulka gives the other one nothing before checking that it is the one named. Once added, it is a server like the others, so your games go on from there when the first is down. If you say no, it is not asked again: **Servers not added**, in the *Connections*, lists it and adds it if you change your mind. If it moves, Pulka takes its new address by itself when it proves that it is the same server, and asks you otherwise.
 
-**When a server has mirrors**, copies of its files on other machines that it names with each file (SPEC § 19.7), Pulka reads from them first, the one the server recommends before the others, moves to another when one slows down, and comes back to the server for what none of them gives. A mirror never sees your access to the server. When the server lists the fingerprint of each piece of a file (SPEC § 22.1), Pulka checks every piece before it installs or writes it, whoever sent it: one that does not match is asked for elsewhere, alone. The package's menu, in the *Downloads*, says how much came through the mirrors.
+**When a server has mirrors**, copies of its files on other machines that it names with each file (SPEC § 19.7), Pulka reads from them first, the one the server recommends before the others, moves to another when one slows down, and comes back to the server for what none of them gives. A mirror never sees your access to the server. When the server lists the fingerprint of each piece of a file (SPEC § 22.1), Pulka checks every piece before it installs or writes it, whoever sent it: one that does not match is asked for elsewhere, alone. The package's menu, in the *Downloads*, says how much came through the mirrors. While the server has your console wait for its turn, a file its mirrors hold comes from them meanwhile, and your place is kept for the others.
 
 **When the server doesn't answer** (switched off, or its connection cut), Pulka can carry on with its mirrors if the server allows it (SPEC § 27). While it answers, it gives this console a permit, valid until a date it chooses and renewed as time goes by, which opens the files your account may have. Pulka keeps it with the catalogue. When the server falls silent, a download in progress goes on from its mirrors at the point it had reached, the *Catalogue* shows the server's games as last seen and says so, and Pulka goes back to the server as soon as it answers. Your access is never sent to a mirror, and everything received is checked. A server in maintenance, or one that refuses this console, isn't bypassed. *Connections › When a server doesn't answer* turns this off, and says for each server until when it is possible. A file of more than 16 MB whose pieces the server doesn't list waits for the server.
 
@@ -44,6 +44,10 @@ A game's name, picture, description and rating come from the first server that h
 | Two servers at once | Server off, from its mirrors |
 |---|---|
 | ![Two servers at once](../images/screenshots/together.png) | ![Server off, from its mirrors](../images/screenshots/away.png) |
+
+| When a server doesn't answer | Link two consoles |
+|---|---|
+| ![When a server doesn't answer](../images/screenshots/nearby.png) | ![Link two consoles](../images/screenshots/link.png) |
 
 ## Pairing
 

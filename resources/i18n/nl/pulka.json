@@ -328,7 +328,8 @@
         "section_tabs": "Tabbladen in de zijbalk",
         "link_publish": "Status van Pulka publiceren (Boréale-agent)",
         "agent_ntp": "Tijdserver",
-        "places": "Getoonde onderdelen"
+        "places": "Getoonde onderdelen",
+        "library_order": "Volgorde van de bibliotheek"
     },
     "update": {
         "title": "Update beschikbaar"
@@ -1202,7 +1203,6 @@
         "notices": "Meldingen",
         "free": "{} vrij",
         "more_server": "spellen op de servers",
-        "more_console": "spellen op de console",
         "all_games": "Alle spellen",
         "see": "Spellen bekijken",
         "install": "Installeren · {}",
@@ -1244,7 +1244,20 @@
         "install_short": "Installeren",
         "update_short": "Bijwerken",
         "complete_short": "Aanvullen",
-        "on_its_way": "Onderweg"
+        "on_its_way": "Onderweg",
+        "more_console_games": "spellen op de console",
+        "more_console_homebrews": "homebrew op de console",
+        "more_console_both": "titels op de console",
+        "all_homebrews": "Alle homebrew",
+        "all_both": "Alle titels",
+        "count_games": "Games: {}",
+        "count_homebrews": "Homebrew: {}",
+        "count_both": "Titels: {}",
+        "chip_games": "Games · {}",
+        "chip_homebrews": "Homebrew · {}",
+        "chip_reset": "Standaard",
+        "next_filter": "Volgend filter",
+        "next_sort": "Volgende volgorde"
     },
     "connections": {
         "games": "Game-informatie",
@@ -1353,6 +1366,12 @@
         "direct_link": {
             "what": "Zonder router of server verbinden twee consoles naast elkaar via radio: de ene geeft zijn geïnstalleerde games, de andere neemt wat in zijn downloads wacht.",
             "limits": "Uit totdat je het aanzet, en niets opent zonder een druk op elke console. Beide hebben de toestemming nodig die je server ze eerder gaf. Ze gaan van hun wifi af zolang ze verbonden zijn. Nog niet op consoles getest."
+        },
+        "home_kinds": {
+            "what": "De games, de homebrewpictogrammen van het HOME-menu of beide: wat het startscherm van de titels op de console toont. De bibliotheek heeft ze altijd allemaal, met een filter voor elk."
+        },
+        "library_order": {
+            "what": "De volgorde waarin de bibliotheek opent. ZR kiest de volgende terwijl ze op het scherm staat."
         }
     },
     "camp": {

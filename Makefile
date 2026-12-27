@@ -479,6 +479,15 @@ download_sources_SRC   := $(sort $(filter-out tests/%,$(lantern_link_SRC) $(down
 download_sources_FLAGS := $(TEST_CXXFLAGS) $(LANTERN_INC)
 download_sources_LIBS  := $(LANTERN_LIB) -lzstd -pthread
 $(TESTOUT)/download_sources: $(LANTERN_LIB)
+# Two consoles linked by the simulated radio: one installs from the other with no server, cut half-way and resumed.
+direct_link_transfer_SRC   := $(sort $(filter-out tests/%,$(download_sources_SRC) $(lantern_given_SRC))) source/lantern_app/peers.cpp source/lantern_app/peers_lookup.cpp \
+                              $(KIT)/util/direct_link.cpp $(KIT)/util/keep_awake.cpp $(KIT)/sim/sim_env.cpp tests/direct_link_transfer/test.cpp
+# The simulated radio is C: built by $(CC), beside the calendar that util/date brings.
+direct_link_transfer_CSRC   = $(CALENDAR_C) $(KIT)/sim/sim_direct_link.c
+direct_link_transfer_CFLAGS = $(CALENDAR_CFLAGS) -Isource
+direct_link_transfer_FLAGS := $(lantern_peers_serve_FLAGS)
+direct_link_transfer_LIBS  := $(lantern_peers_serve_LIBS) -lzstd -Wl,--wrap=connect,--wrap=sendto,--wrap=recvfrom
+$(TESTOUT)/direct_link_transfer: $(LANTERN_LIB)
 # What a failed download's error means and what can be done about it.
 download_recovery_SRC  := $(filter-out tests/%,$(download_queue_SRC)) source/download/recovery.cpp tests/download_recovery/test.cpp
 download_recovery_LIBS := -lzstd

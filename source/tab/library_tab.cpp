@@ -16,6 +16,7 @@
 #include "action/download_flow.hpp"
 #include "action/export_lists.hpp"
 #include "action/game_page.hpp"
+#include "action/insights.hpp"
 #include "action/library_icons.hpp"
 #include "action/nlib_flow.hpp"
 #include "action/popular_flow.hpp"
@@ -28,6 +29,7 @@
 #include "library/titles.hpp"
 #include "tab/filter_sheet.hpp"
 #include "tab/shelf_choice.hpp"
+#include "ui/shown_kinds_text.hpp"
 #include "ui/ui.hpp"
 #include "util/config.hpp"
 #include "util/klog.hpp"
@@ -234,6 +236,9 @@ void LibraryTab::refresh()
         HomebrewPanel::What what;
         what.servers        = homebrew_flow::paired();
         what.installed_only = true;
+        if (this->shown_games)
+            for (const installed_flow::Game& g : *this->shown_games)
+                if (!title_id_is_game(g.game.id)) what.titles.push_back({ g.game.id, insights::name_of(g.game.id, g.name), g.icon });
         this->homebrew_panel->show(std::move(what));
         return;
     }
@@ -273,13 +278,14 @@ void LibraryTab::show_games(std::shared_ptr<const std::vector<installed_flow::Ga
         }
         // Its name: the console's, else the title database's, else its
         // catalogue's, else Nlib API's, else its title id.
+        if (shelf_choice::library().games_only && !title_id_is_game(g.game.id)) continue;
         e.name = g.name;
         if (e.name.empty())
             if (const auto known = titledb_flow::title(g.game.id)) e.name = known->name;
         if (e.name.empty() && e.data) e.name = e.data->titles[(size_t)e.title].name;
         if (e.name.empty()) e.name = nlib_flow::facts(g.game.id).name;
         if (e.name.empty()) e.name = popular_flow::name_of(g.game.id);
-        if (e.name.empty()) e.name = title_id::text(g.game.id);
+        if (e.name.empty()) e.name = shown_kinds::unnamed_text(g.game.id);
         if (something_to_get(state_in(e.data, e.title))) to_get++;
         this->entries.push_back(std::move(e));
     }
@@ -339,6 +345,8 @@ void LibraryTab::show_games(std::shared_ptr<const std::vector<installed_flow::Ga
     std::stable_sort(order.begin(), order.end(), [&](size_t i, size_t j) {
         const Entry &a = this->entries[i], &b = this->entries[j];
         const Key &  ka = keys[i], &kb = keys[j];
+        // A title without a name goes last, whatever the order.
+        if (const bool na = a.name == shown_kinds::unnamed_text(a.game->game.id), nb = b.name == shown_kinds::unnamed_text(b.game->game.id); na != nb) return nb;
         if (s_order == Order::ToGetFirst) {
             // Something to get first, the most played of them first.
             if (ka.to_get != kb.to_get) return ka.to_get;
@@ -506,6 +514,7 @@ void LibraryTab::pick_kind()
     homebrew_kind::pick(s_homebrew, ui::guarded(this->alive, [this](bool on) {
                             klog::info("library", "kind chosen: {}", on ? "homebrew" : "games");
                             s_homebrew = on;
+                            shelf_choice::library().games_only = !on;
                             this->refresh();
                             // Back to the games: those already read, built again.
                             if (!s_homebrew && this->shown_games) this->show_games(this->shown_games);

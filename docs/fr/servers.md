@@ -1,4 +1,4 @@
-<!-- translated from docs/servers.md, sha256 8a97b49f3720 -->
+<!-- translated from docs/servers.md, sha256 2bd44f3aaabf -->
 # Serveurs de bibliothèque
 
 Pulka installe depuis un serveur de bibliothèque que vous faites tourner vous-même, sur un ordinateur ou un NAS, et qui parle [Lantern](https://lantern.boreale.dev) : il lit le catalogue du serveur, puis télécharge les paquets, chacun vérifié d'après la taille et le SHA-256 annoncés par le serveur. Jusqu'à 16 serveurs peuvent être gardés, chacun avec ses adresses.
@@ -34,7 +34,7 @@ Le nom, l'image, la description et la note d'un jeu viennent du premier serveur 
 
 **Quand un serveur en indique un autre à vous**, un second qui a les mêmes comptes (SPEC § 26), Pulka demande une seule fois s'il faut l'ajouter aussi, avec son nom, son adresse et le serveur qui l'indique : juste après l'appairage du premier, ou depuis la cloche. Il n'y a rien à saisir de nouveau : le premier serveur se porte garant de cette console, et Pulka ne donne rien à l'autre avant d'avoir vérifié que c'est bien celui qui est indiqué. Une fois ajouté, c'est un serveur comme les autres : vos jeux continuent de là-bas quand le premier est en panne. Si vous refusez, la question ne revient pas : **Serveurs non ajoutés**, dans les *Connexions*, le garde et l'ajoute si vous changez d'avis. S'il change d'adresse, Pulka prend la nouvelle de lui-même quand il prouve que c'est le même serveur, et vous demande sinon.
 
-**Quand un serveur a des miroirs**, des copies de ses fichiers sur d'autres machines qu'il indique avec chaque fichier (SPEC § 19.7), Pulka lit d'abord chez eux, celui que le serveur conseille avant les autres, passe à un autre quand l'un ralentit, et revient au serveur pour ce qu'aucun ne donne. Un miroir ne voit jamais votre accès au serveur. Quand le serveur donne l'empreinte de chaque morceau d'un fichier (SPEC § 22.1), Pulka vérifie chaque morceau avant de l'installer ou de l'écrire, quel que soit celui qui l'a envoyé : un morceau qui ne correspond pas est redemandé ailleurs, lui seul. Le menu du paquet, dans les *Téléchargements*, dit combien est venu par les miroirs.
+**Quand un serveur a des miroirs**, des copies de ses fichiers sur d'autres machines qu'il indique avec chaque fichier (SPEC § 19.7), Pulka lit d'abord chez eux, celui que le serveur conseille avant les autres, passe à un autre quand l'un ralentit, et revient au serveur pour ce qu'aucun ne donne. Un miroir ne voit jamais votre accès au serveur. Quand le serveur donne l'empreinte de chaque morceau d'un fichier (SPEC § 22.1), Pulka vérifie chaque morceau avant de l'installer ou de l'écrire, quel que soit celui qui l'a envoyé : un morceau qui ne correspond pas est redemandé ailleurs, lui seul. Le menu du paquet, dans les *Téléchargements*, dit combien est venu par les miroirs. Tant que le serveur fait attendre son tour à votre console, un fichier que ses miroirs ont vient d’eux entre-temps, et votre place est gardée pour les autres.
 
 **Quand le serveur ne répond pas** (éteint, ou connexion coupée), Pulka peut continuer avec ses miroirs si le serveur le permet (SPEC § 27). Tant qu'il répond, il donne à cette console un laissez-passer, valable jusqu'à une date qu'il choisit et renouvelé au fil du temps, qui ouvre les fichiers auxquels votre compte a droit. Pulka le garde avec le catalogue. Quand le serveur se tait, un téléchargement en cours continue chez ses miroirs là où il en était, le *Catalogue* montre les jeux du serveur tels qu'ils étaient et le dit, et Pulka revient au serveur dès qu'il répond. Votre accès n'est jamais envoyé à un miroir, et tout ce qui arrive est vérifié. Un serveur en maintenance, ou qui refuse cette console, n'est pas contourné. *Connexions › Quand un serveur ne répond pas* désactive cela, et dit pour chaque serveur jusqu'à quand c'est possible. Un fichier de plus de 16 Mo dont le serveur ne donne pas l'empreinte des morceaux attend le serveur.
 
@@ -45,6 +45,10 @@ Le nom, l'image, la description et la note d'un jeu viennent du premier serveur 
 | Deux serveurs à la fois | Serveur éteint, par ses miroirs |
 |---|---|
 | ![Deux serveurs à la fois](../../images/screenshots/together.png) | ![Serveur éteint, par ses miroirs](../../images/screenshots/away.png) |
+
+| Quand un serveur ne répond pas | Relier deux consoles |
+|---|---|
+| ![Quand un serveur ne répond pas](../../images/screenshots/nearby.png) | ![Relier deux consoles](../../images/screenshots/link.png) |
 
 ## L'appairage
 

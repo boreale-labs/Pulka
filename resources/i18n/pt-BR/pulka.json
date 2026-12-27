@@ -328,7 +328,8 @@
         "section_tabs": "Abas da barra lateral",
         "link_publish": "Publicar o estado do Pulka (agente Boréale)",
         "agent_ntp": "Servidor de horário",
-        "places": "Seções visíveis"
+        "places": "Seções visíveis",
+        "library_order": "Ordem da biblioteca"
     },
     "update": {
         "title": "Atualização disponível"
@@ -1202,7 +1203,6 @@
         "notices": "Notificações",
         "free": "{} livres",
         "more_server": "jogos nos servidores",
-        "more_console": "jogos no console",
         "all_games": "Todos os jogos",
         "see": "Ver os jogos",
         "install": "Instalar · {}",
@@ -1244,7 +1244,20 @@
         "install_short": "Instalar",
         "update_short": "Atualizar",
         "complete_short": "Completar",
-        "on_its_way": "A caminho"
+        "on_its_way": "A caminho",
+        "more_console_games": "jogos no console",
+        "more_console_homebrews": "homebrew no console",
+        "more_console_both": "títulos no console",
+        "all_homebrews": "Todo o homebrew",
+        "all_both": "Todos os títulos",
+        "count_games": "Jogos: {}",
+        "count_homebrews": "Homebrews: {}",
+        "count_both": "Títulos: {}",
+        "chip_games": "Jogos · {}",
+        "chip_homebrews": "Homebrews · {}",
+        "chip_reset": "Padrão",
+        "next_filter": "Próximo filtro",
+        "next_sort": "Próxima ordem"
     },
     "connections": {
         "games": "Informações dos jogos",
@@ -1353,6 +1366,12 @@
         "direct_link": {
             "what": "Sem roteador nem servidor, dois consoles lado a lado se conectam por rádio: um dá os jogos instalados e o outro pega o que está nos downloads.",
             "limits": "Desativada até você ativar, e nada abre sem apertar em cada console. Os dois precisam da permissão que seu servidor deu antes. Eles saem do Wi-Fi durante a conexão. Ainda não testada em consoles."
+        },
+        "home_kinds": {
+            "what": "Os jogos, os ícones de homebrew do menu HOME ou ambos: o que a tela inicial mostra dos títulos do console. A biblioteca sempre tem todos, com um filtro para cada um."
+        },
+        "library_order": {
+            "what": "A ordem em que a biblioteca abre. ZR passa para a próxima enquanto ela está na tela."
         }
     },
     "camp": {

@@ -200,6 +200,15 @@ bool sends_now(Platform& platform, const lantern_kit::Server& server, const std:
     return at.stand == waiting_line::Stand::FREE || at.stand == waiting_line::Stand::TURN;
 }
 
+bool mirrors_have(Platform& platform, const lantern_kit::Server& server, const PackageRequest& request)
+{
+    std::string why;
+    const auto  client = open_client(platform, server, request.url, &why);
+    if (!client) return false;
+    const auto found = find_chunks(*client, server, request);
+    return found.file && found.file->left() > 0;
+}
+
 std::unique_ptr<RangeLink> open_link(Platform& platform, const lantern_kit::Server& server, const std::string& url, bool another,
                                      std::string* why, bool in_turn, const std::atomic<bool>* stop, std::chrono::milliseconds patience)
 {
@@ -267,7 +276,9 @@ std::unique_ptr<RangeLink> open_away_link(Platform& platform, const lantern_kit:
     }
     else trust_server(platform.env().trust, platform.store(), server);
     link->tap    = std::make_unique<RangeTap>(link->transport ? *link->transport : platform.env().transport);
-    link->client = away_client(platform, *link->tap, another ? nullptr : &platform.env().trust, server, url, why, nullptr);
+    // It is told of waits: a console nearby that says "later" (one upload at a time, so many requests a second) is waited
+    // for, where a client told of nothing leaves it at once (SPEC.md § 25, § 19.5).
+    link->client = away_client(platform, *link->tap, another ? nullptr : &platform.env().trust, server, url, why, link->watch.get());
     return link->client ? std::move(link) : nullptr;
 }
 

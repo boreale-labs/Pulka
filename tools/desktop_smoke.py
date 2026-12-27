@@ -149,11 +149,15 @@ what can be done with it, none of its lists opening on what deletes, and the Cat
 The "waiting_line" scenario has a server that serves as many downloads as it can (PULKA_SIM_LINE=on), in the Horizon look: a package
 asked, its place in the line and the wait, the pass that goes first used, and the package installed by itself once its turn comes.
 
+The "line_mirrors" scenario has that full server with mirrors that hold every package but the first asked
+(PULKA_SIM_MIRRORS=some): the first game waits for its turn, and the second, asked meanwhile, is installed from a mirror
+while the place is kept.
+
 The "maintenance" scenario has a server that goes into maintenance once its catalogue was read (PULKA_SIM_MAINTENANCE=short),
 in the Horizon look: the Catalogue still there and what it says, a package asked meanwhile, which waits and is installed by
 itself once it is over, and the focus back on the pill it left from.
 
-Usage: tools/desktop_smoke.py <out-dir> [loading|atlas|journal|nup|hiddentabs|sheet|peers|parental|console|signin|signin_catalogue|signin_declined|account|messages|server_backup|server_sharing|sent_games|wishes|server_charts|server_down|maintenance|waiting_line|two_servers|server_lost|companion|mirrors|sources|camp|horizon|game_page|tips|firstlook|earlierlook]   (needs DISPLAY, xdotool, ImageMagick)
+Usage: tools/desktop_smoke.py <out-dir> [loading|atlas|journal|nup|hiddentabs|sheet|peers|parental|console|signin|signin_catalogue|signin_declined|account|messages|server_backup|server_sharing|sent_games|wishes|server_charts|server_down|maintenance|waiting_line|line_mirrors|two_servers|server_lost|companion|mirrors|sources|camp|horizon|game_page|tips|firstlook|earlierlook]   (needs DISPLAY, xdotool, ImageMagick)
 Environment knobs of the simulated backend (PULKA_SIM_*) are passed
 through; the console time is fixed (PULKA_SIM_NOW, TZ), the focus glow
 still (PULKA_SIM_STILL_FOCUS) and the header's version badge on one
@@ -214,6 +218,7 @@ TIPS = SCENARIO == "tips"
 SERVER_DOWN = SCENARIO == "server_down"
 MAINTENANCE = SCENARIO == "maintenance"
 WAITING_LINE = SCENARIO == "waiting_line"
+LINE_MIRRORS = SCENARIO == "line_mirrors"
 TWO_SERVERS = SCENARIO == "two_servers"
 SERVER_LOST = SCENARIO == "server_lost"
 COMPANION = SCENARIO == "companion"
@@ -225,7 +230,7 @@ SOURCES = SCENARIO == "sources"
 CAMP = SCENARIO == "camp"
 FIRSTLOOK = SCENARIO == "firstlook"
 EARLIERLOOK = SCENARIO == "earlierlook"
-if SCENARIO not in ("", "loading", "quit_reading", "quit_checking", "kept_games", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "parental", "console", "signin", "signin_catalogue", "signin_declined", "account", "messages", "server_backup", "server_sharing", "sent_games", "wishes", "server_charts", "server_down", "maintenance", "waiting_line", "two_servers", "server_lost", "two_at_once", "companion", "mirrors", "without_server", "nearby", "sources", "camp", "horizon", "game_page", "tips", "firstlook", "earlierlook"):
+if SCENARIO not in ("", "loading", "quit_reading", "quit_checking", "kept_games", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "parental", "console", "signin", "signin_catalogue", "signin_declined", "account", "messages", "server_backup", "server_sharing", "sent_games", "wishes", "server_charts", "server_down", "maintenance", "waiting_line", "line_mirrors", "two_servers", "server_lost", "two_at_once", "companion", "mirrors", "without_server", "nearby", "sources", "camp", "horizon", "game_page", "tips", "firstlook", "earlierlook"):
     print("unknown scenario:", SCENARIO)
     sys.exit(2)
 os.makedirs(OUT, exist_ok=True)
@@ -276,7 +281,7 @@ if SIGNIN_CATALOGUE or SIGNIN_DECLINED:
     open(os.path.join(run_dir, "pulka_data", "config.json"), "w").write('{"schema": 1, "start_tab": "catalogue"}\n')
 
 # The "horizon" scenario: the look with its places over a landscape.
-if HORIZON or GAME_PAGE or TIPS or SERVER_DOWN or MAINTENANCE or WAITING_LINE or TWO_SERVERS or SERVER_LOST or TWO_AT_ONCE or COMPANION or MIRRORS or WITHOUT_SERVER or NEARBY or SENT_GAMES or WISHES or SOURCES or CAMP:
+if HORIZON or GAME_PAGE or TIPS or SERVER_DOWN or MAINTENANCE or WAITING_LINE or LINE_MIRRORS or TWO_SERVERS or SERVER_LOST or TWO_AT_ONCE or COMPANION or MIRRORS or WITHOUT_SERVER or NEARBY or SENT_GAMES or WISHES or SOURCES or CAMP:
     open(os.path.join(run_dir, "pulka_data", "config.json"), "w").write(
         json.dumps({"schema": 1, "theme": os.environ.get("SMOKE_THEME", "dark"),
                     "look_extra": {"schema": 1, "values": {"kit/appearance": os.environ.get("SMOKE_LOOK", "horizon")}}}) + "\n")
@@ -437,6 +442,10 @@ if MAINTENANCE:
 
 if WAITING_LINE:
     env.setdefault("PULKA_SIM_LINE", "on")
+
+if LINE_MIRRORS:
+    env.setdefault("PULKA_SIM_LINE", "on")
+    env.setdefault("PULKA_SIM_MIRRORS", "some")
 
 if TWO_SERVERS:
     env.setdefault("PULKA_SIM_SERVERS", "2")
@@ -862,6 +871,7 @@ JOURNAL_BUDGET = {
     "server_down": (200, 14000, None, None),
     "maintenance": (420, 30000, None, None),
     "waiting_line": (300, 22000, None, None),
+    "line_mirrors": (300, 22000, None, None),
     "two_servers": (420, 30000, None, None),
     "server_lost": (420, 30000, None, None),
     "two_at_once": (420, 30000, None, None),
@@ -993,7 +1003,7 @@ if QUIT_CHECKING:
     key("Up")                    # the Library
     key("Right")
     key("Down")
-    key("Right", 3)              # the game installed, among the console's by name
+    # The game installed: the most played of the console.s, so the first
     key("Return")                # its page
     if not logged(f"game page of the console's {GAME}", 5):
         fail("the page of the game installed was not opened")
@@ -1259,7 +1269,7 @@ if GAME_PAGE:
     time.sleep(2.5)              # the demo's pictures come
     key("r")                     # the games of the console
     time.sleep(1.2)
-    key("Right", 4)              # one with an update and an add-on to get
+    # The first, the most played: one with an update and an add-on to get
     key("Return")
     time.sleep(1.5)
     shot("01_to_update")
@@ -1317,7 +1327,7 @@ if TWO_SERVERS:
     time.sleep(4)
     key("r")                     # the games of the console
     time.sleep(1.2)
-    key("Right")                 # Moss & Mortar: the first server has the game, the second its add-ons
+    key("Right", 2)              # Moss & Mortar, third by play time: the first server has the game, the second its add-ons
     shot("01_library")
     key("x")                     # X: what it lacks
     expect("Moss & Mortar", ["second 0100DE0000051001.nsp", "second 0100DE0000051002.nsp"])
@@ -1816,6 +1826,29 @@ if WAITING_LINE:
     time.sleep(2)
     shot("06_installed")
     # Never told as a failure.
+    if re.search(r" [EW] (?:download|install|pfs|lantern)", journal_text()):
+        fail("the wait is written as a failure in the journal")
+    finish()
+
+if LINE_MIRRORS:
+    time.sleep(5)
+    key("r", 2)                  # the games of the servers
+    time.sleep(1.2)
+    key("x")                     # the first game's package: on no mirror, asked of a full server
+    if not logged("this console waits for its turn", 10):
+        fail("the full server does not have this console wait")
+    key("Right")
+    key("x")                     # the next one's: its server's mirrors have it
+    if not logged("its server's mirrors have the file", 30):
+        fail("the file the mirrors hold is not read while this console waits")
+    if not logged("Fennec Fables installed", 60):
+        fail("the package does not install from the mirrors")
+    time.sleep(2)
+    key("r")
+    time.sleep(1.2)
+    shot("01_downloads")         # one installed, the other still in the line
+    if logged("this console's turn has come"):
+        fail("the turn came before the mirrors gave the file")
     if re.search(r" [EW] (?:download|install|pfs|lantern)", journal_text()):
         fail("the wait is written as a failure in the journal")
     finish()

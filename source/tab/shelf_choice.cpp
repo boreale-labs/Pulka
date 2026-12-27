@@ -29,6 +29,50 @@ std::string order_text(Order order)
     return aurore::getStr(std::string("pulka/installed/order_values/") + LIBRARY_WORDS[(size_t)order]);
 }
 
+std::string home_count(shown_kinds::Kinds kinds, size_t n)
+{
+    if (kinds == shown_kinds::Kinds::Homebrews) return aurore::getStr("pulka/shore/count_homebrews", n);
+    if (kinds == shown_kinds::Kinds::Both) return aurore::getStr("pulka/shore/count_both", n);
+    return aurore::getStr("pulka/shore/count_games", n);
+}
+
+std::string home_more(shown_kinds::Kinds kinds)
+{
+    if (kinds == shown_kinds::Kinds::Homebrews) return "pulka/shore/more_console_homebrews"_i18n;
+    if (kinds == shown_kinds::Kinds::Both) return "pulka/shore/more_console_both"_i18n;
+    return "pulka/shore/more_console_games"_i18n;
+}
+
+std::string home_all(shown_kinds::Kinds kinds)
+{
+    if (kinds == shown_kinds::Kinds::Homebrews) return "pulka/shore/all_homebrews"_i18n;
+    if (kinds == shown_kinds::Kinds::Both) return "pulka/shore/all_both"_i18n;
+    return "pulka/shore/all_games"_i18n;
+}
+
+const char* order_word(Order order)
+{
+    return order == Order::Largest ? "largest" : LIBRARY_WORDS[(size_t)order];
+}
+
+Order default_order()
+{
+    for (size_t i = 0; i < ORDERS; i++)
+        if (config::get().library_order == order_word((Order)i)) return (Order)i;
+    return Order::MostPlayed;
+}
+
+bool is_default(const Library& chosen)
+{
+    return chosen.order == default_order() && !chosen.filter.active() && !chosen.homebrew && !chosen.games_only && !chosen.to_get;
+}
+
+void reset(Library& chosen)
+{
+    chosen = {};
+    chosen.order = default_order();
+}
+
 std::string catalogue_order_text(size_t order)
 {
     return aurore::getStr(std::string("pulka/library/sort_values/") + CATALOGUE_WORDS[order]);
@@ -69,6 +113,7 @@ void restore()
     const std::string& kept = config::get().catalogue_servers;
     catalogue().by_server = kept == APART;
     catalogue().server_id = kept == APART || kept == TOGETHER ? "" : kept;
+    library().order = default_order();
     klog::debug("catalogue", "the servers shown last time: {}", catalogue().server_id.empty() ? kept : "one");
 }
 

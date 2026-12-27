@@ -328,7 +328,8 @@
         "section_tabs": "Tabs in der Seitenleiste",
         "link_publish": "Status von Pulka veröffentlichen (Boréale-Agent)",
         "agent_ntp": "Zeitserver",
-        "places": "Angezeigte Bereiche"
+        "places": "Angezeigte Bereiche",
+        "library_order": "Sortierung der Bibliothek"
     },
     "update": {
         "title": "Update verfügbar"
@@ -1202,7 +1203,6 @@
         "notices": "Mitteilungen",
         "free": "{} frei",
         "more_server": "Spiele auf den Servern",
-        "more_console": "Spiele auf der Konsole",
         "all_games": "Alle Spiele",
         "see": "Zu den Spielen",
         "install": "Installieren · {}",
@@ -1244,7 +1244,20 @@
         "install_short": "Installieren",
         "update_short": "Aktualisieren",
         "complete_short": "Vervollständigen",
-        "on_its_way": "Unterwegs"
+        "on_its_way": "Unterwegs",
+        "more_console_games": "Spiele auf der Konsole",
+        "more_console_homebrews": "Homebrew auf der Konsole",
+        "more_console_both": "Titel auf der Konsole",
+        "all_homebrews": "Alle Homebrew-Programme",
+        "all_both": "Alle Titel",
+        "count_games": "Spiele: {}",
+        "count_homebrews": "Homebrew: {}",
+        "count_both": "Titel: {}",
+        "chip_games": "Spiele · {}",
+        "chip_homebrews": "Homebrew · {}",
+        "chip_reset": "Standard",
+        "next_filter": "Nächster Filter",
+        "next_sort": "Nächste Sortierung"
     },
     "connections": {
         "games": "Spielinformationen",
@@ -1353,6 +1366,12 @@
         "direct_link": {
             "what": "Ohne Router und Server verbinden sich zwei Konsolen nebeneinander per Funk: Eine gibt ihre installierten Spiele, die andere holt, was in ihren Downloads wartet.",
             "limits": "Aus, bis du sie einschaltest, und nichts öffnet sich ohne Tastendruck auf jeder Konsole. Beide brauchen die Erlaubnis, die dein Server ihnen vorher gegeben hat. Währenddessen verlassen sie ihr WLAN. Noch nicht auf Konsolen erprobt."
+        },
+        "home_kinds": {
+            "what": "Die Spiele, die Homebrew-Symbole des HOME-Menüs oder beides: was die Startseite von den Titeln der Konsole zeigt. Die Bibliothek hat immer alle, mit je einem Filter."
+        },
+        "library_order": {
+            "what": "Die Sortierung, mit der sich die Bibliothek öffnet. ZR wählt dort die nächste."
         }
     },
     "camp": {

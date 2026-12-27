@@ -36,6 +36,8 @@ struct Config : kit_settings::Settings
     bool redraw_on_demand = true;      // the screen is drawn when something changed (and once a second), not every frame (main.cpp)
     std::string home_chart;                    // the chart Home shows, the last one looked at (action/charts_flow): its source ("atlas", a server's id), "/" and its word; "": the first
     std::string library_view = "grid";         // the Library's games: "grid" (covers) or "list" (Ⓨ switches)
+    std::string library_order = "most_played";   // the order the Library opens in (tab/shelf_choice)
+    std::string home_kinds = "games";   // what Home shows of the console's titles: util/shown_kinds' words
 
     std::string catalogue_servers = "all";    // what the Catalogue shows with several servers (tab/shelf_choice): "all" together, "each" on a row of its own, or a server's id
 

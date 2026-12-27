@@ -328,7 +328,8 @@
         "section_tabs": "侧边栏标签页",
         "link_publish": "发布 Pulka 的状态（Boréale 代理）",
         "agent_ntp": "时间服务器",
-        "places": "显示的栏目"
+        "places": "显示的栏目",
+        "library_order": "游戏库排序"
     },
     "update": {
         "title": "有可用更新"
@@ -1202,7 +1203,6 @@
         "notices": "通知",
         "free": "可用 {}",
         "more_server": "款服务器上的游戏",
-        "more_console": "款主机上的游戏",
         "all_games": "所有游戏",
         "see": "查看游戏",
         "install": "安装 · {}",
@@ -1244,7 +1244,20 @@
         "install_short": "安装",
         "update_short": "更新",
         "complete_short": "补全",
-        "on_its_way": "获取中"
+        "on_its_way": "获取中",
+        "more_console_games": "款主机上的游戏",
+        "more_console_homebrews": "个自制软件在主机上",
+        "more_console_both": "个条目在主机上",
+        "all_homebrews": "全部自制软件",
+        "all_both": "全部条目",
+        "count_games": "游戏：{}",
+        "count_homebrews": "自制软件：{}",
+        "count_both": "条目：{}",
+        "chip_games": "游戏 · {}",
+        "chip_homebrews": "自制软件 · {}",
+        "chip_reset": "默认",
+        "next_filter": "下一个筛选",
+        "next_sort": "下一个排序"
     },
     "connections": {
         "games": "游戏信息",
@@ -1353,6 +1366,12 @@
         "direct_link": {
             "what": "无需路由器和服务器，两台并排的主机通过无线直接连接：一台分享已安装的游戏，另一台接收其下载列表中等待的内容。",
             "limits": "默认关闭，需在每台主机上操作后才会开启。两台都需要服务器事先给予的许可。连接期间它们会离开 Wi-Fi。尚未在主机上测试。"
+        },
+        "home_kinds": {
+            "what": "游戏、HOME 菜单中的自制软件图标，或两者：主页列出主机条目中的哪些。游戏库始终包含全部，并可分别筛选。"
+        },
+        "library_order": {
+            "what": "打开游戏库时使用的排序。在游戏库中按 ZR 切换到下一个。"
         }
     },
     "camp": {

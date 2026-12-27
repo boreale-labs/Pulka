@@ -46,6 +46,11 @@ bool linked()
     return (bool)s_link;
 }
 
+bool without_wanted(bool setting)
+{
+    return setting || linked();
+}
+
 std::vector<PeerAddress> nearby_for(const Permit& permit)
 {
     Nearby find;

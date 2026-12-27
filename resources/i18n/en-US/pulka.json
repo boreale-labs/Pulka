@@ -328,7 +328,8 @@
         "section_tabs": "Tabs in the sidebar",
         "link_publish": "Publish Pulka's state (Boréale agent)",
         "agent_ntp": "Time server",
-        "places": "Sections shown"
+        "places": "Sections shown",
+        "library_order": "Library order"
     },
     "update": {
         "title": "Update available"
@@ -1202,7 +1203,6 @@
         "notices": "Notifications",
         "free": "{} free",
         "more_server": "games on the servers",
-        "more_console": "games on the console",
         "all_games": "All the games",
         "see": "See the games",
         "install": "Install · {}",
@@ -1244,7 +1244,20 @@
         "install_short": "Install",
         "update_short": "Update",
         "complete_short": "Get the rest",
-        "on_its_way": "On its way"
+        "on_its_way": "On its way",
+        "more_console_games": "games on the console",
+        "more_console_homebrews": "homebrew on the console",
+        "more_console_both": "titles on the console",
+        "all_homebrews": "All homebrew",
+        "all_both": "All titles",
+        "count_games": "Games: {}",
+        "count_homebrews": "Homebrew: {}",
+        "count_both": "Titles: {}",
+        "chip_games": "Games · {}",
+        "chip_homebrews": "Homebrew · {}",
+        "chip_reset": "Default",
+        "next_filter": "Next filter",
+        "next_sort": "Next order"
     },
     "connections": {
         "games": "Game information",
@@ -1353,6 +1366,12 @@
         "direct_link": {
             "what": "Without a router or a server, two consoles side by side are linked by radio: one gives its installed games, the other takes what waits in its downloads.",
             "limits": "Off until turned on, and nothing opens before a press on each console. Both need the right your server gave them beforehand. They leave their Wi-Fi while linked. Not tried on consoles yet."
+        },
+        "home_kinds": {
+            "what": "The games, the homebrew icons of the HOME menu, or both: what Home lists among the console's titles. The Library always has them all, with a filter of each."
+        },
+        "library_order": {
+            "what": "The order the Library opens in. ZR takes the next one while it is shown."
         }
     },
     "camp": {

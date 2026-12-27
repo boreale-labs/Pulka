@@ -320,7 +320,7 @@ std::shared_ptr<const Loaded> loaded(const std::string& server_id)
 
 std::shared_ptr<const lantern::KeptPermit> without_server(const lantern_kit::Server& server)
 {
-    if (!config::get().without_server && !lantern_app::linked()) return nullptr;
+    if (!lantern_app::without_wanted(config::get().without_server)) return nullptr;
     auto permit = lantern_app::known_permit(server.id);
     return permit && std::string_view(permit->uid) == server.uid && lantern_app::opens_some(permit, std::time(nullptr)) ? permit : nullptr;
 }

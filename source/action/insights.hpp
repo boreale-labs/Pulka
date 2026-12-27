@@ -96,6 +96,7 @@ struct InSeries
 struct Snapshot
 {
     size_t console_games = 0, server_games = 0;
+    size_t home_titles = 0;   // of the console's, those Home shows (config home_kinds)
     size_t updates = 0, dlcs = 0;   // the console's games with a newer update; the add-ons missing
     size_t to_get_games = 0;        // the console's games with something to get: Home's badge
     size_t downloads = 0;           // waiting or running

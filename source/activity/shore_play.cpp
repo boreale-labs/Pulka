@@ -21,8 +21,11 @@
 #include "activity/wishes_activity.hpp"
 #include "lantern_kit/servers.hpp"
 #include "library/titles.hpp"
+#include "tab/shelf_choice.hpp"
 #include "tab/tab_base.hpp"
+#include "ui/shown_kinds_text.hpp"
 #include "ui/ui.hpp"
+#include "util/config.hpp"
 #include "util/klog.hpp"
 #include "util/perf.hpp"
 #include "view/game_parts.hpp"
@@ -170,7 +173,7 @@ void ShorePlay::refresh()
         return;
     }
     std::vector<List> now = this->read();
-    std::string       told = std::format("{} {} {}|", snap->server_games, snap->space.free / 100000000, snap->updates);
+    std::string       told = std::format("{} {} {} {} {}|", snap->server_games, snap->space.free / 100000000, snap->updates, snap->home_titles, config::get().home_kinds);
     for (const List& list : now) {
         told += list.id + ":";
         for (const Item& item : list.items) told += std::format("{:x}.{}.{},", item.id, item.installed, item.lacking);
@@ -291,11 +294,13 @@ void ShorePlay::show_covers(uint64_t game)
         }
     const auto   snap = insights::now();
     const size_t shown = pictures.size();
-    const size_t games = this->of_console() ? snap->console_games : std::max(snap->server_games, snap->console_games);
+    const size_t games = this->of_console() ? snap->home_titles : std::max(snap->server_games, snap->console_games);
     if (this->on_list(WISHED)) return this->covers->set(std::move(pictures), chosen_at, std::format("{}", snap->wished.size()), "pulka/wishes/more"_i18n);
     const bool   more = games > shown && !this->on_list(SENT);
+    const auto   kinds = shown_kinds::of_word(config::get().home_kinds);
     this->covers->set(std::move(pictures), chosen_at, more ? std::format("+{}", games - shown) : "",
-                      snap->server_games && !this->of_console() ? "pulka/shore/more_server"_i18n : "pulka/shore/more_console"_i18n);
+                      snap->server_games && !this->of_console() ? "pulka/shore/more_server"_i18n
+                      : shelf_choice::home_more(kinds));
 }
 
 bool ShorePlay::change_list(int by)
@@ -320,8 +325,8 @@ void ShorePlay::show_game()
         const bool list = this->on_list(WISHED);
         if (list) this->head->set("pulka/home/wishlist"_i18n, "pulka/wishes/none_text"_i18n, "");
         else
-            this->head->set("pulka/shore/all_games"_i18n,
-                            this->of_console() ? aurore::getStr("pulka/installed/count", snap->console_games) + " · " + "pulka/installed/summary"_i18n
+            this->head->set(shelf_choice::home_all(this->of_console() ? shown_kinds::of_word(config::get().home_kinds) : shown_kinds::Kinds::Games),
+                            this->of_console() ? shelf_choice::home_count(shown_kinds::of_word(config::get().home_kinds), snap->home_titles) + " · " + "pulka/installed/summary"_i18n
                             : snap->server_games ? aurore::getStr("pulka/home/server_games", snap->server_games) : "",
                             snap->loading ? "pulka/library/loading"_i18n : "");
         this->to_get->set("");
@@ -421,7 +426,12 @@ void ShorePlay::open_games()
 {
     if (this->on_list(WISHED)) return WishesActivity::open();
     // Where the tile says the others are
-    ui::open_tab(insights::now()->server_games && !this->of_console() ? tabs::catalogue : tabs::library);
+    if (insights::now()->server_games && !this->of_console()) return ui::open_tab(tabs::catalogue);
+    // The Library on what Home shows
+    const auto kinds = shown_kinds::of_word(config::get().home_kinds);
+    shelf_choice::library().homebrew = kinds == shown_kinds::Kinds::Homebrews;
+    shelf_choice::library().games_only = kinds == shown_kinds::Kinds::Games;
+    ui::open_tab(tabs::library);
 }
 
 void ShorePlay::open_page()

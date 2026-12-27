@@ -328,7 +328,8 @@
         "section_tabs": "Schede della barra laterale",
         "link_publish": "Pubblica lo stato di Pulka (agente Boréale)",
         "agent_ntp": "Server orario",
-        "places": "Sezioni mostrate"
+        "places": "Sezioni mostrate",
+        "library_order": "Ordine della libreria"
     },
     "update": {
         "title": "Aggiornamento disponibile"
@@ -1202,7 +1203,6 @@
         "notices": "Notifiche",
         "free": "{} liberi",
         "more_server": "giochi sui server",
-        "more_console": "giochi sulla console",
         "all_games": "Tutti i giochi",
         "see": "Vedi i giochi",
         "install": "Installa · {}",
@@ -1244,7 +1244,20 @@
         "install_short": "Installa",
         "update_short": "Aggiorna",
         "complete_short": "Completa",
-        "on_its_way": "In arrivo"
+        "on_its_way": "In arrivo",
+        "more_console_games": "giochi sulla console",
+        "more_console_homebrews": "homebrew sulla console",
+        "more_console_both": "titoli sulla console",
+        "all_homebrews": "Tutti gli homebrew",
+        "all_both": "Tutti i titoli",
+        "count_games": "Giochi: {}",
+        "count_homebrews": "Homebrew: {}",
+        "count_both": "Titoli: {}",
+        "chip_games": "Giochi · {}",
+        "chip_homebrews": "Homebrew · {}",
+        "chip_reset": "Predefinito",
+        "next_filter": "Filtro successivo",
+        "next_sort": "Ordine successivo"
     },
     "connections": {
         "games": "Informazioni sui giochi",
@@ -1353,6 +1366,12 @@
         "direct_link": {
             "what": "Senza router né server, due console vicine si collegano via radio: una dà i giochi installati, l’altra prende ciò che attende nei suoi download.",
             "limits": "Disattivato finché non lo attivi, e nulla si apre senza premere su ogni console. Entrambe hanno bisogno del permesso dato prima dal tuo server. Durante il collegamento lasciano il Wi-Fi. Non ancora provato su console."
+        },
+        "home_kinds": {
+            "what": "I giochi, le icone homebrew del menu HOME o entrambi: ciò che la schermata iniziale mostra dei titoli della console. La libreria li ha sempre tutti, con un filtro per ciascuno."
+        },
+        "library_order": {
+            "what": "L’ordine con cui si apre la libreria. ZR passa al successivo mentre è sullo schermo."
         }
     },
     "camp": {

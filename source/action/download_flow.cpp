@@ -31,6 +31,7 @@
 #include "core/led.h"
 #include "ui/haptics.hpp"
 #include "core/sim_env.h"
+#include "download/line_pass.hpp"
 #include "download/recovery.hpp"
 #include "kit_text.hpp"
 #include "install/console_core.hpp"
@@ -95,11 +96,14 @@ struct InLine
 {
     double looked = 0;        // when the other servers were last asked whether they send its files now
     bool   looking = false;
+    bool   asking = false;    // whether its mirrors give a held file is being asked
 };
 std::map<std::string, InLine> s_lines;
 std::set<std::string>         s_placed;   // those where it may have a place, or a turn, to give back
 std::string                   s_turn;     // the one whose turn has come and is not taken yet
 constexpr double              LOOK_ELSEWHERE = 120;
+download::LinePass            s_pass;     // the jobs its mirrors give while this console waits there
+constexpr size_t              ASKED_AT_ONCE = 4;
 constexpr uint32_t            AWAKE_MINUTES = 30;   // a longer wait lets the console sleep: its place is then the server's to keep
 
 // A package fetched ahead (config prefetch) into ahead_path(): how much of
@@ -201,6 +205,7 @@ std::optional<lantern_kit::Server> server_for(const download::Job& job)
 
 void start_next();
 void fetch_ahead();
+void ask_mirrors(const std::string& server_id, InLine& line);
 void tick();
 void drop_ahead(const std::string& id);
 
@@ -243,7 +248,7 @@ void tidy_lines()
         bool needed = false, waits = false;
         for (const download::Job& j : s_jobs) {
             if (j.server_id != id) continue;
-            waits |= j.state == download::State::Waiting;
+            waits |= j.state == download::State::Waiting || (j.state == download::State::Running && s_pass.through(j.id));   // its place is still wanted
             needed |= waits || j.state == download::State::Running || j.state == download::State::Paused || j.retry_at > 0;
         }
         if (needed && (waits || !s_lines.contains(id))) continue;
@@ -396,7 +401,7 @@ bool hold()
             held = false;
             any = true;
         }
-        const bool line = !held && s_lines.contains(j.server_id);
+        const bool line = !held && s_lines.contains(j.server_id) && !s_pass.through(j.id);
         held |= line;
         if (held != j.held)
             klog::info("download", "job {}: {}", j.id, line ? "held, this console waits for its turn there" : held ? "held, its server is in maintenance" : "no longer held");
@@ -447,7 +452,7 @@ void take_turn()
     if (s_running.empty()) return start_next();
     const download::Job* running = find(s_running);
     if (!s_control || !running || s_control->stop) return;   // it is stopping: what comes next takes it
-    if (running->server_id == s_turn) {
+    if (running->server_id == s_turn && !s_pass.in_the_way(s_jobs, s_running)) {
         s_turn.clear();
         return;
     }
@@ -468,7 +473,7 @@ void take_turn()
 void look_elsewhere(const std::string& server_id, InLine& line, bool priority)
 {
     if (line.looking || now_seconds() - line.looked < LOOK_ELSEWHERE) return;
-    const bool without = config::get().without_server || lantern_app::linked();
+    const bool without = lantern_app::without_wanted(config::get().without_server);
     const auto others  = [priority](const download::Job& j) { return priority ? std::vector<download::Place>{} : others_of(j); };   // a pass is not wasted
     const auto job = std::ranges::find_if(s_jobs, [&](const download::Job& j) {
         return j.server_id == server_id && in_line(j) && (!others(j).empty() || (without && library_flow::without_server(j)));
@@ -515,27 +520,76 @@ void look_elsewhere(const std::string& server_id, InLine& line, bool priority)
     });
 }
 
+// A held file that a mirror of its server holds is read from there meanwhile, the place kept (download/line_pass).
+void ask_mirrors(const std::string& server_id, InLine& line)
+{
+    if (line.asking) return;
+    auto which = s_pass.to_ask(s_jobs, server_id, now_seconds());
+    if (which.size() > ASKED_AT_ONCE) which.resize(ASKED_AT_ONCE);
+    if (which.empty()) return;
+    std::vector<std::pair<std::string, lantern_app::PackageRequest>> asked;
+    for (size_t i : which) {
+        const download::Job& j = s_jobs[i];
+        asked.push_back({ j.id, { .url = j.url, .size = j.size, .sha256 = j.sha256, .peers = {}, .chunks = j.chunks } });
+    }
+    line.asking = true;
+    klog::debug("download", "server {}: asking whether its mirrors have {} waiting file(s)", server_id, asked.size());
+    ui::in_background("mirrors", [server_id, asked]() {
+        std::string              found;
+        std::vector<std::string> none;
+        const auto               servers = lantern_kit::load_servers();
+        const lantern_kit::Server* server = lantern_kit::find_server(servers, server_id);
+        for (const auto& [id, request] : asked) {
+            if (!server || ui::quitting()) break;
+            lantern_kit::Platform platform;
+            if (lantern_app::mirrors_have(platform, *server, request)) {
+                found = id;
+                break;
+            }
+            none.push_back(id);
+        }
+        aurore::sync([server_id, found, none]() {
+            const auto it = s_lines.find(server_id);
+            if (it == s_lines.end()) return;
+            it->second.asking = false;
+            for (const std::string& id : none) s_pass.none(id, now_seconds());
+            download::Job* j = find(found);
+            if (!j || j->server_id != server_id || !in_line(*j)) return;
+            klog::info("download", "job {}: its server's mirrors have the file, read while this console waits there", j->id);
+            s_pass.let_through(j->id);
+            hold();
+            save();
+            changed();
+            start_next();
+        });
+    });
+}
+
 // What a server said of its line, or a place that ended.
 void lines_changed()
 {
-    bool over = false;
+    bool                     over = false;
+    std::vector<std::string> ended;
     for (auto it = s_lines.begin(); it != s_lines.end();) {
         const auto server = server_by_id(it->first);
         const auto at = server ? line_flow::place(*server) : std::nullopt;
         if (at && at->stand == waiting_line::Stand::WAITING) {
             look_elsewhere(it->first, it->second, at->priority);
+            if (!at->priority) ask_mirrors(it->first, it->second);   // a pass is not wasted
             ++it;
             continue;
         }
         klog::info("download", "server {}: {}", it->first, at && at->stand == waiting_line::Stand::TURN ? "this console's turn has come" : "nothing to wait for there any more");
         if (server) line_flow::let_go(*server);
         s_turn = it->first;
+        ended.push_back(it->first);
         it = s_lines.erase(it);
         over = true;
     }
     if (over && hold()) save();
     changed();
     if (over) take_turn();
+    for (const std::string& id : ended) s_pass.line_over(s_jobs, id);   // once the turn is taken, which looks at it
     if (s_running.empty()) start_next();
 }
 
@@ -614,6 +668,7 @@ void ahead_ended(const std::string& id, uint64_t have, uint64_t total, const std
         hold();
     } else if (download::cause_of(why) == download::Cause::Queued) {
         klog::info("download", "fetch ahead of {}: stopped at {} byte(s), this console waits for its turn", id, have);
+        s_pass.turned_away(id, now_seconds());
         wait_in_line(find(id)->server_id);
         hold();
     } else if (!why.empty() && why != "cancelled") {
@@ -710,7 +765,7 @@ void fetch_ahead()
                             changed();
                         });
                     };
-                    const auto permit = download_sources::permit_for(*from, its.sha256, config::get().without_server || lantern_app::linked());
+                    const auto permit = download_sources::permit_for(*from, its.sha256, lantern_app::without_wanted(config::get().without_server));
                     const auto part = download_sources::fetch_or_without(*from, permit, [&](const lantern_app::Permit& without) -> download_sources::Fetched {
                         its.without = without;
                         const auto one = lantern_app::fetch_package(platform, *from, its, path, stop.get(), told);
@@ -809,6 +864,7 @@ void finished(const std::string& id, const Outcome& o)
         klog::info("download", "job {} waits at {} byte(s) for its turn", id, j->done);
         aurore::Logger::info("downloads: {} waits for its turn, its server has too many downloads at once", j->name);
         j->state = download::State::Waiting;
+        s_pass.turned_away(id, now_seconds());
         wait_in_line(j->server_id);
         hold();
     } else if (other) {
@@ -1018,6 +1074,9 @@ void start_next()
     if (i < 0) i = download::next_job(s_jobs);
     if (i < 0) {
         klog::debug("download", "start_next: nothing to run, {} job(s) in the queue", s_jobs.size());
+        for (auto& [id, line] : s_lines)   // what waits there may be on a mirror: just asked for, or since
+            if (const auto server = server_by_id(id))
+                if (const auto at = line_flow::place(*server); at && !at->priority) ask_mirrors(id, line);
         awake(turn_soon());
         return;
     }

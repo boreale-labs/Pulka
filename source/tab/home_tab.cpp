@@ -1,5 +1,6 @@
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #include "ui/keys.hpp"
+#include "tab/shelf_choice.hpp"
 #include "tab/home_tab.hpp"
 
 #include <algorithm>
@@ -128,7 +129,7 @@ std::string key_of(const insights::Snapshot& s)
 {
     std::string key = std::format("{} {} {} {} {} {} {} {} {} {}|", s.console_games, s.server_games, s.updates, s.dlcs,
                                   s.downloads, s.space.free / 100000000, s.loading, lantern_kit::load_servers().size(),
-                                  popular_flow::size(), config::get().nlib_api) +
+                                  popular_flow::size(), config::get().nlib_api) + config::get().home_kinds + std::to_string(s.home_titles) +
                       std::to_string(homebrew_flow::updates_count()) + "|";
     for (const auto* list : { &s.to_get, &s.added, &s.month, &s.newest }) {
         for (const insights::Pick& p : *list) key += std::format("{:x},", p.title().id);
@@ -335,8 +336,7 @@ void HomeTab::add_hero(const insights::Snapshot& s)
     auto* words = new aurore::Box(aurore::Axis::COLUMN);
     words->setGrow(1);
     words->addView(kit::display(greeting(), 34));
-    std::string line = s.console_games == 1 ? "pulka/installed/count_one"_i18n
-                                            : aurore::getStr("pulka/installed/count", s.console_games);
+    std::string line = shelf_choice::home_count(shown_kinds::of_word(config::get().home_kinds), s.home_titles);
     if (s.server_games) line += " · " + aurore::getStr("pulka/home/server_games", s.server_games);
     if (s.loading) line += " · " + "pulka/library/loading"_i18n;
     aurore::Label* under = kit::label(line, 18, "cadran/text2");
