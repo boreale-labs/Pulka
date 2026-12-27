@@ -26,6 +26,7 @@
 #include "action/wishlist.hpp"
 #include "activity/shore_page.hpp"
 #include "activity/tabs.hpp"
+#include "core/capabilities.h"
 #include "library/catalog.hpp"
 #include "lantern_kit/servers.hpp"
 #include "tab/catalogue_tab.hpp"
@@ -307,8 +308,8 @@ void GameActivity::add_tabs()
     }
 
     // A game that is not installed yet, on a console where nothing patches signature checks: said before
-    // anyone installs it (the game installs all the same).
-    if (!l.installed && patches::status(ui::patch_report()) == patches::Status::None)
+    // anyone installs it (the game installs all the same). Not where nothing installs (a Switch 2).
+    if (!l.installed && sys_capable(SysCap_Installer) && patches::status(ui::patch_report()) == patches::Status::None)
         lines_box->addView(status_card("pulka/game/no_sigpatches"_i18n, "pulka/game/no_sigpatches_body"_i18n, "alert",
                                        "cadran/amber", "cadran/amber_surf"));
 
