@@ -58,6 +58,9 @@ std::vector<PeerAddress> nearby_for(const Permit& permit);
 // Nothing again once the link drops. Any thread.
 void set_link(Nearby find);
 bool linked();
+// Whether a server away is done without: as the user set it (config without_server), or while a link is up, which the
+// user made by a press to read from the console at its other end.
+bool without_wanted(bool setting);
 
 // One file read so, with the permit it goes by.
 struct AwayFile
