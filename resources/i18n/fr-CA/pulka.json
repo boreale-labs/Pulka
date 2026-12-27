@@ -329,7 +329,8 @@
         "section_tabs": "Onglets de la barre latérale",
         "link_publish": "Publier l'état de Pulka (agent Boréale)",
         "agent_ntp": "Serveur de temps",
-        "places": "Rubriques affichées"
+        "places": "Rubriques affichées",
+        "library_order": "Tri de la bibliothèque"
     },
     "update": {
         "title": "Mise à jour disponible"
@@ -1205,7 +1206,6 @@
         "notices": "Notifications",
         "free": "{} libres",
         "more_server": "jeux sur les serveurs",
-        "more_console": "jeux sur la console",
         "all_games": "Tous les jeux",
         "see": "Voir les jeux",
         "install": "Installer · {}",
@@ -1247,7 +1247,20 @@
         "install_short": "Installer",
         "update_short": "Mettre à jour",
         "complete_short": "Compléter",
-        "on_its_way": "En route"
+        "on_its_way": "En route",
+        "more_console_games": "jeux sur la console",
+        "more_console_homebrews": "homebrews sur la console",
+        "more_console_both": "titres sur la console",
+        "all_homebrews": "Tous les homebrews",
+        "all_both": "Tous les titres",
+        "count_games": "Jeux : {}",
+        "count_homebrews": "Homebrews : {}",
+        "count_both": "Titres : {}",
+        "chip_games": "Jeux · {}",
+        "chip_homebrews": "Homebrews · {}",
+        "chip_reset": "Par défaut",
+        "next_filter": "Filtre suivant",
+        "next_sort": "Tri suivant"
     },
     "connections": {
         "games": "Informations sur les jeux",
@@ -1356,6 +1369,12 @@
         "direct_link": {
             "what": "Sans box ni serveur, deux consoles côte à côte se relient par radio : l’une donne ses jeux installés, l’autre prend ce qui attend dans ses téléchargements.",
             "limits": "Désactivée tant que vous ne l’activez pas, et rien ne s’ouvre sans un appui sur chaque console. Les deux ont besoin du droit que votre serveur leur a donné auparavant. Elles quittent leur Wi-Fi pendant la liaison. Pas encore essayée sur console."
+        },
+        "home_kinds": {
+            "what": "Les jeux, les icônes de homebrews du menu HOME, ou les deux : ce que l’accueil montre des titres de la console. La bibliothèque les a toujours tous, avec un filtre pour chacun."
+        },
+        "library_order": {
+            "what": "Le tri à l’ouverture de la bibliothèque. ZR passe au suivant quand elle est à l’écran."
         }
     },
     "camp": {

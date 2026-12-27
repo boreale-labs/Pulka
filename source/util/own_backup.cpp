@@ -26,7 +26,7 @@ namespace
 // and what was seen or read on this console.
 constexpr const char* SETTING_KEYS[] = {
     "language", "theme", "theme_file", "text_size", "effects", "density", "rail", "cadran_glow", "intro", "start_tab",
-    "hidden_tabs", "home_chart", "library_view", "export_format", "look_shared", "link_publish", "keep_awake_always",
+    "hidden_tabs", "home_chart", "library_view", "library_order", "home_kinds", "export_format", "look_shared", "link_publish", "keep_awake_always",
     "controller_led", "haptics", "notices_others", "notices_ack_remind", "support_reminder", "update_via", "update_daily",
     "saves_before_update", "sd_launcher", "deposit_dir", "nup_split_mode", "compression", "connections", "prefetch", "without_server",
     "download_tips", "screen_off_minutes", "nlib_api", "popular_online", "atlas_pictures", "logs_keep", "logs_keep_days", "logs_keep_mb",

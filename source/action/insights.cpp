@@ -1,4 +1,6 @@
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
+#include "ui/shown_kinds_text.hpp"
+#include "util/config.hpp"
 #include "action/insights.hpp"
 
 #include <algorithm>
@@ -184,6 +186,8 @@ void make()
     s.loading = library_flow::loading();
     s.space = installed_flow::space();
     s.console_games = games ? games->size() : 0;
+    const shown_kinds::Kinds kinds = shown_kinds::of_word(config::get().home_kinds);
+    s.home_titles = games ? (size_t)std::ranges::count_if(*games, [kinds](const installed_flow::Game& g) { return shown_kinds::keeps(kinds, g.game.id); }) : 0;
 
     // The games of the servers, each once, with every server's packages of it.
     std::vector<Pick>                  every;
@@ -237,16 +241,17 @@ void make()
             // Not played for months, and large.
             if (g.size >= IDLE_SIZE && (!g.last_played || (now > g.last_played && now - g.last_played > IDLE_S)))   // a clock set back since: just played
                 s.idle.push_back({ g, name_of(g.game.id, g.name), found });
-            if (g.last_played) s.recent.push_back({ g, name_of(g.game.id, g.name), found });
+            const bool at_home = shown_kinds::keeps(kinds, g.game.id);
+            if (g.last_played && at_home) s.recent.push_back({ g, name_of(g.game.id, g.name), found });
             // Hardly played, and well rated: worth an evening (library/rows).
             {
                 const library::Renown       r = popular_flow::of(g.game.id);
                 const library::GameSignals* sig = popular_flow::signals()->find(g.game.id);
                 const int                   players = sig ? library::players_rating(*sig) : 0;
-                if (const double quality = library::tonight_quality(g.play_s, g.launches, r, players); quality > 0)
+                if (const double quality = library::tonight_quality(g.play_s, g.launches, r, players); quality > 0 && at_home)
                     tonight.push_back({ quality, Played{ g, name_of(g.game.id, g.name), found, std::max(r.critics, players) } });
                 // Several play it on one console (library/rows): one screen first, then the better known.
-                if (const library::Together how = sig ? library::together_of(*sig) : library::Together::None; how != library::Together::None)
+                if (const library::Together how = sig ? library::together_of(*sig) : library::Together::None; how != library::Together::None && at_home)
                     together.push_back({ (int)std::to_underlying(how) * 1000 + r.score, Played{ g, name_of(g.game.id, g.name), found, (int)std::to_underlying(how) } });
             }
         }
@@ -415,7 +420,7 @@ void make()
         w.id = id;
         w.found = found_in(id);
         w.name = w.found.data ? w.found.title().name : name_of(id, "");
-        if (!w.found.data && w.name == title_id::text(id)) {
+        if (!w.found.data && w.name == shown_kinds::unnamed_text(id)) {
             // As the server of the account the list is shared with names it
             if (const std::string told = wish_sync_flow::name_of(id); !told.empty()) w.name = told;
             else unnamed.push_back(id);
@@ -580,7 +585,7 @@ std::string name_of(uint64_t id, const std::string& console)
     if (found.data && !found.title().name.empty()) return found.title().name;
     // Else titledb's, as Atlas tells it.
     if (std::string atlas = popular_flow::name_of(id); !atlas.empty()) return atlas;
-    return title_id::text(id);
+    return shown_kinds::unnamed_text(id);
 }
 
 Pick found_of(uint64_t id)

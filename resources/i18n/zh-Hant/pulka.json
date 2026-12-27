@@ -329,7 +329,8 @@
         "section_tabs": "側邊欄分頁",
         "link_publish": "發佈 Pulka 的狀態（Boréale 代理程式）",
         "agent_ntp": "時間伺服器",
-        "places": "顯示的欄目"
+        "places": "顯示的欄目",
+        "library_order": "遊戲庫排序"
     },
     "update": {
         "title": "有可用更新"
@@ -1205,7 +1206,6 @@
         "notices": "通知",
         "free": "可用 {}",
         "more_server": "款伺服器上的遊戲",
-        "more_console": "款主機上的遊戲",
         "all_games": "所有遊戲",
         "see": "查看遊戲",
         "install": "安裝 · {}",
@@ -1247,7 +1247,20 @@
         "install_short": "安裝",
         "update_short": "更新",
         "complete_short": "補齊",
-        "on_its_way": "取得中"
+        "on_its_way": "取得中",
+        "more_console_games": "款主機上的遊戲",
+        "more_console_homebrews": "個自製軟體在主機上",
+        "more_console_both": "個項目在主機上",
+        "all_homebrews": "全部自製軟體",
+        "all_both": "全部項目",
+        "count_games": "遊戲：{}",
+        "count_homebrews": "自製軟體：{}",
+        "count_both": "項目：{}",
+        "chip_games": "遊戲 · {}",
+        "chip_homebrews": "自製軟體 · {}",
+        "chip_reset": "預設",
+        "next_filter": "下一個篩選",
+        "next_sort": "下一個排序"
     },
     "connections": {
         "games": "遊戲資訊",
@@ -1356,6 +1369,12 @@
         "direct_link": {
             "what": "不需路由器和伺服器，兩台並排的主機透過無線直接連線：一台分享已安裝的遊戲，另一台接收其下載清單中等待的內容。",
             "limits": "預設關閉，需在每台主機上操作後才會開啟。兩台都需要伺服器事先給予的許可。連線期間它們會離開 Wi-Fi。尚未在主機上測試。"
+        },
+        "home_kinds": {
+            "what": "遊戲、HOME 選單中的自製軟體圖示，或兩者：主畫面列出主機項目中的哪些。遊戲庫一律包含全部，並可分別篩選。"
+        },
+        "library_order": {
+            "what": "開啟遊戲庫時使用的排序。在遊戲庫中按 ZR 切換到下一個。"
         }
     },
     "camp": {

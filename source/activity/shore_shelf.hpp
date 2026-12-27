@@ -91,6 +91,13 @@ class ShoreShelf : public shore_parts::Place
     virtual void        sort_and_filter() = 0;   // −
     // More games were built, whose facts may be asked.
     virtual void        built(const std::vector<uint64_t>&) {}
+    // Whether ZL and ZR step through what is shown and its order.
+    virtual bool        cycles() const { return false; }
+    virtual void        homebrew_listed(size_t) {}   // the homebrew shown, once read
+    void                focus_chip(const std::string& id);   // there, if a pill has the focus
+    bool again_chips();              // the pills made again; whether the focus was on one and none is left
+    virtual bool        next_order() { return false; }
+    virtual bool        next_filter() { return false; }
 
     static std::string lacks(const Entry& e);    // "Update available", "2 add-ons to get", "" nothing
     // What the console has, by title id: Entry::own points in it.
@@ -119,7 +126,6 @@ class ShoreShelf : public shore_parts::Place
     };
 
     TypeToFind::Rows find_rows();
-    bool again_chips();              // the pills made again; whether the focus was on one and none is left
     bool begin();                    // the views of before gone; whether the focus was on them
     void end(bool focused);          // the focus back
     void lay_for(bool homebrew);     // the homebrew's views in place of the games', the pills in their room
