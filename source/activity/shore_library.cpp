@@ -206,10 +206,10 @@ void ShoreLibrary::make_chips()
         };
     };
     const auto lacking = std::ranges::count_if(this->all, &Entry::to_get);
-    const auto games = std::ranges::count_if(this->all, [](const Entry& e) { return title_id_is_game(e.id); });
-    const bool all = !c.homebrew && !c.games_only && !c.to_get;
-    this->chip("all", "", aurore::getStr("pulka/shore/chip_all", this->all.size()), all, pick(false, false, false));
-    this->chip("games", "", aurore::getStr("pulka/shore/chip_games", games), !c.homebrew && c.games_only && !c.to_get, pick(false, true, false));
+    const auto games_n = std::ranges::count_if(this->all, [](const Entry& e) { return title_id_is_game(e.id); });
+    const bool everything = !c.homebrew && !c.games_only && !c.to_get;
+    this->chip("all", "", aurore::getStr("pulka/shore/chip_all", this->all.size()), everything, pick(false, false, false));
+    this->chip("games", "", aurore::getStr("pulka/shore/chip_games", games_n), !c.homebrew && c.games_only && !c.to_get, pick(false, true, false));
     this->said_homebrew = s_homebrew_count;
     this->chip("homebrew", "", s_homebrew_count ? aurore::getStr("pulka/shore/chip_homebrews", s_homebrew_count) : "pulka/tabs/homebrew"_i18n, c.homebrew,
                pick(true, false, false));
