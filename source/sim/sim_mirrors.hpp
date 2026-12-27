@@ -1,6 +1,6 @@
 // sim_mirrors — the demo server's mirrors (PULKA_SIM_MIRRORS, SPEC.md § 19.7) and the lists of its packages' chunks
 // (§ 22.1), by which each chunk is checked whoever sends it. `on`: two mirrors, the one the server puts first and
-// another; `wrong`: the first sends bytes that are not the file's. This console also has a permit for them all (§ 27), with
+// another; `wrong`: the first sends bytes that are not the file's; `some`: they hold every file but the first asked for. This console also has a permit for them all (§ 27), with
 // which they give a file while the server is away: PULKA_SIM_AWAY=now, once its catalogue was read, =brief, for BACK_S
 // then, =start, from the start (its catalogue kept by a run before).
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).

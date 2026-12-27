@@ -60,6 +60,16 @@ std::string hex(std::string_view bytes)
     return std::string(text.data(), 64);
 }
 
+// `some`: the file asked for first is on no mirror, the others are: what a server copies is what it has at hand.
+bool held(const std::string& sha256)
+{
+    if (mode() != "some") return true;
+    static std::string s_first;
+    const std::lock_guard hold(s_lock);
+    if (s_first.empty()) s_first = sha256;
+    return sha256 != s_first;
+}
+
 std::string list_of(const std::string& file, const std::string& sha256)
 {
     std::ifstream     in(file, std::ios::binary);
@@ -114,7 +124,7 @@ std::string file(const std::string& sha256)
 std::vector<std::string> sources(const std::string& sha256)
 {
     std::vector<std::string> out;
-    if (there())
+    if (there() && held(sha256))
         for (const std::string_view host : HOSTS) out.push_back(std::string(host) + "blobs/" + sha256);
     return out;
 }

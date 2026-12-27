@@ -125,7 +125,7 @@
   "faq_maintenance_q": "Meu servidor está em manutenção. Perco meus downloads?",
   "faq_maintenance_a": "Não. O Pulka diz até quando, com as palavras de quem cuida do servidor, e o catálogo continua legível. Os downloads esperam e depois continuam sozinhos de onde pararam.",
   "faq_line_q": "Meu servidor está cheio. Preciso ficar esperando?",
-  "faq_line_a": "Não. Quando o servidor atende os consoles por vez, o Pulka mostra seu lugar e a espera aproximada, e depois começa sozinho. Um passe rápido, se o servidor der algum, coloca você na frente. Outro dos seus servidores com espaço assume na hora.",
+  "faq_line_a": "Não. Quando o servidor atende os consoles por vez, o Pulka mostra seu lugar e a espera aproximada, e depois começa sozinho. Um passe rápido, se o servidor der algum, coloca você na frente. Outro dos seus servidores com espaço assume na hora. Um arquivo que os espelhos dele tenham chega deles sem esperar.",
   "faq_away_q": "Meu servidor está desligado. Ainda posso pegar meus jogos?",
   "faq_away_a": "Sim, se ele tiver espelhos e permitir. Enquanto está ligado, ele dá ao seu console um passe para alguns dias. Se parar de responder, o Pulka mostra os jogos como estavam, busca-os nos espelhos, verifica-os e volta ao servidor assim que ele responde. E se ele indicar outro servidor seu, o Pulka propõe adicioná-lo: seus jogos continuam de lá.",
   "faq_consoles_q": "Um console pode dar um jogo a outro?",

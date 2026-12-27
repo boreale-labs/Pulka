@@ -125,7 +125,7 @@
   "faq_maintenance_q": "My server is in maintenance. Do I lose my downloads?",
   "faq_maintenance_a": "No. Pulka says until when, with the words the server's operator left, and the catalogue stays readable. The downloads wait, then go on by themselves from where they stopped.",
   "faq_line_q": "My server is full. Do I have to wait in front of it?",
-  "faq_line_a": "No. When the server has its consoles wait for their turn, Pulka shows your rank and about how long, then starts by itself. A fast pass, if the server gives some, puts you first. Another of your servers with room takes over at once.",
+  "faq_line_a": "No. When the server has its consoles wait for their turn, Pulka shows your rank and about how long, then starts by itself. A fast pass, if the server gives some, puts you first. Another of your servers with room takes over at once. A file its mirrors hold comes from them without waiting.",
   "faq_away_q": "My server is off. Can I still get my games?",
   "faq_away_a": "Yes, if it has mirrors and allows it. While it is on, it gives your console a pass for a few days. If it stops answering, Pulka shows its games as last seen, gets them from its mirrors, checks them, and goes back to the server as soon as it answers. And if it names another server of yours, Pulka offers to add it: your games go on from there.",
   "faq_consoles_q": "Can one console give a game to another?",

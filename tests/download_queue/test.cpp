@@ -5,6 +5,7 @@
 // no job keeps; the speed and the time left.
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #include "check.h"
+#include "download/line_pass.hpp"
 #include "download/queue.hpp"
 #include "fs.hpp"
 #include "temp_dir.hpp"
@@ -347,8 +348,66 @@ void test_ahead()
     CHECK(!room_ahead(UINT64_MAX, UINT64_MAX, UINT64_MAX, 0));
 }
 
+// What goes on while its server has the console wait (download/line_pass).
+void test_line_pass()
+{
+    const auto held = [](const char* id) {
+        Job j = job(id, State::Waiting);
+        j.server_id = "0123456789abcdef";
+        j.size = 10;
+        j.sha256 = std::string(64, 'a');
+        j.chunks = library::ChunkList{ "https://shelf.example/chunks", 100, std::string(64, 'b') };
+        j.held = true;
+        return j;
+    };
+    std::vector<Job> jobs{ held("00000000000000a1"), held("00000000000000a2"), held("00000000000000a3") };
+    jobs[1].chunks.reset();   // nothing to check a mirror's bytes by
+    const std::string server = "0123456789abcdef";
+    LinePass          pass;
+    CHECK(pass.to_ask(jobs, server, 100).size() == 2);
+    CHECK(pass.to_ask(jobs, "another", 100).empty());
+
+    pass.none("00000000000000a1", 100);
+    CHECK(pass.to_ask(jobs, server, 101) == std::vector<size_t>{ 2 });
+    CHECK(pass.to_ask(jobs, server, 100 + LinePass::LOOK_AGAIN).size() == 2);
+
+    pass.let_through("00000000000000a3");
+    CHECK(pass.through("00000000000000a3"));
+    CHECK(pass.to_ask(jobs, server, 1000).empty());   // one at a time
+    CHECK(pass.in_the_way(jobs, "00000000000000a3"));    // a1 waits before it: the turn is a1's
+    CHECK(!pass.in_the_way(jobs, "00000000000000a1"));
+    jobs[0].state = State::Done;
+    jobs[1].state = State::Paused;
+    CHECK(!pass.in_the_way(jobs, "00000000000000a3"));
+    jobs[0].state = State::Waiting;
+    jobs[1].state = State::Waiting;
+
+    pass.turned_away("00000000000000a3", 1000);   // the mirrors did not bring it: left longer
+    CHECK(!pass.through("00000000000000a3"));
+    CHECK(pass.to_ask(jobs, server, 1000 + LinePass::LOOK_AGAIN) == std::vector<size_t>{ 0 });
+    CHECK(pass.to_ask(jobs, server, 1000 + LinePass::TURNED_AWAY).size() == 2);
+    pass.turned_away("00000000000000a1", 2000);   // never let through: asked again as any
+    CHECK(pass.to_ask(jobs, server, 2000 + LinePass::LOOK_AGAIN).size() == 2);
+
+    // An update waits behind its game while that one is held: not asked about.
+    jobs[0].title_id = 0x0100000000010000ull;
+    jobs[2].title_id = 0x0100000000010800ull;
+    CHECK((pass.to_ask(jobs, server, 1e9) == std::vector<size_t>{ 0 }));
+    jobs[0].held = false;
+    CHECK((pass.to_ask(jobs, server, 1e9) == std::vector<size_t>{ 2 }));
+    jobs[0].held = true;
+
+    pass.let_through("00000000000000a1");
+    jobs[0].state = State::Running;
+    pass.let_through("00000000000000a3");
+    pass.line_over(jobs, server);
+    CHECK(pass.through("00000000000000a1"));    // it runs on
+    CHECK(!pass.through("00000000000000a3"));
+}
+
 int main()
 {
+    test_line_pass();
     test_ahead();
     test_held();
     test_file();

@@ -125,7 +125,7 @@
   "faq_maintenance_q": "Il mio server è in manutenzione. Perdo i download?",
   "faq_maintenance_a": "No. Pulka dice fino a quando, con le parole di chi gestisce il server, e il catalogo resta leggibile. I download aspettano, poi riprendono da soli da dove si erano fermati.",
   "faq_line_q": "Il mio server è pieno. Devo restare ad aspettare?",
-  "faq_line_a": "No. Quando il server serve le console a turno, Pulka mostra la tua posizione e l'attesa approssimativa, poi parte da solo. Un pass rapido, se il server ne dà, ti fa passare avanti. Un altro dei tuoi server con posto libero subentra subito.",
+  "faq_line_a": "No. Quando il server serve le console a turno, Pulka mostra la tua posizione e l'attesa approssimativa, poi parte da solo. Un pass rapido, se il server ne dà, ti fa passare avanti. Un altro dei tuoi server con posto libero subentra subito. Un file che i suoi mirror hanno arriva da loro senza aspettare.",
   "faq_away_q": "Il mio server è spento. Posso ancora prendere i miei giochi?",
   "faq_away_a": "Sì, se ha dei mirror e lo permette. Finché è acceso, dà alla tua console un lasciapassare per qualche giorno. Se non risponde più, Pulka mostra i suoi giochi com'erano, li prende dai mirror, li controlla e torna al server appena risponde. E se indica un altro tuo server, Pulka propone di aggiungerlo: i tuoi giochi continuano da lì.",
   "faq_consoles_q": "Una console può dare un gioco a un’altra?",
