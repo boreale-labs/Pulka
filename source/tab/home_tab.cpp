@@ -1,4 +1,5 @@
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
+#include "ui/keys.hpp"
 #include "tab/shelf_choice.hpp"
 #include "tab/home_tab.hpp"
 
@@ -471,8 +472,8 @@ void HomeTab::add_chart()
     }, [this, places](GameTile* tile, const Pick& p) {
         tile->set_rank(places.at(p.title().id) + 1);
         if (on_console(p)) tile->set_badge("check", "cadran/teal");
-        tile->registerAction("pulka/charts/all"_i18n, aurore::BUTTON_Y, [this](aurore::View*) {
-            klog::info("home", "Y: all charts");
+        tile->registerAction("pulka/charts/all"_i18n, keys::VIEW, [this](aurore::View*) {
+            klog::info("home", "L3: all charts");
             this->open_charts();
             return true;
         });

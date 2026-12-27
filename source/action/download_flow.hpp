@@ -91,6 +91,7 @@ void cancel(const std::string& id);
 void pause_all();
 void resume_all();
 void clear_finished();
+void ask_clear_finished();   // the same, once the user says yes
 
 // A failed job Pulka tries again by itself (a cut, a busy server; at
 // most download::RETRIES times): the seconds before it does, -1 when not.

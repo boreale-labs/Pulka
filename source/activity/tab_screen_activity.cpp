@@ -1,4 +1,5 @@
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
+#include "ui/keys.hpp"
 #include "activity/tab_screen_activity.hpp"
 
 #include <functional>
@@ -42,10 +43,10 @@ aurore::AppletFrame* make_frame(int position)
     return frame;
 }
 
-bool quick_settings(aurore::View*)
+bool preferences(aurore::View*)
 {
-    klog::info("ui", "-: opening the quick settings");
-    ui::quick_settings(TabBase::refresh_shown);
+    klog::info("ui", "-: opening Preferences");
+    TabScreenActivity::open(tabs::preferences);
     return true;
 }
 }   // namespace
@@ -72,9 +73,9 @@ void TabScreenActivity::onContentAvailable()
     aurore::View* content = this->getContentView();
     aurore::setHintsOptionalOwner(content);
     this->notice_listener = NoticeBell::attach(content);
-    content->registerAction("pulka/quick/hint"_i18n, aurore::BUTTON_BACK, quick_settings);
+    content->registerAction("pulka/tabs/preferences"_i18n, keys::PREFERENCES, preferences, this->tab == tabs::preferences);
 #if !defined(__SWITCH__) && !defined(__EMSCRIPTEN__)
-    content->registerAction(aurore::AuroreKeyCombination(aurore::AURORE_KBD_KEY_MINUS), quick_settings);
+    content->registerAction(aurore::AuroreKeyCombination(aurore::AURORE_KBD_KEY_MINUS), preferences);
 #endif
 }
 

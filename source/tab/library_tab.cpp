@@ -1,4 +1,5 @@
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
+#include "ui/keys.hpp"
 #include "tab/library_tab.hpp"
 
 #include <algorithm>
@@ -584,7 +585,7 @@ void LibraryTab::change_view()
 void LibraryTab::set_hints()
 {
     const bool list = config::get().library_view == "list";
-    this->registerAction(list ? "pulka/installed/as_grid"_i18n : "pulka/installed/as_list"_i18n, aurore::BUTTON_Y, [this](aurore::View*) {
+    this->registerAction(list ? "pulka/installed/as_grid"_i18n : "pulka/installed/as_list"_i18n, keys::VIEW, [this](aurore::View*) {
         this->change_view();
         return true;
     });

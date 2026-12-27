@@ -20,8 +20,7 @@
         "catalogue": "De games van je servers",
         "connections": "Servers, andere consoles, Home Assistant",
         "preferences": "Uiterlijk, downloads, meldingen",
-        "about": "Updates, hulp, logboeken",
-        "look": "Ook tekstgrootte en dichtheid"
+        "about": "Updates, hulp, logboeken"
     },
     "hints": {
         "refresh": "Vernieuwen",
@@ -346,9 +345,6 @@
         "sign_in": "Aanmelden bij GitHub voor de builds van main en pull requests",
         "open_github": "Bekijken op GitHub"
     },
-    "quick": {
-        "hint": "Taal en thema"
-    },
     "backup": {
         "title": "Versleutelde back-ups",
         "what": "instellingen, verlanglijst en games die niet voorgesteld worden",
@@ -523,6 +519,7 @@
         "pause_all": "Alles pauzeren",
         "resume_all": "Alles hervatten",
         "clear": "Geïnstalleerde wissen",
+        "clear_body": "De geïnstalleerde uit deze lijst halen? Ze blijven op de console staan.",
         "share_files": "Homebrews delen met het netwerk",
         "share_none": "Nog niets om te delen",
         "share_held": "Gedeelde bestanden: {}",

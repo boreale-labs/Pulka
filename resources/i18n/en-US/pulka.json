@@ -20,8 +20,7 @@
         "catalogue": "The games of your servers",
         "connections": "Servers, other consoles, Home Assistant",
         "preferences": "Appearance, downloads, notifications",
-        "about": "Updates, help, logs",
-        "look": "Text size and density too"
+        "about": "Updates, help, logs"
     },
     "hints": {
         "refresh": "Refresh",
@@ -346,9 +345,6 @@
         "sign_in": "Sign in to GitHub for the builds of main and pull requests",
         "open_github": "See on GitHub"
     },
-    "quick": {
-        "hint": "Language & theme"
-    },
     "backup": {
         "title": "Encrypted backups",
         "what": "settings, wishlist and games not to suggest",
@@ -523,6 +519,7 @@
         "pause_all": "Pause all",
         "resume_all": "Resume all",
         "clear": "Clear installed",
+        "clear_body": "Remove the installed ones from this list? They stay on the console.",
         "share_files": "Share homebrew with the network",
         "share_none": "Nothing to share yet",
         "share_held": "{} files shared",

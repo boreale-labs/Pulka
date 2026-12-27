@@ -20,8 +20,7 @@
         "catalogue": "Os jogos dos seus servidores",
         "connections": "Servidores, outros consoles, Home Assistant",
         "preferences": "Aparência, downloads, notificações",
-        "about": "Atualizações, ajuda, registros",
-        "look": "Também o tamanho do texto e a densidade"
+        "about": "Atualizações, ajuda, registros"
     },
     "hints": {
         "refresh": "Atualizar",
@@ -346,9 +345,6 @@
         "sign_in": "Entrar no GitHub para as compilações do main e dos pull requests",
         "open_github": "Ver no GitHub"
     },
-    "quick": {
-        "hint": "Idioma e tema"
-    },
     "backup": {
         "title": "Backups criptografados",
         "what": "configurações, lista de desejos e jogos para não sugerir",
@@ -523,6 +519,7 @@
         "pause_all": "Pausar tudo",
         "resume_all": "Retomar tudo",
         "clear": "Remover instalados",
+        "clear_body": "Remover os instalados desta lista? Eles continuam no console.",
         "share_files": "Compartilhar homebrews com a rede",
         "share_none": "Ainda não há nada para compartilhar",
         "share_held": "Arquivos compartilhados: {}",

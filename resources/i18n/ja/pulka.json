@@ -20,8 +20,7 @@
         "catalogue": "サーバーにあるゲーム",
         "connections": "サーバー、ほかの本体、Home Assistant",
         "preferences": "外観、ダウンロード、お知らせ",
-        "about": "更新、ヘルプ、ログ",
-        "look": "文字の大きさと表示密度も"
+        "about": "更新、ヘルプ、ログ"
     },
     "hints": {
         "refresh": "更新",
@@ -346,9 +345,6 @@
         "sign_in": "main とプルリクエストのビルドを使うには GitHub にログイン",
         "open_github": "GitHub で見る"
     },
-    "quick": {
-        "hint": "言語とテーマ"
-    },
     "backup": {
         "title": "暗号化バックアップ",
         "what": "設定、ほしいものリスト、提案しないゲーム",
@@ -523,6 +519,7 @@
         "pause_all": "すべて一時停止",
         "resume_all": "すべて再開",
         "clear": "インストール済みを消去",
+        "clear_body": "インストール済みの項目をこの一覧から消しますか？本体には残ります。",
         "share_files": "ホームブリューをネットワークで共有",
         "share_none": "共有できるものはまだありません",
         "share_held": "共有中のファイル：{} 個",

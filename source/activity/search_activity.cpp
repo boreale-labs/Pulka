@@ -1,4 +1,5 @@
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
+#include "ui/keys.hpp"
 #include "activity/search_activity.hpp"
 
 #include <chrono>
@@ -87,7 +88,7 @@ void SearchActivity::onContentAvailable()
     klog::debug("search", "search screen opened: {} char(s)", this->query.size());
     root->setPadding(10, 72, 32, 72);
     // Y: other words, in place of these.
-    this->getContentView()->registerAction("pulka/library/search"_i18n, aurore::BUTTON_Y, [this](aurore::View*) {
+    this->getContentView()->registerAction("pulka/library/search"_i18n, keys::SEARCH, [this](aurore::View*) {
         const std::string was = this->query;
         klog::info("search", "Y: other words asked");
         aurore::Application::popActivity(aurore::TransitionAnimation::NONE, [was]() { SearchActivity::ask(was); });

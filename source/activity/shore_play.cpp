@@ -1,4 +1,5 @@
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
+#include "ui/keys.hpp"
 #include "activity/shore_play.hpp"
 
 #include <algorithm>
@@ -377,23 +378,32 @@ void ShorePlay::set_keys()
         this->get();
         return true;
     }, true);
-    row->registerAction("pulka/home/search"_i18n, aurore::BUTTON_Y, [](aurore::View*) {
-        klog::info("home", "Y: search");
+    row->registerAction("pulka/home/search"_i18n, keys::SEARCH, [](aurore::View*) {
+        klog::info("home", "R3: search");
         aurore::sync([]() { SearchActivity::ask(); });
         return true;
     });
-    const auto minus = [](aurore::View*) {
-        const size_t updates = insights::now()->updates;
-        klog::info("home", "-: {} update(s) to get", updates);
-        if (updates) insights::update_all();
-        else ui::quick_settings(TabBase::refresh_shown);
+    // −: Preferences, said by the row itself: a hint of the screen's own is
+    // left out of a full footer, and the bell of the header already counts the
+    // notifications.
+    const auto preferences = [](aurore::View*) {
+        klog::info("home", "-: opening Preferences");
+        ui::open_tab(tabs::preferences);
         return true;
     };
-    const size_t updates = insights::now()->updates;
-    row->registerAction(updates ? aurore::getStr("pulka/shore/update_all", updates) : "pulka/quick/hint"_i18n, aurore::BUTTON_BACK, minus);
+    row->registerAction("pulka/tabs/preferences"_i18n, keys::PREFERENCES, preferences);
 #if !defined(__SWITCH__) && !defined(__EMSCRIPTEN__)
-    row->registerAction(aurore::AuroreKeyCombination(aurore::AURORE_KBD_KEY_MINUS), minus);
+    row->registerAction(aurore::AuroreKeyCombination(aurore::AURORE_KBD_KEY_MINUS), preferences);
 #endif
+    // ZR: everything that has an update. With none, the key does nothing and
+    // is not in the footer.
+    const size_t updates = insights::now()->updates;
+    row->registerAction(aurore::getStr("pulka/shore/update_all", updates), keys::UPDATE_ALL, [](aurore::View*) {
+        const size_t count = insights::now()->updates;
+        klog::info("home", "ZR: {} update(s) to get", count);
+        if (count) insights::update_all();
+        return true;
+    }, !updates);
 }
 
 bool ShorePlay::on_list(const char* id) const

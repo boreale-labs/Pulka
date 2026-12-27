@@ -1,4 +1,5 @@
 // Copyright (C) 2026 JigSawFr, (C) 2026 Taylor.  GPLv3-or-later (see LICENSE).
+#include "ui/keys.hpp"
 #include "activity/main_activity.hpp"
 
 #include "action/direct_flow.hpp"
@@ -246,22 +247,18 @@ void MainActivity::onContentAvailable()
     homebrew_flow::on_change([this]() { this->update_home_badge(); });
     homebrew_flow::preload();
 
-    // −: the language, the theme and the text size (also a tap on them in
-    // the header, which shows them). Left out of the footer first when a
-    // screen's own keys need its room (Aurore, patch 0020).
+    // −: Preferences. Left out of the footer first when a screen's own keys
+    // need its room (Aurore, patch 0020).
     aurore::setHintsOptionalOwner(this->getContentView());
-    this->getContentView()->registerAction("pulka/quick/hint"_i18n, aurore::BUTTON_BACK, [](aurore::View*) {
-        klog::info("ui", "-: opening the quick settings");
-        ui::quick_settings(TabBase::refresh_shown);
+    const auto preferences = [](aurore::View*) {
+        klog::info("ui", "-: opening Preferences");
+        ui::open_tab(tabs::preferences);
         return true;
-    });
+    };
+    this->getContentView()->registerAction("pulka/tabs/preferences"_i18n, keys::PREFERENCES, preferences);
 #if !defined(__SWITCH__) && !defined(__EMSCRIPTEN__)
     // The desktop build: the keyboard has no −, so the minus key (smoke test).
-    this->getContentView()->registerAction(aurore::AuroreKeyCombination(aurore::AURORE_KBD_KEY_MINUS), [](aurore::View*) {
-        klog::info("ui", "minus key: opening the quick settings");
-        ui::quick_settings(TabBase::refresh_shown);
-        return true;
-    });
+    this->getContentView()->registerAction(aurore::AuroreKeyCombination(aurore::AURORE_KBD_KEY_MINUS), preferences);
 #endif
 
     // Preferences › At start-up: that tab rather than the library; the one

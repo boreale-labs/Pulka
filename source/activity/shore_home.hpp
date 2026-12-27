@@ -28,7 +28,7 @@ horizon_home::HorizonHome* make(std::function<void(bool first)> on_place);
 // for a line of it.
 std::string place_of(int position, const std::string& row = "");
 
-// The sheet with the notifications, the quick settings and the tabs that have no place.
+// The sheet with the notifications and the tabs that have no place.
 void open_all();
 // Whether a tab was hidden or shown again since this screen was made: its places are no longer those of the settings.
 bool outdated();

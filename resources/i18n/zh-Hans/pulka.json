@@ -20,8 +20,7 @@
         "catalogue": "服务器上的游戏",
         "connections": "服务器、其他主机、Home Assistant",
         "preferences": "外观、下载、通知",
-        "about": "更新、帮助、日志",
-        "look": "还有文字大小和密度"
+        "about": "更新、帮助、日志"
     },
     "hints": {
         "refresh": "刷新",
@@ -346,9 +345,6 @@
         "sign_in": "登录 GitHub 以获取 main 和拉取请求的构建",
         "open_github": "在 GitHub 上查看"
     },
-    "quick": {
-        "hint": "语言和主题"
-    },
     "backup": {
         "title": "加密备份",
         "what": "设置、愿望单和不推荐的游戏",
@@ -523,6 +519,7 @@
         "pause_all": "全部暂停",
         "resume_all": "全部继续",
         "clear": "清除已安装",
+        "clear_body": "要从此列表中移除已安装的项目吗？它们仍保留在主机上。",
         "share_files": "与网络共享自制软件",
         "share_none": "暂无可共享的内容",
         "share_held": "已共享 {} 个文件",

@@ -20,8 +20,7 @@
         "catalogue": "서버에 있는 게임",
         "connections": "서버, 다른 본체, Home Assistant",
         "preferences": "모양, 다운로드, 알림",
-        "about": "업데이트, 도움말, 로그",
-        "look": "글자 크기와 밀도도"
+        "about": "업데이트, 도움말, 로그"
     },
     "hints": {
         "refresh": "새로 고침",
@@ -346,9 +345,6 @@
         "sign_in": "main과 풀 리퀘스트 빌드를 보려면 GitHub에 로그인",
         "open_github": "GitHub에서 보기"
     },
-    "quick": {
-        "hint": "언어 및 테마"
-    },
     "backup": {
         "title": "암호화된 백업",
         "what": "설정, 위시리스트, 추천하지 않을 게임",
@@ -523,6 +519,7 @@
         "pause_all": "모두 일시 정지",
         "resume_all": "모두 재개",
         "clear": "설치된 항목 지우기",
+        "clear_body": "설치된 항목을 이 목록에서 지울까요? 본체에는 그대로 남습니다.",
         "share_files": "홈브루를 네트워크와 공유",
         "share_none": "아직 공유할 항목이 없습니다",
         "share_held": "공유 중인 파일: {}개",
