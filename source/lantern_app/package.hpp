@@ -71,6 +71,10 @@ std::unique_ptr<lantern::Client> open_client(lantern_kit::Platform& platform, co
 // Whether `server` would send the file at `url` now rather than have this console wait: asked of it, no place taken.
 bool sends_now(lantern_kit::Platform& platform, const lantern_kit::Server& server, const std::string& url);
 
+// Whether mirrors of `server` hold the file of `request` and it has a list of its chunks to check them by (SPEC.md § 19.7):
+// a grant and the list are asked, which wait in no line.
+bool mirrors_have(lantern_kit::Platform& platform, const lantern_kit::Server& server, const PackageRequest& request);
+
 // The same for a package read by ranges (range_source.hpp). The first link
 // goes over the platform's transport and sets its trust; `another`: one more
 // beside it, from any thread, one at a time. `in_turn`: PackageRequest's; `stop` ends its waits. A server that asks to come

@@ -125,7 +125,7 @@
   "faq_maintenance_q": "Mon serveur est en maintenance. Mes téléchargements sont-ils perdus ?",
   "faq_maintenance_a": "Non. Pulka dit jusqu'à quand, avec le mot de la personne qui tient le serveur, et le catalogue reste lisible. Les téléchargements attendent, puis reprennent d'eux-mêmes là où ils s'étaient arrêtés.",
   "faq_line_q": "Mon serveur est complet. Dois-je rester devant ?",
-  "faq_line_a": "Non. Quand le serveur fait attendre les consoles à leur tour, Pulka montre votre rang et l'attente approximative, puis démarre tout seul. Un fast pass, si le serveur en donne, vous fait passer devant. Un autre de vos serveurs qui a de la place prend le relais aussitôt.",
+  "faq_line_a": "Non. Quand le serveur fait attendre les consoles à leur tour, Pulka montre votre rang et l'attente approximative, puis démarre tout seul. Un fast pass, si le serveur en donne, vous fait passer devant. Un autre de vos serveurs qui a de la place prend le relais aussitôt. Un fichier que ses miroirs ont vient d’eux sans attendre.",
   "faq_away_q": "Mon serveur est éteint. Puis-je encore prendre mes jeux ?",
   "faq_away_a": "Oui, s'il a des miroirs et qu'il le permet. Tant qu'il est allumé, il donne à votre console un laissez-passer pour quelques jours. S'il ne répond plus, Pulka montre ses jeux tels qu'ils étaient, les prend chez ses miroirs, les vérifie, et revient au serveur dès qu'il répond. Et s'il indique un autre serveur à vous, Pulka propose de l'ajouter : vos jeux continuent de là-bas.",
   "faq_consoles_q": "Une console peut-elle donner un jeu à une autre ?",

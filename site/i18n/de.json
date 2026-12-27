@@ -125,7 +125,7 @@
   "faq_maintenance_q": "Mein Server wird gewartet. Sind meine Downloads verloren?",
   "faq_maintenance_a": "Nein. Pulka sagt, bis wann, mit den Worten des Betreibers, und der Katalog bleibt lesbar. Die Downloads warten und gehen dann von selbst dort weiter, wo sie aufgehört haben.",
   "faq_line_q": "Mein Server ist voll. Muss ich davor warten?",
-  "faq_line_a": "Nein. Wenn der Server die Konsolen der Reihe nach bedient, zeigt Pulka deinen Platz und die ungefähre Wartezeit und startet dann von selbst. Ein Fast Pass, falls der Server welche vergibt, bringt dich nach vorn. Ein anderer deiner Server mit freiem Platz übernimmt sofort.",
+  "faq_line_a": "Nein. Wenn der Server die Konsolen der Reihe nach bedient, zeigt Pulka deinen Platz und die ungefähre Wartezeit und startet dann von selbst. Ein Fast Pass, falls der Server welche vergibt, bringt dich nach vorn. Ein anderer deiner Server mit freiem Platz übernimmt sofort. Eine Datei, die seine Spiegel haben, kommt ohne Warten von dort.",
   "faq_away_q": "Mein Server ist aus. Komme ich trotzdem an meine Spiele?",
   "faq_away_a": "Ja, wenn er Spiegelserver hat und es erlaubt. Solange er läuft, gibt er Ihrer Konsole einen Passierschein für einige Tage. Antwortet er nicht mehr, zeigt Pulka seine Spiele nach dem letzten Stand, holt sie von den Spiegelservern, prüft sie und kehrt zum Server zurück, sobald er antwortet. Und nennt er einen weiteren Server von Ihnen, bietet Pulka an, ihn hinzuzufügen: Ihre Spiele laufen dann von dort weiter.",
   "faq_consoles_q": "Kann eine Konsole einer anderen ein Spiel geben?",
