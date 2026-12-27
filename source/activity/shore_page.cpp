@@ -21,6 +21,7 @@
 #include "action/space_logic.hpp"
 #include "action/wishlist.hpp"
 #include "activity/tabs.hpp"
+#include "core/capabilities.h"
 #include "library/titles.hpp"
 #include "titledb/nlib.hpp"
 #include "ui/ui.hpp"
@@ -468,7 +469,7 @@ void ShorePage::add_lines(aurore::Box* box)
     // Why it cannot come now, else what may keep it from starting
     if (const std::string closed = game_answer::closed(this->game()); !closed.empty()) box->addView(pane_note(closed, "cadran/amber"));
     // A game to install where nothing patches the signature checks: said before
-    else if (!this->page.lines.installed && patches::status(ui::patch_report()) == patches::Status::None)
+    else if (!this->page.lines.installed && sys_capable(SysCap_Installer) && patches::status(ui::patch_report()) == patches::Status::None)
         box->addView(pane_note("pulka/game/no_sigpatches"_i18n, "cadran/amber"));
 }
 

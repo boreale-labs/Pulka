@@ -29,6 +29,7 @@
 #include <aurore/cadran/view/loading_bar.hpp>
 #include <aurore/cadran/view/scroll_view.hpp>
 
+#include "core/sys_platform.h"
 #include "action/direct_flow.hpp"
 #include "ui/keys.hpp"
 #include "action/dev_hooks.hpp"
@@ -224,9 +225,12 @@ std::string system_line(const SysInfo& si)
 {
     const std::string fw = ui::hos_text(si.hos_version);
     const char* storage = diagnostic::storage_name(sysinfo_storage(&si));
-    return std::format("firmware {}, Atmosphère {}, {}, {}", fw,
-                       si.ams_valid ? std::format("{}.{}.{}", si.ams_major, si.ams_minor, si.ams_micro) : "unknown",
-                       storage ? storage : "storage unknown",
+    // A Switch 2 has no Atmosphère, and no emuMMC to tell apart.
+    const std::string system = sys_platform_get_is_switch2()
+                                   ? std::string("Switch 2")
+                                   : "Atmosphère " + (si.ams_valid ? std::format("{}.{}.{}", si.ams_major, si.ams_minor, si.ams_micro) : std::string("unknown")) +
+                                         ", " + (storage ? storage : "storage unknown");
+    return std::format("firmware {}, {}, {}", fw, system,
                        si.applet_mode ? "from the Album (applet)" : "over a game");
 }
 
