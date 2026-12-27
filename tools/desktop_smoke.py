@@ -993,7 +993,7 @@ if QUIT_CHECKING:
     key("Up")                    # the Library
     key("Right")
     key("Down")
-    key("Right", 3)              # the game installed, among the console's by name
+    # The game installed: the most played of the console.s, so the first
     key("Return")                # its page
     if not logged(f"game page of the console's {GAME}", 5):
         fail("the page of the game installed was not opened")
@@ -1259,7 +1259,7 @@ if GAME_PAGE:
     time.sleep(2.5)              # the demo's pictures come
     key("r")                     # the games of the console
     time.sleep(1.2)
-    key("Right", 4)              # one with an update and an add-on to get
+    # The first, the most played: one with an update and an add-on to get
     key("Return")
     time.sleep(1.5)
     shot("01_to_update")
@@ -1317,7 +1317,7 @@ if TWO_SERVERS:
     time.sleep(4)
     key("r")                     # the games of the console
     time.sleep(1.2)
-    key("Right")                 # Moss & Mortar: the first server has the game, the second its add-ons
+    key("Right", 2)              # Moss & Mortar, third by play time: the first server has the game, the second its add-ons
     shot("01_library")
     key("x")                     # X: what it lacks
     expect("Moss & Mortar", ["second 0100DE0000051001.nsp", "second 0100DE0000051002.nsp"])
