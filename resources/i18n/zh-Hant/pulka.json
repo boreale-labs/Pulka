@@ -518,6 +518,7 @@
         "pause_all": "全部暫停",
         "resume_all": "全部繼續",
         "clear": "清除已安裝",
+        "clear_body": "要從此清單中移除已安裝的項目嗎？它們仍保留在主機上。",
         "share_files": "與網路分享自製軟體",
         "share_none": "尚無可分享的內容",
         "share_held": "已分享 {} 個檔案",

@@ -279,8 +279,8 @@ void ShoreDownloads::build(const std::vector<download::Group>& groups, long subj
     if (any(State::Done))
         for (aurore::View* row : this->rows)
             row->registerAction("pulka/downloads/clear"_i18n, keys::CLEAR, [](aurore::View*) {
-                klog::info("downloads", "Y: clear finished downloads");
-                download_flow::clear_finished();
+                klog::info("downloads", "ZL: clear finished downloads");
+                download_flow::ask_clear_finished();
                 return true;
             });
     if (!some) this->canvas.setLastFocusedView(this->head);

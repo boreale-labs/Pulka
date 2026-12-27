@@ -518,6 +518,7 @@
         "pause_all": "Tout mettre en pause",
         "resume_all": "Tout reprendre",
         "clear": "Retirer les installés",
+        "clear_body": "Retirer les installés de cette liste ? Ils restent sur la console.",
         "share_files": "Partager les homebrews avec le réseau",
         "share_none": "Rien à partager pour l'instant",
         "share_held": "Fichiers partagés : {}",

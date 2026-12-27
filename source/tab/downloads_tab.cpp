@@ -98,8 +98,8 @@ void DownloadsTab::set_hints()
                              return true;
                          }, x_hint.empty());
     root->registerAction("pulka/downloads/clear"_i18n, keys::CLEAR, [](aurore::View*) {
-        klog::info("downloads", "Y: clear finished downloads");
-        download_flow::clear_finished();
+        klog::info("downloads", "ZL: clear finished downloads");
+        download_flow::ask_clear_finished();
         return true;
     }, !any_done);
     aurore::Application::getGlobalHintsUpdateEvent()->fire();

@@ -518,6 +518,7 @@
         "pause_all": "Pause all",
         "resume_all": "Resume all",
         "clear": "Clear installed",
+        "clear_body": "Remove the installed ones from this list? They stay on the console.",
         "share_files": "Share homebrew with the network",
         "share_none": "Nothing to share yet",
         "share_held": "{} files shared",

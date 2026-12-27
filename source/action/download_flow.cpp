@@ -1383,6 +1383,12 @@ void resume_all()
     start_next();
 }
 
+void ask_clear_finished()
+{
+    // ZL filters on other screens: say what goes before doing it.
+    ui::confirm("pulka/downloads/clear_body"_i18n, "pulka/downloads/clear"_i18n, []() { clear_finished(); });
+}
+
 void clear_finished()
 {
     klog::info("download", "clear finished: {} job(s) before", s_jobs.size());

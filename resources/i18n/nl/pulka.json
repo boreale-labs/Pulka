@@ -518,6 +518,7 @@
         "pause_all": "Alles pauzeren",
         "resume_all": "Alles hervatten",
         "clear": "Geïnstalleerde wissen",
+        "clear_body": "De geïnstalleerde uit deze lijst halen? Ze blijven op de console staan.",
         "share_files": "Homebrews delen met het netwerk",
         "share_none": "Nog niets om te delen",
         "share_held": "Gedeelde bestanden: {}",

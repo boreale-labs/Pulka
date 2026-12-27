@@ -518,6 +518,7 @@
         "pause_all": "Alle pausieren",
         "resume_all": "Alle fortsetzen",
         "clear": "Installierte entfernen",
+        "clear_body": "Die installierten aus dieser Liste entfernen? Sie bleiben auf der Konsole.",
         "share_files": "Homebrews im Netzwerk teilen",
         "share_none": "Noch nichts zu teilen",
         "share_held": "Geteilte Dateien: {}",
