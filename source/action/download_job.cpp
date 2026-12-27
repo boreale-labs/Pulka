@@ -20,6 +20,7 @@
 #include "download/recovery.hpp"
 #include "install/console_core.hpp"
 #include "install/prefix_source.hpp"
+#include "lantern_app/without_server.hpp"
 #include "lantern_app/nup_place.hpp"
 #include "lantern_app/package.hpp"
 #include "library/titles.hpp"
@@ -229,7 +230,7 @@ Outcome run(const download::Job& job, const lantern_kit::Server& server, const s
                        aurore::sync([hooks, on]() { hooks.held(on); });
                    } };
     from.moved = [hooks](const download_sources::Move& m) { aurore::sync([hooks, m]() { hooks.moved(m); }); };
-    from.without = config::get().without_server;
+    from.without = lantern_app::without_wanted(config::get().without_server);
     from.away = [hooks](const std::string& id, bool on) { aurore::sync([hooks, id, on]() { hooks.away(id, on); }); };
     from.beside = [hooks](const download_sources::Beside& b) { aurore::sync([hooks, b]() { hooks.beside(b); }); };
     if (const char* servers = sim_env("PULKA_SIM_SERVERS"); servers && std::string_view(servers) == "together") {   // the simulators' packages are small; never set on the console
@@ -469,7 +470,7 @@ Outcome run_place(const download::Job& job, const lantern_kit::Server& server, c
         const uint64_t        before = on_card();
         lantern_kit::Platform platform;
         lantern_app::PackageRequest request{ .url = place.url, .size = job.size, .sha256 = job.sha256, .peers = {}, .in_turn = true, .chunks = place.chunks, .index = &index };
-        const auto permit = download_sources::permit_for(*from, job.sha256, config::get().without_server);
+        const auto permit = download_sources::permit_for(*from, job.sha256, lantern_app::without_wanted(config::get().without_server));
         uint64_t   mirrors = 0;
         const auto part = download_sources::fetch_or_without(*from, permit, [&](const lantern_app::Permit& without) -> download_sources::Fetched {
             request.without = without;
