@@ -161,8 +161,14 @@ void HomebrewPane::show_item(const HomebrewPanel::Item& item)
         this->asked++;
         ui::set_visible(this->shot, false);
         ui::set_visible(this->icon, false);
-        ui::set_visible(this->well, !item.icon.empty() || item.row);
+        ui::set_visible(this->well, !item.icon.empty() || item.row || item.art);
         this->show_picture(item.icon, false);
+        if (item.art) {
+            const int side = (int)(ICON * 1.5f);
+            library_icons::decode(item.art, ui::guarded(this->alive, [this, now = this->asked](const library_icons::Picture& p) {
+                if (now == this->asked && p) ui::set_visible(this->icon, library_icons::show(this->icon, p));
+            }), side, side);
+        }
     }
     if (!item.row) return this->rest.cancel();
     const int now = this->asked;

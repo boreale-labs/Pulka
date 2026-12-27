@@ -47,6 +47,13 @@ class HomebrewPanel
 
     // `Best`: as the scale of the sources says, the servers' after them.
     enum class Order { Name, Updates, Largest, Best, Newest };
+    // A homebrew's HOME menu icon on the console, as the Library gives them.
+    struct Title
+    {
+        uint64_t                                    id = 0;
+        std::string                                 name;
+        std::shared_ptr<const std::vector<uint8_t>> icon;   // a JPEG, nullptr when none
+    };
     // What to show: the homebrew of `servers`, read first when it was not, one server after the
     // other, and of the sources turned on (`sources`; only the one at `source` when it is set).
     struct What
@@ -57,6 +64,7 @@ class HomebrewPanel
         std::string                      query;       // in the name, or in what a source says of it
         std::string                      category;    // of the sources', "" all
         bool                             installed_only = false;
+        std::vector<Title>               titles;   // with `installed_only`: listed too, unless one of the same name is
         Order                            order = Order::Name;
     };
     // Built again only when it changed.
@@ -76,7 +84,7 @@ class HomebrewPanel
     // its source has no longer.
     struct Item
     {
-        enum class From { Server, Source, Gone };
+        enum class From { Server, Source, Gone, Title };
         From             from = From::Server;
         size_t           index = 0;
         source_flow::Data source;
@@ -84,6 +92,8 @@ class HomebrewPanel
         std::string      author, summary;                  // a server's: a source's are in `row`
         std::string      place;                            // where it is from, when it is worth saying: not Bivouac's
         uint64_t         size = 0;
+        uint64_t         title_id = 0;                     // a Title's
+        std::shared_ptr<const std::vector<uint8_t>> art;   // its icon
         int              state = 0;       // 0 new, 1 installed, 2 an update, 3 put there by hand
         const open_source::Row* row = nullptr;   // in `source`
         // Whether there is something of it to install: the very file put there by hand is only to follow.

@@ -18,6 +18,7 @@
 #include "library/titles.hpp"
 #include "tab/filter_sheet.hpp"
 #include "tab/shelf_choice.hpp"
+#include "ui/shown_kinds_text.hpp"
 #include "ui/ui.hpp"
 #include "util/config.hpp"
 #include "util/klog.hpp"
@@ -30,6 +31,7 @@ using shelf_choice::Order;
 namespace
 {
 LastGame s_game;   // the one last under the focus
+size_t   s_homebrew_count = 0;   // how many homebrew were shown last, 0: not read yet
 
 shelf_choice::Library& choice()
 {
@@ -77,7 +79,7 @@ void ShoreLibrary::refresh()
 {
     const auto  snap = insights::now();
     const auto  now_games = installed_flow::games();
-    std::string now = std::format("{} {} {} {}|", snap->updates, snap->dlcs, snap->servers.size(), choice().homebrew);
+    std::string now = std::format("{} {} {} {} {}|", snap->updates, snap->dlcs, snap->servers.size(), choice().homebrew, choice().games_only);
     now += std::format("{} {} {} {} {}", std::to_underlying(choice().order), choice().to_get, filter_sheet::summary(choice().filter), as_lines(),
                        (const void*)library_flow::installed().get());
     if (!choice().homebrew && now == this->key && now_games == this->games) return;
@@ -117,11 +119,13 @@ std::vector<size_t> ShoreLibrary::select() const
         size_t      index;
         std::string name, publisher;
         uint64_t    figure = 0;   // the largest first
+        bool        unnamed = false;   // last, whatever the order
     };
     std::vector<Key> keys;
     for (size_t i = 0; i < this->all.size(); i++) {
         const Entry& e = this->all[i];
         if (choice().to_get && !e.to_get()) continue;
+        if (choice().games_only && !title_id_is_game(e.id)) continue;
         using State = library::Filter::State;
         if (filter.state == State::ToUpdate && !e.state.update_available) continue;
         if (filter.state == State::DlcsMissing && !e.state.dlcs_missing) continue;
@@ -129,6 +133,7 @@ std::vector<size_t> ShoreLibrary::select() const
         const library::Facts facts = by.facts(e.id);
         if (!library::matches(filter, facts) || (asks_traits && !by.traits(e.id, filter))) continue;
         Key k{ i, library::fold(e.name), "" };
+        k.unnamed = e.name == shown_kinds::unnamed_text(e.id);
         switch (order) {
             case Order::Publisher: k.publisher = library::fold(facts.publisher); break;
             case Order::Newest: k.figure = facts.release_date; break;
@@ -143,6 +148,7 @@ std::vector<size_t> ShoreLibrary::select() const
         keys.push_back(std::move(k));
     }
     std::ranges::stable_sort(keys, [](const Key& a, const Key& b) {
+        if (a.unnamed != b.unnamed) return b.unnamed;
         if (a.figure != b.figure) return a.figure > b.figure;
         if (a.publisher != b.publisher) return b.publisher.empty() || (!a.publisher.empty() && a.publisher < b.publisher);
         return a.name < b.name;
@@ -158,7 +164,10 @@ void ShoreLibrary::present()
         HomebrewPanel::What what;
         what.servers        = homebrew_flow::paired();
         what.installed_only = true;
-        return this->show_homebrew(std::move(what));
+        what.titles         = this->homebrew_titles();
+        this->show_homebrew(std::move(what));
+        if (const size_t n = this->homebrew->count()) s_homebrew_count = n;
+        return;
     }
     std::vector<Way> offered;
     Why              why{ "pulka/shore/none_kept"_i18n, "" };
@@ -178,6 +187,7 @@ void ShoreLibrary::present()
             klog::info("library", "shore: filters cleared");
             choice().filter = {};
             choice().to_get = false;
+            choice().games_only = false;
             this->refresh();
         }) });
     }
@@ -187,21 +197,90 @@ void ShoreLibrary::present()
 void ShoreLibrary::make_chips()
 {
     shelf_choice::Library& c = choice();
-    const auto pick = [this](bool others, bool to_get) {
-        return [this, others, to_get]() {
+    const auto pick = [this](bool others, bool games_only, bool to_get) {
+        return [this, others, games_only, to_get]() {
             choice().homebrew = others;
+            choice().games_only = games_only;
             choice().to_get = to_get;
             this->refresh();
         };
     };
     const auto lacking = std::ranges::count_if(this->all, &Entry::to_get);
-    this->chip("all", "", aurore::getStr("pulka/shore/chip_all", this->all.size()), !c.homebrew && !c.to_get, pick(false, false));
-    if (lacking || c.to_get) this->chip("to_get", "", aurore::getStr("pulka/shore/chip_to_get", lacking), !c.homebrew && c.to_get, pick(false, true));
-    this->chip("homebrew", "", "pulka/tabs/homebrew"_i18n, c.homebrew, pick(true, c.to_get));
-    // What is filtered is said, and changed from there
-    if (const std::string kept = filter_sheet::summary(c.filter); !kept.empty() && !c.homebrew)
-        this->chip("filter", "tools", kept, true, [this]() { this->sort_and_filter(); });
+    const auto games_n = std::ranges::count_if(this->all, [](const Entry& e) { return title_id_is_game(e.id); });
+    const bool everything = !c.homebrew && !c.games_only && !c.to_get;
+    this->chip("all", "", aurore::getStr("pulka/shore/chip_all", this->all.size()), everything, pick(false, false, false));
+    this->chip("games", "", aurore::getStr("pulka/shore/chip_games", games_n), !c.homebrew && c.games_only && !c.to_get, pick(false, true, false));
+    this->said_homebrew = s_homebrew_count;
+    this->chip("homebrew", "", s_homebrew_count ? aurore::getStr("pulka/shore/chip_homebrews", s_homebrew_count) : "pulka/tabs/homebrew"_i18n, c.homebrew,
+               pick(true, false, false));
+    if (!c.homebrew) {
+        // The order and what is filtered are said, and changed from there
+        this->chip("order", "list", shelf_choice::order_text(c.order), false, [this]() { this->sort_and_filter(); });
+        if (const std::string kept = filter_sheet::summary(c.filter); !kept.empty())
+            this->chip("filter", "tools", kept, true, [this]() { this->sort_and_filter(); });
+    }
+    if (!shelf_choice::is_default(c))
+        this->chip("reset", "restore", "pulka/shore/chip_reset"_i18n, false, [this]() {
+            klog::info("library", "back to the usual order, nothing filtered");
+            shelf_choice::reset(choice());
+            this->refresh();
+        });
+    // After the order: the row is wider than its place, and what is applied stays in sight
+    if (lacking || c.to_get) this->chip("to_get", "", aurore::getStr("pulka/shore/chip_to_get", lacking), !c.homebrew && c.to_get, pick(false, c.games_only, true));
     this->chip("more", "", "…", false, [this]() { this->open_menu(); });
+}
+
+bool ShoreLibrary::next_order()
+{
+    if (choice().homebrew) return false;
+    const Order to = (Order)((std::to_underlying(choice().order) + 1) % shelf_choice::ORDERS);
+    klog::info("library", "ZR: order {} -> {}", shelf_choice::order_word(choice().order), shelf_choice::order_word(to));
+    choice().order = to;
+    this->sorted_anew();
+    return true;
+}
+
+bool ShoreLibrary::next_filter()
+{
+    shelf_choice::Library& c = choice();
+    // All, the games, the homebrew, and all again
+    const bool to_games = !c.homebrew && !c.games_only, to_homebrew = c.games_only;
+    c.games_only = to_games;
+    c.homebrew = to_homebrew;
+    c.to_get = false;
+    klog::info("library", "ZL: shows {}", to_games ? "the games" : to_homebrew ? "the homebrew" : "everything");
+    this->refresh();
+    // The focus stays on the tiles when they are there at once; on a pill, it goes to the one chosen
+    this->focus_chip(c.homebrew ? "homebrew" : c.games_only ? "games" : "all");
+    return true;
+}
+
+void ShoreLibrary::homebrew_listed(size_t count)
+{
+    if (!choice().homebrew || !count) return;
+    s_homebrew_count = count;
+    if (count != this->said_homebrew) this->again_chips();
+}
+
+// The facts the order or the filter needs are asked, and the games put again.
+void ShoreLibrary::sorted_anew()
+{
+    if (needs_facts()) {   // asked for the whole Library, while they come
+        std::vector<uint64_t> unknown;
+        for (const Entry& e : this->all)
+            if (nlib_flow::waiting(e.id)) unknown.push_back(e.id);
+        nlib_flow::enrich(unknown);
+    }
+    this->key.clear();
+    this->refresh();
+}
+
+std::vector<HomebrewPanel::Title> ShoreLibrary::homebrew_titles() const
+{
+    std::vector<HomebrewPanel::Title> out;
+    for (const Entry& e : this->all)
+        if (!title_id_is_game(e.id)) out.push_back({ e.id, e.name, e.own->icon });
+    return out;
 }
 
 std::string ShoreLibrary::line_of(const Entry& e, const char** ink) const
@@ -240,16 +319,7 @@ void ShoreLibrary::sort_and_filter()
     filter_sheet::Order order;
     for (size_t i = 0; i < shelf_choice::ORDERS; i++) order.labels.push_back(shelf_choice::order_text((Order)i));
     order.chosen = std::to_underlying(choice().order);
-    const auto again = ui::guarded(this->alive, [this]() {
-        if (needs_facts()) {   // asked for the whole Library, while they come
-            std::vector<uint64_t> unknown;
-            for (const Entry& e : this->all)
-                if (nlib_flow::waiting(e.id)) unknown.push_back(e.id);
-            nlib_flow::enrich(unknown);
-        }
-        this->key.clear();
-        this->refresh();
-    });
+    const auto again = ui::guarded(this->alive, [this]() { this->sorted_anew(); });
     order.pick = [again](int i) {
         klog::info("library", "order {} -> {}", std::to_underlying(choice().order), i);
         choice().order = (Order)i;
@@ -277,7 +347,7 @@ void ShoreLibrary::facts_came()
     if (choice().homebrew) return;
     // A game known only by its title id has a name, or what is kept or its order changed
     const bool named = std::ranges::any_of(this->all, [](const Entry& e) {
-        return e.name == title_id::text(e.id) && insights::name_of(e.id, e.own->name) != e.name;
+        return e.name == shown_kinds::unnamed_text(e.id) && insights::name_of(e.id, e.own->name) != e.name;
     });
     if (named) this->read();
     if (named || (needs_facts() && this->select() != this->shown)) this->present();

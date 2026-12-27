@@ -103,5 +103,9 @@
   "titledb/sources_count": ["fr", "fr-CA"],
   "tools/section_system": ["de"],
   "wishes/count": ["nl"],
-  "wishes/count_one": ["nl"]
+  "wishes/count_one": ["nl"],
+    "shore/chip_homebrews": ["de", "es", "es-419", "it", "nl"],
+    "shore/count_homebrews": ["de", "es", "es-419", "it", "nl"],
+    "shore/chip_games": ["nl"],
+    "shore/count_games": ["nl"]
 }

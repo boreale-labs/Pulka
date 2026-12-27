@@ -11,6 +11,7 @@
 
 #include "library/facts.hpp"
 #include "library/titles.hpp"
+#include "util/shown_kinds.hpp"
 
 namespace shelf_choice
 {
@@ -22,12 +23,25 @@ std::string order_text(Order order);
 
 struct Library
 {
-    Order           order = Order::Name;
+    Order           order = Order::MostPlayed;   // restore() puts the player's own
     library::Filter filter;
     bool            homebrew = false;   // the homebrew the console has shown, not its games
+    bool            games_only = false;   // the console's games, without its homebrew's icons
     bool            to_get = false;     // only the games with something to get (the places' chip)
 };
 Library& library();
+// What Home says of the console's titles it shows (util/shown_kinds): how many
+// there are, what the tile to the others says under its number, and its title.
+std::string home_count(shown_kinds::Kinds kinds, size_t n);
+std::string home_more(shown_kinds::Kinds kinds);
+std::string home_all(shown_kinds::Kinds kinds);
+// The order the Library opens in (config library_order), and its word kept.
+Order       default_order();
+const char* order_word(Order order);
+// Whether the Library shows everything in its usual order.
+bool is_default(const Library& chosen);
+// Back to it: the usual order, no filter, games and homebrew.
+void reset(Library& chosen);
 
 // The Catalogue's orders, as library::Sort's, then the shelves (a row of covers a
 // genre, by name) and the server's own order, with a section chosen only.
@@ -60,7 +74,7 @@ struct Catalogue
     void choose_servers(const std::string& id, bool apart);
 };
 Catalogue& catalogue();
-// The servers chosen in an earlier run. Once, after config::load().
+// The order and the servers chosen in an earlier run. Once, after config::load().
 void restore();
 
 }   // namespace shelf_choice

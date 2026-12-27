@@ -1,4 +1,6 @@
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
+#include "action/game_page.hpp"
+#include "util/title_id.hpp"
 #include "tab/homebrew_panel.hpp"
 
 #include <algorithm>
@@ -262,6 +264,21 @@ std::vector<HomebrewPanel::Item> HomebrewPanel::gather() const
             item.state = 1;
             out.push_back(std::move(item));
         }
+    if (this->what.installed_only && this->what.source.empty())
+        for (const Title& title : this->what.titles) {
+            if (!holds(title.name, this->what.query)) continue;
+            // Listed already, by the file it opens: one tile is enough
+            if (std::ranges::any_of(out, [&title](const Item& other) { return !lower_before(other.name, title.name) && !lower_before(title.name, other.name); }))
+                continue;
+            Item item;
+            item.from = Item::From::Title;
+            item.key = "title:" + title_id::text(title.id);
+            item.name = title.name;
+            item.title_id = title.id;
+            item.art = title.icon;
+            item.state = 1;
+            out.push_back(std::move(item));
+        }
     std::ranges::stable_sort(out, [order = this->what.order](const Item& a, const Item& b) {
         switch (order) {
         case Order::Updates:
@@ -501,6 +518,14 @@ GameTile* HomebrewPanel::make_tile(size_t at)
         }));
     });
     this->tiles.push_back(tile);
+    if (item.art)
+        library_icons::decode(item.art,
+                              [weak = ui::Weak(this->alive), this, at, gen = this->generation](const library_icons::Picture& p) {
+                                  const ui::Alive held = weak.lock();
+                                  if (p && held && *held && gen == this->generation && at < this->tiles.size())
+                                      this->tiles[at]->set_icon(p->rgba.data(), p->width, p->height);
+                              },
+                              256, 256);
     if (!item.icon.empty())
         library_icons::picture(item.icon, 256, 256,
                                [weak = ui::Weak(this->alive), this, at, gen = this->generation](const library_icons::Picture& p) {
@@ -532,6 +557,8 @@ void HomebrewPanel::open_tile(size_t at)
     case Item::From::Server: return this->open_item(item.index);
     case Item::From::Source: return HomebrewActivity::open(item.source, item.row->id);
     case Item::From::Gone: return this->open_gone(item.key, item.name);
+    case Item::From::Title:
+        return game_page::open_console(item.title_id, ui::guarded(this->alive, [this](const game_page::Games&) { this->reload(); }));
     }
 }
 

@@ -329,7 +329,8 @@
         "section_tabs": "사이드바 탭",
         "link_publish": "Pulka 상태 게시(Boréale 에이전트)",
         "agent_ntp": "시간 서버",
-        "places": "표시할 메뉴"
+        "places": "표시할 메뉴",
+        "library_order": "라이브러리 정렬"
     },
     "update": {
         "title": "업데이트 가능"
@@ -1205,7 +1206,6 @@
         "notices": "알림",
         "free": "{} 사용 가능",
         "more_server": "서버의 게임",
-        "more_console": "본체의 게임",
         "all_games": "모든 게임",
         "see": "게임 보기",
         "install": "설치 · {}",
@@ -1247,7 +1247,20 @@
         "install_short": "설치",
         "update_short": "업데이트",
         "complete_short": "나머지 받기",
-        "on_its_way": "받는 중"
+        "on_its_way": "받는 중",
+        "more_console_games": "본체의 게임",
+        "more_console_homebrews": "본체의 홈브루",
+        "more_console_both": "본체의 타이틀",
+        "all_homebrews": "모든 홈브루",
+        "all_both": "모든 타이틀",
+        "count_games": "게임: {}",
+        "count_homebrews": "홈브루: {}",
+        "count_both": "타이틀: {}",
+        "chip_games": "게임 · {}",
+        "chip_homebrews": "홈브루 · {}",
+        "chip_reset": "기본값",
+        "next_filter": "다음 필터",
+        "next_sort": "다음 정렬"
     },
     "connections": {
         "games": "게임 정보",
@@ -1356,6 +1369,12 @@
         "direct_link": {
             "what": "공유기와 서버 없이 나란히 둔 두 본체를 무선으로 연결합니다. 하나는 설치한 게임을 주고, 다른 하나는 다운로드에 대기 중인 것을 받습니다.",
             "limits": "켜기 전에는 꺼져 있으며, 각 본체에서 누르기 전에는 아무것도 열리지 않습니다. 둘 다 서버가 미리 준 권한이 필요합니다. 연결 중에는 Wi-Fi에서 벗어납니다. 아직 본체에서 시험하지 않았습니다."
+        },
+        "home_kinds": {
+            "what": "게임, HOME 메뉴의 홈브루 아이콘, 또는 둘 다: 본체의 타이틀 중 홈에 표시할 것입니다. 라이브러리에는 항상 모두 있으며 각각 필터가 있습니다."
+        },
+        "library_order": {
+            "what": "라이브러리를 열 때의 정렬입니다. 화면이 보이는 동안 ZR로 다음 정렬로 바꿉니다."
         }
     },
     "camp": {
