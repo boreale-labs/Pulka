@@ -1262,7 +1262,10 @@
     "connections": {
         "games": "게임 정보",
         "broker": "브로커 연결",
-        "home_assistant": "Home Assistant"
+        "home_assistant": "Home Assistant",
+        "agent_running": "실행 중",
+        "agent_from_playguard": "PlayGuard에서 시작",
+        "fork_unknown": "알 수 없는 포크"
     },
     "help": {
         "places": {
@@ -1322,6 +1325,10 @@
         },
         "link_agent": {
             "what": "Pulka의 상태는 Boréale 에이전트를 통해 Home Assistant로 전달되는데, 이 본체에는 아직 없습니다. Pulka에 사본이 들어 있으며, 이 항목에서 설치 화면을 열 수 있습니다."
+        },
+        "link_agent_switch2": {
+            "what": "Switch 2에서는 본체 전원을 켠 뒤 PlayGuard가 Boréale 에이전트를 시작해야 Pulka가 Home Assistant에 연결됩니다.",
+            "practice": "PlayGuard › 연결에서 에이전트를 한 번 설치한 다음, 본체를 켤 때마다 시작하세요. 저절로 시작되지 않습니다."
         },
         "tabs": {
             "what": "홈과 환경 설정은 항상 표시됩니다. 숨긴 탭도 설정은 유지되며, 알림으로 열면 다음 시작 때까지 표시됩니다."

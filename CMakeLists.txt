@@ -250,6 +250,12 @@ list(APPEND PULKA_SRC ${BOREALE_LINK}/bl_kv.c ${BOREALE_LINK}/bl_app.c ${BOREALE
                           ${BOREALE_LINK}/bl_relay.c ${BOREALE_LINK}/bl_relay_nx.c ${BOREALE_LINK}/bl_link_conf.c
                           ${BOREALE_LINK}/bl_log.c ${BOREALE_LINK}/bl_trace.c
                           ${BOREALE_LINK}/bl_agent_conf.c ${BOREALE_LINK}/bl_hosver.c)
+# The kaiHEN of a Switch 2 (util/kaihen): boreale-link's console reader, its libnx half on a console only.
+set(BOREALE_CONSOLE ${CMAKE_CURRENT_SOURCE_DIR}/library/boreale-link/modules/playguard/core)
+list(APPEND PULKA_SRC ${BOREALE_CONSOLE}/console_info_pure.c)
+if (PLATFORM_SWITCH)
+    list(APPEND PULKA_SRC ${BOREALE_CONSOLE}/console_info.c ${BOREALE_LINK}/bl_awake.c)
+endif ()
 
 if (PLATFORM_SWITCH)
     # The console's CPU has the ARMv8 crypto extensions (util/crypto_hw): that one file asks for them, whatever the toolchain's default.
@@ -263,7 +269,8 @@ endif ()
 program_target(${PROJECT_NAME} "${PULKA_SRC}")
 set_target_properties(${PROJECT_NAME} PROPERTIES CXX_STANDARD 23)
 
-target_include_directories(${PROJECT_NAME} PRIVATE source source/kit library/boreale-kit/source library/boreale-link/source ${PULKA_INCLUDES})
+target_include_directories(${PROJECT_NAME} PRIVATE source source/kit library/boreale-kit/source library/boreale-link/source
+                           library/boreale-link/modules/playguard/core ${PULKA_INCLUDES})
 # -ffunction-sections / -fdata-sections come from Aurore (PUBLIC) and
 # --gc-sections from libnx's switch.specs.
 # Warnings on Pulka's own sources (not Aurore, not the vendored

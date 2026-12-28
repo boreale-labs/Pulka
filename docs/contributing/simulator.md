@@ -28,9 +28,9 @@ Part of the [contributor's guide](../../CONTRIBUTING.md).
 | `PULKA_SIM_LATEST_OF=owner/name=1.2.0;…` | Not the console: the newest release of other Boréale homebrews, by their repository, for the update check made for all (`config/boreale/updates.conf`) |
 | `PULKA_SIM_NOW=<POSIX seconds>` | A frozen console time (with `TZ=` for its time zone) |
 | `PULKA_SIM_NO_CFW=1` | No Atmosphère |
-| `PULKA_SIM_KAIHEN=1` | A Switch 2 under kaiHEN (no Atmosphère; the kit reads it, Pulka does not use it) |
+| `PULKA_SIM_KAIHEN=1` | A Switch 2 under kaiHEN (no Atmosphère; *Connections › Home Assistant* points to PlayGuard for the agent) |
 | `PULKA_SIM_MODULES=agent:running` | Sysmodules running at start (`name:running`, comma-separated; `agent`, or a program id in hex): a module starts only when its `exefs.nsp` is on the simulated SD card (boreale-kit's `sim_sysmodule.c`) |
-| `PULKA_SIM_AGENT_RELEASE=1.2.0` | boreale-link's latest release, as *Boréale agent › Check now* sees it (the agent's and the probe's): a version number (a release of that version, with the protocol Pulka speaks), `1.2.0:2` (one that speaks protocol 2), the path of a `.json` file in the form of boreale-link's `agent/compat.json` (its first agent is the latest release; the screen then says which ones go with this Pulka), `none` (no release published) or `offline` |
+| `PULKA_SIM_AGENT_RELEASE=1.2.0` | boreale-link's latest release, as *Boréale agent › Check now* sees it (the agent's): a version number (a release of that version, with the protocol Pulka speaks), `1.2.0:2` (one that speaks protocol 2), the path of a `.json` file in the form of boreale-link's `agent/compat.json` (its first agent is the latest release; the screen then says which ones go with this Pulka), `none` (no release published) or `offline` |
 | `PULKA_SIM_BUNDLED=<folder>` | The folder holding the sysmodules Pulka carries (`agent/exefs.nsp` and `version.txt`), in place of the romfs's: the *Boréale agent* screen then installs from it; the desktop smoke makes one |
 | `PULKA_SIM_NO_GAME=1` | No game open (applet mode with nothing behind it) |
 | `PULKA_SIM_NO_SHIPPED_ATLAS=1` | The Atlas files shipped with Pulka (`popular.json`, `games.json`) are not read, so the demo's (older: made the demo's day) are the ones kept; the desktop smoke test's `atlas` scenario sets it |

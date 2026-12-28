@@ -55,6 +55,17 @@ int main()
         f.agent = false;
         CHECK(!applies(Setting::Publish, f) && !applies(Setting::AgentClock, f) && applies(Setting::InstallAgent, f));
     }
+    // A Switch 2: no sysmodule to install or set up; PlayGuard's plugin carries what Pulka publishes.
+    {
+        Facts f;
+        CHECK(!applies(Setting::PlayGuardAgent, f));
+        f.switch2 = true;
+        f.agent = false;
+        CHECK(applies(Setting::PlayGuardAgent, f) && applies(Setting::Publish, f));
+        CHECK(!applies(Setting::InstallAgent, f) && !applies(Setting::AgentClock, f));
+        f.agent = true;
+        CHECK(!applies(Setting::AgentClock, f) && !applies(Setting::InstallAgent, f));
+    }
     // The tab to start on is never a hidden one.
     {
         const std::vector<std::string> all = { "home", "library", "catalogue", "about" };

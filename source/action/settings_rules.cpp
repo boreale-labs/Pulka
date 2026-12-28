@@ -23,9 +23,11 @@ bool applies(Setting s, const Facts& f)
         case Setting::AtlasPictures:
         case Setting::AtlasData: return f.atlas;
 
-        case Setting::Publish:
-        case Setting::AgentClock: return f.agent;
-        case Setting::InstallAgent: return !f.agent;
+        // A Switch 2 has no sysmodule for Pulka to install or to set up.
+        case Setting::Publish: return f.agent || f.switch2;
+        case Setting::AgentClock: return f.agent && !f.switch2;
+        case Setting::InstallAgent: return !f.agent && !f.switch2;
+        case Setting::PlayGuardAgent: return f.switch2;
     }
     return true;
 }

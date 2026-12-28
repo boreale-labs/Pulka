@@ -1262,7 +1262,10 @@
     "connections": {
         "games": "Game-informatie",
         "broker": "Verbinding met de broker",
-        "home_assistant": "Home Assistant"
+        "home_assistant": "Home Assistant",
+        "agent_running": "Gestart",
+        "agent_from_playguard": "Start via PlayGuard",
+        "fork_unknown": "onbekende fork"
     },
     "help": {
         "places": {
@@ -1322,6 +1325,10 @@
         },
         "link_agent": {
             "what": "De status van Pulka komt in Home Assistant via de Boréale-agent, die nog niet op deze console staat. Pulka heeft een kopie: deze regel opent het scherm dat hem installeert."
+        },
+        "link_agent_switch2": {
+            "what": "Op een Switch 2 bereikt Pulka Home Assistant pas nadat PlayGuard de Boréale-agent heeft gestart sinds de console is aangezet.",
+            "practice": "Installeer de agent één keer in PlayGuard › Verbindingen en start hem daarna elke keer dat de console is aangezet. Niets start hem vanzelf."
         },
         "tabs": {
             "what": "Start en Voorkeuren blijven altijd staan. Een verborgen tabblad behoudt zijn instellingen en een melding die het opent, toont het tot de volgende start."

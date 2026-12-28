@@ -1262,7 +1262,10 @@
     "connections": {
         "games": "Informações dos jogos",
         "broker": "Conexão com o broker",
-        "home_assistant": "Home Assistant"
+        "home_assistant": "Home Assistant",
+        "agent_running": "Iniciado",
+        "agent_from_playguard": "Inicie pelo PlayGuard",
+        "fork_unknown": "fork desconhecido"
     },
     "help": {
         "places": {
@@ -1322,6 +1325,10 @@
         },
         "link_agent": {
             "what": "O estado do Pulka chega ao Home Assistant pelo agente Boréale, que ainda não está neste console. O Pulka traz uma cópia: esta linha abre a tela que o instala."
+        },
+        "link_agent_switch2": {
+            "what": "Em um Switch 2, o Pulka só chega ao Home Assistant depois que o PlayGuard iniciou o agente Boréale desde que o console foi ligado.",
+            "practice": "Em PlayGuard › Conexões, instale o agente uma vez e depois inicie-o sempre que ligar o console. Nada o inicia sozinho."
         },
         "tabs": {
             "what": "Início e Preferências sempre ficam. Uma aba oculta mantém suas configurações, e uma notificação que a abre a mostra até a próxima inicialização."

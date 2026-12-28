@@ -8,6 +8,7 @@
 #include "action/account_flow.hpp"
 #include "action/companion_flow.hpp"
 #include "action/component_flow.hpp"
+#include "bl_relay_nx.h"
 #include "action/download_flow.hpp"
 #include "action/registry.hpp"
 #include "action/sent_games_flow.hpp"
@@ -30,6 +31,7 @@
 #include "ui/ui.hpp"
 #include "util/component_install.hpp"
 #include "util/config.hpp"
+#include "util/kaihen.hpp"
 #include "util/klog.hpp"
 #include "util/launcher.hpp"
 #include "util/paths.hpp"
@@ -74,7 +76,16 @@ Lines home_assistant()
     publish.help    = "pulka/help/link_publish";
     const Line broker = settings_lines::opens("pf_link_conf", "globe", "pulka/connections/broker"_i18n, broker_text,
                                               []() { aurore::Application::pushActivity(new LinkConfActivity()); });
-    return { agent, publish, broker };
+    // A Switch 2: the agent is PlayGuard's to start, once each time the console is powered on.
+    Line playguard = settings_lines::opens("ha_playguard", "server", kit_text::str("agent/title"), []() {
+        return bl_relay_available() ? "pulka/connections/agent_running"_i18n : "pulka/connections/agent_from_playguard"_i18n;
+    }, []() {
+        ui::info("pulka/help/link_agent_switch2/what"_i18n + "\n\n" + "pulka/help/link_agent_switch2/practice"_i18n + "\n\n" + kaihen::text());
+    });
+    playguard.applies = settings_facts::applies(Setting::PlayGuardAgent, settings_facts::agent);
+    playguard.todo    = []() { return !bl_relay_available(); };
+    playguard.help    = "pulka/help/link_agent_switch2";
+    return { agent, playguard, publish, broker };
 }
 
 void open_homebrew(const App& app)

@@ -5,6 +5,7 @@
 #include "action/peer_flow.hpp"
 #include "action/titledb_flow.hpp"
 #include "core/capabilities.h"
+#include "core/sys_platform.h"
 #include "util/component_install.hpp"
 #include "util/config.hpp"
 #include "util/free_comm.hpp"
@@ -44,7 +45,9 @@ Facts games()
 Facts agent()
 {
     Facts f;
-    if (const component_flow::Entry* e = component_flow::find("agent"))
+    f.switch2 = sys_platform_get_is_switch2();
+    if (f.switch2) f.agent = false;   // never the Atmosphère sysmodule, even from a card moved from a Switch 1
+    else if (const component_flow::Entry* e = component_flow::find("agent"))
         f.agent = component_install::state(paths::sd_root(), e->component).installed;
     return f;
 }
