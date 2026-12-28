@@ -1262,7 +1262,10 @@
     "connections": {
         "games": "Spielinformationen",
         "broker": "Verbindung zum Broker",
-        "home_assistant": "Home Assistant"
+        "home_assistant": "Home Assistant",
+        "agent_running": "Gestartet",
+        "agent_from_playguard": "Über PlayGuard starten",
+        "fork_unknown": "unbekannter Fork"
     },
     "help": {
         "places": {
@@ -1322,6 +1325,10 @@
         },
         "link_agent": {
             "what": "Der Status von Pulka gelangt über den Boréale-Agent zu Home Assistant, der auf dieser Konsole noch fehlt. Pulka bringt eine Kopie mit: Diese Zeile öffnet die Seite, die ihn installiert."
+        },
+        "link_agent_switch2": {
+            "what": "Auf einer Switch 2 erreicht Pulka Home Assistant erst, nachdem PlayGuard den Boréale-Agenten seit dem Einschalten der Konsole gestartet hat.",
+            "practice": "Installiere den Agenten einmal unter PlayGuard › Verbindungen und starte ihn dort nach jedem Einschalten der Konsole. Von selbst startet er nicht."
         },
         "tabs": {
             "what": "Start und Optionen bleiben immer sichtbar. Ein ausgeblendeter Tab behält seine Einstellungen, und eine Benachrichtigung, die ihn öffnet, zeigt ihn bis zum nächsten Start."

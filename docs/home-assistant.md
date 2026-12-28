@@ -2,7 +2,7 @@
 
 Pulka can tell [Home Assistant](https://www.home-assistant.io/) what it is doing: the downloads left, the one in progress, the SD card's free space. It does it through the **Boréale agent**, a small program that runs in the background on the console and keeps one connection to your MQTT broker for every Boréale homebrew (PlayGuard and Pulka today). Each homebrew adds its own information and orders to it; the agent publishes the console's own by itself.
 
-You need an MQTT broker (the Mosquitto add-on of Home Assistant will do), the [Boréale integration](https://github.com/boreale-labs/boreale-ha) in Home Assistant, and Atmosphère on the console (the agent is a sysmodule).
+You need an MQTT broker (the Mosquitto add-on of Home Assistant will do), the [Boréale integration](https://github.com/boreale-labs/boreale-ha) in Home Assistant, and Atmosphère on the console (the agent is a sysmodule; a Switch 2 is [different](#on-a-switch-2)).
 
 ## What shows up in Home Assistant
 
@@ -17,6 +17,10 @@ You need an MQTT broker (the Mosquitto add-on of Home Assistant will do), the [B
 3. In Home Assistant, add the Boréale integration: it finds the console on the broker by itself.
 
 The same page later offers **Update** when a newer agent is out, **Stop now** or **Start now**, **Go back to the previous version** and **Remove**. Stopping or updating makes the agent leave the broker cleanly, so Home Assistant sees the console go offline instead of waiting for a timeout.
+
+## On a Switch 2
+
+The Switch 2 build of Pulka is a development build (`make switch2`, see [building](contributing/build.md)), and this path has **never run on a console**. There is no sysmodule there: the agent is a kaiHEN plugin, carried, installed and started by **PlayGuard** (*Connections*). Pulka reports to Home Assistant only once PlayGuard has started it since the console was powered on; nothing starts it by itself. *Connections › Home Assistant* says whether it runs, which kaiHEN fork and release the console has (the diagnostic report says it too), and Pulka offers no install of its own. The connection to the broker and *Publish Pulka's state* work as above.
 
 ## Which version of the agent
 

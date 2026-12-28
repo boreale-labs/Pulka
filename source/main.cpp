@@ -96,6 +96,7 @@
 #include "util/crash_dump.h"
 #include "util/crash_report.hpp"
 #include "util/diagnostics.hpp"
+#include "util/kaihen.hpp"
 #include "util/from_playshelf.hpp"
 #include "util/journal_exports.hpp"
 #include "util/no_prices.hpp"
@@ -635,6 +636,11 @@ int main(int argc, char* argv[])
     aurore::Application::getExitEvent()->subscribe([]() { perf::stop_watch(); });
 
     register_views();
+    // A Switch 2's kaiHEN, fork and release, in the diagnostic report.
+    diagnostic::add_header_line([]() {
+        const std::string& k = kaihen::text();
+        return k.empty() ? std::string() : "kaihen      : " + k + "\n";
+    });
     // The bell's entries, before anything sets one. Home has a badge of its
     // own (the games with something to get): the others show theirs.
     notices::start({ .rules = notice_rules::table(),

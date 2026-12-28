@@ -1262,7 +1262,10 @@
     "connections": {
         "games": "游戏信息",
         "broker": "与代理服务器（Broker）的连接",
-        "home_assistant": "Home Assistant"
+        "home_assistant": "Home Assistant",
+        "agent_running": "已启动",
+        "agent_from_playguard": "请从 PlayGuard 启动",
+        "fork_unknown": "未知分支"
     },
     "help": {
         "places": {
@@ -1322,6 +1325,10 @@
         },
         "link_agent": {
             "what": "Pulka 的状态通过 Boréale 代理传到 Home Assistant，而本机尚未安装它。Pulka 自带一份副本：此项会打开安装它的界面。"
+        },
+        "link_agent_switch2": {
+            "what": "在 Switch 2 上，只有在主机开机后由 PlayGuard 启动 Boréale 代理，Pulka 才能连接到 Home Assistant。",
+            "practice": "在 PlayGuard › 连接中安装一次代理，之后每次开机都需启动它。它不会自动启动。"
         },
         "tabs": {
             "what": "“主页”和“偏好设置”始终显示。隐藏的标签页会保留其设置；通知打开它时，会显示到下次启动为止。"
