@@ -83,6 +83,29 @@ void test_gathered()
     CHECK(all.first[(size_t)(find(all, COMET) - all.titles.data())] == 0 && all.first[(size_t)(find(all, DUNE) - all.titles.data())] == 1);
 }
 
+// A Switch 2 Edition stays the game's edition over several servers: beside the base game, the newest one once.
+void test_editions()
+{
+    constexpr uint64_t EDITION = 0x0400000000010001ull;   // Aster's
+    const Server a({ item("Aster", ASTER, 0, 1000), item("Comet", COMET, 0, 70) });
+    const Server b({ item("Aster Edition", EDITION, 0, 3000), item("Aster Edition, newer", EDITION + 0, 65536, 3100) });
+    const Server c({ item("Aster Edition", EDITION, 0, 3000) });
+    const OneShelf all = together({ { &a.catalog, &a.titles }, { &b.catalog, &b.titles }, { &c.catalog, &c.titles } }, installs);
+    const Title*   t = find(all, ASTER);
+    if (!CHECK(all.titles.size() == 2 && t)) return;
+    CHECK(t->name == "Aster" && t->base >= 0 && server_of(all, (size_t)t->base) == 0);
+    if (!CHECK(t->edition >= 0 && t->edition != t->base)) return;
+    CHECK(all.catalog.items[(size_t)t->edition].version == 65536 && server_of(all, (size_t)t->edition) == 1);
+    CHECK(t->dlcs.empty() && t->updates.empty());
+    // One server alone with it, and every server's own games apart
+    const OneShelf one = both(a, c);
+    const Title*   u = find(one, ASTER);
+    CHECK(u && u->base >= 0 && u->edition >= 0 && server_of(one, (size_t)u->edition) == 1);
+    const OneShelf each = apart({ { &a.catalog, &a.titles }, { &c.catalog, &c.titles } });
+    if (!CHECK(each.titles.size() == 3)) return;
+    CHECK(each.titles[2].id == ASTER && each.titles[2].base == -1 && each.titles[2].edition == 2 && each.from[2].catalogue == 1);
+}
+
 void test_once()
 {
     // The same version of each on both; an add-on newer on the second; the game itself on the second only
@@ -189,6 +212,7 @@ void test_same_package()
 int main()
 {
     test_gathered();
+    test_editions();
     test_once();
     test_use();
     test_unnamed();

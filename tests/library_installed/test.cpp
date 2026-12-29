@@ -33,6 +33,19 @@ void test_grouping()
     CHECK(running_version(plain) == 3);
 }
 
+// A Switch 2 Edition is listed under the first Switch game: alone, or beside it.
+void test_editions()
+{
+    constexpr uint64_t EDITION = 0x0400000000010001ull, OTHER = 0x0400000000020001ull, SWITCH2 = 0x0400000000030000ull;
+    const auto games = installed_games({ { ASTER, 65536 }, { EDITION, 131072 }, { ASTER + 0x800, 196608 }, { OTHER, 7 }, { SWITCH2, 1 } });
+    if (!CHECK(games.size() == 3)) return;
+    CHECK(games[0].id == ASTER && games[0].base && games[0].first && games[0].version == 65536);
+    CHECK(games[0].edition == EDITION && games[0].edition_version == 131072 && running_version(games[0]) == 196608);
+    CHECK(games[1].id == COMET && games[1].base && !games[1].first && games[1].edition == OTHER);
+    CHECK(games[1].version == 7 && running_version(games[1]) == 7);   // the edition's own, alone
+    CHECK(games[2].id == SWITCH2 && games[2].base && games[2].first && !games[2].edition);   // a Switch 2 game of its own
+}
+
 void test_title_of()
 {
     std::vector<Title> titles(2);
@@ -45,6 +58,7 @@ void test_title_of()
 int main()
 {
     test_grouping();
+    test_editions();
     test_title_of();
     return CHECK_DONE("installed games: by game, the version run, found in a catalogue passed");
 }

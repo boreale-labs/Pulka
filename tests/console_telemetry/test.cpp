@@ -55,6 +55,24 @@ void test_apps()
     CHECK(document.apps->size() == 1 && (*document.apps)[0].version_name.empty() && sound(document));
 }
 
+// A Switch 2 Edition is a base of the first Switch game's title (Annex A.1, L-A.1-6): said with its own id.
+void test_editions()
+{
+    constexpr uint64_t ASTER_EDITION = 0x0400AAAABBBBC001ull, COMET_EDITION = 0x0400CCCCDDDD0001ull;
+    const auto apps = apps_of({ { ASTER, 0 }, { ASTER_EDITION, 65536 }, { ASTER + 0x800, 131072 }, { COMET_EDITION, 0 } },
+                              { { ASTER, "1.3.0" }, { COMET, "2.0.0" } });
+    if (!CHECK(apps.size() == 4)) return;
+    CHECK(apps[0].title_id == "0100AAAABBBBC000" && apps[0].app_id == "0100AAAABBBBC000" && apps[0].type == "base" && apps[0].version_name.empty());
+    CHECK(apps[1].title_id == "0100AAAABBBBC000" && apps[1].app_id == "0400AAAABBBBC001" && apps[1].type == "base" && apps[1].version_code == 65536);
+    CHECK(apps[1].version_name.empty());   // the update's is the one shown
+    CHECK(apps[2].app_id == "0100AAAABBBBC800" && apps[2].version_name == "1.3.0");
+    // The edition alone: the game's title, the version the console shows.
+    CHECK(apps[3].title_id == "0100CCCCDDDD0000" && apps[3].app_id == "0400CCCCDDDD0001" && apps[3].type == "base" && apps[3].version_name == "2.0.0");
+    lantern::Telemetry document;
+    document.apps = apps;
+    CHECK(sound(document));
+}
+
 void test_homebrew()
 {
     const auto record = [](const char* id, const char* version, uint64_t build, const char* file) {
@@ -156,6 +174,7 @@ void test_on_card()
 int main()
 {
     test_apps();
+    test_editions();
     test_homebrew();
     test_system();
     test_on_card();

@@ -59,7 +59,7 @@ std::string parts_text(const Game& g)
     size_t                dlcs = 0;
     const auto            add = [&out](const std::string& part) { out += (out.empty() ? "" : " · ") + part; };
     for (const size_t i : g.items) {
-        if ((long)i == t.base) add("pulka/library/base"_i18n);
+        if (library::is_game_item(t, i)) add(library_flow::game_text(t, i));
         else if (std::ranges::contains(t.updates, i)) add(library_flow::update_text(g.found.data->fetch.catalog.items[i]));
         else dlcs++;
     }

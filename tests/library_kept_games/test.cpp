@@ -58,6 +58,15 @@ void test_made_of()
     plain.id = COMET;
     plain.base = true;
     CHECK(!made_of(plain).empty() && made_of(plain) != made_of(g));
+    // Its Switch 2 Edition installed beside it, in place of it, at another version: each another game to read.
+    InstalledGame both = g;
+    both.first = true;
+    both.edition = 0x0400000000010001ull;
+    InstalledGame alone = both;
+    alone.first = false;
+    InstalledGame newer = both;
+    newer.edition_version = 65536;
+    CHECK(made_of(both) != made_of(g) && made_of(alone) != made_of(both) && made_of(newer) != made_of(both));
 }
 
 void test_same()

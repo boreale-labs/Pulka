@@ -2,6 +2,7 @@
 #include "library/titles.hpp"
 
 #include <algorithm>
+#include <atomic>
 #include <format>
 #include <chrono>
 #include <map>
@@ -80,6 +81,45 @@ long latest_update(const Title& t)
     return t.updates.empty() ? -1 : (long)t.updates.front();
 }
 
+namespace
+{
+std::atomic<bool> s_editions_run{ false };
+}
+
+void set_editions_run(bool run)
+{
+    klog::info("library", "Switch 2 Editions: {}", run ? "this console runs them" : "left out, this console cannot run them");
+    s_editions_run = run;
+}
+
+bool editions_run()
+{
+    return s_editions_run;
+}
+
+long edition_item(const Title& t)
+{
+    return editions_run() ? t.edition : -1;
+}
+
+long game_item(const Title& t)
+{
+    const long edition = edition_item(t);
+    return edition >= 0 ? edition : t.base;
+}
+
+bool edition_only_elsewhere(const Title& t)
+{
+    return t.base < 0 && t.edition >= 0 && !editions_run();
+}
+
+uint64_t installed_edition(const std::map<uint64_t, uint32_t>& installed, uint64_t game)
+{
+    if (!game || is_edition(game)) return 0;
+    const auto it = installed.lower_bound(first_edition_of(game));
+    return it != installed.end() && it->first <= last_edition_of(game) ? it->first : 0;
+}
+
 std::vector<Title> group_titles(const Catalog& catalog)
 {
     const auto                  t0 = std::chrono::steady_clock::now();
@@ -87,6 +127,7 @@ std::vector<Title> group_titles(const Catalog& catalog)
     std::map<uint64_t, size_t>  by_id;
     const auto& items = catalog.items;
     std::vector<size_t>         title_of(items.size());
+    size_t                      editions = 0;
     for (size_t i = 0; i < items.size(); i++) {
         const Item& it = items[i];
         Title*      t = nullptr;
@@ -106,10 +147,17 @@ std::vector<Title> group_titles(const Catalog& catalog)
         const Kind kind = it.kind != Kind::Unknown ? it.kind : it.title_id ? kind_of(it.title_id) : Kind::Base;
         if (kind == Kind::Update) t->updates.push_back(i);
         else if (kind == Kind::Dlc) t->dlcs.push_back(i);
+        // Its Switch 2 Edition, beside the base game: the newest dump of it, another one is not listed.
+        else if (is_edition(it.title_id)) {
+            editions++;
+            klog::verbose("library", "edition {:016X} v{} listed under {:016X}", it.title_id, it.version, t->id);
+            if (t->edition < 0 || items[(size_t)t->edition].version < it.version) t->edition = (long)i;
+        }
         // A second base game of the same id (another dump): the newest.
         else if (t->base < 0 || items[(size_t)t->base].version < it.version) t->base = (long)i;
         else t->dlcs.push_back(i);
-        t->size += it.size;
+        // What this console can take of it: not an edition a Switch 1 cannot run.
+        if (!is_edition(it.title_id) || editions_run()) t->size += it.size;
         title_of[i] = (size_t)(t - titles.data());
     }
     // A game can be in several sections.
@@ -123,9 +171,12 @@ std::vector<Title> group_titles(const Catalog& catalog)
         sort_folded(t.dlcs, [&](size_t i) -> const std::string& { return items[i].name; });
         // Its name: the base game's, else its first item's, without the
         // file's tags.
-        const Item& first = items[t.base >= 0 ? (size_t)t.base : !t.updates.empty() ? t.updates.front() : t.dlcs.front()];
+        const Item& first = items[t.base >= 0 ? (size_t)t.base : t.edition >= 0 ? (size_t)t.edition : !t.updates.empty() ? t.updates.front() : t.dlcs.front()];
         t.name = clean_name(first.name);
     }
+    if (editions)
+        klog::debug("library", "{} Switch 2 Edition(s) in the catalogue, {}", editions,
+                    editions_run() ? "offered" : "not offered: this console cannot run them");
     klog::debug("library", "titles grouped: {} items -> {} titles in {} ms", items.size(), titles.size(),
                 (long long)std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count());
     return titles;
@@ -228,10 +279,13 @@ TitleState state_of(const Title& t, const Catalog& catalog, const std::map<uint6
 {
     TitleState st;
     if (!t.id) return st;
-    const auto base = installed.find(t.id);
-    if (base == installed.end()) return st;
+    const auto     base = installed.find(t.id);
+    const uint64_t edition = installed_edition(installed, t.id);
+    if (base == installed.end() && !edition) return st;
     st.base = true;
-    st.version = base->second;
+    st.edition = edition != 0;
+    if (base != installed.end()) st.version = base->second;
+    if (edition) st.version = std::max(st.version, installed.at(edition));
     const auto update = installed.find(t.id | 0x800);
     if (update != installed.end() && update->second > st.version) st.version = update->second;
     const long latest = latest_update(t);

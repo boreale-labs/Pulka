@@ -32,6 +32,14 @@ Een inhoud die niet door Nintendo is ondertekend, stopt zijn pakket: hij kan zij
 
 *Hulp en info › Ontwikkelaar › Installeren vanaf een URL* installeert een pakket vanaf een HTTPS-adres op de achtergrond: geen dialoogvenster blokkeert het scherm, de pil in de kop toont *naam installeren · 34 %* bij de samenvatting van de downloads, en een melding zegt wanneer het klaar is of mislukt. Kies hetzelfde item opnieuw om het te annuleren (er blijft niets van over op de console). Eén installatie tegelijk: de wachtrij van de downloads wacht erop, en het wordt geweigerd terwijl een download wordt geïnstalleerd.
 
+## Switch 2 Editions
+
+Een **Switch 2 Edition** is de Switch 2-versie van een spel voor de eerste Switch. Een server zet die onder dat spel, niet als een ander spel: de Catalogus toont één hoes, en de pagina van het spel heeft een regel voor het **Basisgame** en een voor de **Switch 2 Edition**.
+
+- **Op een Switch 2** kies je op de pagina van het spel welke je installeert. *Alles installeren* neemt de Switch 2 Edition als de server die heeft; de regel *Basisgame* installeert in plaats daarvan het spel voor de eerste Switch.
+- **Op een eerste Switch** wordt de editie nooit aangeboden: de console kan die niet starten. Een spel dat de server alleen als Switch 2 Edition heeft, krijgt de aanduiding *Alleen voor Switch 2*.
+- Na de installatie toont de Bibliotheek *Switch 2 Edition* naast de versie van het spel. De updates en extra inhoud van het spel staan er zoals voorheen.
+
 ## NUP-pakketten
 
 Een server kan een spel aanbieden als **NUP**-pakket, het formaat dat de launchers van de Switch 2 lezen. Pulka installeert er nooit een: het **downloadt het naar de map `/Games/` van de SD-kaart**, en de launcher die je hebt geïnstalleerd (N Launcher, NX2 BreRun…) start het.

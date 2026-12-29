@@ -68,6 +68,14 @@ A content that is not signed by Nintendo stops its package: it may have been cha
 
 *Help and about › Developer › Install from a URL* installs a package from an HTTPS address in the background: no dialog blocks the screen, the pill in the header shows *Installing name · 34 %* with the downloads' summary, and a toast tells when it is done or failed. Choose the same entry again to cancel it (nothing of it is left on the console). One install at a time: the downloads' queue waits for it, and it is refused while a download installs.
 
+## Switch 2 Editions
+
+A **Switch 2 Edition** is the Switch 2 version of a first Switch game. A server lists it under that game, not as another game: the Catalogue shows one cover, and the game's page has one line for the **Base game** and one for the **Switch 2 Edition**.
+
+- **On a Switch 2**, choose the one to install on the game's page. *Install everything* takes the Switch 2 Edition when the server has it; the line *Base game* installs the first Switch game instead.
+- **On a first Switch**, the edition is never offered: the console cannot run it. A game the server has only as a Switch 2 Edition is marked *Switch 2 only*.
+- Once installed, the Library says *Switch 2 Edition* beside the game's version. The game's updates and add-ons are listed as before.
+
 ## NUP packages
 
 A server can offer a game as a **NUP** package, the format the Switch 2 launchers read. Pulka never installs one: it **downloads it to the `/Games/` folder of the SD card**, and the launcher you installed (N Launcher, NX2 BreRun…) runs it.

@@ -86,10 +86,17 @@ constexpr size_t MAX_ITEMS = 100000;
 // resolved). "" when the result is not https:// or `ref` is not an address.
 std::string resolve(const std::string& base, const std::string& ref);
 
-// What a title id is: a base game ends in 000 with bit 12 clear, its update
+// A Switch 2 Edition's program (SPEC.md Annex A.1, L-A.1-6): an id in 04 whose lowest 13 bits are 1 to 7FF. It is
+// a base game of its own, listed under the first Switch game it is the edition of; only a Switch 2 runs it.
+bool is_edition(uint64_t title_id);
+// The edition ids a game (a base game's title id) can have: the first and the last, both included.
+uint64_t first_edition_of(uint64_t game);
+uint64_t last_edition_of(uint64_t game);
+
+// What a title id is: a base game ends in 000 with bit 12 clear (or is a Switch 2 Edition's program), its update
 // in 800, an add-on has bit 12 set.
 Kind kind_of(uint64_t title_id);
-// The base game a title id belongs to.
+// The base game a title id belongs to: a Switch 2 Edition's is the first Switch game, 04 made 01.
 uint64_t base_of(uint64_t title_id);
 
 // A server's text for a screen: at most `max` bytes, never cutting a

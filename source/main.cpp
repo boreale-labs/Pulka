@@ -53,6 +53,7 @@
 #include "homebrew/bivouac_moved.hpp"
 #include "library/old_servers.hpp"
 #include "library/server_ids.hpp"
+#include "library/titles.hpp"
 #include "action/companion_flow.hpp"
 #include "action/maintenance_flow.hpp"
 #include "action/notice_rules.hpp"
@@ -581,6 +582,8 @@ int main(int argc, char* argv[])
         library::carry_server_ids(paths::data_dir(), paths::cache_dir(), moved);
         if (!moved.empty()) config::load();   // the servers it chose, under their new ids
     }
+    // A Switch 2 Edition is offered on a Switch 2 alone: said before any catalogue is read (library/titles).
+    library::set_editions_run(sys_platform_get_is_switch2());
     shelf_choice::restore();   // the servers the Catalogue showed
     // What Pulka asks to be allowed when it signs in to a Lantern server: all
     // it can use. A server ignores the rights it does not know (SPEC.md § 5.2).

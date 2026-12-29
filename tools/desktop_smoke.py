@@ -59,6 +59,10 @@ Preferences on its own screen, then Boréale, which brings the sidebar back.
 The "game_page" scenario stays on a game's page, in the Horizon look: an update and an add-on to get, the game started from there,
 what comes followed there, paused and resumed, then the page of a game that has everything; its whole page.
 
+The "editions" scenario is a Switch 2 (PULKA_SIM_KAIHEN=0: a Switch 1) on the page of a game the server also has as a
+Switch 2 Edition: the Switch 2 is offered the edition beside the base game and places the one chosen in Games, the Switch 1
+is shown the first Switch game alone.
+
 The "tips" scenario has a server that says it limits the account (PULKA_SIM_PACE): the line that says so under the download, what is
 behind it, then the line put away, which config.json keeps.
 
@@ -157,7 +161,7 @@ The "maintenance" scenario has a server that goes into maintenance once its cata
 in the Horizon look: the Catalogue still there and what it says, a package asked meanwhile, which waits and is installed by
 itself once it is over, and the focus back on the pill it left from.
 
-Usage: tools/desktop_smoke.py <out-dir> [loading|atlas|journal|nup|hiddentabs|sheet|peers|parental|console|signin|signin_catalogue|signin_declined|account|messages|server_backup|server_sharing|sent_games|wishes|server_charts|server_down|maintenance|waiting_line|line_mirrors|two_servers|server_lost|companion|mirrors|sources|camp|horizon|game_page|tips|firstlook|earlierlook]   (needs DISPLAY, xdotool, ImageMagick)
+Usage: tools/desktop_smoke.py <out-dir> [loading|atlas|journal|nup|hiddentabs|sheet|peers|parental|console|signin|signin_catalogue|signin_declined|account|messages|server_backup|server_sharing|sent_games|wishes|server_charts|server_down|maintenance|waiting_line|line_mirrors|two_servers|server_lost|companion|mirrors|sources|camp|horizon|game_page|tips|firstlook|earlierlook|editions]   (needs DISPLAY, xdotool, ImageMagick)
 Environment knobs of the simulated backend (PULKA_SIM_*) are passed
 through; the console time is fixed (PULKA_SIM_NOW, TZ), the focus glow
 still (PULKA_SIM_STILL_FOCUS) and the header's version badge on one
@@ -230,7 +234,8 @@ SOURCES = SCENARIO == "sources"
 CAMP = SCENARIO == "camp"
 FIRSTLOOK = SCENARIO == "firstlook"
 EARLIERLOOK = SCENARIO == "earlierlook"
-if SCENARIO not in ("", "loading", "quit_reading", "quit_checking", "kept_games", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "parental", "console", "signin", "signin_catalogue", "signin_declined", "account", "messages", "server_backup", "server_sharing", "sent_games", "wishes", "server_charts", "server_down", "maintenance", "waiting_line", "line_mirrors", "two_servers", "server_lost", "two_at_once", "companion", "mirrors", "without_server", "nearby", "sources", "camp", "horizon", "game_page", "tips", "firstlook", "earlierlook"):
+EDITIONS = SCENARIO == "editions"
+if SCENARIO not in ("", "loading", "quit_reading", "quit_checking", "kept_games", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "parental", "console", "signin", "signin_catalogue", "signin_declined", "account", "messages", "server_backup", "server_sharing", "sent_games", "wishes", "server_charts", "server_down", "maintenance", "waiting_line", "line_mirrors", "two_servers", "server_lost", "two_at_once", "companion", "mirrors", "without_server", "nearby", "sources", "camp", "horizon", "game_page", "tips", "firstlook", "earlierlook", "editions"):
     print("unknown scenario:", SCENARIO)
     sys.exit(2)
 os.makedirs(OUT, exist_ok=True)
@@ -284,6 +289,13 @@ if SIGNIN_CATALOGUE or SIGNIN_DECLINED:
 if HORIZON or GAME_PAGE or TIPS or SERVER_DOWN or MAINTENANCE or WAITING_LINE or LINE_MIRRORS or TWO_SERVERS or SERVER_LOST or TWO_AT_ONCE or COMPANION or MIRRORS or WITHOUT_SERVER or NEARBY or SENT_GAMES or WISHES or SOURCES or CAMP:
     open(os.path.join(run_dir, "pulka_data", "config.json"), "w").write(
         json.dumps({"schema": 1, "theme": os.environ.get("SMOKE_THEME", "dark"),
+                    "look_extra": {"schema": 1, "values": {"kit/appearance": os.environ.get("SMOKE_LOOK", "horizon")}}}) + "\n")
+
+# The "editions" scenario: a Switch 2 by default (PULKA_SIM_KAIHEN=0 for a Switch 1), with a launcher declared so
+# that a `nup` can be placed.
+if EDITIONS:
+    open(os.path.join(run_dir, "pulka_data", "config.json"), "w").write(
+        json.dumps({"schema": 1, "theme": os.environ.get("SMOKE_THEME", "dark"), "sd_launcher": True,
                     "look_extra": {"schema": 1, "values": {"kit/appearance": os.environ.get("SMOKE_LOOK", "horizon")}}}) + "\n")
 
 # The "server_down" scenario: the demo's server silent from the start (source/sim/sim_lantern_telemetry.cpp).
@@ -389,6 +401,8 @@ if HORIZON:
     env.setdefault("PULKA_SIM_SPENT", "1800,9,150,14,12")   # what a slow one measured: the demo's are too short
 if GAME_PAGE:
     env.setdefault("PULKA_SIM_SPEED", "8")    # the time to pause it, and to see it go
+if EDITIONS:
+    env.setdefault("PULKA_SIM_KAIHEN", "1")   # a Switch 2; PULKA_SIM_KAIHEN=0 plays the same on a Switch 1
 if TIPS:
     env.setdefault("PULKA_SIM_SPEED", "2")    # still running once everything about it has been read
     env.setdefault("PULKA_SIM_SPENT", "900,9,150,14,12")
@@ -886,6 +900,7 @@ JOURNAL_BUDGET = {
     "tips": (250, 17000, None, None),
     "firstlook": (300, 20000, None, None),
     "earlierlook": (200, 12000, None, None),
+    "editions": (300, 20000, None, None),
     "journal": (2200, 150000, 60, 2),
 }
 
@@ -1307,6 +1322,55 @@ if GAME_PAGE:
     shot("05_whole")
     if focused() != "Play":
         fail(f"the whole page opens on {focused()!r}, not on Play")
+    finish()
+
+if EDITIONS:
+    switch2 = env.get("PULKA_SIM_KAIHEN") == "1"
+    EDITION = "Turbo Kart Grand Prix [0400DE00000F0001][v0].nup"   # the demo's one Switch 2 Edition, of a game the console has
+    placed = os.path.join(run_dir, "pulka_data", "sd", "games", EDITION)
+
+    def whole_page():
+        key("r")                 # its whole page: every line of the game
+        time.sleep(1.5)
+        if focused() != "Install what is missing":
+            fail(f"the whole page opens on {focused()!r}")
+
+    time.sleep(2.5)              # the demo's pictures come
+    if not logged("Switch 2 Editions: " + ("this console runs them" if switch2 else "left out, this console cannot run them"), 3):
+        fail("the journal does not say whether this console runs Switch 2 Editions")
+    key("r")                     # the games of the console
+    time.sleep(1.2)
+    key("Down")                  # Turbo Kart Grand Prix, the first of the second row
+    key("Return")
+    time.sleep(1.5)
+    whole_page()
+    if not switch2:
+        # A Switch 1 cannot run the edition: the game's lines are the first Switch's alone.
+        seen = []
+        for _ in range(5):
+            key("Down")
+            seen.append(focused())
+        shot("01_no_edition")
+        if "Base game" not in seen or "Switch 2 Edition" in seen:
+            fail(f"a Switch 1 is shown these lines: {seen}")
+        if os.path.exists(placed):
+            fail("a Switch 2 Edition was placed on a Switch 1")
+        finish()
+        sys.exit(0)
+    go_to("Base game")
+    key("Down")                  # the edition is the line after the first Switch game's
+    if focused() != "Switch 2 Edition":
+        fail(f"no line for the edition after the base game's (the focus on {focused()!r})")
+    shot("01_edition_offered")
+    key("Return")                # the one chosen: a `nup`, placed in Games for a launcher
+    if not logged("Turbo Kart Grand Prix placed in Games", 30):
+        fail("the edition chosen is not placed")
+    if not os.path.exists(placed):
+        fail(f"no {EDITION} in Games")
+    time.sleep(1.5)
+    whole_page()
+    go_to("Switch 2 Edition")
+    shot("02_edition_placed")
     finish()
 
 if TWO_SERVERS:

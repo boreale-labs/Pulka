@@ -45,6 +45,7 @@
   "installed/count": ["nl"],
   "installed/count_one": ["nl"],
   "library/connection_values/wan": ["de", "es", "es-419", "fr", "fr-CA", "it", "nl", "pt", "pt-BR"],
+  "library/edition": ["de", "es", "es-419", "fr", "fr-CA", "it", "ja", "ko", "nl", "pt", "pt-BR", "ru", "zh-Hans", "zh-Hant"],
   "library/name": ["de"],
   "library/placed": ["de", "it", "nl"],
   "library/section": ["fr", "fr-CA"],

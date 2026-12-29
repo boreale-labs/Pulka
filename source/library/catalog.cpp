@@ -114,9 +114,31 @@ std::string resolve(const std::string& base, const std::string& ref)
     return https(out + query);
 }
 
+namespace
+{
+constexpr uint64_t EDITION_PART = 0x1fff, EDITION_PAST = 0x800, EDITION_SHIFT = 0x03ull << 56;
+}
+
+bool is_edition(uint64_t title_id)
+{
+    const uint64_t low = title_id & EDITION_PART;
+    return (title_id >> 56) == 0x04 && low != 0 && low < EDITION_PAST;
+}
+
+uint64_t first_edition_of(uint64_t game)
+{
+    return game + EDITION_SHIFT + 1;
+}
+
+uint64_t last_edition_of(uint64_t game)
+{
+    return game + EDITION_SHIFT + EDITION_PAST - 1;
+}
+
 Kind kind_of(uint64_t title_id)
 {
     if (!title_id) return Kind::Unknown;
+    if (is_edition(title_id)) return Kind::Base;
     if ((title_id >> 12) & 1) return Kind::Dlc;
     if ((title_id & 0xfff) == 0x800) return Kind::Update;
     if ((title_id & 0xfff) == 0) return Kind::Base;
@@ -125,6 +147,7 @@ Kind kind_of(uint64_t title_id)
 
 uint64_t base_of(uint64_t title_id)
 {
+    if (is_edition(title_id)) return (title_id & ~EDITION_PART) - EDITION_SHIFT;
     switch (kind_of(title_id)) {
     case Kind::Update: return title_id & ~0xfffull;
     case Kind::Dlc: return (title_id & ~0xfffull) ^ 0x1000;

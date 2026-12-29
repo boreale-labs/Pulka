@@ -21,10 +21,19 @@ std::vector<InstalledGame> installed_games(const std::map<uint64_t, uint32_t>& i
         case Kind::Dlc: g.dlcs.push_back(id); break;
         default:
             g.base = true;
-            g.version = version;
+            if (is_edition(id)) {
+                g.edition = id;
+                g.edition_version = version;
+                klog::verbose("library", "installed: edition {:016X} v{} of {:016X}", id, version, base);
+            } else {
+                g.first = true;
+                g.version = version;
+            }
             break;
         }
     }
+    for (auto& kv : by_game)
+        if (InstalledGame& g = kv.second; g.edition && !g.first) g.version = g.edition_version;
     std::vector<InstalledGame> out;
     out.reserve(by_game.size());
     for (auto& kv : by_game) out.push_back(std::move(kv.second));
