@@ -563,24 +563,25 @@ int main(int argc, char* argv[])
     install_screen_hooks();
     report_privacy_flow::install();   // the user's servers, out of all that leaves the console
 
+    // Preferences first: their language replaces the console's once Aurore
+    // has read it (Aurore's Cadran, in Application::init()).
+    config::load();
+    follow_developer_mode();   // before the journal's level: Debug and Verbose are developer levels
+    log_prefs_flow::apply();   // the journal's level and rotation (Help and about › Logs and reports), for the app, the kit and the link
+    platform_report::log_startup();   // the system, model and firmware, and what this platform lets the app do (kit core/capabilities)
+    app_rename::log(renamed);   // what was done at the top, said now that the journal takes lines
+    log_lines(tidied);
     // The servers are every Boréale app's (sd:/config/boreale): what Pulka kept
     // for itself goes there, once, before anything reads them, and what it
     // keeps by a server's id follows. Not while a secret of PlayShelf's could
     // not be sealed again: it would be taken for no access at all.
     if (secrets.all) {
         (void)library::carry_old_servers(paths::data_dir() + "/servers.json");   // schema 1, from before Lantern
-        library::carry_server_ids(paths::data_dir(), paths::cache_dir(), lantern_sign_in_flow::share_servers());
+        const library::ServerIds moved = lantern_sign_in_flow::share_servers();
+        library::carry_server_ids(paths::data_dir(), paths::cache_dir(), moved);
+        if (!moved.empty()) config::load();   // the servers it chose, under their new ids
     }
-
-    // Preferences first: their language replaces the console's once Aurore
-    // has read it (Aurore's Cadran, in Application::init()).
-    config::load();
     shelf_choice::restore();   // the servers the Catalogue showed
-    follow_developer_mode();   // before the journal's level: Debug and Verbose are developer levels
-    log_prefs_flow::apply();   // the journal's level and rotation (Help and about › Logs and reports), for the app, the kit and the link
-    platform_report::log_startup();   // the system, model and firmware, and what this platform lets the app do (kit core/capabilities)
-    app_rename::log(renamed);   // what was done at the top, said now that the journal takes lines
-    log_lines(tidied);
     // What Pulka asks to be allowed when it signs in to a Lantern server: all
     // it can use. A server ignores the rights it does not know (SPEC.md § 5.2).
     lantern_kit::set_up({ .scopes = { "library", "saves", "cheats", "requests", "account", "messages", "pickups", "sync.read", "sync.write" },
