@@ -61,7 +61,7 @@ A server lets a console in once a person has agreed on the server's side:
 
 **I have an invitation code** does without the phone: enter the code given to you by the person who runs the server. When the server has a certificate of its own, compare the key shown with theirs first: the invitation is sent only to the server that has that key.
 
-The token and the key are kept in `sd:/config/pulka/lantern.json`, sealed for this console (encrypted and authenticated with keys derived from the console's own): a copy of the SD card opens nothing elsewhere. *Sign out*, in *My account*, asks the server to withdraw this console's access, then erases them whatever it answers; deleting the server or changing its address does the same. When the server cannot be reached, Pulka says so: this console stays in its list of devices until you remove it there.
+The token and the key are kept in `sd:/config/boreale/lantern.json`, sealed for this console (encrypted and authenticated with keys derived from the console's own): a copy of the SD card opens nothing elsewhere. *Sign out*, in *My account*, asks the server to withdraw this console's access, then erases them whatever it answers; deleting the server or changing its address does the same. When the server cannot be reached, Pulka says so: this console stays in its list of devices until you remove it there.
 
 **Session closed.** When the server no longer accepts this console (it was removed from the list of devices there, for example), Pulka says that your session was closed and offers to sign in again. Your server's name, addresses and settings stay.
 
@@ -161,6 +161,8 @@ Every connection is HTTPS with its certificate verified; no setting turns the ch
 
 ## Where the servers are kept
 
-`sd:/config/pulka/servers.json`: each server's name, addresses and `uid`. Its credentials are in `lantern.json`, by that `uid`.
+`sd:/config/boreale/servers.json`: each server's name, addresses and `uid`. Its credentials are in `lantern.json`, by that `uid`.
+
+The servers are every Boréale app's on the console: one added, signed in to, changed or deleted in Pulka is so in PlayGuard too, and the other way round, with a single access per server that has the rights of both apps. The server therefore lists the console once, as *Boréale* and four characters unless you name it. What you agree to send stays each app's own. Signing out from one app signs both out. An app not yet updated keeps its own list until it is.
 
 Back to the [README](../README.md).

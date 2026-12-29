@@ -2,6 +2,7 @@
 #include "action/newer_files.hpp"
 
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include <aurore.hpp>
@@ -28,7 +29,8 @@ struct Reader
 };
 
 // Every file of the data folder a reader leaves alone when it is of a newer
-// schema (facts.json is in nlib/, the others in the folder itself).
+// schema (facts.json is in nlib/, the others in the folder itself); and
+// servers.json, in the folder every Boréale app shares.
 const Reader READERS[] = {
     { "servers.json", lantern_kit::servers_foreign },
     { "queue.json", download::queue_newer },
@@ -47,7 +49,8 @@ std::vector<std::string> list()
     std::vector<std::string> out;
     for (const Reader& r : READERS) {
         std::string text;
-        const bool  read = paths::read_file(paths::data_dir() + "/" + r.name, text);
+        const bool  shared = std::string_view(r.name) == "servers.json";
+        const bool  read = paths::read_file(shared ? lantern_kit::servers_file() : paths::data_dir() + "/" + r.name, text);
         const bool  newer = read && r.newer(text);
         klog::verbose("saves", "newer-file check {}: {}", r.name, !read ? "absent" : newer ? "newer schema" : "ok");
         if (newer) out.push_back(r.name);

@@ -62,7 +62,7 @@ Een server laat een console binnen zodra iemand dat aan de kant van de server he
 
 **Ik heb een uitnodigingscode** werkt zonder telefoon: voer de code in die je kreeg van de persoon die de server beheert. Heeft de server een eigen certificaat, vergelijk dan eerst de getoonde sleutel met de zijne: de uitnodiging gaat alleen naar de server die die sleutel heeft.
 
-Het token en de sleutel worden bewaard in `sd:/config/pulka/lantern.json`, verzegeld voor deze console (versleuteld en geauthenticeerd met sleutels die van die van de console zelf zijn afgeleid): een kopie van de SD-kaart opent elders niets. *Afmelden*, in *Mijn account*, vraagt de server de toegang van deze console in te trekken en wist ze daarna, wat hij ook antwoordt; de server verwijderen of zijn adres wijzigen doet hetzelfde. Is de server niet bereikbaar, dan zegt Pulka dat: deze console blijft in zijn lijst met apparaten staan tot je hem daar verwijdert.
+Het token en de sleutel worden bewaard in `sd:/config/boreale/lantern.json`, verzegeld voor deze console (versleuteld en geauthenticeerd met sleutels die van die van de console zelf zijn afgeleid): een kopie van de SD-kaart opent elders niets. *Afmelden*, in *Mijn account*, vraagt de server de toegang van deze console in te trekken en wist ze daarna, wat hij ook antwoordt; de server verwijderen of zijn adres wijzigen doet hetzelfde. Is de server niet bereikbaar, dan zegt Pulka dat: deze console blijft in zijn lijst met apparaten staan tot je hem daar verwijdert.
 
 **Sessie gesloten.** Als de server deze console niet meer accepteert (omdat hij daar bijvoorbeeld uit de lijst met apparaten is gehaald), zegt Pulka dat je sessie is gesloten en biedt het aan opnieuw in te loggen. De naam, adressen en instellingen van de server blijven staan.
 
@@ -153,6 +153,8 @@ Elke verbinding is HTTPS met een geverifieerd certificaat; geen enkele instellin
 
 ## Waar de servers worden bewaard
 
-`sd:/config/pulka/servers.json`: de naam, de adressen en de `uid` van elke server. Zijn inloggegevens staan in `lantern.json`, onder die `uid`.
+`sd:/config/boreale/servers.json`: de naam, de adressen en de `uid` van elke server. Zijn inloggegevens staan in `lantern.json`, onder die `uid`.
+
+De servers zijn van alle Boréale-apps op de console: wat in Pulka wordt toegevoegd, aangemeld, gewijzigd of verwijderd, geldt ook in PlayGuard en andersom, met één toegang per server die de rechten van beide heeft. De server toont de console daarom maar één keer, als *Boréale* en vier tekens als je haar geen naam geeft. Wat je wilt versturen, blijft per app apart. Afmelden in de ene meldt beide af. Een nog niet bijgewerkte app houdt haar eigen lijst tot de update.
 
 Terug naar de [README](../../README.md).

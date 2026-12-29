@@ -55,6 +55,9 @@ bool may_gain_account(const lantern_kit::Server& server, const lantern::Client& 
 // this console signed in, which takes a question to a server that lets it read
 // the account. Blocks.
 bool may_gain_messages(const lantern_kit::Server& server, lantern::Client& client);
+// The access was asked for without the games (another Boréale app's earlier
+// version shares it): signing in again gives them. Not when it did ask.
+bool lacks_library(const lantern_kit::Server& server, const lantern::Client& client);
 bool has_scope(std::span<const lantern::String> scopes, std::string_view scope);
 
 // The apps and sections of a paired server. NotPaired when no token is kept

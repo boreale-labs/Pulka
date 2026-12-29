@@ -62,7 +62,7 @@ Um servidor deixa entrar uma consola quando uma pessoa deu o seu acordo do lado 
 
 **Tenho um código de convite** dispensa o telemóvel: introduza o código que lhe deu a pessoa que gere o servidor. Quando o servidor tem um certificado próprio, compare primeiro a chave mostrada com a dele: o convite só é enviado ao servidor que tem essa chave.
 
-O token e a chave ficam guardados em `sd:/config/pulka/lantern.json`, selados para esta consola (cifrados e autenticados com chaves derivadas das da própria consola): uma cópia do cartão SD não abre nada noutro lado. *Terminar sessão*, em *A minha conta*, pede ao servidor que retire o acesso desta consola e depois apaga-os, seja qual for a resposta; eliminar o servidor ou mudar o seu endereço faz o mesmo. Quando não é possível contactar o servidor, o Pulka di-lo: esta consola fica na lista de dispositivos dele até a retirar de lá.
+O token e a chave ficam guardados em `sd:/config/boreale/lantern.json`, selados para esta consola (cifrados e autenticados com chaves derivadas das da própria consola): uma cópia do cartão SD não abre nada noutro lado. *Terminar sessão*, em *A minha conta*, pede ao servidor que retire o acesso desta consola e depois apaga-os, seja qual for a resposta; eliminar o servidor ou mudar o seu endereço faz o mesmo. Quando não é possível contactar o servidor, o Pulka di-lo: esta consola fica na lista de dispositivos dele até a retirar de lá.
 
 **Sessão fechada.** Quando o servidor deixa de aceitar esta consola (por ter sido retirada da sua lista de dispositivos, por exemplo), o Pulka diz que a sua sessão foi fechada e propõe iniciá-la de novo. O nome, os endereços e as definições do servidor mantêm-se.
 
@@ -153,6 +153,8 @@ Cada ligação é HTTPS com o seu certificado verificado; nenhuma definição de
 
 ## Onde ficam guardados os servidores
 
-`sd:/config/pulka/servers.json`: o nome, os endereços e o `uid` de cada servidor. As suas credenciais estão em `lantern.json`, por esse `uid`.
+`sd:/config/boreale/servers.json`: o nome, os endereços e o `uid` de cada servidor. As suas credenciais estão em `lantern.json`, por esse `uid`.
+
+Os servidores são de todas as aplicações Boréale da consola: o que se adiciona, liga, altera ou elimina no Pulka fica igual no PlayGuard, e vice-versa, com um único acesso por servidor que tem os direitos das duas. O servidor lista assim a consola uma só vez, como *Boréale* e quatro caracteres se não lhe der um nome. O que aceita enviar continua próprio de cada aplicação. Terminar sessão numa termina nas duas. Uma aplicação ainda não atualizada mantém a sua lista até ser atualizada.
 
 Voltar ao [README](../../README.md).

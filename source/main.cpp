@@ -30,6 +30,7 @@
 #include <aurore/cadran/view/scroll_view.hpp>
 
 #include "core/sys_platform.h"
+#include "action/lantern_sign_in_flow.hpp"
 #include "action/direct_flow.hpp"
 #include "ui/keys.hpp"
 #include "action/dev_hooks.hpp"
@@ -51,6 +52,7 @@
 #include "lantern_kit/servers.hpp"
 #include "homebrew/bivouac_moved.hpp"
 #include "library/old_servers.hpp"
+#include "library/server_ids.hpp"
 #include "action/companion_flow.hpp"
 #include "action/maintenance_flow.hpp"
 #include "action/notice_rules.hpp"
@@ -515,7 +517,7 @@ int main(int argc, char* argv[])
     // it says of itself is still right, so the step 4 waits.
     const bool moved_in = renamed.state != app_rename::State::Waiting;
     from_playshelf::Lines tidied;
-    from_playshelf::reseal(paths::data_dir(), &tidied);   // before anything opens a secret
+    const from_playshelf::Secrets secrets = from_playshelf::reseal(paths::data_dir(), &tidied);   // before anything opens a secret
     if (renamed.moved && moved_in) from_playshelf::tidy(paths::data_dir(), paths::sd_root(), &tidied);
 
     // The earlier layouts of the data folder (util/migrations.hpp), the
@@ -561,6 +563,15 @@ int main(int argc, char* argv[])
     install_screen_hooks();
     report_privacy_flow::install();   // the user's servers, out of all that leaves the console
 
+    // The servers are every Boréale app's (sd:/config/boreale): what Pulka kept
+    // for itself goes there, once, before anything reads them, and what it
+    // keeps by a server's id follows. Not while a secret of PlayShelf's could
+    // not be sealed again: it would be taken for no access at all.
+    if (secrets.all) {
+        (void)library::carry_old_servers(paths::data_dir() + "/servers.json");   // schema 1, from before Lantern
+        library::carry_server_ids(paths::data_dir(), paths::cache_dir(), lantern_sign_in_flow::share_servers());
+    }
+
     // Preferences first: their language replaces the console's once Aurore
     // has read it (Aurore's Cadran, in Application::init()).
     config::load();
@@ -570,7 +581,6 @@ int main(int argc, char* argv[])
     platform_report::log_startup();   // the system, model and firmware, and what this platform lets the app do (kit core/capabilities)
     app_rename::log(renamed);   // what was done at the top, said now that the journal takes lines
     log_lines(tidied);
-    (void)library::carry_old_servers(lantern_kit::servers_file());   // before anything reads it; goes with library/old_servers
     // What Pulka asks to be allowed when it signs in to a Lantern server: all
     // it can use. A server ignores the rights it does not know (SPEC.md § 5.2).
     lantern_kit::set_up({ .scopes = { "library", "saves", "cheats", "requests", "account", "messages", "pickups", "sync.read", "sync.write" },

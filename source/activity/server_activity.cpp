@@ -5,6 +5,7 @@
 
 #include <aurore/cadran/ui/cadran_list.hpp>
 
+#include "action/lantern_sign_in_flow.hpp"
 #include "action/account_flow.hpp"
 #include "action/pairing_flow.hpp"
 #include "kit_text.hpp"
@@ -242,7 +243,8 @@ void ServerActivity::remove()
         klog::warn("library", "server removal refused: read-only mode");
         return;
     }
-    ui::confirm_danger(aurore::getStr("pulka/library/delete_body", this->server.name), "pulka/library/delete"_i18n,
+    ui::confirm_danger(aurore::getStr("pulka/library/delete_body", this->server.name) + "\n\n" + lantern_sign_in_flow::removal_note(),
+                       "pulka/library/delete"_i18n,
                        [this]() {
                            klog::debug("library", "removing a server");
                            // This screen first: what comes next (signed out, or not) is told over the one below.

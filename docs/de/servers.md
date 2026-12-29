@@ -62,7 +62,7 @@ Ein Server lässt eine Konsole erst ein, wenn eine Person auf der Seite des Serv
 
 **Ich habe eine Einladung** kommt ohne Handy aus: Geben Sie den Code ein, den Sie von der Person bekommen haben, die den Server betreibt. Hat der Server ein eigenes Zertifikat, vergleichen Sie zuerst den angezeigten Schlüssel mit seinem: Die Einladung wird nur an den Server mit diesem Schlüssel gesendet.
 
-Das Token und der Schlüssel liegen in `sd:/config/pulka/lantern.json`, für diese Konsole versiegelt (verschlüsselt und authentifiziert mit Schlüsseln, die aus denen der Konsole abgeleitet sind): Eine Kopie der SD-Karte öffnet anderswo nichts. *Abmelden* unter *Mein Konto* bittet den Server, den Zugang dieser Konsole zu entziehen, und löscht sie dann, was auch immer er antwortet; das Löschen des Servers oder eine neue Adresse bewirkt dasselbe. Ist der Server nicht erreichbar, sagt Pulka es: Diese Konsole bleibt in seiner Geräteliste, bis Sie sie dort entfernen.
+Das Token und der Schlüssel liegen in `sd:/config/boreale/lantern.json`, für diese Konsole versiegelt (verschlüsselt und authentifiziert mit Schlüsseln, die aus denen der Konsole abgeleitet sind): Eine Kopie der SD-Karte öffnet anderswo nichts. *Abmelden* unter *Mein Konto* bittet den Server, den Zugang dieser Konsole zu entziehen, und löscht sie dann, was auch immer er antwortet; das Löschen des Servers oder eine neue Adresse bewirkt dasselbe. Ist der Server nicht erreichbar, sagt Pulka es: Diese Konsole bleibt in seiner Geräteliste, bis Sie sie dort entfernen.
 
 **Sitzung geschlossen.** Wenn der Server diese Konsole nicht mehr annimmt (weil sie dort zum Beispiel aus der Geräteliste entfernt wurde), sagt Pulka, dass Ihre Sitzung geschlossen wurde, und bietet an, sich erneut anzumelden. Name, Adressen und Einstellungen des Servers bleiben erhalten.
 
@@ -153,6 +153,8 @@ Jede Verbindung ist HTTPS mit verifiziertem Zertifikat; keine Einstellung schalt
 
 ## Wo die Server gespeichert sind
 
-`sd:/config/pulka/servers.json`: Name, Adressen und `uid` jedes Servers. Seine Zugangsdaten stehen in `lantern.json`, unter dieser `uid`.
+`sd:/config/boreale/servers.json`: Name, Adressen und `uid` jedes Servers. Seine Zugangsdaten stehen in `lantern.json`, unter dieser `uid`.
+
+Die Server gelten für alle Boréale-Apps der Konsole: Was in Pulka hinzugefügt, angemeldet, geändert oder gelöscht wird, gilt auch in PlayGuard und umgekehrt, mit einem einzigen Zugang pro Server, der die Rechte beider Apps hat. Der Server führt die Konsole deshalb nur einmal, als *Boréale* und vier Zeichen, wenn Sie ihr keinen Namen geben. Wozu Sie dem Senden zustimmen, bleibt je App getrennt. Wer sich in einer App abmeldet, ist auch in der anderen abgemeldet. Eine noch nicht aktualisierte App behält bis zum Update ihre eigene Liste.
 
 Zurück zum [README](../../README.md).

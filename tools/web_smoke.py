@@ -452,7 +452,8 @@ def keep(new_page):
         time.sleep(1)
         if open_page(page, FIXED + "&keep=1", "keep (again)"):
             kept = page.evaluate("Module.FS.readdir('/pulka_data')")
-            if "smoke_kept" not in kept or "servers.json" not in kept:
+            servers = page.evaluate("Module.FS.readdir('/pulka_data/sd/config/boreale')")
+            if "smoke_kept" not in kept or "servers.json" not in servers:
                 fail(f"keep: the data folder was not kept across a reload ({kept})")
             else:
                 print("ok   keep")

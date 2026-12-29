@@ -39,6 +39,12 @@ bool may_gain_account(const lantern_kit::Server& server, const lantern::Client& 
            && std::ranges::find(server.asked, "account") == server.asked.end();
 }
 
+bool lacks_library(const lantern_kit::Server& server, const lantern::Client& client)
+{
+    const auto& mine = client.server()->account.scopes;
+    return !mine.empty() && !has_scope(mine, "library") && std::ranges::find(server.asked, "library") == server.asked.end();
+}
+
 bool may_gain_messages(const lantern_kit::Server& server, lantern::Client& client)
 {
     const auto& mine = client.server()->account.scopes;
@@ -110,8 +116,16 @@ Fetched fetch(const lantern_kit::Server& server, Env& env, lantern::CredentialSt
         klog::debug("lantern", "fetch: stopped, not connected");
         return f;
     }
-    f.status = Status::Failed;
     lantern::Client& client = *c.client;
+    // The access every Boréale app shares, asked by one whose version did not
+    // ask for the games: a token never gains a right, so it signs in again.
+    if (lacks_library(server, client)) {
+        f.status = Status::NotPaired;
+        f.why    = "the access on this console does not cover the games";
+        klog::info("lantern", "fetch: the access does not cover the library, to sign in again");
+        return f;
+    }
+    f.status = Status::Failed;
     f.catalog.motd = library::display_text(std::string(client.server()->motd), 512);
     f.cheats   = client.offers(lantern::Family::cheats) > 0;
     f.saves    = client.offers(lantern::Family::saves) > 0;
