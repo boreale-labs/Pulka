@@ -157,6 +157,18 @@ void test_account()
 
 // An access of before Pulka asked for the account: said, with no list asked
 // for; not when it asked and the server refused, nor on a server without one.
+// An access another Boréale app's earlier version asked for, shared since: no
+// games with it, so the console signs in again. Not when it did ask.
+void test_without_the_games()
+{
+    World w;
+    w.net.s.scopes = R"("account","app_backups")";
+    w.server.asked = { "account", "app_backups" };
+    CHECK(fetch(w.server, w.env, w.store).status == lantern_kit::Status::NotPaired);
+    w.server.asked.push_back("library");
+    CHECK(fetch(w.server, w.env, w.store).status != lantern_kit::Status::NotPaired);
+}
+
 void test_limited()
 {
     World w;
@@ -244,6 +256,7 @@ int main()
 {
     test_server();
     test_account();
+    test_without_the_games();
     test_limited();
     test_errors();
     test_clear();

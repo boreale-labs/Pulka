@@ -369,11 +369,13 @@ $(TESTOUT)/lantern_given: $(LANTERN_LIB)
 LIBRARY_FORMATS := source/library/catalog.cpp
 library_SRC := $(LIBRARY_FORMATS) tests/library/test.cpp
 # What an earlier Pulka left on the SD card (servers, sealed credentials), read by the kit: still signed in.
-old_servers_SRC   := source/library/old_servers.cpp $(KIT)/lantern_kit/servers.cpp $(KIT)/lantern_kit/server.cpp $(KIT)/lantern_kit/credential_store.cpp \
+old_servers_SRC   := source/library/old_servers.cpp $(KIT)/lantern_kit/shared_servers.cpp $(KIT)/lantern_kit/servers.cpp $(KIT)/lantern_kit/server.cpp $(KIT)/lantern_kit/credential_store.cpp \
                      $(SECRET_BOX) $(KIT)/util/sha256.cpp $(KIT)/util/paths.cpp $(C)/util/safe_text.cpp tests/old_servers/test.cpp
 old_servers_FLAGS := $(TEST_CXXFLAGS) $(LANTERN_INC)
 old_servers_LIBS  := $(LANTERN_LIB)
 $(TESTOUT)/old_servers: $(LANTERN_LIB)
+# What is kept by a server's id, under the one it has in the shared list.
+server_ids_SRC := source/library/server_ids.cpp $(KIT)/util/paths.cpp tests/server_ids/test.cpp
 library_titles_SRC := source/library/catalog.cpp source/library/facts.cpp source/library/titles.cpp tests/library_titles/test.cpp
 # The catalogues of several servers as one.
 library_together_SRC := $(filter-out tests/%,$(library_titles_SRC)) source/library/together.cpp tests/library_together/test.cpp

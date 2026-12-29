@@ -1661,10 +1661,10 @@ if COMPANION:
     data_dir = os.path.join(run_dir, "pulka_data")
 
     def servers():
-        return read_json(os.path.join(data_dir, "servers.json"))["servers"]
+        return read_json(os.path.join(data_dir, "sd", "config", "boreale", "servers.json"))["servers"]
 
     def refused():
-        path = os.path.join(data_dir, "companions.json")
+        path = os.path.join(data_dir, "sd", "config", "boreale", "companions.json")
         return [r["name"] for r in read_json(path).get("refused", [])] if os.path.exists(path) else []
 
     def connections():
@@ -2286,7 +2286,7 @@ if CONSOLE:
 # again by the code, signed out from its account there, then in again with an
 # invitation.
 if SIGNIN:
-    servers_path = os.path.join(run_dir, "pulka_data", "servers.json")
+    servers_path = os.path.join(run_dir, "pulka_data", "sd", "config", "boreale", "servers.json")
 
     def signed_in():
         return bool(read_json(servers_path)["servers"][0].get("uid"))
@@ -2391,7 +2391,7 @@ if SIGNIN_DECLINED:
 # The "account" scenario: signed in before Pulka asked for the account. The
 # bell offers to sign in again; nothing asks for it otherwise.
 if ACCOUNT:
-    servers_path = os.path.join(run_dir, "pulka_data", "servers.json")
+    servers_path = os.path.join(run_dir, "pulka_data", "sd", "config", "boreale", "servers.json")
 
     def asked():
         return read_json(servers_path)["servers"][0].get("asked", [])
@@ -2480,7 +2480,7 @@ if MESSAGES:
         poster once this server is allowed it, an answer and its game."""
         data_dir = os.path.join(run_dir, "pulka_data")
         settings_file = os.path.join(data_dir, "sd", "config", "boreale", "messages.json")
-        uid = read_json(os.path.join(data_dir, "servers.json"))["servers"][0]["uid"]
+        uid = read_json(os.path.join(data_dir, "sd", "config", "boreale", "servers.json"))["servers"][0]["uid"]
 
         def told():
             if not os.path.exists(settings_file):
@@ -2965,7 +2965,7 @@ if SERVER_SHARING:
         return there()
 
     def servers():
-        return read_json(os.path.join(data_dir, "servers.json"))["servers"]
+        return read_json(os.path.join(data_dir, "sd", "config", "boreale", "servers.json"))["servers"]
 
     def kept_speeds():
         """The downloads kept to be told to the one server there is."""
@@ -3081,7 +3081,7 @@ if SERVER_SHARING:
     key("Right")
     key("Return")                # the server's menu
     time.sleep(1)
-    known = open(os.path.join(data_dir, "servers.json"), encoding="utf-8").read()
+    known = open(os.path.join(data_dir, "sd", "config", "boreale", "servers.json"), encoding="utf-8").read()
     delete_server("08_server_menu", "09_delete_asked")
     shot("10_deleted")
     if there() != {"withdrawn": 1}:
@@ -3097,7 +3097,7 @@ if SERVER_SHARING:
     def next_starts():
         """Agreed to again, a download told the next day, then the server deleted while it does not answer: gone from here,
         and said."""
-        open(os.path.join(data_dir, "servers.json"), "w", encoding="utf-8").write(known)
+        open(os.path.join(data_dir, "sd", "config", "boreale", "servers.json"), "w", encoding="utf-8").write(known)
         os.remove(os.path.join(shelf_dir, "telemetry.json"))
         start_again("second")
         accept("11_question_again")
@@ -3829,7 +3829,7 @@ go_to("Requests", "Down")
 key("Return")
 time.sleep(2)
 shot("20_requests")
-demo = json.load(open(os.path.join(run_dir, "pulka_data", "servers.json"), encoding="utf-8"))["servers"][0]
+demo = json.load(open(os.path.join(run_dir, "pulka_data", "sd", "config", "boreale", "servers.json"), encoding="utf-8"))["servers"][0]
 if not demo.get("lan_url") or demo.get("wan_url"):
     fail(f"the demo server is not one on this network: {demo}")
 go_to("Moonlit Meadows", "Down")   # the declined one: its reason, whole

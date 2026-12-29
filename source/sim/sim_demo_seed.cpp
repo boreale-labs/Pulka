@@ -147,6 +147,8 @@ void start()
 #endif
     struct stat st;
     if (::stat(lantern_kit::servers_file().c_str(), &st) == 0) return;
+    // An earlier build's own list: it is shared at this start (main.cpp).
+    if (::stat((paths::data_dir() + "/servers.json").c_str(), &st) == 0) return;
     std::string why;
     ::mkdir(paths::data_dir().c_str(), 0755);
     if (!lantern_kit::save_servers(servers(), &why)) std::fprintf(stderr, "demo: no server (%s)\n", why.c_str());

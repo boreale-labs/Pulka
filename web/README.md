@@ -92,7 +92,7 @@ none of a real game's names, characters or pictures. 24 are on the server,
 The dates the table gives in `days` are counted from the day of the build:
 the month's releases and the coming ones stay so for the weeks after it.
 
-On a first start Pulka adds the server to `servers.json` itself
+On a first start Pulka adds the server to `sd/config/boreale/servers.json` itself
 (`no_demo=1`, `PULKA_SIM_NO_DEMO`: none, a console with no server yet),
 with sys-patch on the simulated SD card, as a console that installs games
 has. The page sets `PULKA_SIM_SIGNED=1`: the demo's packages, signed

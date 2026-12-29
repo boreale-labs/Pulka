@@ -431,7 +431,7 @@ function saveData() {
 
 // Before Pulka starts: the data folder from IndexedDB, then config.json
 // with the page's language, theme and first tab over what it kept. On a
-// first start Pulka adds the demo library server to servers.json, and
+// first start Pulka adds the demo library server to sd/config/boreale/servers.json, and
 // its first games to the simulated console, itself (source/sim/sim_demo.hpp),
 // unless `no_demo`.
 function mountKept(m, config) {
