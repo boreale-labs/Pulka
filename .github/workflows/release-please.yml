@@ -3,9 +3,10 @@ name: release-please
 # On every push to main, release-please keeps a "chore(main): release X.Y.Z"
 # pull request up to date (CHANGELOG.md, version in CMakeLists.txt) from the
 # conventional commits. Merging that PR creates the vX.Y.Z tag and the GitHub
-# release, a pre-release at first; the build below then attaches the .nro /
-# .zip to it, lays out its page and publishes it. build.yml does not run on
-# tags, hence the direct call.
+# release, a draft pre-release at first (release-please-config.json: the tag
+# exists at once); the build below then attaches the .nro / .zip to it, lays
+# out its page and publishes it. Published, it takes no new file (immutable
+# releases). build.yml does not run on tags, hence the direct call.
 #
 # By hand on another branch, or with "dry-run", it only writes in the run's
 # summary what it would do with that branch's configuration.
@@ -41,8 +42,8 @@ jobs:
           private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
           target-branch: ${{ github.ref_name }}
           dry-run: ${{ inputs.dry-run || github.ref != 'refs/heads/main' }}
-          # Until its files and its page are there (build.yml's release job
-          # publishes it): releases/latest, which the app's update check and
+          # A draft until its files and its page are there (build.yml's release
+          # job publishes it): releases/latest, which the app's update check and
           # the site's download links read, stays on the previous release.
           prerelease: "true"
 
@@ -66,10 +67,10 @@ jobs:
     with:
       tag: ${{ needs.release-please.outputs.tag_name }}
 
-  # The two jobs below run once the release is published, even when the build
-  # ended in error after that (the image of the screens that changed missing);
-  # a release that is still a pre-release fails them, and "Re-run failed jobs"
-  # takes them along with the build.
+  # The two jobs below run once the release is published. A release still in
+  # draft (the build failed, or the image of the screens that changed is
+  # missing) fails them, and "Re-run failed jobs" takes them along with the
+  # build. Their token does not see a draft: its tag finds no release.
 
   # boreale.dev shows each project's latest version: tell it once the release
   # and its assets are out. A token of the release GitHub App, limited to
@@ -95,7 +96,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
         run: |
-          prerelease=$(gh api "repos/$REPO/releases/tags/$TAG" --jq .prerelease)
+          prerelease=$(gh api "repos/$REPO/releases/tags/$TAG" --jq .prerelease) || prerelease=draft
           [ "$prerelease" = false ] || { echo "::error::$TAG is not published (see the assets job)"; exit 1; }
           if [ -z "$BOREALE_TOKEN" ]; then
             echo "No release app token: boreale.dev shows $TAG at its daily build." >> "$GITHUB_STEP_SUMMARY"
@@ -125,7 +126,7 @@ jobs:
           REPO: ${{ github.repository }}
           TAG: ${{ needs.release-please.outputs.tag_name }}
         run: |
-          prerelease=$(gh api "repos/$REPO/releases/tags/$TAG" --jq .prerelease)
+          prerelease=$(gh api "repos/$REPO/releases/tags/$TAG" --jq .prerelease) || prerelease=draft
           [ "$prerelease" = false ] || { echo "::error::$TAG is not published (see the assets job)"; exit 1; }
           gh workflow run web.yml -R "$REPO" --ref main -f release="$TAG"
           echo "$TAG: its website and screenshots, a web run started" >> "$GITHUB_STEP_SUMMARY"
