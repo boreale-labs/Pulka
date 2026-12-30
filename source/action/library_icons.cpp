@@ -6,6 +6,7 @@
 #include <cstring>
 #include <deque>
 #include <format>
+#include <map>
 #include <memory>
 #include <mutex>
 #include <set>
@@ -13,6 +14,7 @@
 
 #include <webp/decode.h>
 
+#include "action/info_prefs.hpp"
 #include "action/titledb_flow.hpp"
 #include "library/catalog.hpp"
 #include "lantern_kit/servers.hpp"
@@ -40,6 +42,9 @@ struct Job
     Done                                        done;
     uint64_t                                    title_id = 0;   // the game's: the title database's icon, then Nlib API's
     bool                                        online = false; // config nlib_api when it was asked
+    std::vector<info_order::Source>             sources;        // where the icon is looked for, when it was asked
+    std::string                                 server_url;     // a server's icon of the game ("" for none)
+    std::shared_ptr<const std::vector<uint8_t>> own;            // the console's
     int                                         max_w = 0, max_h = 0;   // a picture (picture()): its bounds
 };
 
@@ -161,21 +166,14 @@ std::string fetched(const std::string& url, const http::Headers& headers, const 
     return r.body;
 }
 
-// On the worker: the game's icon from the title database, else from Nlib
-// API (a game it did not know left alone).
-Picture local_picture_uncached(const Job& job)
+// On the worker: the game's icon from Nlib API (a game it did not know left
+// alone), nullptr when there is none.
+Picture nlib_picture(const Job& job)
 {
-    std::vector<uint8_t> bytes;
-    std::string          ext;
-    if (titledb_flow::icon(job.title_id, &bytes, &ext)) {
-        klog::verbose("icons", "{:016X}: from the title database ({}, {} byte(s))", job.title_id, ext, bytes.size());
-        return decoded(bytes.data(), bytes.size(), job.fit_w, job.fit_h, ext);
-    }
     const uint64_t    base = library::base_of(job.title_id);
     const std::string url = job.online ? titledb::nlib_icon_url(base) : "";
     if (url.empty()) {
-        klog::verbose("icons", "{:016X}: not in the title database, Nlib API {}", job.title_id,
-                      job.online ? "has no url" : "off");
+        klog::verbose("icons", "{:016X}: Nlib API {}", job.title_id, job.online ? "has no url" : "off");
         return nullptr;
     }
     {
@@ -195,14 +193,57 @@ Picture local_picture_uncached(const Job& job)
     return decoded(data, job.fit_w, job.fit_h);
 }
 
+Picture own_picture(const Job& job)
+{
+    return job.own ? decoded(job.own->data(), job.own->size(), job.fit_w, job.fit_h) : nullptr;
+}
+
+// On the worker: the game's icon from the first of its sources that has one.
+Picture local_picture_uncached(const Job& job)
+{
+    for (const info_order::Source source : job.sources) {
+        Picture picture;
+        switch (source) {
+            case info_order::Source::Console: picture = own_picture(job); break;
+            case info_order::Source::Database: {
+                std::vector<uint8_t> bytes;
+                std::string          ext;
+                if (titledb_flow::icon(job.title_id, &bytes, &ext)) picture = decoded(bytes.data(), bytes.size(), job.fit_w, job.fit_h, ext);
+                break;
+            }
+            case info_order::Source::Nlib: picture = nlib_picture(job); break;
+            case info_order::Source::Server:
+                if (!job.server_url.empty()) picture = decoded(fetched(job.server_url, {}, "", 15), job.fit_w, job.fit_h);
+                break;
+            case info_order::Source::Atlas: break;   // its covers: Home's last resort (tab/home_tab)
+        }
+        if (picture) {
+            klog::verbose("icons", "{:016X}: icon from {}", job.title_id, info_order::word(source));
+            return picture;
+        }
+    }
+    // Turned off, the console still shows a game nothing else does.
+    return own_picture(job);
+}
+
 // The same, kept in memory once decoded (a game with no icon is not: the
 // title database may have it later, and s_unknown already spares Nlib API).
 Picture local_picture(const Job& job)
 {
-    const std::string key = std::format("title:{:016X}:{}:{}x{}", job.title_id, job.online ? 1 : 0, job.fit_w, job.fit_h);
+    std::string from;
+    for (const info_order::Source source : job.sources) from += std::string(info_order::word(source)) + ",";
+    const std::string key = std::format("title:{:016X}:{}:{}:{}:{}x{}", job.title_id, from, job.server_url, job.own ? job.own->size() : 0,
+                                        job.fit_w, job.fit_h);
     if (Picture hit = remembered(key)) return hit;
     return remember(key, local_picture_uncached(job));
 }
+
+// The servers' icons, by base title id: each server's, and all of them in the
+// servers' order (UI thread).
+std::map<std::string, std::map<uint64_t, std::string>> s_by_server;
+std::map<uint64_t, std::string>                        s_served;
+
+void ask(uint64_t title_id, std::shared_ptr<const std::vector<uint8_t>> own, Done done, int max_w, int max_h);
 
 void drain()
 {
@@ -250,6 +291,20 @@ void queue(Job job)
     }
     if (start) ui::in_background("library icons", drain);
 }
+
+void ask(uint64_t title_id, std::shared_ptr<const std::vector<uint8_t>> own, Done done, int max_w, int max_h)
+{
+    Job job;
+    job.title_id = title_id;
+    job.online = config::get().nlib_api;
+    job.sources = info_order::of(info_order::Kind::Identity, info_prefs::now());
+    if (const auto it = s_served.find(library::base_of(title_id)); it != s_served.end() && config::get().info_server) job.server_url = it->second;
+    job.own = std::move(own);
+    job.fit_w = max_w;
+    job.fit_h = max_h;
+    job.done = std::move(done);
+    queue(std::move(job));
+}
 }   // namespace
 
 bool show(aurore::Image* image, const Picture& picture)
@@ -263,13 +318,35 @@ void local(uint64_t title_id, Done done, int max_w, int max_h)
 {
     if (!title_id) return;
     klog::verbose("icons", "local icon asked: {:016X}", title_id);
-    Job job;
-    job.title_id = title_id;
-    job.online = config::get().nlib_api;
-    job.fit_w = max_w;
-    job.fit_h = max_h;
-    job.done = std::move(done);
-    queue(std::move(job));
+    ask(title_id, nullptr, std::move(done), max_w, max_h);
+}
+
+void cover(uint64_t title_id, std::shared_ptr<const std::vector<uint8_t>> own, Done done, int max_w, int max_h)
+{
+    if (!own) return local(title_id, std::move(done), max_w, max_h);
+    const auto sources = info_order::of(info_order::Kind::Identity, info_prefs::now());
+    // The console first: at once, without waiting behind the fetches.
+    if (!sources.empty() && sources.front() == info_order::Source::Console)
+        return decode(own, [title_id, done = std::move(done), max_w, max_h](const Picture& p) {
+            if (p) done(p);
+            else local(title_id, done, max_w, max_h);
+        }, max_w, max_h);
+    ask(title_id, std::move(own), std::move(done), max_w, max_h);
+}
+
+void offer(const std::string& server_id, const std::vector<library::Item>& items)
+{
+    std::map<uint64_t, std::string>& theirs = s_by_server[server_id];
+    theirs.clear();
+    for (const library::Item& item : items)
+        if (item.title_id && !item.icon_url.empty()) theirs.emplace(library::base_of(item.title_id), item.icon_url);
+    std::map<uint64_t, std::string> all;
+    for (const lantern_kit::Server& server : lantern_kit::load_servers()) {
+        const auto it = s_by_server.find(server.id);
+        if (it != s_by_server.end()) all.insert(it->second.begin(), it->second.end());   // the first server's stays
+    }
+    s_served = std::move(all);
+    klog::debug("icons", "{} server icon(s) known", s_served.size());
 }
 
 void picture(const std::string& url, int max_w, int max_h, Done done)

@@ -864,7 +864,7 @@ def quit_app():
 # lines and bytes of the file itself, which are the lines the file took.
 # scenario: (lines, bytes, writes, writes over 16 ms); None where unknown.
 JOURNAL_BUDGET = {
-    "": (360, 18600, None, None),   # its walk through the menus of settings and the Library's, three times, and a game's details to their end: a line each focus (PULKA_SIM_FOCUS_LOG)
+    "": (400, 20500, None, None),   # its walk through the menus of settings (the sources of information among them) and the Library's, three times, and a game's details to their end: a line each focus (PULKA_SIM_FOCUS_LOG)
     "loading": (50, 3000, None, None),
     "quit_reading": (80, 5000, None, None),
     "quit_checking": (200, 13000, None, None),
@@ -3746,6 +3746,28 @@ shot("14_exchange")
 key("Escape")
 open_screen("Game information")
 shot("14_game_information")
+# Where a game's information comes from: the order, a source moved up, then back to automatic.
+open_screen("Sources of information")
+shot("14_info_sources")
+go_to("2. Your servers", "Down")
+key("Return")
+time.sleep(1)
+shot("14_info_source_sheet")
+go_to("Move up", "Down")
+key("Return")
+time.sleep(1)
+shot("14_info_sources_moved")
+if not logged('order "server,console,nlib,atlas"', 5):
+    fail("moving a source up does not keep the new order")
+go_to("Order", "Up")
+key("Return")
+time.sleep(1)
+go_to("Back to automatic", "Down")
+key("Return")
+time.sleep(1)
+if not logged("back to the automatic order", 5):
+    fail("the automatic order cannot be taken back")
+key("Escape")
 key("Escape")
 # Connections › Components, then the agent's page.
 go_to("Components")

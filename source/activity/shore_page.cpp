@@ -11,6 +11,7 @@
 #include <aurore/cadran/view/cadran_icon.hpp>
 
 #include "action/download_flow.hpp"
+#include "action/info_prefs.hpp"
 #include "action/insights.hpp"
 #include "action/installed_flow.hpp"
 #include "action/maintenance_flow.hpp"
@@ -202,12 +203,7 @@ void ShorePage::take_sheet(const library::Sheet& fresh)
 void ShorePage::offer_shots()
 {
     const bool offered = !this->shots.empty();
-    this->shots.clear();
-    if (this->details && this->details->screens > 0)
-        for (int n = 1; n <= this->details->screens; n++)
-            this->shots.push_back(titledb::nlib_screen_url(library::base_of(this->page.title_id), n));
-    else
-        this->shots = this->sheet.screenshots;
+    this->shots = this->about_now().screenshots;
     if (offered || this->shots.empty()) return;
     this->getContentView()->registerAction("pulka/game/screenshots"_i18n, aurore::BUTTON_X, [this](aurore::View*) {
         if (this->shots.empty()) return true;
@@ -218,16 +214,24 @@ void ShorePage::offer_shots()
     aurore::Application::getGlobalHintsUpdateEvent()->fire();
 }
 
+library::About ShorePage::about_now() const
+{
+    library::Told told;
+    if (this->details) {
+        told.intro = this->details->intro;
+        for (int n = 1; n <= this->details->screens; n++)
+            told.screenshots.push_back(titledb::nlib_screen_url(library::base_of(this->page.title_id), n));
+    }
+    return library::about_of(told, this->sheet, info_prefs::now());
+}
+
 // What it is about, on two lines at most: the name and where the console stands are over it. Nlib API's
-// introduction, else its server's text with who wrote it, else who publishes it.
+// introduction or its server's text with who wrote it, in the user's order, else who publishes it.
 void ShorePage::tell()
 {
-    const bool        own = this->details && !this->details->intro.empty();
-    const std::string said = own                          ? this->details->intro
-                             : !this->sheet.summary.empty() ? this->sheet.summary
-                                                            : nlib_flow::facts(this->page.title_id).publisher;
-    game_parts::set_lines(this->about, said, aurore::dp(WORDS_W), 2);
-    const std::string by = own || this->sheet.summary.empty() ? "" : game_parts::credit_line(this->sheet, "summary");
+    const library::About a = this->about_now();
+    game_parts::set_lines(this->about, a.intro.empty() ? nlib_flow::facts(this->page.title_id).publisher : a.intro, aurore::dp(WORDS_W), 2);
+    const std::string by = a.intro_served ? game_parts::credit_line(this->sheet, "summary") : "";
     ui::set_text(this->credit, by);
     ui::set_visible(this->credit, !by.empty());
 }

@@ -12,6 +12,7 @@
 #include <aurore/cadran/ui/format_text.hpp>
 #include <aurore/cadran/ui/guarded.hpp>
 
+#include "action/sheet_flow.hpp"
 #include "action/download_actions.hpp"
 #include "action/download_flow.hpp"
 #include "action/download_tips.hpp"
@@ -22,6 +23,7 @@
 #include "action/library_icons.hpp"
 #include "titledb/nlib.hpp"
 #include "ui/ui.hpp"
+#include "view/game_parts.hpp"
 #include "util/config.hpp"
 #include "util/klog.hpp"
 #include "util/perf.hpp"
@@ -206,8 +208,8 @@ void DownloadsTab::update()
                 if (p || !game_id) shown(p);
                 else library_icons::local(game_id, shown);
             });
-            if (game_id && config::get().nlib_api)
-                library_icons::picture(titledb::nlib_banner_url(game_id), 854, 480,
+            if (game_id)
+                game_parts::banner_of(library::base_of(game_id), sheet_flow::kept(game_id).banner_url,
                                        ui::guarded(this->alive, [this, at, gen](const library_icons::Picture& p) {
                                            if (p && gen == this->generation && at < this->rows.size())
                                                this->rows[at].backdrop->set_picture(p->rgba.data(), p->width, p->height);

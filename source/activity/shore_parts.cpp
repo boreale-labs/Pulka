@@ -24,11 +24,7 @@ constexpr int COVER_PX = 256;
 
 void cover_of(uint64_t game_id, const Bytes& own, library_icons::Done done)
 {
-    if (!own) return library_icons::local(game_id, std::move(done), COVER_PX, COVER_PX);
-    library_icons::decode(own, [game_id, done](const library_icons::Picture& p) {
-        if (p) done(p);
-        else library_icons::local(game_id, done, COVER_PX, COVER_PX);
-    }, COVER_PX, COVER_PX);
+    library_icons::cover(game_id, own, std::move(done), COVER_PX, COVER_PX);
 }
 
 // ---- Later

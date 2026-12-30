@@ -38,6 +38,10 @@ struct Facts
 // "Platformer". One it has no word for stays, with a capital.
 std::vector<std::string> genre_words(const std::vector<std::string>& genres);
 
+// What `into` does not say, taken from `from`, field by field. True when
+// something was added.
+bool fill_facts(Facts& into, Facts from);
+
 class FactsBook
 {
   public:
@@ -49,6 +53,8 @@ class FactsBook
     // What the book does not say of it, field by field: what it says stays. True when something was added.
     bool fill(uint64_t base_id, Facts facts);
     size_t size() const { return this->games.size(); }
+    // Every game of `from`, field by field: what this book says stays.
+    void add_missing_fields(const FactsBook& from);
     // The games of `older` this book does not know yet, kept (as room allows).
     void add_missing(const FactsBook& older);
 

@@ -382,6 +382,8 @@ library_together_SRC := $(filter-out tests/%,$(library_titles_SRC)) source/libra
 # What is known of the games beyond their catalogue (Nlib API's), kept on
 # the SD card.
 library_facts_SRC := source/library/facts.cpp tests/library_facts/test.cpp
+# Which source says what of a game, in which order.
+info_order_SRC := source/library/info_order.cpp source/library/about.cpp source/library/catalog.cpp $(KIT)/util/paths.cpp tests/info_order/test.cpp
 # The user's servers out of a report and a journal shared, through the kit's own way out.
 report_privacy_SRC := source/action/report_privacy_logic.cpp $(KIT)/lantern_kit/servers.cpp $(KIT)/lantern_kit/server.cpp $(KIT)/util/outgoing.cpp \
                       $(KIT)/util/privacy.cpp $(KIT)/util/log_upload.cpp $(KIT)/util/log_files.cpp $(KIT)/util/paths.cpp tests/report_privacy/test.cpp

@@ -665,7 +665,22 @@
         "source_line_list": "{} · {} titres · noms seuls, sans SHA-256 publié",
         "ghostland": "Ghostland",
         "nxmeta": "NXMeta",
-        "nlib_api": "Icônes et fiches de jeu depuis Nlib API",
+        "info_sources": "Sources d'informations",
+        "info_order": "Ordre",
+        "order_auto": "Automatique",
+        "order_own": "Le vôtre",
+        "order_reset": "Revenir à l'automatique",
+        "source_console": "La console",
+        "source_server": "Vos serveurs",
+        "source_on": "Active",
+        "source_off": "Éteinte",
+        "turn_on": "Utiliser",
+        "turn_off": "Ne plus utiliser",
+        "about_console": "Le nom et l'icône des jeux installés ici. Éteinte, elle montre encore un jeu que rien d'autre ne montre.",
+        "about_server": "Ce que vos serveurs disent de leurs jeux : textes, images, notes, éditeur, genres, classification. Plusieurs serveurs : chaque information vient du premier, dans votre liste, qui l'a. L'âge qu'un serveur filtre reste toujours décidé par le serveur.",
+        "about_nlib": "Un service public : icônes, textes, bannières, captures, genres et classification, dans votre langue quand il les a.",
+        "about_atlas": "Les données ouvertes de Boréale : noms, notes, popularité, séries, thèmes, autres boutiques et grandes images.",
+        "order_about": "L'automatique garde ce qui convient à chaque information : les textes de Nlib API d'abord, les images et notes des serveurs d'abord, le nom et l'icône de la console d'abord. Déplacez une source et votre ordre vaut pour tout.",
         "popular_online": "Données d'Atlas",
         "atlas_pictures": "Images d'Atlas (via wsrv.nl)",
         "atlas_status": "Données d'Atlas utilisées",
@@ -1323,8 +1338,11 @@
             "what": "Les homebrews que cette console a reçus de votre serveur sont proposés aux autres consoles de votre réseau, qui peuvent alors les prendre ici au lieu de les télécharger à nouveau.",
             "limits": "Jamais vos jeux, et seulement aux consoles connectées au même serveur. Désactivé, cette console ne répond à personne."
         },
+        "info_sources": {
+            "what": "Le nom, les images, les textes, les notes et la classification d'un jeu viennent de la première source, dans cet ordre, qui les a.",
+            "practice": "Une information absente d'une source vient de la suivante."
+        },
         "nlib_api": {
-            "what": "Nlib API est un service public sur Internet. Pulka lui demande les icônes que vos serveurs et la base de titres n'ont pas, et la page des jeux : description, bannière, captures.",
             "limits": "Il reçoit l'adresse IP de la console et l'identifiant des jeux affichés."
         },
         "atlas": {

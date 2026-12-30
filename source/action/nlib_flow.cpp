@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <chrono>
 #include <format>
+#include <map>
 #include <aurore.hpp>
 #include <aurore/cadran/ui/live_prefs.hpp>
 #include <ctime>
@@ -12,7 +13,9 @@
 #include <set>
 #include <sys/stat.h>
 
+#include "action/info_prefs.hpp"
 #include "action/titledb_flow.hpp"
+#include "lantern_kit/servers.hpp"
 #include "library/catalog.hpp"
 #include "ui/ui.hpp"
 #include "util/config.hpp"
@@ -41,6 +44,12 @@ bool                                  s_dirty = false;   // facts not written ye
 bool                                  s_newer = false;   // facts.json is a newer build's: never written over
 size_t                                s_untold = 0;      // facts the listeners were not told of
 Listeners                            s_listeners;
+// The servers' sheets: the catalogue being offered, each server's, and all of
+// them together in the servers' order.
+library::FactsBook                                s_offering;
+std::map<std::string, library::FactsBook>         s_by_server;
+library::FactsBook                                s_served;
+uint32_t                                          s_generation = 0;
 
 std::string dir()
 {
@@ -200,6 +209,15 @@ void drain()
         save();
     });
 }
+// Whether a game needs no asking: Nlib API's facts are kept, or a server says
+// them and the user did not put Nlib API before the servers.
+bool answered(uint64_t base)
+{
+    if (s_book.find(base)) return true;
+    const info_order::Prefs prefs = info_prefs::now();
+    const bool nlib_first = !prefs.order.empty() && info_order::before(info_order::Kind::Text, info_order::Source::Nlib, info_order::Source::Server, prefs);
+    return prefs.server && !nlib_first && s_served.find(base);
+}
 }   // namespace
 
 void start()
@@ -262,13 +280,30 @@ const library::FactsBook& book()
 library::Facts facts(uint64_t title_id)
 {
     const uint64_t base = library::base_of(title_id);
-    if (const library::Facts* f = s_book.find(base)) return *f;
     library::Facts f;
-    if (const auto t = titledb_flow::title(base)) {
-        f.publisher = t->publisher;
-        f.release_date = t->release_date;
+    for (const info_order::Source source : info_order::of(info_order::Kind::Text, info_prefs::now())) {
+        const library::FactsBook& from = source == info_order::Source::Nlib ? s_book : s_served;
+        if (const library::Facts* known = from.find(base)) library::fill_facts(f, *known);
     }
+    if (f.publisher.empty() || !f.release_date)
+        if (const auto t = titledb_flow::title(base)) {
+            if (f.publisher.empty()) f.publisher = t->publisher;
+            if (!f.release_date) f.release_date = t->release_date;
+        }
     return f;
+}
+
+bool known(uint64_t title_id)
+{
+    const uint64_t base = library::base_of(title_id);
+    const info_order::Prefs prefs = info_prefs::now();
+    return (prefs.nlib && s_book.find(base)) || (prefs.server && s_served.find(base));
+}
+
+std::string name_of(uint64_t title_id)
+{
+    const library::Facts* f = s_book.find(library::base_of(title_id));
+    return f ? f->name : std::string();
 }
 
 void offer(uint64_t base, library::Facts facts)
@@ -277,18 +312,36 @@ void offer(uint64_t base, library::Facts facts)
         klog::verbose("nlib", "offer {:016X}: empty facts", base);
         return;
     }
-    // Known already, by Nlib API or from an earlier server: only what is missing of it
-    if (!s_book.fill(base, std::move(facts))) return;
-    klog::verbose("nlib", "offer {:016X}: facts taken", base);
-    s_dirty = true;
-    s_untold++;
+    if (s_offering.fill(base, std::move(facts))) klog::verbose("nlib", "offer {:016X}: facts taken", base);
 }
 
-void offered()
+void offered(const std::string& server_id)
 {
-    klog::debug("nlib", "offers done: {} untold fact(s)", s_untold);
-    if (s_untold) tell();
-    save();
+    s_by_server[server_id] = std::move(s_offering);
+    s_offering = {};
+    library::FactsBook all;
+    size_t             servers = 0;
+    for (const lantern_kit::Server& server : lantern_kit::load_servers()) {
+        const auto it = s_by_server.find(server.id);
+        if (it == s_by_server.end()) continue;
+        all.add_missing_fields(it->second);
+        servers++;
+    }
+    s_served = std::move(all);
+    klog::debug("nlib", "offers done: {} game(s) from {} server(s)", s_served.size(), servers);
+    tell();
+}
+
+void changed()
+{
+    klog::info("nlib", "information sources changed: the lists told");
+    s_generation++;
+    tell();
+}
+
+uint32_t generation()
+{
+    return s_generation;
 }
 
 void enrich(const std::vector<uint64_t>& title_ids)
@@ -300,7 +353,7 @@ void enrich(const std::vector<uint64_t>& title_ids)
     std::vector<uint64_t> wanted;
     for (uint64_t id : title_ids) {
         const uint64_t base = library::base_of(id);
-        if (titledb::nlib_details_url(base, "en").empty() || s_book.find(base)) continue;
+        if (titledb::nlib_details_url(base, "en").empty() || answered(base)) continue;
         if (!std::ranges::contains(wanted, base)) wanted.push_back(base);
     }
     bool start_worker = false;
@@ -340,7 +393,7 @@ std::string theme_name(const std::string& theme)
 bool waiting(uint64_t title_id)
 {
     const uint64_t base = library::base_of(title_id);
-    return config::get().nlib_api && !titledb::nlib_details_url(base, "en").empty() && !s_book.find(base) && !is_unknown(base);
+    return config::get().nlib_api && !titledb::nlib_details_url(base, "en").empty() && !answered(base) && !is_unknown(base);
 }
 
 int listen(std::function<void()> changed)

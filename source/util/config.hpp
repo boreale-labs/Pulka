@@ -66,6 +66,14 @@ struct Config : kit_settings::Settings
     // neither a server nor the title databases have (action/library_icons)
     // and for a game's page: its details, banner, screenshots (action/nlib_flow).
     bool nlib_api = true;
+    // Where a game's information comes from (library/info_order): the sources in
+    // the user's order ("server,console,nlib,atlas"; "": each kind's own), and
+    // whether the console's, the servers' and Atlas' are shown (Nlib API:
+    // nlib_api; popular_online only says whether Atlas' files are fetched).
+    std::string info_order;
+    bool        info_console = true;
+    bool        info_server  = true;
+    bool        info_atlas   = true;
     // Atlas' files (the charts, the suggestions) fetched again once a day; off,
     // the ones Pulka came with, and no chart.
     bool popular_online = true;

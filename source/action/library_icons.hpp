@@ -18,6 +18,7 @@
 #include <vector>
 
 #include "action/library_flow.hpp"
+#include "library/catalog.hpp"
 #include "util/icon_decode.hpp"
 
 namespace aurore
@@ -37,10 +38,20 @@ using Done = std::function<void(Picture)>;
 // and the image left as it was, when there is none.
 bool show(aurore::Image* image, const Picture& picture);
 
-// `done(picture)` on the UI thread, with a title's icon from the title
-// database (titledb_flow), else from Nlib API (`done(nullptr)`: neither has
-// one, or the icon was dropped before it was fetched).
+// `done(picture)` on the UI thread, with a title's icon: from the first of
+// its sources that has one, in the user's order (library/info_order: the
+// title database, Nlib API, the servers). `done(nullptr)`: none has one, or
+// the icon was dropped before it was fetched.
 void local(uint64_t title_id, Done done, int max_w = 0, int max_h = 0);
+
+// The same for a game of the console, `own` its icon there (nullptr: none),
+// one source among the others; read last when turned off and nothing else
+// has one.
+void cover(uint64_t title_id, std::shared_ptr<const std::vector<uint8_t>> own, Done done, int max_w = 0, int max_h = 0);
+
+// The icons a server's catalogue gives, in place of what it gave before.
+// Several servers: the servers' order. UI thread.
+void offer(const std::string& server_id, const std::vector<library::Item>& items);
 
 // A picture at `url` (Nlib API's banner, a screenshot: no credentials, no
 // pin), from the cache or fetched and kept there like an icon, made at most

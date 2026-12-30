@@ -51,4 +51,5 @@ class ShoreCatalogue : public ShoreShelf
     std::vector<library::Title> titles;   // of `all`, in the same order
     std::string                 key;
     int                         nlib_listener = 0, maintenance_listener = 0;
+    uint32_t sources_seen = 0;   // nlib_flow::generation() of the list shown
 };

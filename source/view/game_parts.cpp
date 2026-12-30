@@ -12,6 +12,7 @@
 #include <aurore/cadran/ui/live_prefs.hpp>
 #include <aurore/cadran/view/cadran_icon.hpp>
 
+#include "action/info_prefs.hpp"
 #include "action/installed_flow.hpp"
 #include "action/library_icons.hpp"
 #include "action/popular_flow.hpp"
@@ -193,6 +194,7 @@ std::string played_text(uint64_t title_id)
 
 int score_of(uint64_t title_id)
 {
+    if (!info_prefs::uses(info_order::Source::Atlas)) return 0;
     if (const int critics = popular_flow::of(title_id).critics) return critics;
     const library::GameSignals* sig = popular_flow::signals()->find(title_id);
     if (!sig) return 0;
@@ -206,6 +208,9 @@ int score_of(uint64_t title_id, const library::Sheet& sheet, bool* players)
     const library::Score* best = nullptr;
     for (const library::Score& s : sheet.scores)
         if (!best || (best->players && !s.players)) best = &s;
+    // Atlas' instead when the user put it before the servers and it has one.
+    if (best && info_prefs::before(info_order::Kind::Rank, info_order::Source::Atlas, info_order::Source::Server) && score_of(title_id))
+        best = nullptr;
     if (players) *players = best ? best->players : !popular_flow::of(title_id).critics;
     return best ? best->score : score_of(title_id);
 }
@@ -225,29 +230,40 @@ std::string credit_line(const library::Sheet& sheet, std::string_view about)
     return credit ? aurore::getStr("pulka/game/source_of", library::credit_words(*credit)) : std::string();
 }
 
+namespace
+{
+// The banner from the sources left, `from` on: a picture that does not come leaves its place to the next.
+void banner_from(uint64_t base_id, const std::string& server_url, size_t from, const library_icons::Done& done)
+{
+    const std::vector<info_order::Source> order = info_order::of(info_order::Kind::Banner, info_prefs::now());
+    for (size_t at = from; at < order.size(); at++) {
+        std::string url;
+        switch (order[at]) {
+            case info_order::Source::Server: url = server_url; break;
+            case info_order::Source::Nlib: url = base_id ? titledb::nlib_banner_url(base_id) : ""; break;
+            case info_order::Source::Atlas: {
+                // IGDB's wide art, by Atlas' name for it, asked of wsrv.nl (an image cache in the European
+                // Union: it gets the console's address and the picture's, IGDB never does). Only with
+                // config atlas_pictures.
+                const library::GameSignals* sig = base_id ? popular_flow::signals()->find(base_id) : nullptr;
+                url = sig && config::get().atlas_pictures ? library::art_url(*sig, BANNER_W, BANNER_H) : "";
+                break;
+            }
+            default: break;
+        }
+        if (url.empty()) continue;
+        return library_icons::picture(url, BANNER_W, BANNER_H, [base_id, server_url, at, done](const library_icons::Picture& p) {
+            if (p) done(p);
+            else banner_from(base_id, server_url, at + 1, done);
+        });
+    }
+    done(nullptr);
+}
+}   // namespace
+
 void banner_of(uint64_t base_id, const std::string& server_url, const library_icons::Done& done)
 {
-    if (!server_url.empty())
-        return library_icons::picture(server_url, BANNER_W, BANNER_H, [base_id, done](const library_icons::Picture& p) {
-            if (p) return done(p);
-            banner_of(base_id, "", done);
-        });
-    if (!base_id) return done(nullptr);
-    // IGDB's wide art, by Atlas' name for it, asked of wsrv.nl (an image cache in the European Union:
-    // it gets the console's address and the picture's, IGDB never does). Only with config
-    // popular_online (the Atlas data) and atlas_pictures.
-    const auto art = [base_id, done]() {
-        const library::GameSignals* sig = popular_flow::signals()->find(base_id);
-        const bool                  allowed = config::get().popular_online && config::get().atlas_pictures;
-        const std::string           url = sig && allowed ? library::art_url(*sig, BANNER_W, BANNER_H) : "";
-        if (url.empty()) return done(nullptr);
-        library_icons::picture(url, BANNER_W, BANNER_H, done);
-    };
-    if (!config::get().nlib_api) return art();
-    library_icons::picture(titledb::nlib_banner_url(base_id), BANNER_W, BANNER_H, [art, done](const library_icons::Picture& p) {
-        if (p) done(p);
-        else art();
-    });
+    banner_from(base_id, server_url, 0, done);
 }
 
 std::string eshop_url(uint64_t nsu_id)

@@ -30,6 +30,7 @@
 
 #include "action/library_flow.hpp"
 #include "action/library_icons.hpp"
+#include "library/about.hpp"
 #include "titledb/nlib.hpp"
 
 class GameActivity : public aurore::Activity
@@ -87,7 +88,8 @@ class GameActivity : public aurore::Activity
   private:
     Page                     page;
     ui::Alive                alive = ui::make_alive();
-    bool                     server_banner = false;   // its server's wide picture is shown
+    std::string              banner_asked;            // the server's wide picture the banner was asked with
+    int                      banner_turn = 0;         // which asking is the last
     library::Sheet           sheet;                   // what its servers say of it (action/sheet_flow)
     std::vector<std::string> shots;                   // the screenshots up (their addresses)
     std::string              others_of;               // what the rows of more games were made from
@@ -119,6 +121,7 @@ class GameActivity : public aurore::Activity
     void add_screens(const std::vector<std::string>& urls, bool nlib);
     void leave(aurore::View* box);
     // What it is about (Nlib API's, else its server's, with who wrote it), its screenshots, more games like it.
+    library::About about_now() const;
     void show_about();
     void show_shots();
     void show_others();

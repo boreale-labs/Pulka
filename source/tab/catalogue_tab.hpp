@@ -105,6 +105,7 @@ class CatalogueTab : public TabBase, public TypeToFind
     AURORE_BIND(aurore::Box,        empty_box, "lb_empty");
     int downloads_listener = 0;
     int nlib_listener = 0;
+    uint32_t sources_seen = 0;   // nlib_flow::generation() of the list shown
     int maintenance_listener = 0;
     int insights_listener = 0;
     AURORE_BIND(aurore::Box,        bar,         "lb_bar");

@@ -133,16 +133,10 @@ void open(const std::shared_ptr<const library_flow::Loaded>& data, size_t index)
 
 namespace
 {
-// The console's icon of a game, else the server's, else the title database's or Nlib API's.
+// A game of the console's icon, from the sources in the user's order.
 GameActivity::IconAsk console_icon(uint64_t game_id, const std::shared_ptr<const std::vector<uint8_t>>& own)
 {
-    return [game_id, own](library_icons::Done shown) {
-        if (!own) return library_icons::local(game_id, std::move(shown));
-        library_icons::decode(own, [game_id, shown](const library_icons::Picture& p) {
-            if (p) shown(p);
-            else library_icons::local(game_id, shown);
-        });
-    };
+    return [game_id, own](library_icons::Done shown) { library_icons::cover(game_id, own, std::move(shown)); };
 }
 
 }   // namespace

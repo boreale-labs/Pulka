@@ -78,6 +78,7 @@ class LibraryTab : public TabBase, public TypeToFind
     int                    listener = 0;
     int                    titledb_listener = 0;
     int                    nlib_listener = 0;
+    uint32_t sources_seen = 0;   // nlib_flow::generation() of the list shown
     int                    popular_listener = 0;
     int                    installed_listener = 0;
     int                    titledb_opened = 0;   // titledb_flow::Status::opened when its names were read

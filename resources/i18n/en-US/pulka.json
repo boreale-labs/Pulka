@@ -665,7 +665,22 @@
         "source_line_list": "{} · {} titles · names only, no SHA-256 published",
         "ghostland": "Ghostland",
         "nxmeta": "NXMeta",
-        "nlib_api": "Icons and game pages from Nlib API",
+        "info_sources": "Sources of information",
+        "info_order": "Order",
+        "order_auto": "Automatic",
+        "order_own": "Yours",
+        "order_reset": "Back to automatic",
+        "source_console": "The console",
+        "source_server": "Your servers",
+        "source_on": "On",
+        "source_off": "Off",
+        "turn_on": "Use it",
+        "turn_off": "Stop using it",
+        "about_console": "The name and icon of the games installed here. Turned off, they still show a game nothing else does.",
+        "about_server": "What your servers say of their games: texts, pictures, scores, publisher, genres, age rating. Several servers: each piece of information comes from the first one, in your list, that has it. The age a server filters by is always the server's to decide.",
+        "about_nlib": "A public service: icons, texts, banners, screenshots, genres and age rating, in your language when it has them.",
+        "about_atlas": "Boréale's open data: names, scores, popularity, series, themes, other stores and wide pictures.",
+        "order_about": "Automatic keeps what suits each piece of information: Nlib API's texts first, the servers' pictures and scores first, the console's name and icon first. Move a source and your order is used for everything.",
         "popular_online": "Atlas data",
         "atlas_pictures": "Atlas pictures (via wsrv.nl)",
         "atlas_status": "Atlas data in use",
@@ -1323,8 +1338,11 @@
             "what": "The homebrews this console got from your server are offered to the other consoles of your network, which can then take them here instead of downloading them again.",
             "limits": "Never your games, and only to consoles signed in to the same server. Off, this console answers nobody."
         },
+        "info_sources": {
+            "what": "Each game's name, pictures, texts, scores and age rating come from the first source, in this order, that has it.",
+            "practice": "A piece of information a source lacks comes from the next one."
+        },
         "nlib_api": {
-            "what": "Nlib API is a public service on the Internet. Pulka asks it for the icons your servers and the title database do not have, and for the games' pages: description, banner, screenshots.",
             "limits": "It receives the console's IP address and the identifier of the games shown."
         },
         "atlas": {

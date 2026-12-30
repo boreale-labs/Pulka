@@ -16,6 +16,7 @@
 #include <string>
 #include <vector>
 
+#include "library/about.hpp"
 #include "action/game_answer.hpp"
 #include "action/group_progress.hpp"
 #include "activity/game_activity.hpp"
@@ -60,7 +61,8 @@ class ShorePage : public aurore::Activity
     game_answer::Game game() const;
     void show_facts();
     void tell();           // what it is about, with who wrote it
-    void offer_shots();    // Ⓧ: Nlib API's screenshots, else its server's
+    void offer_shots();
+    library::About about_now() const;    // Ⓧ: Nlib API's screenshots, else its server's
     void take_sheet(const library::Sheet& fresh);
     void add_buttons();
     void show_choice();

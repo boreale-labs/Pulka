@@ -1,6 +1,7 @@
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #include "ui/shown_kinds_text.hpp"
 #include "util/config.hpp"
+#include "action/info_prefs.hpp"
 #include "action/insights.hpp"
 
 #include <algorithm>
@@ -572,19 +573,30 @@ void unlisten(int id)
 
 std::string name_of(uint64_t id, const std::string& console)
 {
-    if (!console.empty()) return console;
-    if (const auto t = titledb_flow::title(id))
-        if (!t->name.empty()) return t->name;
-    const std::string known = nlib_flow::facts(id).name;
-    if (!known.empty()) return known;
-    // Not told: the console's name of it, else a catalogue's.
-    if (const auto games = installed_flow::games())
-        for (const installed_flow::Game& g : *games)
-            if (g.game.id == id && !g.name.empty()) return g.name;
-    const Pick found = found_of(id);
-    if (found.data && !found.title().name.empty()) return found.title().name;
-    // Else titledb's, as Atlas tells it.
-    if (std::string atlas = popular_flow::name_of(id); !atlas.empty()) return atlas;
+    const auto console_name = [&]() -> std::string {
+        if (!console.empty()) return console;
+        if (const auto games = installed_flow::games())
+            for (const installed_flow::Game& g : *games)
+                if (g.game.id == id && !g.name.empty()) return g.name;
+        return "";
+    };
+    for (const info_order::Source source : info_order::of(info_order::Kind::Identity, info_prefs::now())) {
+        std::string name;
+        switch (source) {
+            case info_order::Source::Console: name = console_name(); break;
+            case info_order::Source::Database:
+                if (const auto t = titledb_flow::title(id)) name = t->name;
+                break;
+            case info_order::Source::Nlib: name = nlib_flow::name_of(id); break;
+            case info_order::Source::Server:
+                if (const Pick found = found_of(id); found.data) name = found.title().name;
+                break;
+            case info_order::Source::Atlas: name = popular_flow::name_of(id); break;
+        }
+        if (!name.empty()) return name;
+    }
+    // Turned off, the console still names a game nothing else does.
+    if (std::string name = console_name(); !name.empty()) return name;
     return shown_kinds::unnamed_text(id);
 }
 

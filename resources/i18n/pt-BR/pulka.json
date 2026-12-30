@@ -665,7 +665,22 @@
         "source_line_list": "{} · {} títulos · só nomes, sem SHA-256 publicado",
         "ghostland": "Ghostland",
         "nxmeta": "NXMeta",
-        "nlib_api": "Ícones e páginas de jogo pela Nlib API",
+        "info_sources": "Fontes de informação",
+        "info_order": "Ordem",
+        "order_auto": "Automática",
+        "order_own": "A sua",
+        "order_reset": "Voltar à automática",
+        "source_console": "O console",
+        "source_server": "Seus servidores",
+        "source_on": "Ativada",
+        "source_off": "Desativada",
+        "turn_on": "Usar",
+        "turn_off": "Parar de usar",
+        "about_console": "O nome e o ícone dos jogos instalados aqui. Desativada, ainda mostra um jogo que nada mais mostra.",
+        "about_server": "O que seus servidores dizem dos jogos: textos, imagens, notas, editora, gêneros, classificação indicativa. Com vários servidores, cada informação vem do primeiro da sua lista que a tiver. A idade pela qual um servidor filtra é sempre decidida pelo servidor.",
+        "about_nlib": "Um serviço público: ícones, textos, banners, capturas, gêneros e classificação, no seu idioma quando houver.",
+        "about_atlas": "Os dados abertos da Boréale: nomes, notas, popularidade, séries, temas, outras lojas e imagens largas.",
+        "order_about": "A ordem automática mantém o que convém a cada informação: primeiro os textos da Nlib API, primeiro as imagens e notas dos servidores, primeiro o nome e o ícone do console. Mova uma fonte e sua ordem vale para tudo.",
         "popular_online": "Dados do Atlas",
         "atlas_pictures": "Imagens do Atlas (via wsrv.nl)",
         "atlas_status": "Dados do Atlas em uso",
@@ -1323,8 +1338,11 @@
             "what": "Os homebrews que este console recebeu do seu servidor são oferecidos aos outros consoles da sua rede, que podem pegá-los aqui em vez de baixá-los de novo.",
             "limits": "Nunca os seus jogos, e só aos consoles conectados ao mesmo servidor. Desativado, este console não responde a ninguém."
         },
+        "info_sources": {
+            "what": "O nome, as imagens, os textos, as notas e a classificação de um jogo vêm da primeira fonte, nesta ordem, que os tiver.",
+            "practice": "O que falta em uma fonte vem da seguinte."
+        },
         "nlib_api": {
-            "what": "A Nlib API é um serviço público na internet. O Pulka pede a ela os ícones que os seus servidores e o banco de dados de títulos não têm, e a página dos jogos: descrição, banner, capturas.",
             "limits": "Ela recebe o endereço IP do console e o identificador dos jogos mostrados."
         },
         "atlas": {

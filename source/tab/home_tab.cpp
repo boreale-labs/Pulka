@@ -17,6 +17,7 @@
 #include <aurore/cadran/ui/cadran_modal.hpp>
 #include <aurore/cadran/view/tool_chip.hpp>
 
+#include "action/sheet_flow.hpp"
 #include "action/dev_build_flow.hpp"
 #include "action/download_flow.hpp"
 #include "action/game_page.hpp"
@@ -518,7 +519,7 @@ void HomeTab::add_banners(const std::string& title, const std::vector<Pick>& pic
         row->addView(card);
         this->cards.push_back(card);
         const size_t at = this->cards.size() - 1;
-        library_icons::picture(titledb::nlib_banner_url(t.id), 854, 480,
+        game_parts::banner_of(library::base_of(t.id), sheet_flow::kept(t.id).banner_url,
                                [weak = ui::Weak(this->alive), this, at, gen](const library_icons::Picture& pic) {
                                    const ui::Alive held = weak.lock();
                                    if (pic && held && *held && gen == this->generation && at < this->cards.size())
@@ -622,17 +623,8 @@ void HomeTab::add_played(const std::string& title, const std::string& line, cons
             if (pic && held && *held && gen == this->generation && at < this->tiles.size())
                 this->tiles[at]->set_icon(pic->rgba.data(), pic->width, pic->height);
         };
-        // The console's own icon, else the title database's or Nlib API's.
         const uint64_t game_id = p.game.game.id;
-        if (!p.game.icon) library_icons::local(game_id, shown, GameTile::COVER_PX, GameTile::COVER_PX);
-        else
-            library_icons::decode(
-                p.game.icon,
-                [shown, game_id](const library_icons::Picture& pic) {
-                    if (pic) shown(pic);
-                    else library_icons::local(game_id, shown, GameTile::COVER_PX, GameTile::COVER_PX);
-                },
-                GameTile::COVER_PX, GameTile::COVER_PX);
+        library_icons::cover(game_id, p.game.icon, shown, GameTile::COVER_PX, GameTile::COVER_PX);
     }
 }
 

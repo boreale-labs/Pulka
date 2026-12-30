@@ -7,6 +7,7 @@
 
 #include <aurore.hpp>
 
+#include "action/info_prefs.hpp"
 #include "action/library_flow.hpp"
 #include "lantern_app/fetch.hpp"
 #include "lantern_kit/platform.hpp"
@@ -53,13 +54,13 @@ library::Sheet merged(const std::vector<Held>& held)
 
 library::Sheet kept(uint64_t title_id)
 {
-    if (!title_id) return {};
+    if (!title_id || !info_prefs::uses(info_order::Source::Server)) return {};
     return merged(holders(library::base_of(title_id)));
 }
 
 void read(uint64_t title_id, std::function<void(const library::Sheet&)> done)
 {
-    if (!title_id) return;
+    if (!title_id || !info_prefs::uses(info_order::Source::Server)) return;
     const uint64_t    game = library::base_of(title_id);
     std::vector<Held> held = holders(game);
     if (std::ranges::none_of(held, &Held::ask)) {
