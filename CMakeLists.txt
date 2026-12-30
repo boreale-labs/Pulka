@@ -318,12 +318,21 @@ if ("$ENV{PULKA_RELEASE}" STREQUAL "1")
     set(APP_RELEASE 1)
 endif ()
 message(STATUS "Pulka release build: ${APP_RELEASE}")
+# The release a development build leads to (CI: tools/next_version.py, from
+# the open release pull request), shown instead of APP_VERSION, which is the
+# last release's: display only (app::display_version()), never the NACP's nor
+# the update check's. Empty when unset or not X.Y.Z.
+set(APP_NEXT_VERSION "")
+if ("$ENV{PULKA_NEXT_VERSION}" MATCHES "^[0-9]+\\.[0-9]+\\.[0-9]+$")
+    set(APP_NEXT_VERSION "$ENV{PULKA_NEXT_VERSION}")
+endif ()
 # On the two files that read them only: on every other file's command line
 # the commit (and the pull request) would change it at each build, and ccache
 # would have to preprocess each file again before finding it already compiled
 # (the desktop's precompiled header, below, would be built anew every time).
 set_property(SOURCE ${CMAKE_CURRENT_SOURCE_DIR}/source/app.cpp APPEND PROPERTY COMPILE_DEFINITIONS
-             APP_VERSION="${APP_VERSION}" APP_COMMIT="${APP_COMMIT}" APP_PR=${APP_PR} APP_RELEASE_PR=${APP_RELEASE_PR} APP_RELEASE=${APP_RELEASE})
+             APP_VERSION="${APP_VERSION}" APP_COMMIT="${APP_COMMIT}" APP_PR=${APP_PR} APP_RELEASE_PR=${APP_RELEASE_PR} APP_RELEASE=${APP_RELEASE}
+             APP_NEXT_VERSION="${APP_NEXT_VERSION}")
 target_link_libraries(${PROJECT_NAME} PRIVATE Aurore::aurore ${PULKA_LIBS})
 # On the desktop: Aurore and the standard headers most files include,
 # parsed once (a precompiled header) instead of in each of the 200-odd C++

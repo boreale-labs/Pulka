@@ -3,6 +3,7 @@
 // Copyright (C) 2026 JigSawFr, (C) 2026 Taylor.  GPLv3-or-later (see LICENSE).
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 #include <string>
 
@@ -25,6 +26,14 @@ int         release_pr();
 // What the header's badge shows beside the version: the commit, preceded by
 // "RC #<pull request>" for a release candidate.
 std::string badge_commit();
+// The release a development build leads to (APP_NEXT_VERSION, CI), else
+// version(). For what is shown only: the NACP and the update check keep
+// version().
+std::string display_version();
+// The full build, as the agent's (util/app_build.hpp): "1.4.0+<commit>" for a
+// release, "<next release>-dev[.<pull request>]+<commit>" otherwise. What the
+// console's registry and Home Assistant are told, in at most `max_size` bytes.
+std::string build(size_t max_size);
 void        set_self_path(const char* argv0);
 // The tab another Boréale homebrew opened Pulka at (a click in its bell:
 // --open=<tab>, boreale-link's bl_open_route): one of the main screen's
