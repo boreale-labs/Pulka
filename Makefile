@@ -402,7 +402,7 @@ game_stand_SRC := source/action/game_stand.cpp tests/game_stand/test.cpp
 # An installed title read back: its contents there, of their size, hashing to their ids.
 verify_title_SRC := $(INSTALL_FORMATS) source/install/recompress_meta.cpp source/install/verify_title.cpp tests/verify_title/test.cpp
 # Which packages of a catalogue repair a game.
-library_repair_SRC := source/library/repair_plan.cpp tests/library_repair/test.cpp
+library_repair_SRC := source/library/catalog.cpp source/library/repair_plan.cpp tests/library_repair/test.cpp
 # A game's local save copies: their names and which to delete.
 local_backups_SRC := source/saves/local_backups.cpp tests/local_backups/test.cpp
 # What Pulka says of the entries of the notification bell: order, tab, which can be ignored.

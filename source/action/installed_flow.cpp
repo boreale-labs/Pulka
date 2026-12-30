@@ -444,7 +444,10 @@ static std::string shown_version(const Game& g)
 std::string version_text(const Game& g)
 {
     const std::string shown = shown_version(g);
-    return shown.empty() ? "" : aurore::getStr("pulka/installed/version", shown);
+    std::string       out = shown.empty() ? "" : aurore::getStr("pulka/installed/version", shown);
+    // Its Switch 2 Edition is the one installed: said beside its version.
+    if (g.game.edition) out += (out.empty() ? "" : " · ") + aurore::getStr("pulka/library/edition");
+    return out;
 }
 
 std::string version_of(uint64_t title_id)

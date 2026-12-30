@@ -32,6 +32,14 @@ Um conteúdo que não está assinado pela Nintendo pára o seu pacote: pode ter 
 
 *Ajuda e sobre › Programador › Instalar a partir de um URL* instala um pacote a partir de um endereço HTTPS em segundo plano: nenhum diálogo bloqueia o ecrã, o seletor no cabeçalho mostra *A instalar nome · 34 %* com o resumo das transferências, e um aviso diz quando termina ou falha. Escolha de novo a mesma entrada para cancelar (nada dela fica na consola). Uma instalação de cada vez: a fila das transferências espera por ela, e é recusada enquanto uma transferência está a ser instalada.
 
+## As Switch 2 Editions
+
+Uma **Switch 2 Edition** é a versão para Switch 2 de um jogo da primeira Switch. Um servidor coloca-a sob esse jogo, não como outro jogo: o Catálogo mostra uma só capa, e a página do jogo tem uma linha para o **Jogo base** e outra para a **Switch 2 Edition**.
+
+- **Numa Switch 2**, escolha qual instalar na página do jogo. *Instalar tudo* escolhe a Switch 2 Edition quando o servidor a tem; a linha *Jogo base* instala, em vez disso, o jogo da primeira Switch.
+- **Numa primeira Switch**, a edição nunca é proposta: a consola não a consegue executar. Um jogo que o servidor só tem como Switch 2 Edition fica marcado como *Apenas para Switch 2*.
+- Depois de instalada, a Biblioteca indica *Switch 2 Edition* ao lado da versão do jogo. As atualizações e os conteúdos adicionais do jogo são listados como antes.
+
 ## Pacotes NUP
 
 Um servidor pode oferecer um jogo como pacote **NUP**, o formato que os launchers da Switch 2 leem. O Pulka nunca o instala: **descarrega-o para a pasta `/Games/` do cartão SD**, e o launcher que instalou (N Launcher, NX2 BreRun…) executa-o.

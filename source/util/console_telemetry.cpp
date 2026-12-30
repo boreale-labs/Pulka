@@ -92,7 +92,9 @@ lantern::Vector<lantern::TelemetryApp> apps_of(const std::map<uint64_t, uint32_t
         };
         const uint64_t update = g.id | 0x800;
         const bool     updated = installed.contains(update);
-        if (g.base) add(g.id, "base", g.version, !updated);
+        // The first Switch game, its Switch 2 Edition, or both: each a base of the same title (Annex A.1, L-A.1-6).
+        if (g.first) add(g.id, "base", g.version, !updated && !g.edition);
+        if (g.edition) add(g.edition, "base", g.edition_version, !updated);
         if (updated) add(update, "update", g.update, true);
         for (const uint64_t id : g.dlcs) {
             const auto it = installed.find(id);

@@ -284,7 +284,7 @@ void ShorePage::read_lines()
     std::vector<size_t>               dlcs;
     for (const size_t i : library_flow::missing_of(*this->page.data, this->page.index)) {
         const library::Item& item = items[i];
-        if ((long)i == t.base) this->lines.push_back({ "pulka/library/base"_i18n, { i }, item.size });
+        if (library::is_game_item(t, i)) this->lines.push_back({ library_flow::game_text(t, i), { i }, item.size });
         else if (std::ranges::contains(t.updates, i))
             this->lines.push_back({ library_flow::update_text(item), { i }, item.size });
         else dlcs.push_back(i);

@@ -50,6 +50,17 @@ int main()
         const RepairPlan q = plan_repair(none, items, {{game, 0, Kind::Base}});
         CHECK(q.items.empty() && q.missing.size() == 1 && q.bytes == 0);
     }
+    {   // a damaged Switch 2 Edition is repaired by the edition, never by the first Switch game
+        const uint64_t          edition = 0x0400000000010001ull;
+        std::vector<Item>       with = items;
+        with.push_back(item(edition, Kind::Base, true, 0, 3000));
+        Title both = t;
+        both.edition = 5;
+        const RepairPlan p = plan_repair(both, with, {{edition, 0, Kind::Base}, {game, 0, Kind::Base}});
+        CHECK(p.items == (std::vector<size_t>{5, 0}) && p.missing.empty() && p.bytes == 4000);
+        const RepairPlan q = plan_repair(t, with, {{edition, 0, Kind::Base}});
+        CHECK(q.items.empty() && q.missing.size() == 1 && q.missing[0].id == edition);
+    }
     {   // an add-on of another version than the catalogue says is not that item; the same twice counts once
         const RepairPlan p = plan_repair(t, items, {{dlc1, 5, Kind::Dlc}, {game, 0, Kind::Base}, {game, 0, Kind::Base}});
         CHECK(p.missing.size() == 1 && p.missing[0].id == dlc1 && p.items == std::vector<size_t>{0} && p.bytes == 1000);

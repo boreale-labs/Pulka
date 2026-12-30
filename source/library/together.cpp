@@ -20,7 +20,7 @@ using File = std::pair<std::string_view, uint64_t>;   // a file's SHA-256 and si
 // A game's packages, gathered from the servers that have it, the earliest first.
 struct Gathered
 {
-    std::vector<Origin> bases, updates, dlcs;
+    std::vector<Origin> bases, editions, updates, dlcs;
 };
 
 class Merge
@@ -86,6 +86,7 @@ class Merge
         copy.name = t.name;
         copy.size = t.size;
         if (t.base >= 0) copy.base = (long)this->add({ shelf, (size_t)t.base });
+        if (t.edition >= 0) copy.edition = (long)this->add({ shelf, (size_t)t.edition });
         for (const size_t i : t.updates) copy.updates.push_back(this->add({ shelf, i }));
         for (const size_t i : t.dlcs) copy.dlcs.push_back(this->add({ shelf, i }));
         this->out.titles.push_back(std::move(copy));
@@ -123,6 +124,7 @@ class Merge
             const Title& t = (*this->shelves[p.catalogue].titles)[p.item];
             if (!named || (named->base < 0 && t.base >= 0)) named = &t;
             if (t.base >= 0) all.bases.push_back({ p.catalogue, (size_t)t.base });
+            if (t.edition >= 0) all.editions.push_back({ p.catalogue, (size_t)t.edition });
             for (const size_t i : t.updates) all.updates.push_back({ p.catalogue, i });
             for (const size_t i : t.dlcs) {
                 // group_titles() puts a second dump of the game with its add-ons
@@ -131,7 +133,7 @@ class Merge
             }
         }
         bool usable = false;
-        for (const std::vector<Origin>* list : { &all.bases, &all.updates, &all.dlcs })
+        for (const std::vector<Origin>* list : { &all.bases, &all.editions, &all.updates, &all.dlcs })
             usable |= std::ranges::any_of(*list, [this](const Origin& o) { return this->use(this->at(o)) > 0; });
 
         Title t;
@@ -142,6 +144,7 @@ class Merge
             return this->add(o);
         };
         for (const Origin& o : this->once(all.bases, usable, [](const Item&) { return 0; })) t.base = (long)put(o);
+        for (const Origin& o : this->once(all.editions, usable, [](const Item&) { return 0; })) t.edition = (long)put(o);
         for (const Origin& o : this->once(all.updates, usable, [](const Item& it) { return std::pair(it.has_version, it.version); }))
             t.updates.push_back(put(o));
         for (const Origin& o : this->once(all.dlcs, usable, [](const Item& it) { return it.title_id; })) t.dlcs.push_back(put(o));
@@ -206,6 +209,7 @@ OneShelf apart(const std::vector<Shelf>& shelves)
         for (size_t i = 0; i < catalog.items.size(); i++) out.from.push_back({ s, i });
         for (Title t : *shelves[s].titles) {
             if (t.base >= 0) t.base += (long)start;
+            if (t.edition >= 0) t.edition += (long)start;
             for (size_t& i : t.updates) i += start;
             for (size_t& i : t.dlcs) i += start;
             t.sections.clear();   // its server's own

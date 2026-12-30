@@ -23,12 +23,12 @@ game_stand::Known known(const Game& game)
     game_stand::Known out;
     out.queued = download_flow::holds(game.title_id);
     out.installed = game.lines.installed;
-    out.placed = library_flow::placed().contains(game.title_id);
+    out.placed = library::has_game(library_flow::placed(), game.title_id);
     out.served = game.data != nullptr;
     if (!game.data) return out;
     const library::Title& t = game.data->titles[game.index];
     for (const size_t i : library_flow::missing_of(*game.data, game.index)) {
-        if ((long)i == t.base) out.base = true;
+        if (library::is_game_item(t, i)) out.base = true;
         else if (std::ranges::contains(t.updates, i)) out.updates++;
         else out.dlcs++;
     }
@@ -59,7 +59,10 @@ Answer of(const Game& game)
             if (game.lines.first_seen) text += " · " + game_parts::added_text(game.lines.first_seen);
             return { std::move(text), "server", "cadran/text2" };
         }
-        case Stand::Baseless: return { "pulka/stand/no_base"_i18n, "alert", "cadran/amber" };
+        case Stand::Baseless:
+            // A Switch 2 Edition alone on a Switch 1: not a game the server lacks, one this console cannot run.
+            if (game.lines.edition_elsewhere) return { "pulka/library/edition_only"_i18n, "info", "cadran/text2" };
+            return { "pulka/stand/no_base"_i18n, "alert", "cadran/amber" };
         case Stand::Unknown: return { "pulka/game/not_installed"_i18n, "info", "cadran/text2" };
         case Stand::ToUpdate: {
             const std::string& version = game.lines.latest_version_name;

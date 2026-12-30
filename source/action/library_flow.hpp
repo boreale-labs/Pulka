@@ -127,6 +127,7 @@ struct Queued
 {
     size_t added = 0;
     size_t asked = 0;   // waiting for the user, or refused: said on the screen already
+    size_t other_console = 0;   // Switch 2 Editions left out: this console is not a Switch 2
 };
 Queued install(const Loaded& l, const std::vector<size_t>& items, bool repair = false);
 // The very file of `job` (its SHA-256 and its size) on the other servers read in this run, that are not in maintenance
@@ -166,6 +167,7 @@ struct GameLines
     uint64_t                base_size = 0, updates_size = 0, dlcs_size = 0;
     uint32_t                installed_version = 0, latest_version = 0;   // 0: none
     bool                    installed = false;   // the base game is on the console
+    bool                    edition_elsewhere = false;   // a server has it as a Switch 2 Edition only, and this console is not a Switch 2
     uint32_t                first_seen = 0;      // the day (YYYYMMDD) its server first listed it; 0: unknown
     // What its server's sheet adds (Lantern title sheet, bridge metadata): a wide picture and a short text for the page,
     // the newest version as the game names it ("1.0.3"), what the base game takes once installed (0: not said).
@@ -189,6 +191,8 @@ std::string games_count(size_t games);
 std::string games_text(const Loaded& l, size_t games);
 // "Update 1.2.0", the version as the game shows it; "Update v131072" when the server did not say it.
 std::string update_text(const library::Item& item);
+// "Base game" or "Switch 2 Edition": what the item `i` of `t` (its base game or its edition) is called.
+std::string game_text(const library::Title& t, size_t i);
 
 // "214,200" or "214 200": a count (of reviews, of ratings) grouped by thousands, the other way round of the language's
 // decimal mark.

@@ -59,6 +59,8 @@ std::string made_of(const InstalledGame& g)
     std::string out = g.base ? "b" : "n";
     out += std::to_string(g.version) + "u" + std::to_string(g.update) + "d" + std::to_string(g.dlcs.size());
     if (!g.dlcs.empty()) out += "-" + title_id::text(h);
+    // Its Switch 2 Edition, when there: another game to read, with or without the first Switch one.
+    if (g.edition) out += (g.first ? "+e" : "e") + std::to_string(g.edition_version);
     return out;
 }
 

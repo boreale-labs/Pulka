@@ -70,6 +70,7 @@ struct Game
     std::string              intro;   // its short text, as the server's title sheet gives it (English)
     std::string              min_system;          // the system its base game and updates ask for ("" for none said)
     bool                     min_exact = false;   // the packages say so themselves
+    bool                     switch2_edition = false;   // the server has its Switch 2 Edition too (a base of the same title, id 04…001)
 };
 
 // `day` (YYYY-MM-DD) and `days` after it.
@@ -159,6 +160,7 @@ std::vector<Game> read_games(const std::string& path, const std::string& today)
         game.edition_of = g.value("edition_of", "");
         game.players = g.value("players", 0);
         if (g.contains("intro")) game.intro = g["intro"].value("en", "");
+        game.switch2_edition = g.value("switch2_edition", false);
         if (g.contains("min_system")) {
             game.min_system = g["min_system"].at(0).get<std::string>();
             game.min_exact  = g["min_system"].at(1).get<bool>();
@@ -477,6 +479,22 @@ int main(int argc, char** argv)
         const Bytes b = package(MetaType::Application, base, 0, body, g.name, g.compressed);
         write(out + "/" + file, std::string(b.begin(), b.end()));
         item(file, b.size(), base, base, 0, "base", g.name, base_extra(k) + system);
+        if (g.switch2_edition) {
+            // Its Switch 2 Edition (SPEC.md Annex A.1, L-A.1-6): another base of the same title, the id in 04 ending in 001.
+            // A `nup`, as a Switch 2 takes its games: made-up bytes behind the format's magic, placed for a launcher.
+            const uint64_t edition = base + (0x03ull << 56) + 1;
+            std::snprintf(file, sizeof file, "files/%016llX.nup", (unsigned long long)edition);
+            std::string bytes = "NUP0";
+            uint32_t    x = (uint32_t)(edition >> 8) | 1u;
+            for (size_t n = 0; n < (1u << 20); n++) {
+                x ^= x << 13;
+                x ^= x >> 17;
+                x ^= x << 5;
+                bytes.push_back((char)(x >> 11));
+            }
+            write(out + "/" + file, bytes);
+            item(file, bytes.size(), edition, base, 0, "base", g.name + " – Switch 2 Edition", base_extra(k + 7));
+        }
         for (int u = g.updates; u >= 1; u--) {
             const uint32_t version = (uint32_t)u << 16;
             std::snprintf(file, sizeof file, "files/%016llX_v%u.nsp", (unsigned long long)(base | 0x800), version);

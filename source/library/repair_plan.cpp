@@ -14,6 +14,7 @@ long item_for(const Title& t, const std::vector<Item>& items, const Damaged& d)
 {
     switch (d.kind) {
         case Kind::Base:
+            if (is_edition(d.id)) return t.edition >= 0 && (size_t)t.edition < items.size() ? t.edition : -1;
             return t.base >= 0 && (size_t)t.base < items.size() ? t.base : -1;
         case Kind::Update:
             for (const size_t i : t.updates)

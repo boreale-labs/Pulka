@@ -83,6 +83,59 @@ void test_two_bases()
     CHECK(titles[0].dlcs == std::vector<size_t>({1}));
 }
 
+// A Switch 2 Edition is the same game as the first Switch one: one title with both, and which one a console
+// takes depends on the console.
+void test_editions()
+{
+    constexpr uint64_t GAME = 0x0100000000050000, EDITION = 0x0400000000050001, ALONE = 0x0400000000060001;
+    Catalog c;
+    c.items.push_back(item("Dune Edition", EDITION, 0, 3000));
+    c.items.push_back(item("Dune", GAME, 0, 1000));
+    c.items.push_back(item("Dune Update", GAME + 0x800, 65536, 10));
+    c.items.push_back(item("Dune Edition, an older dump", EDITION, 0, 2900));
+    c.items.push_back(item("Reef Edition", ALONE, 65536, 500));
+    c.sections.push_back({ "new", "New", { 0, 4 }, "", "" });
+
+    set_editions_run(false);   // a Switch 1
+    CHECK(!editions_run());
+    std::vector<Title> titles = group_titles(c);
+    if (!CHECK(titles.size() == 2)) return;
+    const Title* dune = find(titles, GAME);
+    if (!CHECK(dune)) return;
+    CHECK(dune->name == "Dune" && dune->base == 1 && dune->edition == 0 && dune->dlcs.empty());
+    CHECK(dune->updates == std::vector<size_t>({ 2 }));
+    CHECK(dune->size == 1010);   // what this console can take
+    CHECK(dune->sections.contains("new"));
+    CHECK(game_item(*dune) == 1 && edition_item(*dune) == -1 && !edition_only_elsewhere(*dune));
+    CHECK(is_game_item(*dune, 0) && is_game_item(*dune, 1) && !is_game_item(*dune, 2));
+    const Title* reef = find(titles, 0x0100000000060000);
+    if (!CHECK(reef)) return;
+    CHECK(reef->name == "Reef Edition" && reef->base == -1 && reef->edition == 4);
+    CHECK(game_item(*reef) == -1 && edition_only_elsewhere(*reef));
+
+    set_editions_run(true);   // a Switch 2
+    titles = group_titles(c);
+    dune = find(titles, GAME);
+    reef = find(titles, 0x0100000000060000);
+    if (!CHECK(dune && reef)) return;
+    CHECK(dune->size == 6910);
+    CHECK(game_item(*dune) == 0 && edition_item(*dune) == 0);
+    CHECK(game_item(*reef) == 4 && !edition_only_elsewhere(*reef));
+
+    // On the console: either is the game, the edition is said, the update is the game's.
+    CHECK(installed_edition({ { EDITION, 0 } }, GAME) == EDITION && installed_edition({ { GAME, 0 } }, GAME) == 0);
+    CHECK(installed_edition({ { EDITION + 0x800, 0 }, { ALONE, 0 } }, GAME) == 0 && installed_edition({ { EDITION, 0 } }, 0) == 0);
+    TitleState st = state_of(*dune, c, { { EDITION, 0 } });
+    CHECK(st.base && st.edition && st.version == 0 && st.update_available);
+    st = state_of(*dune, c, { { GAME, 0 }, { GAME + 0x800, 65536 } });
+    CHECK(st.base && !st.edition && !st.update_available);
+    st = state_of(*dune, c, { { GAME, 0 }, { EDITION, 131072 } });
+    CHECK(st.base && st.edition && st.version == 131072 && !st.update_available);
+    CHECK(!state_of(*dune, c, { { ALONE, 0 } }).base);
+    CHECK(is_installed(c.items[0], { { EDITION, 0 } }) && !is_installed(c.items[1], { { EDITION, 0 } }));
+    set_editions_run(false);
+}
+
 void test_names()
 {
     CHECK(fold("Créatures ÉCARLATE Œuvre") == "creatures ecarlate oeuvre");
@@ -323,6 +376,7 @@ int main()
 {
     test_group();
     test_two_bases();
+    test_editions();
     test_names();
     test_select();
     test_filter();

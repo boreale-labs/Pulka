@@ -122,7 +122,7 @@ void changed()
 
 bool here(uint64_t title_id)
 {
-    return library_flow::installed()->contains(title_id) || library_flow::placed().contains(title_id);
+    return library::has_game(*library_flow::installed(), title_id) || library::has_game(library_flow::placed(), title_id);
 }
 
 // In the downloads and going on; one that failed for good is not.
@@ -152,8 +152,9 @@ insights::Pick find(const Server& server, uint64_t title_id)
 lantern_app::SystemFit fit_of(const insights::Pick& found)
 {
     const library::Title& t = found.title();
-    return t.base < 0 ? lantern_app::SystemFit::Ok
-                      : lantern_app::system_fit(found.data->fetch.catalog.items[(size_t)t.base], ui::hos_text(sysinfo_hos_version()));
+    const long game = library::game_item(t);
+    return game < 0 ? lantern_app::SystemFit::Ok
+                    : lantern_app::system_fit(found.data->fetch.catalog.items[(size_t)game], ui::hos_text(sysinfo_hos_version()));
 }
 
 uint64_t missing_room(uint64_t size)

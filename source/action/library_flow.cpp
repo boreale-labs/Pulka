@@ -206,15 +206,17 @@ Source source_of(const Loaded& l, const library::Title& t)
     Source src;
     src.server_id = l.server.id;
     src.server = l.server.name;
-    src.base = t.base >= 0;
+    const long game = library::game_item(t);   // what this console takes as the game itself
+    src.base = game >= 0;
     src.updates = t.updates.size();
     src.dlcs = t.dlcs.size();
     const library::Item* newest = t.updates.empty() ? nullptr : &items[t.updates.front()];
     if (newest) src.newest = newest->version;
     if (src.base)
-        if (const library::Item& game = items[(size_t)t.base]; !game.sha256.empty()) src.file = std::format("{} {}", game.sha256, game.size);
+        if (const library::Item& file = items[(size_t)game]; !file.sha256.empty()) src.file = std::format("{} {}", file.sha256, file.size);
     const auto add = [](std::string& to, const std::string& part) { to += (to.empty() ? "" : " · ") + part; };
-    if (src.base) add(src.what, "pulka/game/source_base"_i18n);
+    if (t.base >= 0) add(src.what, "pulka/game/source_base"_i18n);
+    if (library::edition_item(t) >= 0) add(src.what, "pulka/library/edition"_i18n);
     if (src.updates == 1) add(src.what, aurore::getStr("pulka/game/source_update_one", src.newest));
     else if (src.updates) add(src.what, aurore::getStr("pulka/game/source_update", src.updates, src.newest));
     if (src.dlcs == 1) add(src.what, "pulka/game/source_dlc_one"_i18n);
@@ -222,7 +224,7 @@ Source source_of(const Loaded& l, const library::Title& t)
     if (src.base) add(src.brief, "pulka/shore/source_game"_i18n);
     if (newest) add(src.brief, !src.base ? update_text(*newest) : newest->version_name.empty() ? std::format("v{}", src.newest) : newest->version_name);
     if (src.dlcs) add(src.brief, src.dlcs == 1 ? "pulka/library/dlc_count_one"_i18n : aurore::getStr("pulka/library/dlc_count", src.dlcs));
-    klog::verbose("library", "source {:016X}: base {}, {} update(s), {} add-on(s)", t.id, src.base, src.updates, src.dlcs);
+    klog::verbose("library", "source {:016X}: base {}, edition {}, {} update(s), {} add-on(s)", t.id, t.base >= 0, t.edition >= 0, src.updates, src.dlcs);
     return src;
 }
 }   // namespace
@@ -278,6 +280,11 @@ std::string update_text(const library::Item& item)
 {
     return item.version_name.empty() ? aurore::getStr("pulka/library/update", item.version)
                                      : aurore::getStr("pulka/shore/update_named", item.version_name);
+}
+
+std::string game_text(const library::Title& t, size_t i)
+{
+    return (long)i == t.edition ? "pulka/library/edition"_i18n : "pulka/library/base"_i18n;
 }
 
 std::string games_count(size_t games)
@@ -797,6 +804,12 @@ Queued install(const Loaded& from, const std::vector<size_t>& items, bool repair
         if (&l != &own)
             aurore::Logger::info("library: {} from {} rather than {}", l.fetch.catalog.items[i].name, l.server.name, own.server.name);
         const library::Item& it = l.fetch.catalog.items[i];
+        // Never offered there, but a game sent to the console or an old list can still name it.
+        if (library::is_edition(it.title_id) && !library::editions_run()) {
+            klog::warn("library", "install: item {} {:016X} is a Switch 2 Edition and this console is not a Switch 2: left out", i, it.title_id);
+            out.other_console++;
+            continue;
+        }
         if (!it.placed() && !sys_capable(SysCap_Installer)) {
             klog::info("library", "install: item {} left out, this console cannot install ({})", i,
                        install_missing_reason());
@@ -817,12 +830,12 @@ Queued install(const Loaded& from, const std::vector<size_t>& items, bool repair
         for (const library::Title& t : from.titles) {
             const bool update = std::ranges::contains(t.updates, asked);
             const bool dlc = std::ranges::contains(t.dlcs, asked);
-            if (!update && !dlc && (long)asked != t.base) continue;
+            if (!update && !dlc && !library::is_game_item(t, asked)) continue;
             j.game = t.name;
             j.game_id = t.id;
             j.label = update ? update_text(it)
                     : dlc    ? library::clean_name(it.name)
-                             : "pulka/library/base"_i18n;
+                             : game_text(t, asked);
             j.name = update || dlc ? t.name + " · " + j.label : t.name;
         }
         j.url = it.url;
@@ -919,7 +932,8 @@ Lacking lacking(const library::Title& t, const library::Catalog& catalog, const 
 {
     Lacking out;
     const library::TitleState st = library::state_of(t, catalog, have);
-    if (t.base >= 0 && !st.base) out.all.push_back((size_t)t.base);
+    // The game itself: its Switch 2 Edition on a Switch 2 when the server has it, the user can still ask for the other.
+    if (const long game = library::game_item(t); game >= 0 && !st.base) out.all.push_back((size_t)game);
     const long latest = library::latest_update(t);
     out.latest = latest >= 0 && !library::is_installed(catalog.items[(size_t)latest], have) && (!st.base || st.update_available);
     if (out.latest) out.all.push_back((size_t)latest);
@@ -947,17 +961,18 @@ void take(const Loaded& data, const std::vector<size_t>& items, bool said)
 {
     klog::info("library", "action chosen: install {} item(s)", items.size());
     const size_t nups = std::ranges::count_if(items, [&](size_t i) { return data.fetch.catalog.items[i].placed(); });
-    const auto [added, asked] = install(data, items);
+    const auto [added, asked, other_console] = install(data, items);
     if (added && said) return;
     if (added) {
         // The game's name when they are all of one; the page or the button says how many
         const auto one = std::ranges::find_if(data.titles, [&](const library::Title& t) {
             return std::ranges::all_of(items, [&](size_t i) {
-                return (long)i == t.base || std::ranges::contains(t.updates, i) || std::ranges::contains(t.dlcs, i);
+                return library::is_game_item(t, i) || std::ranges::contains(t.updates, i) || std::ranges::contains(t.dlcs, i);
             });
         });
         ui::notify(one == data.titles.end() ? aurore::getStr("pulka/downloads/added", added) : aurore::getStr("pulka/downloads/added_game", one->name));
     } else if (asked) return;   // a dialog says why
+    else if (other_console) ui::notify("pulka/library/edition_elsewhere"_i18n);
     else if (!sys_capable(SysCap_Installer) && nups < items.size()) ui::notify("pulka/library/install_unavailable"_i18n);
     else if (nups && !launcher_declared()) ui::notify("pulka/library/nup_needs_launcher"_i18n);
     else if (!items.empty()) ui::notify("pulka/downloads/already"_i18n);
@@ -996,10 +1011,16 @@ GameLines game_lines(const std::shared_ptr<const Loaded>& data, size_t index, co
     if (missing.size() > 1 || (st.base && !missing.empty()))
         out.main.emplace_back(st.base ? "pulka/library/install_missing"_i18n : "pulka/library/install_all"_i18n,
                               add(missing), "download", size_text(size_of(*data, missing)));
-    if (t.base >= 0) {
-        line(out.main, (size_t)t.base, "gamepad", "pulka/library/base"_i18n);
-        out.base_size = items[(size_t)t.base].size;
-    }
+    // The game itself. A Switch 2 chooses between the first Switch game and its Switch 2 Edition when the server
+    // has both; a Switch 1 is shown the first one alone.
+    const long edition = library::edition_item(t);
+    if (t.base >= 0) line(out.main, (size_t)t.base, "gamepad", game_text(t, (size_t)t.base));
+    if (edition >= 0) line(out.main, (size_t)edition, "gamepad", game_text(t, (size_t)edition));
+    const long game = library::game_item(t);
+    if (game >= 0) out.base_size = items[(size_t)game].size;
+    out.edition_elsewhere = library::edition_only_elsewhere(t);
+    klog::verbose("library", "game lines {:016X}: base {}, edition {} ({}), installed edition {}", t.id, t.base >= 0, t.edition >= 0,
+                  library::editions_run() ? "offered" : "not offered", st.edition);
 
     // Its updates: the newest at once when the console has an older one.
     if (lack.latest && st.base)
@@ -1021,7 +1042,7 @@ GameLines game_lines(const std::shared_ptr<const Loaded>& data, size_t index, co
         out.banner_url = sheet->second.banner_url;
         out.summary    = sheet->second.summary;
     }
-    if (t.base >= 0) out.installed_size = items[(size_t)t.base].installed_size;
+    if (game >= 0) out.installed_size = items[(size_t)game].installed_size;
 
     // Its add-ons: the missing ones at once, when there are several.
     if (dlcs_missing.size() > 1)
@@ -1035,8 +1056,10 @@ GameLines game_lines(const std::shared_ptr<const Loaded>& data, size_t index, co
 
     out.more = more;
     // What was placed in Games for a launcher can be taken out again (the launcher's own saves stay).
-    if (const auto done = placed(); done.contains(t.id)) {
-        const uint64_t id = t.id;
+    // Its Switch 2 Edition first when both were placed: the other one is offered once that is gone.
+    if (const auto done = placed(); library::has_game(done, t.id)) {
+        const uint64_t placed_edition = library::installed_edition(done, t.id);
+        const uint64_t id = placed_edition ? placed_edition : t.id;
         const std::string name = t.name;
         if (launcher::can_launch())
             out.more.emplace_back("pulka/library/open_in"_i18n, [name]() { open_in_flow::open(name); }, "bolt");
@@ -1053,7 +1076,7 @@ GameLines game_lines(const std::shared_ptr<const Loaded>& data, size_t index, co
     out.installed = st.base;
     out.installed_version = st.base ? st.version : 0;
     // Where it stands: installed (and a newer update to get), then its size. Its id is in Details.
-    if (st.base && !installed()->contains(t.id) && placed().contains(t.id)) {
+    if (st.base && !library::has_game(*installed(), t.id) && library::has_game(placed(), t.id)) {
         // Only placed in Games for a launcher: not on the console.
         out.facts = "pulka/library/placed"_i18n + " · " + size_text(t.size);
     } else if (st.base) {

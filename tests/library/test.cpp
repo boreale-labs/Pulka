@@ -36,6 +36,16 @@ void test_titles()
     CHECK(kind_of(0x0100AAAA00011001ull) == Kind::Dlc);
     CHECK(kind_of(0x0100AAAA00010123ull) == Kind::Unknown);
     CHECK(kind_of(0) == Kind::Unknown);
+    // A Switch 2 Edition's program (Annex A.1, L-A.1-6): a base game under the first Switch game, 04 made 01.
+    CHECK(is_edition(0x04004D300C5AE001ull) && is_edition(0x04004D300C5AE7FFull));
+    CHECK(!is_edition(0x04004D300C5AE000ull) && !is_edition(0x04004D300C5AE800ull) && !is_edition(0x04004D300C5AF001ull));
+    CHECK(!is_edition(0x01004D300C5AE001ull) && !is_edition(0));
+    CHECK(kind_of(0x04004D300C5AE001ull) == Kind::Base && base_of(0x04004D300C5AE001ull) == 0x01004D300C5AE000ull);
+    CHECK(base_of(0x04004D300C5AE7FFull) == 0x01004D300C5AE000ull);
+    CHECK(first_edition_of(0x01004D300C5AE000ull) == 0x04004D300C5AE001ull && last_edition_of(0x01004D300C5AE000ull) == 0x04004D300C5AE7FFull);
+    // A Switch 2 game of its own, its update and its add-on are what they were.
+    CHECK(kind_of(0x04004D300C5AE000ull) == Kind::Base && base_of(0x04004D300C5AE000ull) == 0x04004D300C5AE000ull);
+    CHECK(base_of(0x04004D300C5AE800ull) == 0x04004D300C5AE000ull && kind_of(0x04004D300C5AF001ull) == Kind::Dlc);
     CHECK(base_of(0x0100AAAA00010800ull) == 0x0100AAAA00010000ull);
     CHECK(base_of(0x0100AAAA00011001ull) == 0x0100AAAA00010000ull);
     CHECK(base_of(0x0100AAAA00011fffull) == 0x0100AAAA00010000ull);
