@@ -455,6 +455,8 @@ if SERVER_SHARING:
 
 if SERVER_TERMS or TERMS_DOWNLOAD:
     env.setdefault("PULKA_SIM_SHARING", "requires")
+if SERVER_TERMS:
+    env.setdefault("PULKA_SIM_MESSAGES", "new")     # its messages too wait for the agreement
 
 if SENT_GAMES:
     env.setdefault("PULKA_SIM_SENT", "on")
@@ -3028,7 +3030,9 @@ if WISHES:
     finish(next_starts)
 
 # The "server_terms" scenario: a server whose owner requires part of what the console may share. Paired before that, the
-# console is held: it says so and shows what is asked; refused, the server is called no more; agreed to, its games come back.
+# console is held: it says so and shows what is asked, and its messages stay there and lead to it. Refused, the server is
+# called no more, and the account screen says so and leads to what is asked: agreed to there, the account is read and its
+# games come back.
 if SERVER_TERMS:
     if not logged("the server asks for more than was agreed to", 25):
         fail("what the server requires was not shown")
@@ -3040,6 +3044,17 @@ if SERVER_TERMS:
     time.sleep(1)
     shot("02_held")
     key("Right")                 # its pills
+    key("Return")                # the server's menu: its messages stay there
+    go_to("Messages")
+    shot("03_menu")
+    key("Return")
+    time.sleep(2)
+    shot("04_messages_asks")
+    key("Escape")                # left for later
+    time.sleep(1)
+    shot("05_messages")
+    key("Escape")                # back on the pills
+    time.sleep(1)
     key("Down")                  # "See what it asks for"
     key("Return")
     time.sleep(1.5)
@@ -3049,22 +3064,39 @@ if SERVER_TERMS:
     if not logged("the server's terms refused", 10):
         fail("the refusal was not taken")
     time.sleep(1.5)
-    shot("03_refused")
+    shot("06_refused")
     key("Return")                # the notice
     if not logged("the server is not called, what it requires was refused", 10):
         fail("the server refused was called again")
     time.sleep(1)
-    shot("04_away")
-    key("Return")                # "See what it asks for", still focused
+    shot("07_away")
+    # The screens shared by every app say it too, and lead to what it asks: left again, they stay readable.
+    key("Left", 2)               # the tabs
+    key("Down", 2)               # Connections
+    key("Right")
+    go_to("My account")
+    key("Return")
+    time.sleep(2)
+    shot("08_account_asks")
+    key("Escape")                # left for later
+    time.sleep(1)
+    shot("09_account")
+    key("Return")                # its way back to what is asked
     time.sleep(1.5)
     key("Right")                 # Agree
     key("Return")
     if not logged("the server's terms agreed to: [system,view]", 10):
         fail("the agreement was not taken")
+    time.sleep(3)
+    shot("10_account_agreed")    # read again by itself
+    key("Escape")
+    time.sleep(1)
+    key("Left")                  # the tabs
+    key("Up", 2)                 # the Catalogue
     if not logged("server read: ", 20):
         fail("the server's games did not come back")
     time.sleep(2)
-    shot("05_agreed")
+    shot("11_agreed")
     finish()
 
 # The "terms_download" scenario: a download queued before its server asked for more. It waits, said without a screen of

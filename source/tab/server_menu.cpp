@@ -86,15 +86,15 @@ void open(Menu menu)
         // Messages and the account on it, once signed in.
         if (!copy.uid.empty()) {
             const auto changed = [told = menu.access_changed, id = copy.id](bool signed_in) { told(id, signed_in); };
-            const bool owed = server_sharing_flow::left_alone(copy);   // the rest would only fail
-            if (!owed && server_messages_flow::shown(copy)) {
+            const bool owed = server_sharing_flow::left_alone(copy);   // its services would only fail
+            if (server_messages_flow::shown(copy)) {
                 const int unread = server_messages_flow::unread(copy);
                 choices.emplace_back(kit_text::str("messages/title"), [copy, changed]() { account_flow::open_messages(copy, changed); }, "bell",
                                      unread > 0 ? kit_text::str("messages/unread", unread) : "", group);
             }
             if (menu.data && menu.data->fetch.account)
                 choices.emplace_back(kit_text::str("account/title"), [copy, changed]() { account_flow::open(copy, changed); }, "user", "", group);
-            asks_again = (!owed && server_backup_flow::offered_by(copy) && server_backup_flow::again(copy))
+            asks_again = (server_backup_flow::offered_by(copy) && server_backup_flow::again(copy))
                          || (server_sharing_flow::offered_by(copy) && server_sharing_flow::again(copy))
                          || (!owed && sent_games_flow::offered_by(copy) && sent_games_flow::again(copy))
                          || (!owed && wish_sync_flow::offered_by(copy) && wish_sync_flow::again(copy));
