@@ -65,6 +65,8 @@ void open(Menu menu)
 {
     std::vector<Choice> choices;
     const lantern_kit::Server* s = lantern_kit::find_server(menu.servers, menu.shown);
+    if (menu.terms.see)
+        choices.emplace_back(kit_text::str("terms/see"), menu.terms.see, "eye", menu.terms.name, "", Choice::Tone::WARN);
     if (menu.servers.size() > 1) {
         add_views(&choices, menu);
         if (!s) {
@@ -89,14 +91,15 @@ void open(Menu menu)
         // Who runs it and the person's account there, once signed in.
         if (!copy.uid.empty()) {
             const auto changed = [told = menu.access_changed, id = copy.id](bool signed_in) { told(id, signed_in); };
-            if (server_messages_flow::shown(copy)) {
+            const bool owed = server_sharing_flow::left_alone(copy);   // the rest would only fail
+            if (!owed && server_messages_flow::shown(copy)) {
                 const int unread = server_messages_flow::unread(copy);
                 choices.emplace_back(kit_text::str("messages/title"), [copy, changed]() { account_flow::open_messages(copy, changed); }, "bell",
                                      unread > 0 ? kit_text::str("messages/unread", unread) : "", group);
             }
             if (menu.data && menu.data->fetch.account)
                 choices.emplace_back(kit_text::str("account/title"), [copy, changed]() { account_flow::open(copy, changed); }, "user", "", group);
-            if (server_backup_flow::offered_by(copy)) {
+            if (!owed && server_backup_flow::offered_by(copy)) {
                 const bool again = server_backup_flow::again(copy);
                 asks_again |= again;
                 settings.emplace_back("pulka/backup/title"_i18n, [copy, changed]() { server_backup_flow::open(copy, changed); }, "lock",
@@ -108,13 +111,13 @@ void open(Menu menu)
                 settings.emplace_back(kit_text::str("sharing/title"), [copy]() { server_sharing_flow::open(copy); }, "eye",
                                       again ? kit_text::str("account/again") : "", group);
             }
-            if (sent_games_flow::offered_by(copy)) {
+            if (!owed && sent_games_flow::offered_by(copy)) {
                 const bool again = sent_games_flow::again(copy);
                 asks_again |= again;
                 settings.emplace_back("pulka/sent/title"_i18n, [copy]() { sent_games_flow::choose(copy); }, "download",
                                       again ? kit_text::str("account/again") : sent_games_flow::accept_text(copy), group);
             }
-            if (wish_sync_flow::offered_by(copy)) {
+            if (!owed && wish_sync_flow::offered_by(copy)) {
                 const bool again = wish_sync_flow::again(copy);
                 asks_again |= again;
                 settings.emplace_back("pulka/wishes/title"_i18n, [copy]() { wish_sync_flow::choose(copy); }, "heart",

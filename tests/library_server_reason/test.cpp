@@ -33,6 +33,10 @@ int main()
     CHECK(reason_key("the server lists its apps in a newer version than this one reads") == "pulka/library/why_newer");
     CHECK(reason_key("the account is in a newer version than this one reads") == "pulka/library/why_newer");
     CHECK(reason_key("this server does not offer it") == "pulka/library/why_not_offered");
+    // What a server requires is not agreed to: the kit's own words for one no longer called, and Pulka's for one that holds it.
+    CHECK(reason_key(library::TERMS_REFUSED) == "pulka/library/why_terms_refused");
+    CHECK(reason_key(library::TERMS_HELD) == "pulka/library/why_terms_held");
+    CHECK(library::terms_owed(library::TERMS_HELD) && library::terms_owed(library::TERMS_REFUSED) && !library::terms_owed("transport: timeout"));
     // Not the client's: left as they are
     CHECK(reason_key("").empty());
     CHECK(reason_key("Not signed in").empty());

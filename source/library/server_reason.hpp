@@ -14,6 +14,12 @@ namespace library
 // The server did not answer: the one the player can do something about.
 inline constexpr const char* NO_ANSWER = "pulka/library/why_no_answer";
 
+// Not failures: what the server requires of this app is not agreed to (SPEC.md § 5.10).
+// The first is the kit's own words for a server it no longer calls (Connected::why).
+inline constexpr const char* TERMS_REFUSED = "what this server requires was refused";
+inline constexpr const char* TERMS_HELD = "agreement: the server requires more than was agreed to";
+inline bool terms_owed(const std::string& why) { return why == TERMS_REFUSED || why == TERMS_HELD; }
+
 // The i18n key that says it, "" when `why` is none of the client's own: words already chosen
 // for the screen, or an error nothing better can be said of.
 std::string reason_key(const std::string& why);

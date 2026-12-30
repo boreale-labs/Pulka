@@ -66,7 +66,7 @@
   "safe_checked": "Controllato durante l'installazione",
   "safe_checked_text": "Ogni pacchetto deve corrispondere a quanto annunciato dal server.",
   "safe_private": "Discreto sulla tua console",
-  "safe_private_text": "Pulka non invia mai il numero di serie, e dice che cosa contiene o a che velocità scarica solo se accetti.",
+  "safe_private_text": "Pulka non invia mai il numero di serie, e dice che cosa contiene o a che velocità scarica solo se accetti. Un server può richiederne una parte: vedi quale prima di collegarti e puoi rifiutare.",
   "servers_title": "Che server hai?",
   "servers_text": "Pulka parla Lantern, un protocollo aperto per le librerie di giochi. Per gli altri server fa da interprete Lantern Bridge: un piccolo programma che gira accanto.",
   "servers_lantern": "Un server Lantern",

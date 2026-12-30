@@ -67,6 +67,8 @@
         "why_newer": "ele é recente demais para esta versão do Pulka",
         "why_not_offered": "este servidor não oferece isso",
         "why_maintenance": "está em manutenção",
+        "why_terms_held": "Aguardando sua permissão",
+        "why_terms_refused": "Não é mais usado: o que ele exige não foi aceito",
         "count_lan": "Jogos exibidos: {} de {} · nesta rede",
         "count_wan": "Jogos exibidos: {} de {} · pela internet",
         "count_every": "Jogos exibidos: {} de {}",

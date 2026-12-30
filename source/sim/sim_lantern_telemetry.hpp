@@ -14,6 +14,15 @@ namespace sim_lantern::telemetry
 
 // PULKA_SIM_SHARING=on: the server asks for everything, whatever Pulka reads of it.
 bool offered();
+// PULKA_SIM_SHARING=requires: its owner requires the system and the view, and proposes the games installed and the
+// statistics; =requires-soon: the same from a day two weeks away. The pairing then goes as
+// <data folder>/sim_lantern/pairing says ("waiting", "seen", "refused", "expired"), and is approved without it.
+bool requires_some();
+// Its handshake's `asks` member, as JSON.
+std::string asks();
+// Whether it holds this console: what it requires is in no document it was sent (and the day is come).
+bool holds();
+std::string pairing_said();
 // The server does not answer, while <data folder>/sim_lantern/down is there.
 bool down();
 

@@ -66,7 +66,7 @@
   "safe_checked": "설치하면서 확인",
   "safe_checked_text": "모든 패키지는 서버가 알린 내용과 일치해야 합니다.",
   "safe_private": "본체 정보는 비밀로",
-  "safe_private_text": "Pulka는 일련번호를 절대 보내지 않으며, 본체에 무엇이 있는지, 다운로드가 얼마나 빠른지도 동의할 때만 알립니다.",
+  "safe_private_text": "Pulka는 일련번호를 절대 보내지 않으며, 본체에 무엇이 있는지, 다운로드가 얼마나 빠른지도 동의할 때만 알립니다. 서버가 일부를 필수로 요구할 수 있습니다. 연결하기 전에 무엇인지 확인하고 거절할 수 있습니다.",
   "servers_title": "어떤 서버를 쓰시나요?",
   "servers_text": "Pulka는 게임 라이브러리를 위한 개방형 프로토콜인 Lantern을 씁니다. 다른 서버는 곁에서 실행되는 작은 프로그램 Lantern Bridge가 통역해 줍니다.",
   "servers_lantern": "Lantern 서버",

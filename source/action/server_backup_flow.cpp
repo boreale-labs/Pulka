@@ -1,4 +1,5 @@
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
+#include "action/server_sharing_flow.hpp"
 #include "action/server_backup_flow.hpp"
 
 #include <aurore.hpp>
@@ -156,6 +157,7 @@ void start()
     if (agreed.empty()) return klog::verbose("backup", "of the day: no server agreed to");
     for (const lantern_kit::Server& server : lantern_kit::load_servers()) {
         if (server.uid != agreed) continue;
+        if (server_sharing_flow::left_alone(server)) return klog::info("backup", "of the day: not made, what its server requires is not agreed to");
         app_backup_flow::start_daily(server, app_of(), { kit_text::str("backup/title"), [server]() { open(server); } },
                                      []() { ui::refresh_shown_tab(); });
         return;

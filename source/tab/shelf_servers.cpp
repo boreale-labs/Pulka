@@ -8,6 +8,7 @@
 
 #include "action/insights.hpp"
 #include "action/maintenance_flow.hpp"
+#include "action/server_sharing_flow.hpp"
 #include "activity/without_server_screen.hpp"
 #include "kit_text.hpp"
 #include "library/server_reason.hpp"
@@ -27,6 +28,7 @@ shelf_choice::Catalogue& choice()
 ShelfServers::Unread unread_for(const std::string& reason)
 {
     if (reason.empty()) return { "pulka/library/not_trusted"_i18n };
+    if (library::terms_owed(reason)) return { .text = library_flow::reason_text(reason), .terms = true };
     return { library_flow::reason_text(reason), library::reason_key(reason) == library::NO_ANSWER, library::in_maintenance(reason) };
 }
 
@@ -48,7 +50,7 @@ std::string maintenance_of(const lantern_kit::Server& server)
 }
 }   // namespace
 
-ShelfServers::ShelfServers(std::function<void()> on_change) : changed(std::move(on_change)) {}
+ShelfServers::ShelfServers(std::function<void()> on_change, std::function<bool()> front) : changed(std::move(on_change)), in_front(std::move(front)) {}
 
 ShelfServers::~ShelfServers()
 {
@@ -58,7 +60,7 @@ ShelfServers::~ShelfServers()
 std::string ShelfServers::Unread::line() const
 {
     if (!this->kept.empty()) return this->kept;
-    return this->maintenance ? this->text : aurore::getStr("pulka/library/failed", this->text);
+    return this->maintenance || this->terms ? this->text : aurore::getStr("pulka/library/failed", this->text);
 }
 
 const lantern_kit::Server* ShelfServers::alone() const
@@ -105,6 +107,10 @@ void ShelfServers::refresh()
             if (maintenance_flow::closed(s)) it->second.text = maintenance_of(s);   // its end may have moved
             else this->failed.erase(it);
         }
+        // Agreed to from the setting, or a while ago: asked again
+        if (const auto it = this->failed.find(s.id); it != this->failed.end() && it->second.terms && library_flow::failed(s.id).empty() &&
+                                                     !this->asked.contains(s.id))
+            this->failed.erase(it);
         if (library_flow::loaded(s.id)) {
             this->loaded++;
             // As kept, and its maintenance is over: read again, once, these games shown until it is
@@ -147,7 +153,37 @@ void ShelfServers::ask(const lantern_kit::Server& server)
         }
         insights::refresh();
         this->changed();
+        if (!l && reason == library::TERMS_HELD && this->in_front()) this->show_terms(id, false);
     }), this->alone() ? library_flow::Ask::Always : library_flow::Ask::Once);
+}
+
+void ShelfServers::show_terms(const std::string& id, bool asked_for)
+{
+    for (const lantern_kit::Server& s : lantern_kit::load_servers())
+        if (s.id == id)
+            server_sharing_flow::held(s, asked_for, ui::guarded(this->alive, [this, id]() { this->again(id); }));
+}
+
+void ShelfServers::see_terms(const std::string& id)
+{
+    klog::info("catalogue", "what a server requires asked for");
+    this->show_terms(id, true);
+}
+
+std::string ShelfServers::terms_server() const
+{
+    const lantern_kit::Server* one = this->alone();
+    for (const lantern_kit::Server& s : this->servers)
+        if (const Unread* u = this->unread(s.id); u && u->terms && (!one || one->id == s.id)) return s.id;
+    return "";
+}
+
+std::string ShelfServers::terms_note() const
+{
+    const std::string id = this->terms_server();
+    for (const lantern_kit::Server& s : this->servers)
+        if (s.id == id) return kit_text::str(lantern_kit::stays_away(s.uid) ? "terms/away" : "terms/line_held", s.name);
+    return "";
 }
 
 const ShelfServers::Unread* ShelfServers::unread(const std::string& id) const
@@ -269,6 +305,9 @@ void ShelfServers::open_menu(size_t shown)
 {
     const lantern_kit::Server* one = this->alone();
     server_menu::Menu          menu;
+    if (const std::string owed = this->terms_server(); !owed.empty())
+        if (const lantern_kit::Server* s = lantern_kit::find_server(this->servers, owed))
+            menu.terms = { s->id, s->name, ui::guarded(this->alive, [this, owed]() { this->see_terms(owed); }) };
     menu.servers = this->servers;
     menu.shown = one ? one->id : "";
     menu.by_server = this->by_server();

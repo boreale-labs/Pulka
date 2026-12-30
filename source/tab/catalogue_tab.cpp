@@ -1,5 +1,6 @@
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #include "ui/keys.hpp"
+#include "kit_text.hpp"
 #include "tab/catalogue_tab.hpp"
 
 #include <algorithm>
@@ -89,7 +90,7 @@ bool inside(aurore::View* view, aurore::View* parent)
 }   // namespace
 
 CatalogueTab::CatalogueTab()
-    : TabBase("xml/tab/catalogue.xml", false), list(this), servers([this]() { this->refresh(); })
+    : TabBase("xml/tab/catalogue.xml", false), list(this), servers([this]() { this->refresh(); }, [this]() { return this->getParentActivity() && ui::on_top(this->getParentActivity()); })
 {
     s_live = this;
     klog::debug("catalogue", "catalogue tab built");
@@ -323,7 +324,7 @@ void CatalogueTab::show_status()
     const bool                  failed = unread && !unread->maintenance;
     if (!this->shown_data) {
         text = reading ? "pulka/library/loading"_i18n : one && unread && !failed ? maintenance_flow::sentence_and_words(*one) : why;
-        if (!reading && failed) color = "cadran/coral";
+        if (!reading && failed) color = unread->terms ? "cadran/amber" : "cadran/coral";
     } else {
         std::vector<size_t> every(this->shown_data->titles.size());
         std::iota(every.begin(), every.end(), 0);
@@ -358,7 +359,7 @@ void CatalogueTab::build_grid(bool force)
     const auto* data = this->shown_data.get();
     const library::Filter& f = s_filter;
     // A row a server says what became of each
-    const std::string      key = (this->servers.by_server() ? this->servers.key() : "") + std::format("{}\n{}\n{}\n{}\n{}\n{}\n{}\n{}\n{}\n{}\n{}{}{}", s_query, this->servers.order(), s_section, f.genre, f.publisher,
+    const std::string      key = (this->servers.by_server() ? this->servers.key() : "") + this->servers.terms_server() + std::format("{}\n{}\n{}\n{}\n{}\n{}\n{}\n{}\n{}\n{}\n{}{}{}", s_query, this->servers.order(), s_section, f.genre, f.publisher,
                                              f.language, f.series, f.studio, f.mode, f.theme, f.players, std::to_underlying(f.state), f.hide_demos);
     // Its sections: a choice only when the server has several.
     const bool sections = this->servers.sections();
@@ -404,6 +405,9 @@ void CatalogueTab::build_grid(bool force)
     if (this->servers.by_server()) this->add_servers();
     else if (this->rows()) this->add_genres();
     else this->add_page();
+    // Nothing to show because of what a server requires: said in place, with the way to it
+    if (const std::string owed = this->servers.terms_server(); !owed.empty() && !data && !this->servers.by_server())
+        this->add_note(this->servers.unread(owed)->text, this->servers.terms_note(), [this, owed]() { this->servers.see_terms(owed); }, kit_text::str("terms/see"));
     this->show_status();
     klog::debug("catalogue", "grid built: {} of {} title(s) selected, {} cover(s) shown, {}, forced {}, {} ms",
                 this->selection.size(), data ? data->titles.size() : 0, this->tiles.size(), this->rows() ? "shelves" : "pages", force,
@@ -557,7 +561,8 @@ void CatalogueTab::add_servers()
             this->add_shelf(s.name, about(s, of->second.size()), false, of->second,
                             [this, id = s.id]() { this->servers.look_at(id); });
         else if (const ShelfServers::Unread* unread = this->servers.unread(s.id))
-            this->add_note(s.name, unread->line(), [this, id = s.id]() { this->servers.again(id); });
+            this->add_note(s.name, unread->line(), [this, id = s.id, terms = unread->terms]() { terms ? this->servers.see_terms(id) : this->servers.again(id); },
+                           unread->terms ? kit_text::str("terms/see") : "pulka/downloads/retry"_i18n);
         else if (!library_flow::loaded(s.id)) this->add_note(s.name, "pulka/library/loading"_i18n, nullptr);
 }
 
@@ -593,7 +598,7 @@ void CatalogueTab::open_all(std::function<void()> change)
     aurore::sync(ui::guarded(this->alive, std::move(change)));
 }
 
-void CatalogueTab::add_note(const std::string& name, const std::string& note, std::function<void()> again)
+void CatalogueTab::add_note(const std::string& name, const std::string& note, std::function<void()> again, const std::string& action)
 {
     this->add_header(name, "", false);
     auto* row = new aurore::Box(aurore::Axis::ROW);
@@ -605,7 +610,7 @@ void CatalogueTab::add_note(const std::string& name, const std::string& note, st
     row->addView(label);
     if (again) {
         auto* button = new aurore::Button();
-        button->setText("pulka/downloads/retry"_i18n);
+        button->setText(action);
         cadran::style_button(button);
         button->setMarginLeft(20);
         button->registerClickAction([this, again](aurore::View*) {

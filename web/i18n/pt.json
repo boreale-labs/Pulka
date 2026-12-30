@@ -253,7 +253,9 @@
       "label": "O que o servidor de demonstração pede à consola para partilhar",
       "options": {
         "": "Nada",
-        "on": "Tudo o que uma consola pode partilhar"
+        "on": "Tudo o que uma consola pode partilhar",
+        "requires": "Umas coisas exigidas, outras propostas",
+        "requires-soon": "Exigidas a partir de uma data daqui a duas semanas"
       }
     },
     "rankings": {

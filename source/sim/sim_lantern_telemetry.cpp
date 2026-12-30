@@ -58,10 +58,50 @@ json problem(int status, const char* code)
 }
 }   // namespace
 
-bool offered()
+namespace
 {
-    const char* mode = sim_env("PULKA_SIM_SHARING");
-    return mode && std::string_view(mode) == "on";
+std::string_view mode()
+{
+    const char* m = sim_env("PULKA_SIM_SHARING");
+    return m ? m : "";
+}
+json required_and_proposed()
+{
+    json t{ { "sections", { "system", "apps", "homebrew", "play", "transfers" } },
+            { "uses", { "view", "statistics", "messages", "rankings", "downloads", "history" } },
+            { "required", { "system", "view" } }, { "proposed", { "apps", "statistics" } },
+            { "history_days", 365 }, { "rankings_accounts", 5 } };
+    if (mode() == "requires-soon") {
+        const auto day = std::chrono::floor<std::chrono::days>(std::chrono::system_clock::now()) + std::chrono::days(14);
+        t["held_from"] = std::format("{:%F}T00:00:00Z", day);
+    }
+    return t;
+}
+}   // namespace
+
+bool offered() { return mode() == "on" || requires_some(); }
+
+bool requires_some() { return mode() == "requires" || mode() == "requires-soon"; }
+
+std::string asks() { return json{ { "telemetry", required_and_proposed() } }.dump(); }
+
+bool holds()
+{
+    if (mode() != "requires") return false;   // not yet, from a day to come
+    const std::lock_guard hold(s_lock);
+    const json            kept = state().value("telemetry", json::object());
+    if (!kept.contains("document")) return true;
+    const json& document = kept["document"];
+    const json  uses     = document.value("uses", json::array());
+    return !document.contains("system") || !std::ranges::contains(uses, json("view"));
+}
+
+std::string pairing_said()
+{
+    std::string what;
+    if (!paths::read_file(dir() + "/pairing", what)) return "";
+    while (!what.empty() && (what.back() == '\n' || what.back() == ' ')) what.pop_back();
+    return what;
 }
 
 bool down() { return paths::file_exists(dir() + "/down"); }
@@ -74,6 +114,7 @@ std::string handshake(const std::string& text)
     doc["telemetry"] = { { "sections", { "system", "apps", "homebrew", "play", "transfers" } },
                          { "uses", { "view", "statistics", "messages", "rankings", "downloads", "history" } } };
     doc["limits"].update({ { "telemetry_size", 1048576 }, { "telemetry_days", 180 }, { "telemetry_history_days", 365 }, { "rankings_accounts", 5 } });
+    if (requires_some()) doc["asks"] = json::parse(asks());
     return doc.dump();
 }
 

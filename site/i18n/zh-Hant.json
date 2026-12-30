@@ -66,7 +66,7 @@
   "safe_checked": "邊安裝邊檢查",
   "safe_checked_text": "每個安裝檔都必須與伺服器公布的內容一致。",
   "safe_private": "不透露你的主機資訊",
-  "safe_private_text": "Pulka 從不傳送主機的序號；主機上有什麼、下載有多快，也只在你同意後才會告知。",
+  "safe_private_text": "Pulka 從不傳送主機的序號；主機上有什麼、下載有多快，也只在你同意後才會告知。伺服器可能要求其中一部分：連線之前你會看到是哪些，而且可以拒絕。",
   "servers_title": "你用的是哪種伺服器？",
   "servers_text": "Pulka 使用 Lantern，一種為遊戲庫設計的開放協定。其他伺服器由 Lantern Bridge 負責翻譯：它是一個在旁邊執行的小程式。",
   "servers_lantern": "Lantern 伺服器",
