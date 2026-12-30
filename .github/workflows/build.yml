@@ -9,7 +9,8 @@ on:
   schedule:
     - cron: '41 2 * * *'
   # With a tag (vX.Y.Z), the release's assets built again from that tag and
-  # attached to its release, as release-please.yml does.
+  # attached to its release, as release-please.yml does. Only while the release
+  # is a draft: a published one takes no new file.
   workflow_dispatch:
     inputs:
       tag:
@@ -709,7 +710,8 @@ jobs:
 
   # A release: its assets attached to it, with a build provenance
   # attestation (`gh attestation verify pulka.nro -R boreale-labs/Pulka`),
-  # its page laid out, then published: release-please.yml made it a pre-release.
+  # its page laid out, then published: release-please.yml made it a draft, and
+  # once published it takes no new file.
   release:
     needs: [ meta, host-tests, desktop, smoke, screens, switch ]
     if: ${{ inputs.tag }}
@@ -796,9 +798,11 @@ jobs:
           OPENROUTER_MODEL: ${{ vars.OPENROUTER_MODEL }}
           RELEASE_DISCUSSION_CATEGORY: none   # the repository has no discussions
         run: library/boreale-kit/tools/release_page.sh "$TAG" --apply
-      # A release already published stays as it is: building an old tag again
-      # must not make it the latest.
+      # Published, it takes no new file: without the image of the screens that
+      # changed it stays a draft (the last step says it). release-please's
+      # draft is a pre-release too: a release already published is left alone.
       - name: The release published
+        if: steps.page.outputs.screens != 'missing'
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -806,15 +810,15 @@ jobs:
         run: |
           prerelease=$(gh release view "$TAG" --json isPrerelease --jq .isPrerelease)
           if [ "$prerelease" = true ]; then
-            gh release edit "$TAG" --prerelease=false --latest
+            gh release edit "$TAG" --draft=false --prerelease=false --latest
             echo "✅ **$TAG** published" >> "$GITHUB_STEP_SUMMARY"
           fi
-      # Last, so that nothing of the release waits on it: the release is
-      # whole but for that image. Re-running this job attaches it.
+      # Last, so that the rest of the job is done. Re-running this job attaches
+      # the image and publishes the release.
       - name: The image of the screens that changed is there
         if: steps.page.outputs.screens == 'missing'
         run: |
-          echo "::error title=Release page::the image of the screens that changed is missing (see the Release page step); the rest of the release is out, re-run this job to attach it"
+          echo "::error title=Release page::the image of the screens that changed is missing (see the Release page step); the release stays a draft, re-run this job to attach it and publish"
           exit 1
 
   # A pull request may carry its before/after pictures in .pr-captures/ while

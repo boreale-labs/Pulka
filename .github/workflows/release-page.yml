@@ -5,7 +5,7 @@ name: release-page
 # release. By default it only shows it on the run page; with "apply", it
 # updates the release, e.g. once its .github/release-notes/<version>.md is
 # written. A page laid out before keeps its summary when there is no file for
-# it. It publishes nothing: a pre-release stays one.
+# it. It publishes nothing: a draft stays one.
 on:
   workflow_dispatch:
     inputs:
