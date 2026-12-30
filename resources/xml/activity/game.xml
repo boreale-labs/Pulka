@@ -38,13 +38,22 @@
             <aurore:Box id="gp_overview" width="auto" height="auto" axis="column" alignItems="stretch">
                 <aurore:Label id="gp_intro" text="" fontSize="20" marginBottom="20" visibility="gone"
                     textColor="@theme/cadran/text2"/>
+                <aurore:Label id="gp_intro_credit" text="" fontSize="14" marginTop="-14" marginBottom="20"
+                    visibility="gone" textColor="@theme/cadran/text3"/>
                 <aurore:Box id="gp_lines" width="auto" height="auto" axis="column" alignItems="stretch"/>
                 <aurore:Header id="gp_screens_header" title="@i18n/pulka/game/screenshots" marginTop="24" marginBottom="8"
                     visibility="gone"/>
                 <aurore:Box id="gp_screens" width="auto" height="auto" axis="column" alignItems="flexStart"/>
+                <aurore:Label id="gp_screens_credit" text="" fontSize="14" visibility="gone"
+                    textColor="@theme/cadran/text3"/>
                 <aurore:Header id="gp_about_header" title="@i18n/pulka/game/about" marginTop="24" marginBottom="8"
                     visibility="gone"/>
+                <aurore:Label id="gp_summary" text="" fontSize="18" visibility="gone"/>
+                <aurore:Label id="gp_summary_credit" text="" fontSize="14" marginTop="4" marginBottom="16"
+                    visibility="gone" textColor="@theme/cadran/text3"/>
                 <aurore:Label id="gp_description" text="" fontSize="18" visibility="gone"/>
+                <aurore:Label id="gp_description_credit" text="" fontSize="14" marginTop="4"
+                    visibility="gone" textColor="@theme/cadran/text3"/>
                 <aurore:Box id="gp_others" width="auto" height="auto" axis="column" alignItems="stretch"/>
             </aurore:Box>
             <aurore:Box id="gp_updates" width="auto" height="auto" axis="column" alignItems="stretch" visibility="gone"/>

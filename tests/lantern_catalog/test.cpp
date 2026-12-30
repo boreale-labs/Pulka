@@ -175,6 +175,64 @@ int main()
     CHECK(out[0].facts.rating == std::vector<std::string>({ "PEGI 7" }));
     CHECK(catalog.sheets.at(0x0100ABCD00020000ULL).banner_url.empty());
 
+    // The fuller sheet (§ 7.1): bounded, every address https:// or dropped, a later rater left out.
+    {
+        lantern::Title full;
+        full.title_id = "0100ABCD00030000";
+        full.summary = "A short text.";
+        full.description = "Line one.\nLine two.";
+        lantern::Image shot, clear;
+        shot.url = "/shots/1.jpg";
+        clear.url = "http://shelf.example.org/shots/2.jpg";
+        full.screenshots = { shot, clear };
+        lantern::TitleScore critics, other, high;
+        critics.source = "OpenCritic";
+        critics.by = "critics";
+        critics.score = 81;
+        other.source = "Someone";
+        other.by = "robots";
+        other.score = 50;
+        high.source = "IGDB";
+        high.by = "players";
+        high.score = 101;
+        full.scores = { critics, other, high };
+        lantern::TitlePopularity pop;
+        pop.score = 40;
+        pop.trend = 25;
+        full.popularity = pop;
+        full.similar = { "0100ABCD00040000", "nope" };
+        lantern::TitleAlsoOn there;
+        there.store = "steam";
+        there.url = "http://store.example.org/app/1";
+        full.also_on = { there };
+        lantern::TitleCredit by, empty;
+        by.about = "summary";
+        by.source = "Wikipedia";
+        by.url = "https://wiki.example.org/wiki/Tide";
+        by.license = "CC-BY-SA-4.0";
+        full.credits = { by, empty };
+        const library::Sheet got = sheet_of(full, "https://shelf.example.org");
+        CHECK(got.summary == "A short text." && got.description == "Line one.\nLine two.");
+        CHECK(got.screenshots == std::vector<std::string>({ "https://shelf.example.org/shots/1.jpg" }));
+        CHECK(got.scores.size() == 1 && got.scores[0].source == "OpenCritic" && !got.scores[0].players && got.scores[0].score == 81 && !got.scores[0].count);
+        CHECK(got.popularity && got.popularity->score == 40 && got.popularity->trend == 25);
+        CHECK(got.similar == std::vector<uint64_t>({ 0x0100ABCD00040000ULL }));
+        CHECK(got.also_on.size() == 1 && got.also_on[0].name == "steam" && got.also_on[0].url.empty());
+        CHECK(got.credits.size() == 1 && got.credit("summary") && !got.credit("description"));
+        CHECK(library::credit_words(got.credits[0]) == "Wikipedia \u00B7 CC BY-SA 4.0 \u00B7 wiki.example.org/wiki/Tide");
+        CHECK(library::license_words("MIT") == "MIT");
+
+        // Two servers' sheets: each field the first one's that gives it, with that field's credit only.
+        library::Sheet both;
+        both.summary = "Another's words.";
+        library::merge_sheet(both, got);
+        CHECK(both.summary == "Another's words." && !both.credit("summary"));
+        CHECK(both.description == got.description && both.scores == got.scores && both.popularity == got.popularity);
+        library::Sheet none;
+        library::merge_sheet(none, got);
+        CHECK(none == got && library::Sheet{}.empty() && !got.empty());
+    }
+
     // The requests a server lists, as lantern-bridge writes them: how each stands, and the words of a refusal
     // whole, their lines kept.
     {

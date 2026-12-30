@@ -201,6 +201,30 @@ int score_of(uint64_t title_id)
     return reviews ? (int)(sig->steam.positive * 100 / reviews) : 0;
 }
 
+int score_of(uint64_t title_id, const library::Sheet& sheet, bool* players)
+{
+    const library::Score* best = nullptr;
+    for (const library::Score& s : sheet.scores)
+        if (!best || (best->players && !s.players)) best = &s;
+    if (players) *players = best ? best->players : !popular_flow::of(title_id).critics;
+    return best ? best->score : score_of(title_id);
+}
+
+void show_link(const std::string& title, const std::string& url)
+{
+    if (!url.starts_with("https://")) return;
+    klog::info("game", "A: a link shown as a QR code");
+    auto* dialog = new aurore::Dialog(cadran::kit::qr(url, 240, title, library::short_address(url), 420));
+    dialog->addButton("hints/back"_i18n, []() {});
+    dialog->open();
+}
+
+std::string credit_line(const library::Sheet& sheet, std::string_view about)
+{
+    const library::Credit* credit = sheet.credit(about);
+    return credit ? aurore::getStr("pulka/game/source_of", library::credit_words(*credit)) : std::string();
+}
+
 void banner_of(uint64_t base_id, const std::string& server_url, const library_icons::Done& done)
 {
     if (!server_url.empty())

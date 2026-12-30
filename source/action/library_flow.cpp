@@ -1052,10 +1052,6 @@ GameLines game_lines(const std::shared_ptr<const Loaded>& data, size_t index, co
         out.latest_version = items[(size_t)latest].version;
         out.latest_version_name = items[(size_t)latest].version_name;
     }
-    if (const auto sheet = data->fetch.catalog.sheets.find(t.id); sheet != data->fetch.catalog.sheets.end()) {
-        out.banner_url = sheet->second.banner_url;
-        out.summary    = sheet->second.summary;
-    }
     if (game >= 0) out.installed_size = items[(size_t)game].installed_size;
 
     // Its add-ons: the missing ones at once, when there are several.

@@ -69,4 +69,9 @@ bool has_scope(std::span<const lantern::String> scopes, std::string_view scope);
 Fetched fetch(const lantern_kit::Server& server, lantern_kit::Env& env, lantern::CredentialStore& store,
               const std::shared_ptr<const lantern::KeptPermit>& kept = nullptr);
 
+// One game's title sheet, asked again (its popularity changes without the change
+// feed saying so). Nothing when the server could not be asked. Blocks.
+std::optional<library::Sheet> read_sheet(const lantern_kit::Server& server, lantern_kit::Env& env, lantern::CredentialStore& store,
+                                         uint64_t game);
+
 }   // namespace lantern_app

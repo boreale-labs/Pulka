@@ -169,9 +169,9 @@ struct GameLines
     bool                    installed = false;   // the base game is on the console
     bool                    edition_elsewhere = false;   // a server has it as a Switch 2 Edition only, and this console is not a Switch 2
     uint32_t                first_seen = 0;      // the day (YYYYMMDD) its server first listed it; 0: unknown
-    // What its server's sheet adds (Lantern title sheet, bridge metadata): a wide picture and a short text for the page,
-    // the newest version as the game names it ("1.0.3"), what the base game takes once installed (0: not said).
-    std::string             banner_url, summary, latest_version_name;
+    // The newest version as the game names it ("1.0.3"), what the base game takes once installed (0: not said). What
+    // its server's sheet says of the game is action/sheet_flow's.
+    std::string             latest_version_name;
     uint64_t                installed_size = 0;
 };
 GameLines game_lines(const std::shared_ptr<const Loaded>& data, size_t index, const std::vector<ui::Choice>& more = {});
