@@ -8,14 +8,21 @@ Pulka never sends the console's serial number to a server, and says nothing of w
 
 ## Adding a server
 
-**Add a server**, on *Home* and in the *Catalogue* while there is no server yet, then from the *Catalogue*'s **Server** pill:
+**Connections › Lantern servers** lists them, each with its state, and is where one is added, signed in to, renamed, moved or removed. The same screen is in PlayGuard: the servers are every Boréale app's. **Add a server**, on *Home* and in the *Catalogue* while there is none yet, and **Manage this server**, on the *Catalogue*'s **Server** pill, lead there too.
 
-- **Name**: as the Catalogue shows it.
-- **On this network** and **Over the Internet**: the server's `https://` addresses, one of them at least. Only `https://`: the catalogue and the packages must come over a verified connection.
-- **Address used**: **Automatic** uses the network address when the server answers there, else the Internet one; or always one of them.
-- **Sign-in**: whether this console is signed in to the server. **Save** signs in to a new server at once.
+To add one:
 
-**Find on this network** sends a discovery request on the console's network (UDP port 47115) and lists the Lantern servers that answer, to add one with its address filled in.
+- **Find on this network** sends a discovery request on the console's network (UDP port 47115) and lists the Lantern servers that answer.
+- **Type its address**: the server's `https://` address, on your network or over the Internet. Only `https://`: the catalogue and the packages must come over a verified connection.
+
+Pulka then signs in to it. A server's own page holds the rest:
+
+- what Pulka has there: **Messages**, **My account**, **Games sent here**, **Your account's wishlist**, **Encrypted backups**, **About this server** and **Sharing with the server**, each shown when the server has it;
+- **Sign in**, or **Sign in again**;
+- **Name**, as the Catalogue shows it;
+- **Addresses**: **On this network** and **Over the Internet**, one of them at least, and **Which address**: **Automatic** uses the network's when the server answers there, else the Internet one; or always one of them;
+- **Place in the list** and **Also download elsewhere**, with two servers or more;
+- **Remove this server**, from every Boréale app of the console.
 
 ## Several servers
 
@@ -25,13 +32,13 @@ With two servers or more, the *Catalogue*'s **Server** pill also says what is sh
 - **By server**: a row of covers for each server, with how many games it has and whether it was reached on this network or over the Internet. **See all**, at the end of a row, shows that server alone.
 - **One server**, by its name: its games only, with its sections, its messages and its services.
 
-A game's name, picture, description and rating come from the first server that has them, and the next ones fill in what it lacks. **Order of the servers**, in *Connections*, changes that order; it does not choose where a game is downloaded from. A server that does not answer holds nothing up: the games of the others are there, and the pill, or its row, says why its own are missing and lets you try again. **Requests** goes to the server you choose, and Pulka first tells you when another of your servers already has the game. No server is told that you have another one, and each only ever receives its own access.
+A game's name, picture, description and rating come from the first server that has them, and the next ones fill in what it lacks. **Place in the list**, on a server's page, changes that order; it does not choose where a game is downloaded from. A server that does not answer holds nothing up: the games of the others are there, and the pill, or its row, says why its own are missing and lets you try again. **Requests** goes to the server you choose, and Pulka first tells you when another of your servers already has the game. No server is told that you have another one, and each only ever receives its own access.
 
-**When a server fails during a download**, Pulka goes on from another one that has the very same file, at the byte where it stopped: nothing is downloaded twice. What comes from each is checked against the game's own fingerprints, and a part that does not match is taken again from one server alone. When no other server has that file, another package of the same version is used, and what is already installed stays. The running download, then its menu, say who went away and what came from whom. *Also download elsewhere*, in **Order of the servers**, turned off for a server, keeps it out of this.
+**When a server fails during a download**, Pulka goes on from another one that has the very same file, at the byte where it stopped: nothing is downloaded twice. What comes from each is checked against the game's own fingerprints, and a part that does not match is taken again from one server alone. When no other server has that file, another package of the same version is used, and what is already installed stays. The running download, then its menu, say who went away and what came from whom. *Also download elsewhere*, turned off on a server's page, keeps it out of this.
 
 **When two of your servers have the same big file** (100 MB or more) and list its pieces, both can send it at once. Pulka starts with one, measures it, then tries the other beside it: each connection takes its next piece from the server that would bring it first, and the number of connections stays the one you chose. The second server is kept only when the download becomes at least a fifth faster; otherwise it is left alone, so two are never slower than one. If it goes silent, asks to come back later or sends a wrong piece, the first server goes on by itself. Each server only sees its own access. The running download says who sends it. There is nothing to set: *Also download elsewhere*, turned off for a server, keeps it out of this too.
 
-**When a server names another of yours**, a second one with the same accounts (SPEC § 26), Pulka asks once whether to add it too, with its name, its address and the server that names it: right after you pair the first one, or from the bell. Nothing is typed again: the first server vouches for this console, and Pulka gives the other one nothing before checking that it is the one named. Once added, it is a server like the others, so your games go on from there when the first is down. If you say no, it is not asked again: **Servers not added**, in the *Connections*, lists it and adds it if you change your mind. If it moves, Pulka takes its new address by itself when it proves that it is the same server, and asks you otherwise.
+**When a server names another of yours**, a second one with the same accounts (SPEC § 26), Pulka asks once whether to add it too, with its name, its address and the server that names it: right after you pair the first one, or from the bell. Nothing is typed again: the first server vouches for this console, and Pulka gives the other one nothing before checking that it is the one named. Once added, it is a server like the others, so your games go on from there when the first is down. If you say no, it is not asked again: **Servers not added**, under the list in *Connections › Lantern servers*, lists it and adds it if you change your mind. If it moves, Pulka takes its new address by itself when it proves that it is the same server, and asks you otherwise.
 
 **When a server has mirrors**, copies of its files on other machines that it names with each file (SPEC § 19.7), Pulka reads from them first, the one the server recommends before the others, moves to another when one slows down, and comes back to the server for what none of them gives. A mirror never sees your access to the server. When the server lists the fingerprint of each piece of a file (SPEC § 22.1), Pulka checks every piece before it installs or writes it, whoever sent it: one that does not match is asked for elsewhere, alone. The package's menu, in the *Downloads*, says how much came through the mirrors. While the server has your console wait for its turn, a file its mirrors hold comes from them meanwhile, and your place is kept for the others.
 
@@ -67,7 +74,7 @@ The token and the key are kept in `sd:/config/boreale/lantern.json`, sealed for 
 
 ## Your account on the server
 
-**My account**, on the *Catalogue*'s **Server** pill when the server has accounts, or **This console** in the server's profile, shows what the server says of you: your name there and what you may do, your devices and your recent activity, which you can clear. The server's own account page opens on your phone with a QR code, and **Sign out** is there too. **About this server**, on the same pill, shows the server's address, its software, its key and what it says of itself.
+**My account**, on the *Catalogue*'s **Server** pill when the server has accounts, or on the server's page, shows what the server says of you: your name there and what you may do, your devices and your recent activity, which you can clear. The server's own account page opens on your phone with a QR code, and **Sign out** is there too. **About this server**, on the server's page, shows the server's address, its software, its key and what it says of itself.
 
 **Messages**, on the same pill when the server takes them, is where you write to the people who run it and read their answers and announcements. The bell says when some wait to be read. A message may come with a picture and up to three buttons: a game or a homebrew of the server, a screen of Pulka, an answer to send, a link shown as a QR code. Nothing opens until you press one, no button installs anything by itself, and one Pulka has nothing for is left out. Pulka looks for new messages as it starts, then every five minutes, and every 45 seconds while their screen is open. One may also show as a brief notice or as a banner at the top of *Home*, or on the whole screen as Pulka starts once you allow it for that server; never over another screen or a game, nor while something is being installed. *Message settings*, in their screen, decides all of it server by server, for all the Boréale apps, and the server only learns which ones you saw if you agree. A message that could not be sent stays on the screen with the reason, to be sent again or changed; removing one takes it out of your view only. When this console may not read them yet, the bell and the screen offer **Sign in again**. *My account* is also in *Connections*, once signed in.
 
@@ -75,7 +82,7 @@ The token and the key are kept in `sd:/config/boreale/lantern.json`, sealed for 
 
 ## Encrypted backups of Pulka
 
-When the server offers it and the people who run it turned it on, **Encrypted backups** (*Connections*, or the *Catalogue*'s **Server** pill) keeps a copy of Pulka there: its settings, your wishlist and the games you do not want suggested. It is encrypted on the console before it leaves, so the server cannot read it. Never in it: your servers and their accesses, a key, or the addresses you typed (title databases, time servers).
+When the server offers it and the people who run it turned it on, **Encrypted backups** (*Connections*, or the server's page) keeps a copy of Pulka there: its settings, your wishlist and the games you do not want suggested. It is encrypted on the console before it leaves, so the server cannot read it. Never in it: your servers and their accesses, a key, or the addresses you typed (title databases, time servers).
 
 The first time, Pulka asks for your agreement and shows a **recovery phrase** to write on paper; three of its groups are asked for again. Without it, and without a console that still holds it, nobody can open these backups. It is the same one for all the Boréale homebrews of the console: with PlayGuard's already there, nothing new is written down. Then one leaves a day at most, when Pulka starts and something changed, or at once with *Back up now*. One the server refuses is told in the bell.
 
@@ -85,7 +92,7 @@ Restoring one replaces Pulka's settings, the wishlist and the games not to sugge
 
 When the people who run the server ask what your console has, one screen says it once you are signed in, or as Pulka starts: what the console would send, what the server does with it and for how long, then **Turn it all on**, **Choose** or **No thanks**. Nothing leaves before you agree, and nothing is proposed by a server that does not ask. Pulka can say the system (its version, the console's model, Atmosphère and the Boréale agent), the games, updates and add-ons installed and their versions, the homebrew on the SD card by the name and version it gives itself, and which messages you saw. When the server asks for it, Pulka can also say how fast your downloads from that server went over 4 weeks: how many, their usual speed, what slowed them, Wi-Fi and its signal or cable, console memory or SD card. Never the game nor the day, and no server gets another's figures. They are kept on the SD card only once you agree, and erased when you change your mind; **See the speeds sent**, on the same screen, shows exactly what leaves. Never the serial number, who plays, when or how long, a file's name, or the room left. The server knows the console by the name you gave it at sign-in and by an id drawn at random for that server alone. Keeping a history of the console and counting your games in the rankings are lines of their own: *Choose* leaves out what you do not want.
 
-Then Pulka sends it once a day at most, and after a change; never by itself while a game is open. **Sharing with the server** (*Connections*, or the *Catalogue*'s **Server** pill) shows what is on, and stops one thing or all of it: what you turn off is erased from the server. Signing out, deleting the server or changing its address erases all of it there too, and keeps your encrypted backups. When the server cannot be reached then, Pulka says so: remove this console from your account there, and what it shared goes with it.
+Then Pulka sends it once a day at most, and after a change; never by itself while a game is open. **Sharing with the server** (*Connections*, or the server's page) shows what is on, and stops one thing or all of it: what you turn off is erased from the server. Signing out, deleting the server or changing its address erases all of it there too, and keeps your encrypted backups. When the server cannot be reached then, Pulka says so: remove this console from your account there, and what it shared goes with it.
 
 A server can **require** some of this, and **propose** other lines. Before it gives a sign-in code, one screen then shows what is asked: the required lines are locked, the proposed ones start on, and nothing leaves until you choose. Refuse, and nothing is sent, not even the refusal, and no code is asked for. A server you were already signed in to that starts to require something says so (*This server now asks for more*), at once or from the date it gives. Until you agree, its *Catalogue* says *Waiting for your agreement*; after a refusal, Pulka no longer calls it and says *No longer used*, without counting it as a failure. **See what it asks for**, on the *Catalogue*, brings the question back at any time. Turning a required line off later warns you first. A version of Pulka from before this cannot sign in to a server that requires something.
 
@@ -97,7 +104,7 @@ From your account on the server, or from another app that is allowed to, you can
 - **No thanks** refuses it: it leaves the list.
 - Without enough room, the game says how much is missing: make some, or refuse it.
 
-**When a game is sent here** (below the games, or the *Catalogue*'s **Server** pill) is chosen server by server, for this console alone: **Ask me first**, as it is from the start; **Download it at once**, but for a game that needs your answer, one made for a newer system say; or **Take none**, which also refuses the ones that wait. With an age limit on the account, Pulka always asks first.
+**When a game is sent here** (below the games, or **Games sent here** on the server's page) is chosen server by server, for this console alone: **Ask me first**, as it is from the start; **Download it at once**, but for a game that needs your answer, one made for a newer system say; or **Take none**, which also refuses the ones that wait. With an age limit on the account, Pulka always asks first.
 
 Pulka looks when it starts, then every minute while it is open. The server learns what becomes of each game sent, and nothing else: seen, downloading, installed, refused, or failed and why. An answer given while the server cannot be reached is kept on the SD card and told later; a download cut short goes on from where it stopped. A console that signed in before Pulka could receive games signs in again once: the bell offers it.
 
@@ -161,7 +168,7 @@ Every connection is HTTPS with its certificate verified; no setting turns the ch
 
 - A server with a certificate from a known authority (Let's Encrypt, say) is trusted as it is.
 - A server **on your network** with a certificate of its own: pairing shows the fingerprint of its key, next to the code. Compare it with the one the server shows; once paired, the server is trusted with that key alone (pinned).
-- Reinstalled, or given a new certificate, the server shows another key: Pulka refuses it. Choose *This console › Sign out* in the server's profile, then sign in again after comparing the new key.
+- Reinstalled, or given a new certificate, the server shows another key: Pulka refuses it. Choose **My account** on the server's page, then **Sign out**, then sign in again after comparing the new key.
 
 ## Where the servers are kept
 

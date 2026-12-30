@@ -29,6 +29,7 @@
 #include "action/maintenance_flow.hpp"
 #include "action/sent_games_flow.hpp"
 #include "action/server_messages_flow.hpp"
+#include "action/server_screen_flow.hpp"
 #include "action/server_sharing_flow.hpp"
 #include "action/start_path.hpp"
 #include "action/support_flow.hpp"
@@ -423,6 +424,7 @@ void MainActivity::onResume()
 {
     klog::debug("ui", "main screen resumed");
     ui::keep_focus(this);
+    server_screen_flow::look();   // a server changed on its screen: read again below
     if (this->shore) {
         // A tab hidden or shown again in Preferences: the places at the top follow, on a screen made again
         if (shore_home::outdated()) {

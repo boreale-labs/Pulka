@@ -21,16 +21,10 @@ void start(const lantern_kit::Server& server, std::function<void(bool)> done)
 {
     lantern_sign_in_flow::start(
         server,
-        [server, done = std::move(done)](bool signed_in) {
-            if (signed_in) {
-                notices::resolved(std::string(ACCOUNT_NOTICE) + server.id);
-                server_messages_flow::forget(server);   // read again with the new access
-                server_sharing_flow::forget(server);
-                sent_games_flow::renew(server);
-                wish_sync_flow::renew(server);
-            }
-            if (done) done(signed_in);
-            if (!signed_in) return;
+        [server, done = std::move(done)](bool ok) {
+            if (ok) signed_in(server);
+            if (done) done(ok);
+            if (!ok) return;
             // What to share with it, as it is now in servers.json, over what is there.
             const auto all = lantern_kit::load_servers();
             if (const lantern_kit::Server* s = lantern_kit::find_server(all, server.id)) 
@@ -45,14 +39,28 @@ void start(const lantern_kit::Server& server, std::function<void(bool)> done)
         });
 }
 
-void forget(const lantern_kit::Server& server)
+void signed_in(const lantern_kit::Server& server)
 {
-    lantern_sign_in_flow::forget(server);
+    notices::resolved(std::string(ACCOUNT_NOTICE) + server.id);
+    server_messages_flow::forget(server);   // read again with the new access
+    server_sharing_flow::forget(server);
+    sent_games_flow::renew(server);
+    wish_sync_flow::renew(server);
+}
+
+void gone(const lantern_kit::Server& server)
+{
     notices::resolved(std::string(ACCOUNT_NOTICE) + server.id);
     server_messages_flow::forget(server);
     server_sharing_flow::forget(server);
     sent_games_flow::forget(server);
     wish_sync_flow::forget(server);
+}
+
+void forget(const lantern_kit::Server& server)
+{
+    lantern_sign_in_flow::forget(server);
+    gone(server);
 }
 
 }   // namespace pairing_flow

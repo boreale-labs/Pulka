@@ -708,11 +708,11 @@ def setting_help():
     pause(KEY_AFTER)
 
 
-def server_settings():
-    """In the server's menu: the sheet of what is set once."""
-    go_to("This server's settings")
+def server_page():
+    """In the server's menu: the server's own page, the kit's screen."""
+    go_to("Manage this server")
     key("Return")
-    time.sleep(0.5)
+    time.sleep(1.5)              # asked how it answers, its lines follow
 
 
 def asked(label, name):
@@ -1761,6 +1761,10 @@ if COMPANION:
         fail(f"a no: {refused()} refused, {len(servers())} server(s)")
     key("Escape")
     connections()
+    go_to("Lantern servers")
+    key("Return")                # the servers' screen: the list, adding one, those not added
+    time.sleep(1.5)
+    shot("02b_servers")
     go_to("Servers not added")
     shot("03_not_added")
     key("Return")                # the one there is
@@ -1783,7 +1787,7 @@ if COMPANION:
     key("Return")
     time.sleep(0.6)
     shot("05_connections")
-    key("Escape", 2)             # Connections, then the sheet, which stayed under them
+    key("Escape", 3)             # the servers, Connections, then the sheet, which stayed under them
     key("r", 2)                  # the Catalogue
     time.sleep(2)
     key("Down", 2)               # Pixel Parade: the same package on both, asked of the first
@@ -2372,10 +2376,8 @@ if SIGNIN:
     key("Down", 2)               # the Catalogue
     key("Right")
     key("Return")                # the server's sheet
-    server_settings()
-    go_to("Change this server")
-    key("Return")
-    go_to("This console")
+    server_page()
+    go_to("My account")
     shot("03_signed_in")
     key("Return")                # the account on the server
     time.sleep(1)
@@ -2385,13 +2387,14 @@ if SIGNIN:
     shot("05_sign_out")
     key("Right")
     key("Return")
-    time.sleep(1)
+    time.sleep(4)                # the server's page reads it again, the focus still on "My account"
     if signed_in():
         fail("signed out, the server still has a uid in servers.json")
-    key("Return")                # sign in again, with an invitation
-    time.sleep(0.4)
+    shot("05b_signed_out")
+    key("Return")                # sign in again from that line, with an invitation
+    time.sleep(1.5)
     key("Return")
-    time.sleep(1)
+    time.sleep(2)                # the keyboard over the sign-in screen
     subprocess.run(["xdotool", "type", "--delay", "40", "MZ7Q-4KHP-XW2N-8TRD"], env=env)
     shot("06_invitation")
     if signed_in():
@@ -2495,7 +2498,7 @@ if ACCOUNT:
     shot("05_account")
     key("Escape")
     key("Return")
-    server_settings()
+    server_page()
     go_to("About this server")
     key("Return")
     time.sleep(1)
@@ -3114,12 +3117,12 @@ if SERVER_SHARING:
         return wait_there("after the yes", lambda t: "document" in t.get("telemetry", {}))["telemetry"]["document"]
 
     def delete_server(sheet, asked):
-        server_settings()
-        go_to("Change this server", "Down", 12)
+        go_to("Manage this server", "Down", 12)
         shot(sheet)
         key("Return")
-        time.sleep(1)
-        go_to("Delete this server", "Down", 12)
+        time.sleep(1.5)
+        key("Right")             # from the app's lines to the server's settings
+        go_to("Remove this server", "Down", 12)
         key("Return")
         time.sleep(1)
         shot(asked)

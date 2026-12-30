@@ -118,6 +118,28 @@ void test_still_signed_in()
     if (!again.empty()) check_signed_in(again[0]);
 }
 
+// The list every app shares, as the kit's screen of the servers reads it: nothing to carry over, and nothing
+// lost by looking at it again, saving it as it is, or moving a server.
+void test_shared_list_kept()
+{
+    OldCard card;
+    (void)share_servers();
+    const std::string file = paths::sd_root() + "/config/boreale/servers.json";
+    const std::string before = fs::read(file);
+    const Shared      again = share_servers();
+    CHECK(again.renamed.empty() && again.replaced.empty() && fs::read(file) == before);
+    std::string why;
+    CHECK(save_servers(load_servers(), &why) && fs::read(file) == before);
+
+    auto servers = load_servers();
+    if (!CHECK(servers.size() == 2)) return;
+    CHECK(move_server(servers, "fedcba9876543210", 0) && save_servers(servers, &why));
+    const auto moved = load_servers();
+    if (!CHECK(moved.size() == 2)) return;
+    CHECK(moved[0].id == "fedcba9876543210" && moved[1].uid == "6f1c2a8e-4b7d-4e2a-9c31-8d5e2f0a7b14");
+    check_signed_in(moved[1]);   // the account stays linked
+}
+
 // Another console's card: the servers stay, the token cannot be opened.
 void test_other_console()
 {
@@ -167,6 +189,7 @@ void test_schema_1()
 int main()
 {
     test_still_signed_in();
+    test_shared_list_kept();
     test_other_console();
     test_schema_1();
     return CHECK_DONE("old servers: an earlier Pulka's servers and tokens kept, another console's not opened, schema 1 carried over once passed");

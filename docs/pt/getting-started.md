@@ -1,4 +1,4 @@
-<!-- translated from docs/getting-started.md, sha256 3d63dff59520 -->
+<!-- translated from docs/getting-started.md, sha256 85fb25dabba9 -->
 # Como começar
 
 O Pulka navega num servidor de biblioteca que você próprio gere e instala a partir dele as suas cópias de segurança e os seus homebrews: o jogo base, as suas atualizações e os seus conteúdos adicionais, em NSP, NSZ, XCI ou XCZ, por HTTPS. Esta página vai do cartão SD ao primeiro jogo instalado.
@@ -26,7 +26,7 @@ Instalou-a quando se chamava PlayShelf? No primeiro arranque, o Pulka traz tudo 
 
 O primeiro arranque pergunta que aspeto usar: *Horizonte* ou *Boréale*, cada um com uma imagem. Ⓐ escolhe o selecionado e Ⓑ deixa para mais tarde, com Horizonte. Depois, **Início** dá-lhe as boas-vindas: ainda não há nenhum servidor.
 
-- **Adicionar um servidor**: o seu nome e o seu endereço `https://` na sua rede, na Internet ou em ambas; depois **inicie sessão** com o telemóvel, a partir do código QR que o Pulka mostra, ou com um código de convite. Veja [Adicionar um servidor](servers.md#adicionar-um-servidor) e [Emparelhamento](servers.md#emparelhamento).
+- **Adicionar um servidor**: encontre-o na sua rede, ou escreva o endereço `https://` dele; depois **inicie sessão** com o telemóvel, a partir do código QR que o Pulka mostra, ou com um código de convite. Veja [Adicionar um servidor](servers.md#adicionar-um-servidor) e [Emparelhamento](servers.md#emparelhamento).
 - **Procurar nesta rede**: lista os servidores Lantern que respondem na rede da consola, para escolher um.
 
 ## Instalar um jogo
