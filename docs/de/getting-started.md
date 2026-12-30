@@ -1,4 +1,4 @@
-<!-- translated from docs/getting-started.md, sha256 3d63dff59520 -->
+<!-- translated from docs/getting-started.md, sha256 85fb25dabba9 -->
 # Einstieg
 
 Pulka durchsucht einen Bibliotheksserver, den Sie selbst betreiben, und installiert davon Ihre eigenen Sicherungen und Homebrews: das Basisspiel eines Spiels, seine Updates und seine Zusatzinhalte, als NSP, NSZ, XCI oder XCZ, über HTTPS. Diese Seite führt von der SD-Karte bis zum ersten installierten Spiel.
@@ -26,7 +26,7 @@ Sie hatten die App noch unter dem Namen PlayShelf installiert? Beim ersten Start
 
 Der erste Start fragt nach dem Erscheinungsbild: *Horizont* oder *Boréale*, jeweils mit einem Bild. Ⓐ nimmt das ausgewählte, Ⓑ verschiebt die Wahl, es bleibt bei Horizont. Danach begrüßt Sie **Start**: Es gibt noch keinen Server.
 
-- **Server hinzufügen**: sein Name und seine `https://`-Adresse in Ihrem Netzwerk, über das Internet oder beides; dann mit dem Handy **anmelden**, über den QR-Code, den Pulka zeigt, oder mit einem Einladungscode. Siehe [Einen Server hinzufügen](servers.md#einen-server-hinzufügen) und [Kopplung](servers.md#kopplung).
+- **Server hinzufügen**: finden Sie ihn in Ihrem Netzwerk, oder geben Sie seine `https://`-Adresse ein; dann mit dem Handy **anmelden**, über den QR-Code, den Pulka zeigt, oder mit einem Einladungscode. Siehe [Einen Server hinzufügen](servers.md#einen-server-hinzufügen) und [Kopplung](servers.md#kopplung).
 - **In diesem Netzwerk suchen**: listet die Lantern-Server auf, die im Netzwerk der Konsole antworten, zum Auswählen.
 
 ## Ein Spiel installieren

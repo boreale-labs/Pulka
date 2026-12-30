@@ -1,6 +1,6 @@
 // account_flow — a Lantern server's page and the person's account on it, on
 // the kit's screens (activity/server_info_activity, server_account_activity),
-// and signing out, which the server is told of (lantern_app/account). A
+// and signing out from the account, which the server is told of (lantern_app/account). A
 // console that signed in before Pulka asked for the account keeps its access
 // as it is: its account's screen, and the bell (activity/insight_notices),
 // offer to sign in again. Its messages with the people who run the server are
@@ -36,14 +36,5 @@ void open_server(const lantern_kit::Server& server, Changed changed = nullptr);
 // until the new one is kept, so leaving the screen changes nothing. `then`:
 // after it is kept.
 void sign_in_again(const lantern_kit::Server& server, Changed changed = nullptr, std::function<void()> then = nullptr);
-
-// Before `server` is deleted or given another address: signed out in the
-// background, in servers.json too, and what this console shared with it erased
-// there. `after(true)` then, at once when it is not signed in; `after(false)`
-// when the credentials could not be erased, which was said.
-using After = std::function<void(bool left)>;
-void leave(const lantern_kit::Server& server, After after);
-// Still signing out of one: servers.json is not to be written meanwhile.
-bool leaving();
 
 }   // namespace account_flow

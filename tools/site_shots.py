@@ -37,7 +37,7 @@ QUEUE = "x.w3.right.x.w3.right*2.x.w3.right.x.w5.r"
 TOGETHER_SPEED = 40
 # From the Catalogue to the Connections' "When a server doesn't answer", by Home and the menu: taking from the
 # consoles nearby turned on, then the direct link, whose own line then comes under it.
-TO_NEARBY = "b.w10.plus.w10.down*2.a.w10.down*2.a"
+TO_NEARBY = "b.w10.plus.w10.down*2.a.w10.down*3.a"
 TAKE_AND_LINK = "down.a.w10.down*2.a"
 TO_LINK = "down.a"
 _NEARBY = f"tab=catalogue&mirrors=near&rec=w40.{TO_NEARBY}.w10.{TAKE_AND_LINK}"
@@ -51,7 +51,7 @@ LIVE = {
     "game_sheet": "tab=catalogue&rec=w40.right.w5.a",
     "downloads": _QUEUED,
     "paused": f"{_QUEUED}.w60.x",
-    "saves": "tab=catalogue&rec=w40.up.a.w15.down*12.up*4.a.w20.down*2.a",
+    "saves": "tab=catalogue&rec=w40.up.a.w15.down*12.up*5.a.w20.down*2.a",
     "library": "tab=library",
     "sign_in": "tab=catalogue&sign_in=pending&rec=w50.right.a",
     "nearby": _NEARBY,

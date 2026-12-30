@@ -92,12 +92,11 @@ bool reading(const std::string& server_id);   // this one is, or its turn comes
 // Why a server's answer did not come (Done, lantern_app's `why`), in the player's words: the client's own are in the journal.
 std::string reason_text(const std::string& why);
 
-// The servers that answer on this network, in a list to add one from
-// (activity/server_activity, its address filled); `saved` as the editor's.
-void discover(const std::function<void(const std::string& id)>& saved);
-// The editor, for a new server or `server`.
+// A server added by its address, or picked among those of this network (the
+// kit's screens, action/servers_flow), then signed in to; `saved` with its id,
+// not called when none was added.
 void add(const std::function<void(const std::string& id)>& saved);
-void edit(const lantern_kit::Server& server, const std::function<void(const std::string& id)>& saved);
+void discover(const std::function<void(const std::string& id)>& saved);
 
 // What the console has installed (install::installed_versions), read with
 // each catalogue and again after an install; empty until then.

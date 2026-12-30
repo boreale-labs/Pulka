@@ -20,6 +20,12 @@ constexpr const char* ACCOUNT_NOTICE = "account.";
 // person was told).
 void start(const lantern_kit::Server& server, std::function<void(bool paired)> done);
 
+// What Pulka reads again of `server` with its new access, however it was
+// signed in to (start() does it).
+void signed_in(const lantern_kit::Server& server);
+// What Pulka kept about `server`'s access, once it is signed out or removed.
+void gone(const lantern_kit::Server& server);
+
 // `server` in servers.json as never signed in to: once its credentials are
 // erased (action/account_flow signs out and tells the server).
 void forget(const lantern_kit::Server& server);

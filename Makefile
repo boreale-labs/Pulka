@@ -374,6 +374,11 @@ old_servers_SRC   := source/library/old_servers.cpp $(KIT)/lantern_kit/shared_se
 old_servers_FLAGS := $(TEST_CXXFLAGS) $(LANTERN_INC)
 old_servers_LIBS  := $(LANTERN_LIB)
 $(TESTOUT)/old_servers: $(LANTERN_LIB)
+# What to read again after the servers list changed under Pulka (the kit's screen of them).
+server_changes_SRC := source/library/server_changes.cpp $(KIT)/lantern_kit/servers.cpp $(KIT)/lantern_kit/server.cpp $(KIT)/util/paths.cpp $(C)/util/safe_text.cpp tests/server_changes/test.cpp
+server_changes_FLAGS := $(TEST_CXXFLAGS) $(LANTERN_INC)
+server_changes_LIBS  := $(LANTERN_LIB)
+$(TESTOUT)/server_changes: $(LANTERN_LIB)
 # What is kept by a server's id, under the one it has in the shared list.
 server_ids_SRC := source/library/server_ids.cpp $(KIT)/util/paths.cpp tests/server_ids/test.cpp
 library_titles_SRC := source/library/catalog.cpp source/library/facts.cpp source/library/titles.cpp tests/library_titles/test.cpp

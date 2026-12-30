@@ -377,7 +377,7 @@ def take(browser, base, lang, theme, out):
             settle(page, 1)
         settle(page, 0.8)
         # Counted from the end, where the list stops.
-        press(page, "down*12.up*4.a")
+        press(page, "down*12.up*5.a")
         if not waited(page, saves_listed):
             raise Wrong("saves: not the list of the games with a save")
         settle(page, 0.8)
