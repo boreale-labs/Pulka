@@ -583,7 +583,8 @@
             "server_gone": "servidor eliminado",
             "queued": "demasiadas descargas a la vez",
             "maintenance": "servidor en mantenimiento",
-            "away": "no disponible sin su servidor"
+            "away": "no disponible sin su servidor",
+            "terms": "esperando tu aceptación"
         },
         "help": {
             "network": "Se perdió la conexión con el servidor. Pulka lo vuelve a intentar por sí solo tres veces, desde donde se detuvo.",
@@ -597,7 +598,8 @@
             "queued": "El servidor tiene demasiadas descargas a la vez. Esta empieza sola cuando llega su turno, desde donde se paró.",
             "maintenance": "El servidor está en mantenimiento. La descarga continuará sola después, desde donde se detuvo.",
             "away": "El servidor no responde y ninguno de sus espejos da este archivo. Pulka lo vuelve a intentar por sí solo tres veces, desde donde se detuvo.",
-            "away_nearby": "Puede que una consola cercana tenga este juego: abre Pulka en ella, en la misma red, con «Dar mis juegos instalados» activado."
+            "away_nearby": "Puede que una consola cercana tenga este juego: abre Pulka en ella, en la misma red, con «Dar mis juegos instalados» activado.",
+            "terms": "El servidor exige algo que no has aceptado. La descarga continuará sola desde donde se detuvo en cuanto aceptes."
         },
         "saves_before_update": "Copiar las partidas antes de una actualización",
         "sd_launcher": "Tengo un launcher para los paquetes NUP",
@@ -620,6 +622,7 @@
             "silent": "{0} ya no responde: el resto viene de {1}.",
             "queued": "Hay cola en {0}: el resto viene de {1}.",
             "maintenance": "{0} está en mantenimiento: el resto viene de {1}.",
+            "terms": "{0} espera tu aceptación: el resto viene de {1}.",
             "refused": "{0} ya no entrega este archivo: el resto viene de {1}.",
             "wrong": "Lo que envió {0} no coincide con el juego: ahora viene de {1}.",
             "served": "Recibido de: {}",

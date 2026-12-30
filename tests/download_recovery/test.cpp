@@ -36,6 +36,9 @@ void test_causes()
     CHECK(std::string(cause_name(Cause::Maintenance)) == "maintenance");
     // A full server that has this console wait.
     CHECK(cause_of("queued: this console waits for its turn") == Cause::Queued && std::string(cause_name(Cause::Queued)) == "queued");
+    // What the server requires: waited for or refused, never a failure to try again (SPEC.md § 5.10).
+    CHECK(cause_of("agreement: the server requires more than was agreed to") == Cause::Terms && std::string(cause_name(Cause::Terms)) == "terms");
+    CHECK(cause_of("what this server requires was refused") == Cause::Terms && !no_answer(Cause::Terms) && !retry_delay(Cause::Terms, 0));
     // Its server does not answer and no mirror gives it: tried again as when the network is cut.
     CHECK(cause_of("away: nobody has it; HTTP 404") == Cause::Away && std::string(cause_name(Cause::Away)) == "away");
     CHECK(no_answer(Cause::Away) && no_answer(Cause::Network) && no_answer(Cause::Server) && !no_answer(Cause::Maintenance) && !no_answer(Cause::Queued) && !no_answer(Cause::Auth));
@@ -57,7 +60,7 @@ void test_retries()
     CHECK(!retry_delay(Cause::Network, RETRIES));
     CHECK(retry_delay(Cause::Server, 0) == 10 && retry_delay(Cause::Away, 0) == 10 && !retry_delay(Cause::Away, RETRIES));
     // What needs the user.
-    for (Cause c : { Cause::Corrupt, Cause::Auth, Cause::Gone, Cause::Certificate, Cause::NoSpace, Cause::Unsigned, Cause::ServerGone, Cause::Other, Cause::Maintenance, Cause::Queued })
+    for (Cause c : { Cause::Corrupt, Cause::Auth, Cause::Gone, Cause::Certificate, Cause::NoSpace, Cause::Unsigned, Cause::ServerGone, Cause::Other, Cause::Maintenance, Cause::Queued, Cause::Terms })
         CHECK(!retry_delay(c, 0));
 }
 

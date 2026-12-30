@@ -1,5 +1,6 @@
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #include "lantern_app/delta.hpp"
+#include "lantern_app/why.hpp"
 
 #include "lantern_app/file_sink.hpp"
 #include "util/klog.hpp"
@@ -154,7 +155,7 @@ DeltaResult fetch_delta(lantern::Client& client, const PackageRequest& request, 
         klog::info("download", "delta: stopped");
         return out;
     }
-    out.why = describe(done.error());
+    out.why = why_of(done.error());
     klog::warn("download", "delta: failed: {}", out.why);
     std::remove(path.c_str());
     return out;

@@ -1,5 +1,6 @@
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #include "lantern_app/homebrew_map.hpp"
+#include "lantern_app/why.hpp"
 
 #include <algorithm>
 #include <cctype>
@@ -115,7 +116,7 @@ std::string fetch_homebrew(lantern::Client& client, const std::string& platform,
         query.cursor = cursor;
         const auto r = client.homebrew(query);
         if (!r) {
-            const std::string why = describe(r.error());
+            const std::string why = why_of(r.error());
             if (library::in_maintenance(why)) klog::info("homebrew", "fetch: the server is in maintenance");
             else klog::warn("homebrew", "fetch: page {} failed: {}", page, why);
             return why;

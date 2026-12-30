@@ -12,6 +12,7 @@
 #include "action/installed_flow.hpp"
 #include "action/library_flow.hpp"
 #include "action/maintenance_flow.hpp"
+#include "action/server_sharing_flow.hpp"
 #include "kit_text.hpp"
 #include "action/progress_dialog.hpp"
 #include "action/safe_sheet.hpp"
@@ -249,7 +250,12 @@ void open_job(const std::string& job_id)
                 klog::info("downloads", "action: go first");
                 download_flow::go_first(job_id);
             }, "bolt", line_text::passes(*place));
-        if (download_flow::held_by(*j))
+        if (const auto server = download_flow::held_by(*j); server && server_sharing_flow::left_alone(*server))
+            choices.emplace_back(kit_text::str("terms/see"), [server = *server]() {
+                klog::info("downloads", "action: what the server requires");
+                server_sharing_flow::held(server, true);
+            }, "eye");
+        else if (server)
             choices.emplace_back("pulka/downloads/retry"_i18n, [job_id]() {
                 klog::info("downloads", "action: ask the server in maintenance again");
                 download_flow::try_held(job_id);
@@ -338,7 +344,9 @@ void open_job(const std::string& job_id)
     // A failure: what it means; the error itself is in the journal. A maintenance: until when, in its server's words.
     // Its turn waited for: where it stands.
     std::string subtitle;
-    if (const auto server = download_flow::held_by(*j)) {
+    if (const auto server = download_flow::held_by(*j); server && server_sharing_flow::left_alone(*server))
+        subtitle = server->name + " · " + download_flow::held_text(*j) + "\n\n" + "pulka/downloads/help/terms"_i18n;
+    else if (server) {
         const std::string said = maintenance_flow::sentence_and_words(*server);
         subtitle = (said.empty() ? "" : said + "\n\n") + "pulka/downloads/held_help"_i18n;
     }
@@ -372,6 +380,7 @@ std::string elsewhere_text(const download::Job& job)
     if (job.left.empty()) return "";
     const auto is = [&job](Cause c) { return job.left_why == download::cause_name(c); };
     const char* key = is(Cause::Maintenance)                       ? "pulka/downloads/elsewhere/maintenance"
+                      : is(Cause::Terms)                           ? "pulka/downloads/elsewhere/terms"
                       : is(Cause::Queued)                          ? "pulka/downloads/elsewhere/queued"
                       : is(Cause::Corrupt)                         ? "pulka/downloads/elsewhere/wrong"
                       : is(Cause::Away) || is(Cause::Network) || is(Cause::Server) ? "pulka/downloads/elsewhere/silent"

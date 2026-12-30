@@ -1,5 +1,6 @@
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #include "lantern_app/package.hpp"
+#include "lantern_app/why.hpp"
 
 #include "lantern_app/delta.hpp"
 #include "lantern_app/file_sink.hpp"
@@ -77,6 +78,11 @@ bool on_server(const lantern_kit::Server& server, const std::string& url, std::s
 {
     // The token goes to the server's own addresses only.
     const std::string origin = origin_of(url);
+    if (lantern_kit::stays_away(server.uid)) {
+        *why = library::TERMS_REFUSED;
+        klog::debug("download", "package link: not opened, what this server requires was refused");
+        return false;
+    }
     const bool        ours = origin == without_slash(origin_of(server.lan_url)) || origin == without_slash(origin_of(server.wan_url));
     if (!origin.empty() && ours && !server.uid.empty()) return true;
     *why = "this package is not on a server this console is paired with";
@@ -94,7 +100,7 @@ std::unique_ptr<lantern::Client> made(lantern::Transport& transport, const lante
 {
     auto client = lantern::Client::create(transport, config);
     if (client) return std::make_unique<lantern::Client>(std::move(*client));
-    *why = describe(client.error());
+    *why = why_of(client.error());
     klog::warn("download", "package link: client not created: {}", *why);
     return nullptr;
 }
@@ -123,7 +129,7 @@ std::unique_ptr<lantern::Client> away_client(Platform& platform, lantern::Transp
     auto client = made(transport, config, why);
     if (!client) return nullptr;
     if (const auto set = client->set_credentials((*access)->token, lantern::DeviceKey::from_seed(*(*access)->key)); !set) {
-        *why = describe(set.error());
+        *why = why_of(set.error());
         klog::warn("download", "without the server: this console's access is not usable: {}", *why);
         return nullptr;
     }
@@ -152,7 +158,7 @@ std::unique_ptr<lantern::Client> greet(Env& env, lantern::Transport& transport, 
     if (!link) return nullptr;
     const auto shake = link->handshake();
     if (!shake || !*shake) {
-        *why = shake ? "the server speaks a newer version of Lantern than this one reads" : describe(shake.error());
+        *why = shake ? "the server speaks a newer version of Lantern than this one reads" : why_of(shake.error());
         klog::warn("download", "package link: handshake: {}", *why);
         return nullptr;
     }
@@ -239,7 +245,7 @@ std::unique_ptr<RangeLink> open_link(Platform& platform, const lantern_kit::Serv
     // The first link signed in and was let in: the same access, not asked about again.
     const auto signed_in = link->client->sign_in(platform.store());
     if (!signed_in || !*signed_in) {
-        *why = signed_in ? "this console is not signed in to the server" : describe(signed_in.error());
+        *why = signed_in ? "this console is not signed in to the server" : why_of(signed_in.error());
         klog::warn("download", "package link: sign-in: {}", *why);
         return nullptr;
     }
@@ -500,7 +506,7 @@ PackageResult fetch_once(Platform& platform, const lantern_kit::Server& server, 
         klog::warn("download", "package fetch: a chunk is not what the server listed, {} bytes on disk are kept", size_of(path));
         return out;
     }
-    out.why = describe(done.error());
+    out.why = why_of(done.error());
     klog::warn("download", "package fetch: failed after {} ms: {}", took, out.why);
     if (away.file) out.why = NOBODY;
     if (done.error().category() == lantern::Category::integrity) {

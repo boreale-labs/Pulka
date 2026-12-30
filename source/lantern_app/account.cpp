@@ -1,5 +1,6 @@
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #include "lantern_app/account.hpp"
+#include "lantern_app/why.hpp"
 
 #include <algorithm>
 #include <optional>
@@ -166,7 +167,7 @@ bool clear_activity(const lantern_kit::Server& server, Env& env, lantern::Creden
         return false;
     }
     if (const auto done = c.client->erase_activity(); !done) {
-        *why = describe(done.error());
+        *why = why_of(done.error());
         return false;
     }
     klog::info("lantern", "account: activity erased on the server");

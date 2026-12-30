@@ -17,6 +17,7 @@
 
 #include "action/account_flow.hpp"
 #include "action/agent_manage_flow.hpp"
+#include "action/download_flow.hpp"
 #include "action/homebrew_flow.hpp"
 #include "action/installed_flow.hpp"
 #include "action/library_flow.hpp"
@@ -31,6 +32,7 @@
 #include "lantern_app/measured.hpp"
 #include "kit_text.hpp"
 #include "lantern_kit/sharing.hpp"
+#include "library/server_reason.hpp"
 #include "ui/ui.hpp"
 #include "ui/wait_ui.hpp"
 #include "util/console_telemetry.hpp"
@@ -62,7 +64,8 @@ struct Seen
 std::map<std::string, Seen> s_seen;
 // The servers whose question of requirements came up by itself in this run.
 std::set<std::string> s_shown_terms;
-std::set<std::string> s_held;   // those whose catalogue last said they hold Pulka
+std::set<std::string> s_held;      // those that last answered that they hold Pulka
+std::set<std::string> s_retried;   // those an action was tried again with, after their screen
 
 // Noted on the UI thread for the thread that sends.
 std::atomic<bool> s_ready = false;    // the console's games are read
@@ -201,6 +204,9 @@ void held(const Server& server, bool asked, std::function<void()> done)
             klog::debug("sharing", "after the answer to what a server requires: {}", lantern_kit::name(how));
             aurore::sync([server, done]() {
                 s_seen.erase(server.uid);
+                // Agreed to (a refusal is kept by the kit): asked again; what waits goes on.
+                if (!lantern_kit::stays_away(server.uid)) note_held(server.uid, false);
+                download_flow::terms_changed();
                 tick();
                 if (done) done();
             });
@@ -216,8 +222,22 @@ bool left_alone(const Server& server)
 void note_held(const std::string& uid, bool held)
 {
     if (uid.empty()) return;
-    if (held) s_held.insert(uid);
-    else s_held.erase(uid);
+    // Deferred: a download that ends says it from inside the queue's own work.
+    if (held ? s_held.insert(uid).second : s_held.erase(uid) > 0) aurore::sync([]() { download_flow::terms_changed(); });
+}
+
+bool failed(const Server& server, const std::string& why, std::function<void()> retry)
+{
+    if (!library::terms_owed(why)) return false;
+    if (why == library::TERMS_HELD) note_held(server.uid, true);
+    if (s_retried.erase(server.uid) || app::read_only() || server.uid.empty()) return false;
+    held(server, true, [server, retry = std::move(retry)]() {
+        if (left_alone(server) || !retry) return;
+        klog::info("sharing", "agreed: what was asked of the server is asked again");
+        s_retried.insert(server.uid);
+        retry();
+    });
+    return true;
 }
 
 void start(aurore::Activity* main)

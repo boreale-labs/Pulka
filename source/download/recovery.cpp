@@ -1,5 +1,6 @@
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #include "download/recovery.hpp"
+#include "library/server_reason.hpp"
 
 #include <algorithm>
 #include <cctype>
@@ -61,6 +62,7 @@ static Cause classify(const std::string& why, bool unsigned_content)
     if (why == SERVER_GONE) return Cause::ServerGone;
     if (why.starts_with("maintenance:")) return Cause::Maintenance;   // lantern_kit::plain(); then its operator's words, whatever they are
     if (why.starts_with("queued:")) return Cause::Queued;
+    if (library::terms_owed(why)) return Cause::Terms;
     if (why.starts_with("away:")) return Cause::Away;
     const std::string w = lower(why);
     if (w.contains("not enough free space")) return Cause::NoSpace;
@@ -95,6 +97,7 @@ const char* cause_name(Cause c)
     case Cause::Corrupt: return "corrupt";
     case Cause::Unsigned: return "unsigned";
     case Cause::ServerGone: return "server_gone";
+    case Cause::Terms: return "terms";
     case Cause::Other: break;
     }
     return "other";
@@ -122,6 +125,7 @@ std::vector<Remedy> remedies(Cause c, const Situation& s)
     switch (c) {
     case Cause::Maintenance:
     case Cause::Queued:
+    case Cause::Terms:
     case Cause::Away:
     case Cause::Network:
     case Cause::Server:

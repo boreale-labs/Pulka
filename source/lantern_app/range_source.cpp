@@ -1,5 +1,6 @@
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #include "lantern_app/range_source.hpp"
+#include "lantern_app/why.hpp"
 
 #include <algorithm>
 #include <cstring>
@@ -45,7 +46,8 @@ bool passing(const lantern::Error& e)
 // download/recovery reads there whether the job is worth trying again.
 std::string reason(const lantern::Error& e)
 {
-    std::string why = describe(e);
+    std::string why = why_of(e);
+    if (why == library::TERMS_HELD) return why;
     if (e.status() != 0 && !why.contains("HTTP ")) why += " (HTTP " + std::to_string(e.status()) + ")";
     return why;
 }
