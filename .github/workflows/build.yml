@@ -93,14 +93,20 @@ jobs:
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-26.04
     timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read   # tools/next_version.py reads the open release pull request
     outputs:
+      next_version: ${{ steps.next.outputs.next_version }}
       label: ${{ steps.label.outputs.label }}
       version: ${{ steps.label.outputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.tag || github.ref }}
-          sparse-checkout: CMakeLists.txt
+          sparse-checkout: |
+            CMakeLists.txt
+            tools/next_version.py
           sparse-checkout-cone-mode: false
       - name: Build label
         id: label
@@ -117,6 +123,14 @@ jobs:
           else ref=$(printf '%s' "$REF_NAME" | tr -c 'A-Za-z0-9._' '-' | tr -s '-' | cut -c1-40); fi
           sha7=$(printf '%s' "$HEAD_SHA" | cut -c1-7)
           { echo "version=$version"; echo "label=$version-$ref-$sha7"; } | tee -a "$GITHUB_OUTPUT"
+      # The release a development build leads to, for its version
+      # (PULKA_NEXT_VERSION): a release build shows its own.
+      - name: Next release
+        id: next
+        if: ${{ !inputs.tag }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: echo "next_version=$(python3 tools/next_version.py)" | tee -a "$GITHUB_OUTPUT"
 
   # The host tests with gcc (ASan, UBSan), then the static checks of the
   # resources and the sources.
@@ -621,6 +635,8 @@ jobs:
           PULKA_RELEASE_PR: ${{ startsWith(github.head_ref, 'release-please--') && '1' || '0' }}
           # A release (a vX.Y.Z tag): the header's badge shows it as stable.
           PULKA_RELEASE: ${{ inputs.tag && '1' || '0' }}
+          # The release it leads to (tools/next_version.py).
+          PULKA_NEXT_VERSION: ${{ needs.meta.outputs.next_version }}
         run: |
           git config --global --add safe.directory '*'
           # CCACHE_BASEDIR makes the debug info's paths relative, which the
@@ -690,8 +706,9 @@ jobs:
         env:
           PULKA_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
           LABEL: ${{ needs.meta.outputs.label }}
+          PULKA_NEXT_VERSION: ${{ needs.meta.outputs.next_version }}
         run: |
-          docker run --rm -v "$PWD:/src" -w /src -e PULKA_COMMIT pulka-switch2 sh -c '
+          docker run --rm -v "$PWD:/src" -w /src -e PULKA_COMMIT -e PULKA_NEXT_VERSION pulka-switch2 sh -c '
             git config --global --add safe.directory "*" 2> /dev/null
             # The portlibs of the Switch build that run on libounce unchanged (C library and libnx only)
             for p in switch-libwebp switch-mbedtls switch-zstd; do
