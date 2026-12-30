@@ -226,4 +226,27 @@ Fetched fetch(const lantern_kit::Server& server, Env& env, lantern::CredentialSt
     return f;
 }
 
+std::optional<library::Sheet> read_sheet(const lantern_kit::Server& server, lantern_kit::Env& env, lantern::CredentialStore& store,
+                                         uint64_t game)
+{
+    lantern_kit::Connected c = lantern_kit::connect(server, env, store);
+    if (c.status != lantern_kit::Status::Ok || !c.client || c.client->offers(lantern::Family::titles) == 0) {
+        klog::debug("lantern", "sheet of {:016X}: not asked ({})", game, c.why);
+        return std::nullopt;
+    }
+    char hex[17];
+    std::snprintf(hex, sizeof hex, "%016llx", (unsigned long long)game);
+    const std::string_view ids[] = { hex };
+    const auto             answer = c.client->titles(ids);
+    if (!answer || !*answer) {
+        klog::warn("lantern", "sheet of {:016X}: not read", game);
+        return std::nullopt;
+    }
+    library::Sheet out;
+    for (const lantern::Title& t : (*answer)->titles)
+        if (std::string_view(t.title_id) == std::string_view(hex) || (*answer)->titles.size() == 1) out = sheet_of(t, c.endpoint);
+    klog::debug("lantern", "sheet of {:016X}: read, empty {}", game, out.empty());
+    return out;
+}
+
 }   // namespace lantern_app

@@ -71,6 +71,9 @@ struct Game
     std::string              min_system;          // the system its base game and updates ask for ("" for none said)
     bool                     min_exact = false;   // the packages say so themselves
     bool                     switch2_edition = false;   // the server has its Switch 2 Edition too (a base of the same title, id 04…001)
+    std::string              description;    // its long text, as the server's title sheet gives it (English)
+    bool                     nlib = true;    // Nlib API knows it: else the server's sheet has screenshots of its own
+    std::vector<size_t>      alike;          // the games most like it: the server's sheet names them
 };
 
 // `day` (YYYY-MM-DD) and `days` after it.
@@ -121,6 +124,39 @@ std::string title_sheet(const Game& g, size_t index)
     if (g.players > 0) out += ", \"players\": {\"max\": " + std::to_string(g.players) + "}";
     out += ", \"languages\": [\"en\", \"fr\", \"de\", \"es\", \"it\", \"ja\"]";
     if (!g.intro.empty()) out += ", \"summary\": " + json_text(g.intro);
+    if (!g.description.empty()) out += ", \"description\": " + json_text(g.description);
+    // Scores, popularity, games alike, another store and who the summary comes from: all made up.
+    std::string scores;
+    const auto  score = [&scores](const char* source, const char* by, int value, int count) {
+        scores += std::string(scores.empty() ? "" : ", ") + "{\"source\": \"" + source + "\", \"by\": \"" + by +
+                  "\", \"score\": " + std::to_string(value) + (count ? ", \"count\": " + std::to_string(count) : "") + "}";
+    };
+    if (g.critics > 0) score("OpenCritic", "critics", g.critics, 0);
+    if (g.igdb > 0) score("IGDB", "players", g.igdb, g.igdb_count);
+    if (g.positive + g.negative > 0) score("Steam", "players", g.positive * 100 / (g.positive + g.negative), g.positive + g.negative);
+    if (!scores.empty()) out += ", \"scores\": [" + scores + "]";
+    if (g.score > 0) out += ", \"popularity\": {\"score\": " + std::to_string(g.score) + ", \"trend\": " + std::to_string(g.trend) + "}";
+    std::string alike;
+    for (const size_t k : g.alike) alike += std::string(alike.empty() ? "" : ", ") + json_text(hex_id(id_of_game(k)));
+    if (!alike.empty()) out += ", \"similar\": [" + alike + "]";
+    if (g.positive + g.negative > 0)
+        out += ", \"also_on\": [{\"store\": \"steam\", \"name\": \"Steam\", \"url\": \"https://store.example.org/app/" +
+               std::to_string(index + 1) + "\"}]";
+    std::string page = g.name;
+    for (char& c : page) c = c == ' ' ? '_' : c;
+    std::string credits;
+    if (!g.intro.empty())
+        credits = "{\"about\": \"summary\", \"source\": \"Wikipedia\", \"license\": \"CC-BY-SA-4.0\", \"url\": " +
+                  json_text("https://wiki.example.org/wiki/" + page) + "}";
+    if (g.igdb > 0) credits += std::string(credits.empty() ? "" : ", ") + "{\"about\": \"scores\", \"source\": \"IGDB\"}";
+    if (!credits.empty()) out += ", \"credits\": [" + credits + "]";
+    if (!g.nlib) {
+        out += ", \"screenshots\": [";
+        for (int n = 1; n <= 3; n++)
+            out += std::string(n > 1 ? ", " : "") + "{\"url\": \"/banners/" + id + "-" + std::to_string(n) +
+                   ".jpg\", \"width\": 1280, \"height\": 720}";
+        out += "]";
+    }
     out += ", \"icon\": {\"url\": \"/icons/" + id + ".jpg\", \"width\": 256, \"height\": 256}";
     out += ", \"banner\": {\"url\": \"/banners/" + id + ".jpg\", \"width\": 854, \"height\": 480}}";
     return out;
@@ -160,6 +196,8 @@ std::vector<Game> read_games(const std::string& path, const std::string& today)
         game.edition_of = g.value("edition_of", "");
         game.players = g.value("players", 0);
         if (g.contains("intro")) game.intro = g["intro"].value("en", "");
+        if (g.contains("description")) game.description = g["description"].value("en", "");
+        game.nlib = g.value("nlib", true);
         game.switch2_edition = g.value("switch2_edition", false);
         if (g.contains("min_system")) {
             game.min_system = g["min_system"].at(0).get<std::string>();
@@ -167,6 +205,15 @@ std::vector<Game> read_games(const std::string& path, const std::string& today)
         }
         out.push_back(std::move(game));
     }
+    // Alike: a genre or a series shared.
+    for (size_t i = 0; i < out.size(); i++)
+        for (size_t k = 0; k < out.size() && out[i].alike.size() < 6; k++) {
+            if (k == i || !out[k].on_server) continue;
+            bool shared = !out[i].series.empty() && out[i].series == out[k].series;
+            for (const std::string& genre : out[k].genres)
+                shared = shared || std::ranges::find(out[i].genres, genre) != out[i].genres.end();
+            if (shared) out[i].alike.push_back(k);
+        }
     return out;
 }
 
@@ -221,7 +268,7 @@ Bytes package(MetaType type, uint64_t title, uint32_t version, size_t body, cons
 std::string json_text(const std::string& s)
 {
     std::string out = "\"";
-    for (char c : s) out += c == '"' ? std::string("\\\"") : std::string(1, c);
+    for (char c : s) out += c == '"' ? std::string("\\\"") : c == '\\' ? std::string("\\\\") : c == '\n' ? std::string("\\n") : std::string(1, c);
     return out + "\"";
 }
 

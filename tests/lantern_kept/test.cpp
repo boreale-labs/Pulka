@@ -44,6 +44,16 @@ Fetched shelf()
     f.catalog.items     = { game, update };
     f.catalog.sections  = { { "all", "All", { 0, 1 }, "", "" }, { "played", "Most played", { 1 }, "most-played", "2026-12-21" } };
     f.catalog.motd      = "Welcome";
+    library::Sheet& sheet = f.catalog.sheets[game.title_id];
+    sheet.banner_url  = "https://shelf.example.org/banners/a.jpg";
+    sheet.summary     = "A short text.";
+    sheet.description = "A long one.";
+    sheet.screenshots = { "https://shelf.example.org/shots/a1.jpg" };
+    sheet.scores      = { { "OpenCritic", false, 81, 0 }, { "Steam", true, 92, 1200 } };
+    sheet.popularity  = library::Popularity{ 40, 25 };
+    sheet.similar     = { 0x0100000000020000ull };
+    sheet.also_on     = { { "Steam", "https://store.example.org/app/1" }, { "Elsewhere", "" } };
+    sheet.credits     = { { "summary", "Wikipedia", "https://wiki.example.org/wiki/Keepers", "CC-BY-SA-4.0" } };
     return f;
 }
 
@@ -66,6 +76,7 @@ void test_round()
     REQUIRE(back->catalog.sections.size() == 2);
     CHECK(back->catalog.sections[1].items == std::vector<size_t>{ 1 } && back->catalog.sections[1].kind == "most-played");
     CHECK(back->catalog.motd == "Welcome" && same(f, *back));
+    CHECK(back->catalog.sheets == f.catalog.sheets);
 }
 
 void test_damaged()

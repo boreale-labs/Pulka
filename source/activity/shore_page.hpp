@@ -59,7 +59,9 @@ class ShorePage : public aurore::Activity
     std::string look() const;   // what lay() depends on
     game_answer::Game game() const;
     void show_facts();
-    void tell(const std::string& text);
+    void tell();           // what it is about, with who wrote it
+    void offer_shots();    // Ⓧ: Nlib API's screenshots, else its server's
+    void take_sheet(const library::Sheet& fresh);
     void add_buttons();
     void show_choice();
     void install();
@@ -69,7 +71,9 @@ class ShorePage : public aurore::Activity
 
     Page                              page;
     std::vector<Line>                 lines;
-    int                               shots = 0;
+    library::Sheet                    sheet;             // what its servers say of it (action/sheet_flow)
+    std::shared_ptr<const titledb::Details> details;
+    std::vector<std::string>          shots;             // the screenshots' addresses
     std::string                       laid;              // look(), when it was laid out
     std::optional<download::Group>    coming;            // its packages in the downloads, not installed yet
     std::shared_ptr<const library_flow::Installed> had;  // what the console had when `page.lines` were made
@@ -78,6 +82,7 @@ class ShorePage : public aurore::Activity
     std::unique_ptr<shore_parts::Sky> sky;
     aurore::Box*                      words = nullptr;     // the name, what it is about
     aurore::Label*                    about = nullptr;
+    aurore::Label*                    credit = nullptr;
     CadranIcon*                       answer_icon = nullptr;
     aurore::Label*                    answer = nullptr;
     std::string                       answer_look;   // its icon and its ink

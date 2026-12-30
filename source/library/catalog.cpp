@@ -155,6 +155,64 @@ uint64_t base_of(uint64_t title_id)
     }
 }
 
+const Credit* Sheet::credit(std::string_view about) const
+{
+    for (const Credit& c : this->credits)
+        if (c.about == about) return &c;
+    return nullptr;
+}
+
+std::string license_words(const std::string& id)
+{
+    if (!id.starts_with("CC-")) return id;
+    std::string out = id;
+    out[2] = ' ';
+    if (const size_t version = out.rfind('-'); version != std::string::npos && version + 1 < out.size() && out[version + 1] >= '0' && out[version + 1] <= '9')
+        out[version] = ' ';
+    return out;
+}
+
+std::string short_address(const std::string& url)
+{
+    std::string out = url;
+    if (out.starts_with("https://")) out.erase(0, 8);
+    if (out.starts_with("www.")) out.erase(0, 4);
+    if (out.ends_with("/")) out.pop_back();
+    return out;
+}
+
+std::string credit_words(const Credit& credit)
+{
+    std::string out = credit.source;
+    if (!credit.license.empty()) out += " \u00B7 " + license_words(credit.license);
+    if (!credit.url.empty()) out += " \u00B7 " + short_address(credit.url);
+    return out;
+}
+
+void merge_sheet(Sheet& into, const Sheet& from)
+{
+    // A field's credits come with it, never another server's.
+    const auto credit = [&](std::string_view about) {
+        for (const Credit& c : from.credits)
+            if (c.about == about && into.credits.size() < MAX_CREDITS && std::ranges::find(into.credits, c) == into.credits.end())
+                into.credits.push_back(c);
+    };
+    const auto take = [&](auto& mine, const auto& theirs, std::string_view about) {
+        if (!mine.empty() || theirs.empty()) return;
+        mine = theirs;
+        if (!about.empty()) credit(about);
+    };
+    take(into.banner_url, from.banner_url, "banner");
+    take(into.summary, from.summary, "summary");
+    take(into.description, from.description, "description");
+    take(into.screenshots, from.screenshots, "screenshots");
+    take(into.scores, from.scores, "scores");
+    take(into.similar, from.similar, "");
+    take(into.also_on, from.also_on, "");
+    if (!into.popularity) into.popularity = from.popularity;
+    credit("icon");   // the icon shown may be either server's
+}
+
 int64_t posix_time(const std::string& iso)
 {
     int y, mo, d, h, mi, s;

@@ -1,6 +1,7 @@
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #include "lantern_app/catalog_map.hpp"
 
+#include <algorithm>
 #include <map>
 #include <set>
 
@@ -124,6 +125,51 @@ void add_sections(library::Catalog& catalog, const AppIndex& index, std::span<co
     klog::debug("library", "sections mapped: {} sections, {} app references unknown", sections.size(), unknown);
 }
 
+library::Sheet sheet_of(const lantern::Title& t, const std::string& origin)
+{
+    library::Sheet sheet;
+    const auto address = [&origin](const lantern::String& url) {
+        return url.empty() ? std::string() : library::resolve(origin, std::string(url));
+    };
+    if (t.banner) sheet.banner_url = address(t.banner->url);
+    sheet.summary     = library::display_text(std::string(t.summary), 2000);
+    sheet.description = library::display_lines(std::string(t.description), 4000);
+    for (const lantern::Image& image : t.screenshots) {
+        if (sheet.screenshots.size() >= library::MAX_SHOTS) break;
+        if (std::string url = address(image.url); !url.empty()) sheet.screenshots.push_back(std::move(url));
+    }
+    for (const lantern::TitleScore& s : t.scores) {
+        if (sheet.scores.size() >= library::MAX_SCORES) break;
+        // Who rates is "critics" or "players": another word is a later version's, left out.
+        if (s.source.empty() || s.score > 100 || (s.by != "critics" && s.by != "players")) {
+            klog::debug("library", "a score left out: unknown rater or out of range");
+            continue;
+        }
+        sheet.scores.push_back({ library::display_text(std::string(s.source), 32), s.by == "players", (int)s.score,
+                                 s.count.value_or(0) });
+    }
+    if (t.popularity && t.popularity->score && t.popularity->score <= 100) {
+        const int64_t trend = std::clamp<int64_t>(t.popularity->trend.value_or(0), -1000, 100000);
+        sheet.popularity = library::Popularity{ (int)t.popularity->score, (int)trend };
+    }
+    for (const lantern::String& other : t.similar) {
+        uint64_t id = 0;
+        if (sheet.similar.size() < library::MAX_SIMILAR && hex16(std::string(other), &id)) sheet.similar.push_back(library::base_of(id));
+    }
+    for (const lantern::TitleAlsoOn& s : t.also_on) {
+        if (sheet.also_on.size() >= library::MAX_STORES) break;
+        const std::string name = library::display_text(std::string(s.name.empty() ? s.store : s.name), 48);
+        if (!name.empty()) sheet.also_on.push_back({ name, address(s.url) });
+    }
+    for (const lantern::TitleCredit& c : t.credits) {
+        if (sheet.credits.size() >= library::MAX_CREDITS) break;
+        if (c.about.empty() || c.source.empty()) continue;
+        sheet.credits.push_back({ library::display_text(std::string(c.about), 32), library::display_text(std::string(c.source), 48),
+                                  address(c.url), library::display_text(std::string(c.license), 32) });
+    }
+    return sheet;
+}
+
 void add_titles(library::Catalog& catalog, std::vector<ServerTitle>& out, std::span<const lantern::Title> titles,
                 const std::string& origin)
 {
@@ -151,16 +197,17 @@ void add_titles(library::Catalog& catalog, std::vector<ServerTitle>& out, std::s
         if (!icon.empty())
             for (library::Item& item : catalog.items)
                 if (library::base_of(item.title_id) == s.base) item.icon_url = icon;
-        // Its wide picture and its short text, kept once for the game's page.
+        // What its page shows of it, kept once per game.
         library::Sheet& sheet = catalog.sheets[s.base];
-        if (t.banner) sheet.banner_url = library::resolve(origin, std::string(t.banner->url));
-        sheet.summary = library::display_text(std::string(t.summary.empty() ? t.description : t.summary), 600);
+        sheet = sheet_of(t, origin);
         // Its age ratings ("ESRB E10+"), as the descriptors the details show.
         for (const lantern::Rating& r : t.ratings)
             if (f.rating.size() < 8 && !r.rating.empty())
                 f.rating.push_back(library::display_text(std::string(r.system) + (r.system.empty() ? "" : " ") + std::string(r.rating), 48));
-        klog::verbose("library", "sheet {:016X}: icon={} banner={} summary={}B ratings={}", id, !icon.empty(),
-                      !sheet.banner_url.empty(), sheet.summary.size(), f.rating.size());
+        klog::verbose("library", "sheet {:016X}: icon={} banner={} summary={}B description={}B shots={} scores={} similar={} stores={} credits={} ratings={}",
+                      id, !icon.empty(), !sheet.banner_url.empty(), sheet.summary.size(), sheet.description.size(),
+                      sheet.screenshots.size(), sheet.scores.size(), sheet.similar.size(), sheet.also_on.size(),
+                      sheet.credits.size(), f.rating.size());
         out.push_back(std::move(s));
     }
     klog::debug("library", "sheets mapped: {} of {}, {} with a bad id", titles.size() - bad, titles.size(), bad);

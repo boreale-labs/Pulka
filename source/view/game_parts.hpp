@@ -10,6 +10,7 @@
 #include <vector>
 
 #include "action/library_icons.hpp"
+#include "library/catalog.hpp"
 #include <aurore.hpp>
 #include <aurore/cadran/ui/guarded.hpp>
 #include <aurore/cadran/ui/ui.hpp>
@@ -100,6 +101,15 @@ std::string played_text(uint64_t title_id);
 // players' (IGDB, from enough of them), else Steam's share of positive
 // reviews. 0 when none.
 int score_of(uint64_t title_id);
+// The same for a game's page: its server's sheet's first, the critics before the players.
+// `players`: whether players gave it.
+int score_of(uint64_t title_id, const library::Sheet& sheet, bool* players = nullptr);
+
+// A link for a phone: its QR code in a window, only ever on demand and as the server gave it.
+void show_link(const std::string& title, const std::string& url);
+
+// Who a text comes from, under it ("Source: Wikipedia · CC BY-SA 4.0 · en.wikipedia.org/…"), "" without one.
+std::string credit_line(const library::Sheet& sheet, std::string_view about);
 
 // The game's wide picture, 854 x 480 at most: its server's own (`server_url`,
 // "" none), else Nlib API's, else IGDB's by Atlas' name for it. `done` on the UI

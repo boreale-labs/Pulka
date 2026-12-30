@@ -197,6 +197,10 @@ def main():
         if g.get("on_server", True):
             sheet = render.shot(page(g, 4, "banner", 1280, 720, font), 1280, 720)
             save(sheet, f"{out}/banners/{gid}.jpg", (854, 480))
+            # One Nlib API knows nothing of has its server's own screenshots.
+            for v in range(1, 1 if known else SCREENS + 1):
+                shot = render.shot(page(g, v, "screen", 1280, 720, font), 1280, 720)
+                save(shot, f"{out}/banners/{gid}-{v}.jpg", (1280, 720))
         icon = render.shot(page(g, 0, "icon", 512, 512, font), 512, 512)
         save(icon, f"{out}/icons/{gid}.jpg", (256, 256))
         save(icon, f"{out}/nlib/{gid}/icon.jpg", (256, 256))
