@@ -86,9 +86,10 @@ class CutSource : public install::Source
         if (done || control.stop) return done;
         const download::Cause c = download::cause_of(done.error());
         klog::debug("download", "package read failed ({}): {}", download::cause_name(c), done.error());
-        if (download::no_answer(c) || c == download::Cause::Maintenance || c == download::Cause::Queued) {
+        if (download::no_answer(c) || c == download::Cause::Maintenance || c == download::Cause::Queued || c == download::Cause::Terms) {
             if (c == download::Cause::Queued) klog::info("download", "the server has this console wait for its turn: the job stops where it stands");
             else if (c == download::Cause::Maintenance) klog::info("download", "the server is in maintenance: the job stops where it stands");
+            else if (c == download::Cause::Terms) klog::info("download", "the server waits for an agreement: the job stops where it stands");
             else klog::warn("download", "transfer cut, job paused to be tried again");
             *reason = done.error();
             control.cut = true;
@@ -251,6 +252,7 @@ Outcome run(const download::Job& job, const lantern_kit::Server& server, const s
         const download::Cause c = download::cause_of(pkg.error());
         if (c == download::Cause::Queued) klog::info("download", "package not opened: this console waits for its turn");
         else if (c == download::Cause::Maintenance) klog::info("download", "package not opened: its server is in maintenance");
+        else if (c == download::Cause::Terms) klog::info("download", "package not opened: its server waits for an agreement");
         else klog::warn("download", "package not opened: {}", pkg.error());
         o.served = supplies.served(remote);
         o.why = pkg.error();
@@ -396,6 +398,7 @@ Outcome run(const download::Job& job, const lantern_kit::Server& server, const s
         const download::Cause c = download::cause_of(cut_why);
         if (c == download::Cause::Queued) klog::info("download", "stopped where it stands: this console waits for its turn");
         else if (c == download::Cause::Maintenance) klog::info("download", "stopped where it stands: its server is in maintenance");
+        else if (c == download::Cause::Terms) klog::info("download", "stopped where it stands: its server waits for an agreement");
         else klog::warn("download", "transfer cut, to try again: {}", cut_why);
         o.why = cut_why;
         return o;

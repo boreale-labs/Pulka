@@ -38,6 +38,7 @@ enum class Cause : uint8_t
     Corrupt,       // a content damaged (its hash, its size): the server's file, likely
     Unsigned,      // a content not signed by Nintendo
     ServerGone,    // the job's server removed from Pulka (SERVER_GONE)
+    Terms,         // what its server requires is not agreed to: not a failure, the job waits for the agreement
     Other,
 };
 

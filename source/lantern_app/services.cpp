@@ -1,5 +1,6 @@
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #include "lantern_app/services.hpp"
+#include "lantern_app/why.hpp"
 
 #include <algorithm>
 #include <chrono>
@@ -121,7 +122,7 @@ bool list_cheats(const lantern_kit::Server& server, uint64_t title_id, std::vect
     query.title_id = id;
     const auto sets = link->client()->cheats(query);
     if (!sets || !*sets) {
-        *why = sets ? "the server lists its cheats in a newer version than this one reads" : describe(sets.error());
+        *why = sets ? "the server lists its cheats in a newer version than this one reads" : why_of(sets.error());
         not_done("cheats: list failed", *why);
         return false;
     }
@@ -168,7 +169,7 @@ bool fetch_cheat(const lantern_kit::Server& server, const library::Cheat& cheat,
     if (const auto d = lantern::digest_from_hex(cheat.sha256)) set.sha256 = *d;
     const auto got = link->client()->cheat_text(set);
     if (!got) {
-        *why = describe(got.error());
+        *why = why_of(got.error());
         not_done("cheat: fetch failed", *why);
         return false;
     }
@@ -184,7 +185,7 @@ bool list_saves(const lantern_kit::Server& server, std::vector<library::SaveBack
     if (!link) return false;
     const auto saves = link->client()->saves();
     if (!saves || !*saves) {
-        *why = saves ? "the server lists its saves in a newer version than this one reads" : describe(saves.error());
+        *why = saves ? "the server lists its saves in a newer version than this one reads" : why_of(saves.error());
         not_done("saves: list failed", *why);
         return false;
     }
@@ -242,7 +243,7 @@ bool upload_save(const lantern_kit::Server& server, uint64_t title_id, const std
     const auto t0   = std::chrono::steady_clock::now();
     const auto sent = link->client()->upload_save(id, bytes, info);
     if (!sent) {
-        *why = describe(sent.error());
+        *why = why_of(sent.error());
         not_done("save upload: failed", *why);
         return false;
     }
@@ -271,7 +272,7 @@ bool download_save(const lantern_kit::Server& server, const library::SaveBackup&
     std::fclose(f);
     if (!done) {
         std::remove(zip_path.c_str());
-        *why = describe(done.error());
+        *why = why_of(done.error());
         not_done("save download: failed", *why);
         return false;
     }
@@ -286,7 +287,7 @@ bool delete_save(const lantern_kit::Server& server, const library::SaveBackup& b
     if (!link) return false;
     const auto gone = link->client()->delete_save(save_of(backup));
     if (!gone) {
-        *why = describe(gone.error());
+        *why = why_of(gone.error());
         not_done("save delete: failed", *why);
         return false;
     }
@@ -301,7 +302,7 @@ bool list_requests(const lantern_kit::Server& server, std::vector<library::Title
     if (!link) return false;
     const auto list = link->client()->requests();
     if (!list || !*list) {
-        *why = list ? "the server lists its requests in a newer version than this one reads" : describe(list.error());
+        *why = list ? "the server lists its requests in a newer version than this one reads" : why_of(list.error());
         not_done("requests: list failed", *why);
         return false;
     }
@@ -326,7 +327,7 @@ bool request_title(const lantern_kit::Server& server, uint64_t title_id, std::st
     request.title_id = hex_id(title_id);
     const auto made = link->client()->request_title(request);
     if (!made) {
-        *why = describe(made.error());
+        *why = why_of(made.error());
         not_done("request title: failed", *why);
         return false;
     }

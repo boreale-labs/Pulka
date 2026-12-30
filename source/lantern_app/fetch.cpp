@@ -1,5 +1,6 @@
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #include "lantern_app/fetch.hpp"
+#include "lantern_app/why.hpp"
 
 #include <algorithm>
 #include <chrono>
@@ -170,7 +171,7 @@ Fetched fetch(const lantern_kit::Server& server, Env& env, lantern::CredentialSt
                 klog::info("lantern", "fetch: the server holds this app until what it requires is agreed to");
                 return f;
             }
-            f.why = describe(apps.error());
+            f.why = why_of(apps.error());
             if (session_closed(apps.error())) f.status = Status::Closed;
             f.took_back = lantern::offline_erases(apps.error());
             f.closed = lantern_kit::maintenance::in_maintenance(apps.error());

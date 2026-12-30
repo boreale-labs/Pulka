@@ -17,6 +17,7 @@
 #include "action/installed_flow.hpp"
 #include "action/library_flow.hpp"
 #include "action/safe_sheet.hpp"
+#include "action/server_sharing_flow.hpp"
 #include "action/titledb_flow.hpp"
 #include "core/saves.h"
 #include "lantern_app/services.hpp"
@@ -115,6 +116,14 @@ bool finish(const std::shared_ptr<Busy>& b)
 
 void cheat_sheet(const Loaded& l, uint64_t title_id, const std::vector<library::Cheat>& builds);
 
+// What was asked of the server failed: its agreement leads to the screen of it, then `retry`.
+void say_failed(const lantern_kit::Server& server, const std::string& title, const std::string& why, std::function<void()> retry,
+                const std::string& before = "")
+{
+    if (server_sharing_flow::failed(server, why, std::move(retry))) return;
+    ui::error(title, (before.empty() ? "" : before + "\n\n") + library_flow::reason_text(why));
+}
+
 // `chosen` installed (fetched, then written whole); `after` then.
 void install_cheats(const Loaded& l, const std::vector<library::Cheat>& chosen, const std::function<void()>& after)
 {
@@ -125,7 +134,7 @@ void install_cheats(const Loaded& l, const std::vector<library::Cheat>& chosen, 
     const lantern_kit::Server link = l->server;
     klog::info("cheats", "installing {} cheat build(s)", chosen.size());
     auto                b = busy("pulka/services/cheats_installing"_i18n, false);
-    ui::in_background("cheats", [b, link, chosen, after]() {
+    ui::in_background("cheats", [b, link, chosen, after, l]() {
         size_t                 done = 0;
         std::string            why;
         const auto             t0 = std::chrono::steady_clock::now();
@@ -147,8 +156,10 @@ void install_cheats(const Loaded& l, const std::vector<library::Cheat>& chosen, 
             show_progress(b, done, chosen.size());
         }
         klog::debug("cheats", "install over: {} of {} written in {} ms", done, chosen.size(), ms_since(t0));
-        aurore::sync([b, done, total = chosen.size(), why, after]() {
+        aurore::sync([b, done, total = chosen.size(), why, after, l, chosen]() {
             finish(b);
+            const std::vector<library::Cheat> left(chosen.begin() + (std::ptrdiff_t)done, chosen.end());
+            if (done < total && server_sharing_flow::failed(l->server, why, [l, left, after]() { install_cheats(l, left, after); })) return;
             if (done < total) ui::error("pulka/services/cheats_failed"_i18n, library_flow::reason_text(why));
             else ui::notify(total == 1 ? "pulka/services/cheat_installed"_i18n
                                        : aurore::getStr("pulka/services/cheats_installed", total));
@@ -177,17 +188,17 @@ void view_cheat(const Loaded& l, const library::Cheat& c)
     const lantern_kit::Server link = l->server;
     auto                b = busy("pulka/services/cheat_reading"_i18n, true);
     klog::debug("cheats", "view {:016X} build {}", c.title_id, c.build_id);
-    ui::in_background("cheat", [b, link, c]() {
+    ui::in_background("cheat", [b, link, c, l]() {
         std::string            text, why;
         const bool             ok = lantern_app::fetch_cheat(link, c, &text, &why);
         klog::debug("cheats", "view fetch {}: {} bytes{}", ok ? "ok" : "failed", text.size(), ok ? "" : " (" + why + ")");
-        aurore::sync([b, ok, text, why, c]() {
+        aurore::sync([b, ok, text, why, c, l]() {
             if (!finish(b)) {
                 klog::debug("cheats", "view cancelled");
                 return;
             }
             if (!ok) {
-                ui::error("pulka/services/cheat_failed"_i18n, library_flow::reason_text(why));
+                say_failed(l->server, "pulka/services/cheat_failed"_i18n, why, [l, c]() { view_cheat(l, c); });
                 return;
             }
             show_codes(c.build_id, text);
@@ -361,14 +372,14 @@ void back_up(const Loaded& l, const CoreSaveUser& user, uint64_t title_id, const
         // The game's backups again, in the same go (no other dialog opening
         // while this one closes).
         const auto d = ok ? read_saves(link, user) : nullptr;
-        aurore::sync([b, ok, why, l, d, title_id]() {
+        aurore::sync([b, ok, why, l, d, title_id, user, note]() {
             if (!finish(b)) {
                 klog::info("saves", "backup of {:016X} cancelled", title_id);
                 return;
             }
             if (!ok) {
                 klog::warn("saves", "backup of {:016X} failed: {}", title_id, why);
-                ui::error("pulka/services/save_send_failed"_i18n, library_flow::reason_text(why));
+                say_failed(l->server, "pulka/services/save_send_failed"_i18n, why, [l, user, title_id, note]() { back_up(l, user, title_id, note); });
                 return;
             }
             klog::info("saves", "backup of {:016X} sent", title_id);
@@ -441,14 +452,14 @@ void restore(const Loaded& l, const CoreSaveUser& user, const library::SaveBacku
         }
         std::remove(zip.c_str());
         klog::debug("saves", "restore {:016X} over in {} ms", backup.title_id, ms_since(t0));
-        aurore::sync([b, ok, why, kept, put_back, name]() {
+        aurore::sync([b, ok, why, kept, put_back, name, l, user, backup]() {
             finish(b);
             if (ok) klog::info("saves", "restore done, previous save kept in {}", kept);
             if (!ok) {
                 std::string before;
                 if (put_back) before = "pulka/services/save_put_back"_i18n;
                 else if (!kept.empty()) before = aurore::getStr("pulka/services/save_kept_at", kept);
-                ui::error("pulka/services/save_restore_failed"_i18n, (before.empty() ? "" : before + "\n\n") + library_flow::reason_text(why));
+                say_failed(l->server, "pulka/services/save_restore_failed"_i18n, why, [l, user, backup]() { restore(l, user, backup); }, before);
                 return;
             }
             ui::info(aurore::getStr("pulka/services/save_restored", name, kept));
@@ -468,9 +479,9 @@ void remove_backup(const Loaded& l, const CoreSaveUser& user, const library::Sav
                                const bool             ok = lantern_app::delete_save(link, backup, &why);
                                klog::debug("saves", "delete backup of {:016X}: {}{}", backup.title_id, ok ? "ok" : "failed ", why);
                                const auto             d = ok ? read_saves(link, user) : nullptr;
-                               aurore::sync([b, ok, why, l, d, backup]() {
+                               aurore::sync([b, ok, why, l, d, backup, user]() {
                                    finish(b);
-                                   if (!ok) ui::error("pulka/services/save_delete_failed"_i18n, library_flow::reason_text(why));
+                                   if (!ok) say_failed(l->server, "pulka/services/save_delete_failed"_i18n, why, [l, user, backup]() { remove_backup(l, user, backup); });
                                    else game_saves(l, d, backup.title_id);
                                });
                            });
@@ -576,11 +587,13 @@ void open_saves(const Loaded& l, const CoreSaveUser& user, uint64_t only)
     klog::debug("saves", "open saves (game filter {:016X})", only);
     ui::in_background("saves", [b, link, user, only, l]() {
         const auto d = read_saves(link, user);
-        aurore::sync([b, d, l, only]() {
+        aurore::sync([b, d, l, only, user]() {
             if (!finish(b)) {
                 klog::debug("saves", "open saves cancelled");
                 return;
             }
+            // Refused or held: the agreement first; else the console's saves are shown all the same.
+            if (server_sharing_flow::failed(l->server, d->why, [l, user, only]() { open_saves(l, user, only); })) return;
             if (only) game_saves(l, d, only);
             else games_with_saves(l, d);
         });
@@ -594,14 +607,14 @@ void ask_for(const Loaded& l, uint64_t id)
     const lantern_kit::Server link = l->server;
     auto                b = busy("pulka/services/request_sending"_i18n, false);
     klog::info("services", "requesting title {:016X} from the server", id);
-    ui::in_background("request", [b, link, id]() {
+    ui::in_background("request", [b, link, id, l]() {
         std::string            message, why;
         const bool             ok = lantern_app::request_title(link, id, &message, &why);
         if (ok) klog::info("services", "request for {:016X} sent", id);
         else klog::warn("services", "request for {:016X} failed: {}", id, why);
-        aurore::sync([b, ok, message, why]() {
+        aurore::sync([b, ok, message, why, id, l]() {
             finish(b);
-            if (!ok) ui::error("pulka/services/request_failed"_i18n, library_flow::reason_text(why));
+            if (!ok) say_failed(l->server, "pulka/services/request_failed"_i18n, why, [l, id]() { ask_for(l, id); });
             else ui::notify(message.empty() ? "pulka/services/request_sent"_i18n : message);
         });
     });
@@ -780,7 +793,7 @@ void cheats(const Loaded& l, uint64_t title_id)
         aurore::sync([b, ok, list, why, l, title_id]() {
             if (!finish(b)) return;
             if (!ok) {
-                ui::error("pulka/services/cheats_failed_list"_i18n, library_flow::reason_text(why));
+                say_failed(l->server, "pulka/services/cheats_failed_list"_i18n, why, [l, title_id]() { cheats(l, title_id); });
                 return;
             }
             if (title_id) {
@@ -854,7 +867,7 @@ void requests(const Loaded& l)
         aurore::sync([b, ok, list, why, l]() {
             if (!finish(b)) return;
             if (!ok) {
-                ui::error("pulka/services/requests_failed"_i18n, library_flow::reason_text(why));
+                say_failed(l->server, "pulka/services/requests_failed"_i18n, why, [l]() { requests(l); });
                 return;
             }
             requests_sheet(l, std::make_shared<const std::vector<library::TitleRequest>>(list));

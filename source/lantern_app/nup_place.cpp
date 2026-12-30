@@ -1,5 +1,6 @@
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #include "lantern_app/nup_place.hpp"
+#include "lantern_app/why.hpp"
 
 #include <algorithm>
 #include <array>
@@ -367,7 +368,7 @@ PlaceResult place_nup(lantern::Client& client, const PackageRequest& request, co
             klog::warn("place", "a chunk is not what the server listed, after {} ms: the {} bytes before it are kept", took(), state.received);
             return out;
         }
-        out.why = describe(done.error());
+        out.why = why_of(done.error());
         klog::warn("place", "failed after {} ms: {}", took(), out.why);
         if (done.error().category() == lantern::Category::integrity) {
             klog::warn("place", "checksum mismatch: the parts are deleted");

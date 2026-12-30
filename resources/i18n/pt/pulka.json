@@ -562,7 +562,8 @@
             "server_gone": "servidor removido",
             "queued": "demasiadas transferências ao mesmo tempo",
             "maintenance": "servidor em manutenção",
-            "away": "indisponível sem o seu servidor"
+            "away": "indisponível sem o seu servidor",
+            "terms": "a aguardar o seu acordo"
         },
         "help": {
             "network": "A ligação ao servidor perdeu-se. O Pulka tenta de novo sozinho três vezes, a partir de onde parou.",
@@ -576,7 +577,8 @@
             "queued": "O servidor tem demasiadas transferências ao mesmo tempo. Esta começa sozinha quando chegar a sua vez, de onde parou.",
             "maintenance": "O servidor está em manutenção. A transferência continuará depois sozinha, a partir de onde parou.",
             "away": "O servidor não responde e nenhum dos seus espelhos dá este ficheiro. O Pulka tenta de novo sozinho três vezes, a partir de onde parou.",
-            "away_nearby": "Talvez uma consola próxima tenha este jogo: abra o Pulka nela, na mesma rede, com «Dar os meus jogos instalados» ativado."
+            "away_nearby": "Talvez uma consola próxima tenha este jogo: abra o Pulka nela, na mesma rede, com «Dar os meus jogos instalados» ativado.",
+            "terms": "O servidor exige algo que ainda não aceitou. Assim que aceitar, a transferência continua sozinha de onde parou."
         },
         "saves_before_update": "Copiar os saves antes de uma atualização",
         "sd_launcher": "Tenho um launcher para pacotes NUP",
@@ -599,6 +601,7 @@
             "silent": "{0} deixou de responder: o resto vem de {1}.",
             "queued": "Há uma fila em {0}: o resto vem de {1}.",
             "maintenance": "{0} está em manutenção: o resto vem de {1}.",
+            "terms": "{0} aguarda o seu acordo: o resto vem de {1}.",
             "refused": "{0} já não dá este ficheiro: o resto vem de {1}.",
             "wrong": "O que {0} enviou não corresponde ao jogo: agora vem de {1}.",
             "served": "Recebido de: {}",

@@ -562,7 +562,8 @@
             "server_gone": "server removed",
             "queued": "too many downloads at once",
             "maintenance": "server in maintenance",
-            "away": "not available without its server"
+            "away": "not available without its server",
+            "terms": "waiting for your agreement"
         },
         "help": {
             "network": "The connection to the server was lost. Pulka tries again by itself three times, from where it stopped.",
@@ -576,7 +577,8 @@
             "queued": "The server has too many downloads at once. This one starts by itself when its turn comes, from where it stopped.",
             "maintenance": "The server is in maintenance. The download goes on by itself afterwards, from where it stopped.",
             "away": "The server doesn't answer, and none of its mirrors gives this file. Pulka tries again by itself three times, from where it stopped.",
-            "away_nearby": "A console nearby may have this game: open Pulka on it, on the same network, with “Give my installed games” turned on."
+            "away_nearby": "A console nearby may have this game: open Pulka on it, on the same network, with “Give my installed games” turned on.",
+            "terms": "The server requires something you have not agreed to. The download goes on by itself once you agree, from where it stopped."
         },
         "saves_before_update": "Copy the saves before an update",
         "sd_launcher": "I have a launcher for NUP packages",
@@ -599,6 +601,7 @@
             "silent": "{0} no longer answers: the rest comes from {1}.",
             "queued": "There is a line at {0}: the rest comes from {1}.",
             "maintenance": "{0} is in maintenance: the rest comes from {1}.",
+            "terms": "{0} waits for your agreement: the rest comes from {1}.",
             "refused": "{0} no longer gives this file: the rest comes from {1}.",
             "wrong": "What {0} sent did not match the game: it comes from {1} instead.",
             "served": "Received from: {}",

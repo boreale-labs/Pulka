@@ -15,6 +15,7 @@
 #include "action/library_icons.hpp"
 #include "action/maintenance_flow.hpp"
 #include "action/safe_sheet.hpp"
+#include "action/server_sharing_flow.hpp"
 #include "action/source_install.hpp"
 #include "activity/homebrew_activity.hpp"
 #include "library/server_reason.hpp"
@@ -191,7 +192,7 @@ bool HomebrewPanel::load_next()
     if (next == this->what.servers.end()) return false;
     this->waiting = true;
     klog::debug("homebrew", "reading a homebrew list");
-    homebrew_flow::load(*next, ui::guarded(this->alive, [this, id = next->id](const Data& read, const std::string& reason) {
+    homebrew_flow::load(*next, ui::guarded(this->alive, [this, id = next->id, server = *next](const Data& read, const std::string& reason) {
         this->waiting = false;
         if (!read) {
             if (library::in_maintenance(reason)) {
@@ -199,6 +200,14 @@ bool HomebrewPanel::load_next()
                 this->closed.insert(id);
             } else klog::warn("homebrew", "homebrew list not read: {}", reason);
             this->unread[id] = library_flow::reason_text(reason);
+            // Once a run by itself, as the Catalogue does: then the list is read again.
+            if (reason == library::TERMS_HELD) {
+                server_sharing_flow::note_held(server.uid, true);
+                server_sharing_flow::held(server, false, ui::guarded(this->alive, [this, id]() {
+                    this->unread.erase(id);
+                    this->load_next();
+                }));
+            }
         }
         this->take();
         this->load_next();
@@ -621,14 +630,15 @@ void HomebrewPanel::install(const Data& from, size_t index)
     const std::string name = from->list.items[index].name;
     klog::info("homebrew", "install asked: item {}", std::string(from->list.items[index].entry.id));
     const auto wait = Waiting::now(aurore::getStr("pulka/homebrew/installing", name));
-    homebrew_flow::install(from, index, ui::guarded(this->alive, [this, wait, name](std::string why) { wait->close(ui::guarded(this->alive, [this, name, why]() {
+    homebrew_flow::install(from, index, ui::guarded(this->alive, [this, from, index, wait, name](std::string why) { wait->close(ui::guarded(this->alive, [this, from, index, name, why]() {
         if (why == homebrew_flow::DECLINED) {
             klog::info("homebrew", "install declined");
             return;   // nothing changed: the focus stays on its tile
         }
         if (!why.empty()) klog::warn("homebrew", "install failed: {}", why);
         else klog::info("homebrew", "install done");
-        if (!why.empty()) ui::error(aurore::getStr("pulka/homebrew/install_failed", name), why);
+        if (server_sharing_flow::failed(from->server, why, ui::guarded(this->alive, [this, from, index]() { this->install(from, index); }))) return;
+        if (!why.empty()) ui::error(aurore::getStr("pulka/homebrew/install_failed", name), library_flow::reason_text(why));
         else {
             std::string line = aurore::getStr("pulka/homebrew/installed_ok", name);
             if (!homebrew_flow::origin().empty()) line += "\n" + homebrew_flow::origin();
@@ -693,7 +703,8 @@ void HomebrewPanel::update_step(const Data& from, const std::shared_ptr<std::vec
         this->built_key.clear();
         if (!why.empty() && why != homebrew_flow::DECLINED) {
             klog::warn("homebrew", "update step {} failed: {}", at + 1, why);
-            ui::error(aurore::getStr("pulka/homebrew/install_failed", name), why);
+            if (!server_sharing_flow::failed(from->server, why, ui::guarded(this->alive, [this, from, todo, at, done]() { this->update_step(from, todo, at, done); })))
+                ui::error(aurore::getStr("pulka/homebrew/install_failed", name), library_flow::reason_text(why));
             this->rebuild();
             return;
         }

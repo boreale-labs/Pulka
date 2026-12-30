@@ -104,6 +104,8 @@ std::optional<waiting_line::Place> place_of(const download::Job& job);
 void go_first(const std::string& id);
 // "In maintenance, back at about 23:30", "4th in line · about 6 min", for a job held; "" otherwise.
 std::string held_text(const download::Job& job);
+// An agreement was given or withdrawn: the jobs that waited for it go on.
+void terms_changed();
 // The same in a word or two: "In maintenance", "In line".
 std::string held_word(const download::Job& job);
 // "Try again" on one: its server is asked now.

@@ -43,6 +43,7 @@
 #include "library/catalog.hpp"
 #include "lantern_kit/platform.hpp"
 #include "lantern_kit/servers.hpp"
+#include "library/server_reason.hpp"
 #include "library/services.hpp"
 #include "ui/ui.hpp"
 #include "util/config.hpp"
@@ -215,6 +216,13 @@ bool in_maintenance(const download::Job& job)
     return server && maintenance_flow::closed(*server);
 }
 
+// Its server waits for what it requires to be agreed to, or is not called since that was refused.
+bool terms_owed(const download::Job& job)
+{
+    const auto server = server_of(job);
+    return server && server_sharing_flow::left_alone(*server);
+}
+
 // It waits for this console's turn: said after a maintenance, during which the line stands still.
 bool in_line(const download::Job& job)
 {
@@ -384,12 +392,19 @@ void beside(const std::string& id, const download_sources::Beside& b)
     changed();
 }
 
-// Which jobs wait for the end of a maintenance or for their turn, as it is now; of the first, those another server has the file of go on from it.
+// What a job's server waits for: the agreement, or nothing more since it was refused.
+std::string terms_text(const lantern_kit::Server& server)
+{
+    return library_flow::reason_text(lantern_kit::stays_away(server.uid) ? library::TERMS_REFUSED : library::TERMS_HELD);
+}
+
+// Which jobs wait for the end of a maintenance, for an agreement or for their turn, as it is now; of the first, those another server has the file of go on from it.
 bool hold()
 {
     const double now = now_seconds();
     std::erase_if(s_held_until, [now](const auto& until) { return until.second <= now; });
-    bool any = false;
+    bool                  any = false;
+    std::set<std::string> told;   // the servers said once, whatever the jobs
     for (download::Job& j : s_jobs) {
         if (j.state != download::State::Waiting) {
             j.held = false;
@@ -401,10 +416,21 @@ bool hold()
             held = false;
             any = true;
         }
-        const bool line = !held && s_lines.contains(j.server_id) && !s_pass.through(j.id);
-        held |= line;
+        bool terms = !held && terms_owed(j);
+        if (terms && (go_elsewhere(j, download::Cause::Terms) || take_other_package(j, download::Cause::Terms))) {
+            terms = false;
+            any = true;
+        }
+        const bool line = !held && !terms && s_lines.contains(j.server_id) && !s_pass.through(j.id);
+        held |= line || terms;
         if (held != j.held)
-            klog::info("download", "job {}: {}", j.id, line ? "held, this console waits for its turn there" : held ? "held, its server is in maintenance" : "no longer held");
+            klog::info("download", "job {}: {}", j.id,
+                       terms ? "held, its server waits for an agreement" : line ? "held, this console waits for its turn there"
+                       : held ? "held, its server is in maintenance" : "no longer held");
+        // Said, not shown: no screen comes up by itself over what the person does.
+        if (held && !j.held && terms)
+            if (const auto server = server_of(j); server && told.insert(server->id).second)
+                ui::notify(server->name + " · " + terms_text(*server), ui::Toast::Refused);
         any |= held != j.held;
         j.held = held;
     }
@@ -650,6 +676,13 @@ void drop_ahead(const std::string& id)
     std::remove(ahead_path(id).c_str());
 }
 
+// Its server answered that it holds Pulka: left alone until the agreement.
+void note_terms(const download::Job& job, const std::string& why)
+{
+    if (why != library::TERMS_HELD) return;   // refused: the kit keeps that itself
+    if (const auto server = server_of(job)) server_sharing_flow::note_held(server->uid, true);
+}
+
 // A worker's end, on the UI thread.
 void ahead_ended(const std::string& id, uint64_t have, uint64_t total, const std::string& why, const std::vector<download::Served>& served = {})
 {
@@ -665,6 +698,10 @@ void ahead_ended(const std::string& id, uint64_t have, uint64_t total, const std
     } else if (download::cause_of(why) == download::Cause::Maintenance || (!why.empty() && in_maintenance(*find(id)))) {
         klog::info("download", "fetch ahead of {}: stopped at {} byte(s), its server is in maintenance", id, have);
         maintenance_flow::tick();
+        hold();
+    } else if (download::cause_of(why) == download::Cause::Terms) {
+        klog::info("download", "fetch ahead of {}: stopped at {} byte(s), its server waits for an agreement", id, have);
+        note_terms(*find(id), why);
         hold();
     } else if (download::cause_of(why) == download::Cause::Queued) {
         klog::info("download", "fetch ahead of {}: stopped at {} byte(s), this console waits for its turn", id, have);
@@ -808,6 +845,7 @@ void finished(const std::string& id, const Outcome& o)
     const bool maintained = j && !o.undone && (cause == download::Cause::Maintenance ||
                                                (download::no_answer(cause) && in_maintenance(*j)));
     const bool queued = j && !o.undone && cause == download::Cause::Queued;
+    const bool terms  = j && !o.undone && cause == download::Cause::Terms;
     // What no server gives: the same version in another file, what is installed kept.
     const std::string server_id = j ? j->server_id : "";
     if (j && !o.ok && !o.cancelled && !o.paused) put_aside(server_id, cause, false);
@@ -819,10 +857,10 @@ void finished(const std::string& id, const Outcome& o)
         j->journal.reset();
         j->served.clear();
     }
-    const bool other = j && !maintained && !o.ok && !o.cancelled && !o.paused && download::other_package_now(cause, j->attempts) &&
+    const bool other = j && !maintained && !terms && !o.ok && !o.cancelled && !o.paused && download::other_package_now(cause, j->attempts) &&
                        take_other_package(*j, cause);
     // The controller's HOME light: the job's pulse stops; a failure (not a pause or a cancel) blinks until seen.
-    led_work_end(o.ok || o.cancelled || o.paused || maintained || queued || other);
+    led_work_end(o.ok || o.cancelled || o.paused || maintained || queued || terms || other);
     // What was fetched ahead of it: of no use once it is installed or given
     // up (a content that failed may be the file's fault); kept while it may
     // take up again.
@@ -860,6 +898,12 @@ void finished(const std::string& id, const Outcome& o)
             s_held_until[id] = now_seconds() + HELD_AGAIN;
             aurore::delay((long)(HELD_AGAIN * 1000) + 500, []() { maintenance_changed(); });
         }
+    } else if (terms) {
+        klog::info("download", "job {} waits at {} byte(s): its server waits for an agreement", id, j->done);
+        aurore::Logger::info("downloads: {} waits, its server asks for an agreement", j->name);
+        j->state = download::State::Waiting;
+        note_terms(*j, o.why);
+        hold();
     } else if (queued) {
         klog::info("download", "job {} waits at {} byte(s) for its turn", id, j->done);
         aurore::Logger::info("downloads: {} waits for its turn, its server has too many downloads at once", j->name);
@@ -1473,6 +1517,15 @@ std::optional<waiting_line::Place> place_of(const download::Job& job)
     return line_flow::place(*server).value_or(waiting_line::Place{ .stand = waiting_line::Stand::WAITING });
 }
 
+void terms_changed()
+{
+    klog::debug("download", "an agreement changed");
+    if (hold()) save();
+    changed();
+    start_next();
+    fetch_ahead();
+}
+
 void go_first(const std::string& id)
 {
     const download::Job* j = find(id);
@@ -1484,7 +1537,10 @@ void go_first(const std::string& id)
 
 std::string held_word(const download::Job& job)
 {
-    return place_of(job) ? kit_text::str("line/in_line") : held_by(job) ? kit_text::str("maintenance/now") : "";
+    if (place_of(job)) return kit_text::str("line/in_line");
+    const auto server = held_by(job);
+    if (!server) return "";
+    return server_sharing_flow::left_alone(*server) ? terms_text(*server) : kit_text::str("maintenance/now");
 }
 
 std::string held_text(const download::Job& job)
@@ -1492,6 +1548,7 @@ std::string held_text(const download::Job& job)
     if (const auto place = place_of(job)) return line_text::phrase(*place);
     const auto server = held_by(job);
     if (!server) return "";
+    if (server_sharing_flow::left_alone(*server)) return terms_text(*server);
     const std::string said = maintenance_flow::sentence(*server);
     return said.empty() || !maintenance_flow::closed(*server) ? kit_text::str("maintenance/now") : said;
 }
@@ -1576,6 +1633,8 @@ void find_again(const std::string& id)
         if (!job) return;
         if (!l) {
             klog::warn("download", "find again: job {}: catalogue not read ({})", id, why.empty() ? "no reason" : why);
+            const auto server = server_by_id(find(id) ? find(id)->server_id : "");
+            if (server && server_sharing_flow::failed(*server, why, [id]() { find_again(id); })) return;
             if (!why.empty()) ui::notify(aurore::getStr("pulka/downloads/find_failed", library_flow::reason_text(why)), ui::Toast::Refused);
             return;
         }

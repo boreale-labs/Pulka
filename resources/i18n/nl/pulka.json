@@ -562,7 +562,8 @@
             "server_gone": "server verwijderd",
             "queued": "te veel downloads tegelijk",
             "maintenance": "server in onderhoud",
-            "away": "niet beschikbaar zonder zijn server"
+            "away": "niet beschikbaar zonder zijn server",
+            "terms": "wacht op je akkoord"
         },
         "help": {
             "network": "De verbinding met de server is verbroken. Pulka probeert het zelf drie keer opnieuw, vanaf waar het stopte.",
@@ -576,7 +577,8 @@
             "queued": "De server heeft te veel downloads tegelijk. Deze begint vanzelf als hij aan de beurt is, waar hij gebleven was.",
             "maintenance": "De server is in onderhoud. De download gaat daarna vanzelf verder waar hij stopte.",
             "away": "De server antwoordt niet en geen van zijn mirrors geeft dit bestand. Pulka probeert het zelf drie keer opnieuw, vanaf waar het stopte.",
-            "away_nearby": "Misschien heeft een console in de buurt deze game: open Pulka daarop, in hetzelfde netwerk, met ‘Mijn geïnstalleerde games doorgeven’ aan."
+            "away_nearby": "Misschien heeft een console in de buurt deze game: open Pulka daarop, in hetzelfde netwerk, met ‘Mijn geïnstalleerde games doorgeven’ aan.",
+            "terms": "De server vereist iets waar je niet mee akkoord bent gegaan. Zodra je akkoord gaat, gaat de download vanzelf verder waar hij stopte."
         },
         "saves_before_update": "Savegames kopiëren vóór een update",
         "sd_launcher": "Ik heb een launcher voor NUP-pakketten",
@@ -599,6 +601,7 @@
             "silent": "{0} antwoordt niet meer: de rest komt van {1}.",
             "queued": "Er is een wachtrij bij {0}: de rest komt van {1}.",
             "maintenance": "{0} is in onderhoud: de rest komt van {1}.",
+            "terms": "{0} wacht op je akkoord: de rest komt van {1}.",
             "refused": "{0} geeft dit bestand niet meer: de rest komt van {1}.",
             "wrong": "Wat {0} stuurde, klopt niet met de game: het komt nu van {1}.",
             "served": "Ontvangen van: {}",
