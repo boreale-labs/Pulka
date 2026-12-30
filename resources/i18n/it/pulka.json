@@ -583,7 +583,8 @@
             "server_gone": "server rimosso",
             "queued": "troppi download insieme",
             "maintenance": "server in manutenzione",
-            "away": "non disponibile senza il suo server"
+            "away": "non disponibile senza il suo server",
+            "terms": "in attesa del tuo consenso"
         },
         "help": {
             "network": "La connessione al server si è interrotta. Pulka riprova da solo tre volte, da dove si era fermato.",
@@ -597,7 +598,8 @@
             "queued": "Il server ha troppi download insieme. Questo parte da solo quando arriva il suo turno, da dove si era fermato.",
             "maintenance": "Il server è in manutenzione. Il download riprenderà poi da solo, da dove si era fermato.",
             "away": "Il server non risponde e nessuno dei suoi mirror dà questo file. Pulka riprova da solo tre volte, da dove si era fermato.",
-            "away_nearby": "Forse una console vicina ha questo gioco: apri Pulka su di essa, sulla stessa rete, con «Dare i miei giochi installati» attivo."
+            "away_nearby": "Forse una console vicina ha questo gioco: apri Pulka su di essa, sulla stessa rete, con «Dare i miei giochi installati» attivo.",
+            "terms": "Il server richiede qualcosa che non hai accettato. Appena accetti, il download riprende da solo da dove si è fermato."
         },
         "saves_before_update": "Copia i salvataggi prima di un aggiornamento",
         "sd_launcher": "Ho un launcher per i pacchetti NUP",
@@ -620,6 +622,7 @@
             "silent": "{0} non risponde più: il resto arriva da {1}.",
             "queued": "C'è una coda su {0}: il resto arriva da {1}.",
             "maintenance": "{0} è in manutenzione: il resto arriva da {1}.",
+            "terms": "{0} attende il tuo consenso: il resto arriva da {1}.",
             "refused": "{0} non fornisce più questo file: il resto arriva da {1}.",
             "wrong": "Ciò che {0} ha inviato non corrisponde al gioco: ora arriva da {1}.",
             "served": "Ricevuto da: {}",

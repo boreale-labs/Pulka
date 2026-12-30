@@ -47,6 +47,12 @@ void held(const lantern_kit::Server& server, bool asked, std::function<void()> d
 // last said (note_held()). UI thread.
 bool left_alone(const lantern_kit::Server& server);
 void note_held(const std::string& uid, bool held);
+// What the person asked of `server` failed with `why`. When that is its
+// agreement, waited for or refused (library::terms_owed): the screen of what it
+// requires, `retry` once it is agreed to, and true. Else false, and the caller
+// says the error. A retry that meets the same answer is said as an error, no
+// screen twice in a row. UI thread.
+bool failed(const lantern_kit::Server& server, const std::string& why, std::function<void()> retry = nullptr);
 // A package installed from `server`, over all its runs: how fast it came, for
 // that server alone. Kept when the user agreed to share it and it was long
 // enough to count, else nothing is written. Any thread.

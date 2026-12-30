@@ -583,7 +583,8 @@
             "server_gone": "serveur supprimé",
             "queued": "trop de téléchargements à la fois",
             "maintenance": "serveur en maintenance",
-            "away": "indisponible sans son serveur"
+            "away": "indisponible sans son serveur",
+            "terms": "accord en attente"
         },
         "help": {
             "network": "La connexion au serveur a été perdue. Pulka réessaie de lui-même trois fois, là où il s'était arrêté.",
@@ -597,7 +598,8 @@
             "queued": "Le serveur a trop de téléchargements à la fois. Celui-ci démarre tout seul quand son tour vient, là où il s'était arrêté.",
             "maintenance": "Le serveur est en maintenance. Le téléchargement reprendra ensuite de lui-même, là où il s'était arrêté.",
             "away": "Le serveur ne répond pas et aucun de ses miroirs ne donne ce fichier. Pulka réessaie de lui-même trois fois, là où il s'était arrêté.",
-            "away_nearby": "Une console proche a peut-être ce jeu : ouvrez Pulka sur elle, sur le même réseau, avec « Donner mes jeux installés » activé."
+            "away_nearby": "Une console proche a peut-être ce jeu : ouvrez Pulka sur elle, sur le même réseau, avec « Donner mes jeux installés » activé.",
+            "terms": "Le serveur exige quelque chose que vous n'avez pas accepté. Le téléchargement reprendra de lui-même dès votre accord, là où il s'était arrêté."
         },
         "saves_before_update": "Copier les sauvegardes avant une mise à jour",
         "sd_launcher": "J'ai un launcher pour les paquets NUP",
@@ -620,6 +622,7 @@
             "silent": "{0} ne répond plus : la suite vient de {1}.",
             "queued": "Il y a une file sur {0} : la suite vient de {1}.",
             "maintenance": "{0} est en maintenance : la suite vient de {1}.",
+            "terms": "{0} attend votre accord : la suite vient de {1}.",
             "refused": "{0} ne donne plus ce fichier : la suite vient de {1}.",
             "wrong": "Ce que {0} a envoyé ne correspond pas au jeu : {1} le remplace.",
             "served": "Reçu de : {}",

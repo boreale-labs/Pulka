@@ -583,7 +583,8 @@
             "server_gone": "Server entfernt",
             "queued": "zu viele Downloads gleichzeitig",
             "maintenance": "Server wird gewartet",
-            "away": "ohne seinen Server nicht verfügbar"
+            "away": "ohne seinen Server nicht verfügbar",
+            "terms": "wartet auf deine Zustimmung"
         },
         "help": {
             "network": "Die Verbindung zum Server ist abgebrochen. Pulka versucht es von selbst dreimal erneut, dort, wo es aufgehört hat.",
@@ -597,7 +598,8 @@
             "queued": "Der Server hat zu viele Downloads gleichzeitig. Dieser startet von selbst, wenn er an der Reihe ist, dort, wo er aufgehört hat.",
             "maintenance": "Der Server wird gerade gewartet. Der Download läuft danach von selbst dort weiter, wo er aufgehört hat.",
             "away": "Der Server antwortet nicht, und keiner seiner Spiegelserver liefert diese Datei. Pulka versucht es von selbst dreimal erneut, dort, wo es aufgehört hat.",
-            "away_nearby": "Eine Konsole in der Nähe hat dieses Spiel vielleicht: Öffnen Sie Pulka auf ihr, im selben Netzwerk, mit eingeschaltetem „Meine installierten Spiele weitergeben“."
+            "away_nearby": "Eine Konsole in der Nähe hat dieses Spiel vielleicht: Öffnen Sie Pulka auf ihr, im selben Netzwerk, mit eingeschaltetem „Meine installierten Spiele weitergeben“.",
+            "terms": "Der Server verlangt etwas, dem du nicht zugestimmt hast. Der Download geht nach deiner Zustimmung von selbst dort weiter, wo er angehalten hat."
         },
         "saves_before_update": "Spielstände vor einem Update kopieren",
         "sd_launcher": "Ich habe einen Launcher für NUP-Pakete",
@@ -620,6 +622,7 @@
             "silent": "{0} antwortet nicht mehr: Der Rest kommt von {1}.",
             "queued": "Bei {0} gibt es eine Warteschlange: Der Rest kommt von {1}.",
             "maintenance": "{0} wird gewartet: Der Rest kommt von {1}.",
+            "terms": "{0} wartet auf deine Zustimmung: Der Rest kommt von {1}.",
             "refused": "{0} gibt diese Datei nicht mehr heraus: Der Rest kommt von {1}.",
             "wrong": "Was {0} gesendet hat, passt nicht zum Spiel: Es kommt nun von {1}.",
             "served": "Empfangen von: {}",

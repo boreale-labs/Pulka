@@ -213,6 +213,7 @@ MESSAGES = SCENARIO == "messages"
 SERVER_BACKUP = SCENARIO == "server_backup"
 SERVER_SHARING = SCENARIO == "server_sharing"
 SERVER_TERMS = SCENARIO == "server_terms"
+TERMS_DOWNLOAD = SCENARIO == "terms_download"
 SENT_GAMES = SCENARIO == "sent_games"
 WISHES = SCENARIO == "wishes"
 SERVER_CHARTS = SCENARIO == "server_charts"
@@ -236,7 +237,7 @@ CAMP = SCENARIO == "camp"
 FIRSTLOOK = SCENARIO == "firstlook"
 EARLIERLOOK = SCENARIO == "earlierlook"
 EDITIONS = SCENARIO == "editions"
-if SCENARIO not in ("", "loading", "quit_reading", "quit_checking", "kept_games", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "parental", "console", "signin", "signin_catalogue", "signin_declined", "account", "messages", "server_backup", "server_sharing", "server_terms", "sent_games", "wishes", "server_charts", "server_down", "maintenance", "waiting_line", "line_mirrors", "two_servers", "server_lost", "two_at_once", "companion", "mirrors", "without_server", "nearby", "sources", "camp", "horizon", "game_page", "tips", "firstlook", "earlierlook", "editions"):
+if SCENARIO not in ("", "loading", "quit_reading", "quit_checking", "kept_games", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "parental", "console", "signin", "signin_catalogue", "signin_declined", "account", "messages", "server_backup", "server_sharing", "server_terms", "terms_download", "sent_games", "wishes", "server_charts", "server_down", "maintenance", "waiting_line", "line_mirrors", "two_servers", "server_lost", "two_at_once", "companion", "mirrors", "without_server", "nearby", "sources", "camp", "horizon", "game_page", "tips", "firstlook", "earlierlook", "editions"):
     print("unknown scenario:", SCENARIO)
     sys.exit(2)
 os.makedirs(OUT, exist_ok=True)
@@ -285,6 +286,16 @@ if HIDDENTABS:
 # The "signin_catalogue" and "signin_declined" scenarios: the Catalogue first, which reads its server while the start does too.
 if SIGNIN_CATALOGUE or SIGNIN_DECLINED:
     open(os.path.join(run_dir, "pulka_data", "config.json"), "w").write('{"schema": 1, "start_tab": "catalogue"}\n')
+
+# The "terms_download" scenario: a package of the demo's server, asked in an earlier run.
+if TERMS_DOWNLOAD:
+    there = os.path.join(os.path.dirname(os.path.abspath(APP)), "demo")
+    item = json.load(open(os.path.join(there, "lantern", "apps.json")))["items"][0]
+    json.dump({"schema": 1, "jobs": [{"id": "0123456789abcdef", "name": item["name"], "game": item["name"],
+                                       "url": "https://demo.pulka.example" + item["file"], "server": "de0de0de0de0de00",
+                                       "title_id": int(item["title_id"], 16), "size": item["size"], "sha256": item["sha256"],
+                                       "state": "waiting"}]},
+              open(os.path.join(run_dir, "pulka_data", "queue.json"), "w"))
 
 # The "horizon" scenario: the look with its places over a landscape.
 if HORIZON or GAME_PAGE or TIPS or SERVER_DOWN or MAINTENANCE or WAITING_LINE or LINE_MIRRORS or TWO_SERVERS or SERVER_LOST or TWO_AT_ONCE or COMPANION or MIRRORS or WITHOUT_SERVER or NEARBY or SENT_GAMES or WISHES or SOURCES or CAMP:
@@ -442,7 +453,7 @@ if SERVER_SHARING:
     env.setdefault("PULKA_SIM_SHARING", "on")
     env.setdefault("PULKA_SIM_SPENT", "900,9,150,14,12")   # what a slow one measured: the demo's are too short
 
-if SERVER_TERMS:
+if SERVER_TERMS or TERMS_DOWNLOAD:
     env.setdefault("PULKA_SIM_SHARING", "requires")
 
 if SENT_GAMES:
@@ -900,6 +911,7 @@ JOURNAL_BUDGET = {
     "sources": (420, 30000, None, None),
     "camp": (420, 30000, None, None),
     "server_terms": (600, 40000, None, None),
+    "terms_download": (400, 28000, None, None),
     "horizon": (330, 23000, None, None),   # its main screen made three times
     "game_page": (300, 22000, None, None),
     "tips": (250, 17000, None, None),
@@ -3050,6 +3062,46 @@ if SERVER_TERMS:
         fail("the server's games did not come back")
     time.sleep(2)
     shot("05_agreed")
+    finish()
+
+# The "terms_download" scenario: a download queued before its server asked for more. It waits, said without a screen of
+# its own; its menu leads to what the server requires, and once agreed to it goes on from the queue.
+if TERMS_DOWNLOAD:
+    queue_file = os.path.join(run_dir, "pulka_data", "queue.json")
+    if not logged("the server asks for more than was agreed to", 25):
+        fail("what the server requires was not shown")
+    time.sleep(1)
+    key("Escape")                # left for later
+    if not logged("held, its server waits for an agreement", 10):
+        fail("the download of a server that holds Pulka does not wait")
+    time.sleep(1)
+    key("Left", 2)               # the tabs
+    key("Down", 3)               # Downloads
+    time.sleep(1.5)
+    key("Right")                 # into it: the download that waits
+    time.sleep(1)
+    shot("01_waits")
+    key("Return")                # its menu
+    time.sleep(1.5)
+    shot("02_menu")
+    if focused() != "See what it asks for":
+        fail(f"the menu of a download that waits for an agreement opens on {focused()!r}")
+    key("Return")
+    time.sleep(1.5)
+    shot("03_asks")
+    key("Right")                 # Agree
+    key("Return")
+    if not logged("the server's terms agreed to: [system,", 10):
+        fail("the agreement was not taken")
+    for _ in range(60):
+        job = read_json(queue_file)["jobs"][0]
+        if job.get("state") == "done":
+            break
+        time.sleep(0.5)
+    else:
+        fail(f"the download did not go on: {job.get('state')!r} {job.get('error')!r}")
+    time.sleep(1.5)
+    shot("04_done")
     finish()
 
 # The "server_sharing" scenario: what a server asks of the console, in one question. Nothing sent before the answer; all of
