@@ -47,7 +47,7 @@
 - 在*偏好设置 › 下载*中打开 **我有 NUP 包的启动器**。在此之前，NUP 在目录中显示为 *需要启动器*，不会下载任何内容。服务器同时以 NUP 和可安装包提供的游戏只显示一次，作为可安装包。
 - 文件先写成 `/Games/<游戏> [<id>][v<版本>].nup.part`，待其 SHA-256 与服务器的一致后再改名：中断的下载不会留下启动器会当作完整游戏的东西，并会从中断处继续。
 - FAT32 卡无法存放 4 GiB 及以上的文件。**将较大的 NUP 包拆分成多个部分** 默认为**自动**：Pulka 会向卡询问一次（把临时文件短暂设为 4 GiB 后删除），FAT32 卡上较大的包写成 `….nup.001`、`….nup.002`… 分段，exFAT 卡上则为单个文件。无法判断时（可用空间不足约 4 GiB）使用分段。选择**始终分段**或**从不（单个文件）**可强制指定。
-- **打开方式…**（在已放置游戏的页面上，且 Pulka 是从自制软件菜单启动时）会列出卡上找到的启动器（`/switch/seedswap.nro`、`/switch/nx2-flow/nx2-flow.nro`、`/switch/n-launcher/n-launcher.nro`、`/switch/nx2-brerun/nx2-brerun.nro`），关闭 Pulka 并启动你选的那个。NX2 BreRun 会自行读取 `/Games/` 和 `/nx2-flow/games/`，nx2-flow 读取 `/nx2-flow/games/`；如果是其他文件夹，或使用 N Launcher，Pulka 会告诉你在启动器自己的设置中选择哪个文件夹（它不会改写这些设置）。对于 SeedSwap，当它没有读取存放文件夹时，Pulka 会提议把该文件夹加到 `config/seedswap/config.ini` 的 `dump_dirs` 中：其他行保持原样，并保留一份副本 `config.ini.pulka.bak`；当该文件大于 SeedSwap 能读取的 4,096 字节时，不写入任何内容。SeedSwap 直接读取文件夹中的 `.nup` 文件，不读取分段（`.nup.001`）或子文件夹。
+- **打开方式…**（在已放置游戏的页面上，且 Pulka 是从自制软件菜单启动时）会列出卡上找到的启动器（`/switch/seedswap.nro`、`/switch/nx2-flow/nx2-flow.nro`、`/switch/n-launcher/n-launcher.nro`、`/switch/nx2-brerun/nx2-brerun.nro`），关闭 Pulka 并启动你选的那个。NX2 BreRun 会自行读取 `/Games/` 和 `/nx2-flow/games/`，nx2-flow 读取 `/nx2-flow/games/`；如果是其他文件夹，或使用 N Launcher，Pulka 会告诉你在启动器自己的设置中选择哪个文件夹（它不会改写这些设置）。对于 SeedSwap，当它没有读取存放文件夹时，Pulka 会提议把该文件夹加到 `config/seedswap/config.ini` 的 `dump_dirs` 中：其他行保持原样，并保留一份副本 `config.ini.pulka.bak`；当该文件大于 SeedSwap 能读取的 4,096 字节时，不写入任何内容。SeedSwap 直接读取文件夹中的 `.nup` 文件，不读取分段（`.nup.001`）或子文件夹。只有当卡上有其中某个启动器时才会显示此项。可在 *偏好设置 › 下载 › NUP 包文件夹 › 其他文件夹…* 中输入其他文件夹来存放软件包。
 - 同一游戏的较新版本只有在完整且校验通过后才会替换旧文件。**从 Games 中移除**（在游戏页面）会删除文件，但绝不会动启动器的存档。
 - 已放置内容的列表是 `sd:/config/pulka/placed.json`。不会安装任何东西：游戏不在主机自己的列表中。
 
