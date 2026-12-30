@@ -23,6 +23,8 @@ using namespace given_test;
 // The SDK asks a console nearby on a private network only (SPEC.md L-19.5-1), and this machine may have none: the
 // other console is said to be at NEARBY, and a connection there goes to this machine (the suite is linked with
 // --wrap=connect). Everything else is as on two consoles: the name asked for, the certificate, what is signed.
+// Not 0: the socket buffer of the console that takes, so that the other cannot send a game far ahead of it.
+static int taker_buffer = 0;
 extern "C" int __real_connect(int fd, const sockaddr* address, socklen_t length);
 extern "C" int __wrap_connect(int fd, const sockaddr* address, socklen_t length)
 {
@@ -32,6 +34,7 @@ extern "C" int __wrap_connect(int fd, const sockaddr* address, socklen_t length)
         ::inet_pton(AF_INET, NEARBY, &nearby);
         if (to.sin_addr.s_addr == nearby.s_addr) {
             to.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+            if (taker_buffer) ::setsockopt(fd, SOL_SOCKET, SO_RCVBUF, &taker_buffer, sizeof taker_buffer);
             return __real_connect(fd, reinterpret_cast<const sockaddr*>(&to), sizeof to);
         }
     }
@@ -259,11 +262,14 @@ void test_changed_since()
 void test_giver_leaves()
 {
     // The giver closes Pulka mid-way: the other console stops cleanly, with nothing wrong in what it has.
-    Giver   giver(false);
+    // A game larger than what the two sockets hold (the giver's takes a few MB at most): what is left when it closes
+    // has not been sent yet.
+    Giver   giver(false, false, true, true, NOW, 8u << 20);
     Taker   taker(giver);
     Collect sink;
     bool    closed = false;
-    // Closed before the fifth chunk is asked: from another thread, a busy machine may give the whole game first.
+    taker_buffer = 64 * 1024;
+    // Closed on the taking thread: from another one, a busy machine may give the whole game first.
     sink.each = [&]() {
         if (!closed && sink.got.size() >= 4 * CHUNK) {
             closed = true;
@@ -271,6 +277,7 @@ void test_giver_leaves()
         }
     };
     const auto done = taker.take(giver, sink);
+    taker_buffer = 0;
     CHECK(closed);
     CHECK(!done.has_value());
     CHECK(sink.got.size() < giver.package.size());

@@ -748,7 +748,8 @@ void test_times()
 {
     const Title  t = application();
     FakeConsole  c;
-    c.slow = std::chrono::milliseconds(10);
+    // Far slower than the work on the bytes, also with sanitizers on a busy machine.
+    c.slow = std::chrono::milliseconds(100);
     MemorySource src(nsp(t), 0x1000);
     Installer    inst(src, *package_open(src), c, test_keys(), {SignaturePolicy::Off, false});
     CHECK(inst.times().writes == 0 && inst.times().writing == 0);
