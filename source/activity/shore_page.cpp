@@ -201,14 +201,14 @@ void ShorePage::take_sheet(const library::Sheet& fresh)
 
 void ShorePage::offer_shots()
 {
-    const bool had = !this->shots.empty();
+    const bool offered = !this->shots.empty();
     this->shots.clear();
     if (this->details && this->details->screens > 0)
         for (int n = 1; n <= this->details->screens; n++)
             this->shots.push_back(titledb::nlib_screen_url(library::base_of(this->page.title_id), n));
     else
         this->shots = this->sheet.screenshots;
-    if (had || this->shots.empty()) return;
+    if (offered || this->shots.empty()) return;
     this->getContentView()->registerAction("pulka/game/screenshots"_i18n, aurore::BUTTON_X, [this](aurore::View*) {
         if (this->shots.empty()) return true;
         klog::info("game", "X: {} screenshot(s)", this->shots.size());
