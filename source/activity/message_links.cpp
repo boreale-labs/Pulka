@@ -139,6 +139,7 @@ void start()
     server_messages_flow::App app;
     app.servers = []() {
         std::vector<Server> all = lantern_kit::load_servers();
+        std::erase_if(all, server_sharing_flow::left_alone);   // no message is asked of them
         std::erase_if(all, [](const Server& s) { return s.uid.empty(); });
         return all;
     };

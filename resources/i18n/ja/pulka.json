@@ -67,6 +67,8 @@
         "why_newer": "このバージョンのPulkaには新しすぎます",
         "why_not_offered": "このサーバーでは提供されていません",
         "why_maintenance": "メンテナンス中です",
+        "why_terms_held": "あなたの同意を待っています",
+        "why_terms_refused": "使用停止中：必須の項目に同意していません",
         "count_lan": "表示中のゲーム：{} / {}・このネットワーク",
         "count_wan": "表示中のゲーム：{} / {}・インターネット経由",
         "count_every": "表示中のゲーム：{} / {}",

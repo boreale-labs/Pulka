@@ -212,6 +212,7 @@ ACCOUNT = SCENARIO == "account"
 MESSAGES = SCENARIO == "messages"
 SERVER_BACKUP = SCENARIO == "server_backup"
 SERVER_SHARING = SCENARIO == "server_sharing"
+SERVER_TERMS = SCENARIO == "server_terms"
 SENT_GAMES = SCENARIO == "sent_games"
 WISHES = SCENARIO == "wishes"
 SERVER_CHARTS = SCENARIO == "server_charts"
@@ -235,7 +236,7 @@ CAMP = SCENARIO == "camp"
 FIRSTLOOK = SCENARIO == "firstlook"
 EARLIERLOOK = SCENARIO == "earlierlook"
 EDITIONS = SCENARIO == "editions"
-if SCENARIO not in ("", "loading", "quit_reading", "quit_checking", "kept_games", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "parental", "console", "signin", "signin_catalogue", "signin_declined", "account", "messages", "server_backup", "server_sharing", "sent_games", "wishes", "server_charts", "server_down", "maintenance", "waiting_line", "line_mirrors", "two_servers", "server_lost", "two_at_once", "companion", "mirrors", "without_server", "nearby", "sources", "camp", "horizon", "game_page", "tips", "firstlook", "earlierlook", "editions"):
+if SCENARIO not in ("", "loading", "quit_reading", "quit_checking", "kept_games", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "parental", "console", "signin", "signin_catalogue", "signin_declined", "account", "messages", "server_backup", "server_sharing", "server_terms", "sent_games", "wishes", "server_charts", "server_down", "maintenance", "waiting_line", "line_mirrors", "two_servers", "server_lost", "two_at_once", "companion", "mirrors", "without_server", "nearby", "sources", "camp", "horizon", "game_page", "tips", "firstlook", "earlierlook", "editions"):
     print("unknown scenario:", SCENARIO)
     sys.exit(2)
 os.makedirs(OUT, exist_ok=True)
@@ -440,6 +441,9 @@ if SERVER_BACKUP:
 if SERVER_SHARING:
     env.setdefault("PULKA_SIM_SHARING", "on")
     env.setdefault("PULKA_SIM_SPENT", "900,9,150,14,12")   # what a slow one measured: the demo's are too short
+
+if SERVER_TERMS:
+    env.setdefault("PULKA_SIM_SHARING", "requires")
 
 if SENT_GAMES:
     env.setdefault("PULKA_SIM_SENT", "on")
@@ -895,6 +899,7 @@ JOURNAL_BUDGET = {
     "nearby": (420, 30000, None, None),
     "sources": (420, 30000, None, None),
     "camp": (420, 30000, None, None),
+    "server_terms": (600, 40000, None, None),
     "horizon": (330, 23000, None, None),   # its main screen made three times
     "game_page": (300, 22000, None, None),
     "tips": (250, 17000, None, None),
@@ -3006,6 +3011,46 @@ if WISHES:
             fail("an access without the right read the account's list")
 
     finish(next_starts)
+
+# The "server_terms" scenario: a server whose owner requires part of what the console may share. Paired before that, the
+# console is held: it says so and shows what is asked; refused, the server is called no more; agreed to, its games come back.
+if SERVER_TERMS:
+    if not logged("the server asks for more than was agreed to", 25):
+        fail("what the server requires was not shown")
+    time.sleep(1)
+    shot("01_now_asks")
+    key("Escape")                # left for later
+    time.sleep(1)
+    key("Down", 2)               # the Catalogue
+    time.sleep(1)
+    shot("02_held")
+    key("Right")                 # its pills
+    key("Down")                  # "See what it asks for"
+    key("Return")
+    time.sleep(1.5)
+    key("Right")
+    key("Down")                  # Refuse
+    key("Return")
+    if not logged("the server's terms refused", 10):
+        fail("the refusal was not taken")
+    time.sleep(1.5)
+    shot("03_refused")
+    key("Return")                # the notice
+    if not logged("the server is not called, what it requires was refused", 10):
+        fail("the server refused was called again")
+    time.sleep(1)
+    shot("04_away")
+    key("Return")                # "See what it asks for", still focused
+    time.sleep(1.5)
+    key("Right")                 # Agree
+    key("Return")
+    if not logged("the server's terms agreed to: [system,view]", 10):
+        fail("the agreement was not taken")
+    if not logged("server read: ", 20):
+        fail("the server's games did not come back")
+    time.sleep(2)
+    shot("05_agreed")
+    finish()
 
 # The "server_sharing" scenario: what a server asks of the console, in one question. Nothing sent before the answer; all of
 # it accepted, what then leaves; how fast a download went, kept and shown; two things stopped from Connections; the server

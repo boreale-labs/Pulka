@@ -609,6 +609,10 @@ class DemoTransport final : public lantern::Transport
         }
         const std::string dir = sim_demo::dir();
         if (path.contains("..")) return answer(h, 404, "{\"status\": 404}", "application/problem+json");
+        // SPEC.md § 5.10: held, it answers the handshake, the pairing, the account and the telemetry alone
+        if (telemetry::requires_some() && path.starts_with("/api/lantern/v1/") && !path.starts_with("/api/lantern/v1/account") &&
+            !path.starts_with("/api/lantern/v1/telemetry") && !path.starts_with("/api/lantern/v1/pairing") && telemetry::holds())
+            return refused_until_agreed(h);
         std::string body;
         if (header_of(r, "Authorization").ends_with(CLOSED_TOKEN) || header_of(r, "Authorization").ends_with(second::TOKEN))
             return answer(h, 401, "{\"status\": 401, \"code\": \"unauthorized\"}", "application/problem+json");
@@ -799,6 +803,12 @@ class DemoTransport final : public lantern::Transport
         return {};
     }
 
+    static lantern::Result<void> refused_until_agreed(lantern::ResponseHandler& h)
+    {
+        return answer(h, 403, "{\"schema\": 1, \"status\": 403, \"code\": \"agreement_required\", \"asks\": " + telemetry::asks() + "}",
+                      "application/problem+json");
+    }
+
     // § 5.2: a code, or an invitation taken (§ 5.5).
     static lantern::Result<void> pair(const lantern::Request& r, lantern::ResponseHandler& h)
     {
@@ -806,6 +816,8 @@ class DemoTransport final : public lantern::Transport
         const std::string mode = sign_in_mode();
         SignIn&           s = signing();
         const std::lock_guard hold(s.lock);
+        // Without the required choices, no code (L-5.2-19)
+        if (telemetry::requires_some() && (!asked.is_object() || !asked.contains("agreed")) && !s.invited) return refused_until_agreed(h);
         s.asked   = 0;
         s.invited = asked.is_object() && !asked.value("invitation", std::string()).empty();
         if (s.invited && mode == "denied") return answer(h, 410, "{\"status\": 410, \"code\": \"gone\"}", "application/problem+json");
@@ -823,6 +835,16 @@ class DemoTransport final : public lantern::Transport
         const std::lock_guard hold(s.lock);
         s.asked++;
         if (mode == "denied") return answer(h, 410, "{\"status\": 410, \"code\": \"gone\"}", "application/problem+json");
+        if (telemetry::requires_some() && !s.invited && !s.approved) {
+            const std::string said = telemetry::pairing_said();
+            if (said == "refused" || said == "expired")
+                return answer(h, 410, "{\"schema\": 1, \"status\": 410, \"code\": \"gone\", \"pairing\": \"" + said + "\"}", "application/problem+json");
+            if (said == "waiting" || said == "seen" || s.asked < 6) {
+                const std::string state = !said.empty() ? said : s.asked < 3 ? "waiting" : "seen";
+                return answer(h, 202, "{\"schema\": 1, \"state\": \"" + state + "\", \"expires\": " + std::to_string(std::max(0, 600 - 2 * s.asked)) + "}",
+                              "application/json");
+            }
+        }
         if (!s.invited) {
             if (mode == "pending" || mode == "expired" || s.approved || s.asked < 2) return answer(h, 202, "", "application/json");
             s.approved = true;

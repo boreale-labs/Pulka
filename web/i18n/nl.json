@@ -253,7 +253,9 @@
       "label": "Wat de demoserver de console vraagt te delen",
       "options": {
         "": "Niets",
-        "on": "Alles wat een console kan delen"
+        "on": "Alles wat een console kan delen",
+        "requires": "Sommige dingen vereist, andere voorgesteld",
+        "requires-soon": "Vereist vanaf een datum over twee weken"
       }
     },
     "rankings": {

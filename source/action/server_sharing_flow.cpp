@@ -8,6 +8,7 @@
 #include <map>
 #include <memory>
 #include <optional>
+#include <set>
 #include <string>
 #include <utility>
 
@@ -59,6 +60,9 @@ struct Seen
     bool           sure = false;   // it answered: not asked again in this run
 };
 std::map<std::string, Seen> s_seen;
+// The servers whose question of requirements came up by itself in this run.
+std::set<std::string> s_shown_terms;
+std::set<std::string> s_held;   // those whose catalogue last said they hold Pulka
 
 // Noted on the UI thread for the thread that sends.
 std::atomic<bool> s_ready = false;    // the console's games are read
@@ -174,9 +178,47 @@ void learn(const std::vector<std::pair<Server, Seen>>& said)
     if (!s_main) return;
     aurore::Activity* const main = std::exchange(s_main, nullptr);
     for (const auto& [server, now] : said)
-        if (now.offer == sharing::Offer::ASKS) sharing_flow::ask_at_start(server, app_of(), main);
+        // The start's question counts as the once a run of what a server requires (held()).
+        if (now.offer == sharing::Offer::ASKS && s_shown_terms.insert(server.uid).second) sharing_flow::ask_at_start(server, app_of(), main);
 }
 }   // namespace
+
+void install()
+{
+    sharing_flow::set_app(app_of());
+}
+
+void held(const Server& server, bool asked, std::function<void()> done)
+{
+    if (app::read_only() || server.uid.empty()) return;
+    if (!asked && !s_shown_terms.insert(server.uid).second) return;
+    klog::info("sharing", "what a server requires is shown, {}", asked ? "asked for" : "by itself");
+    sharing_flow::held(server, app_of(), [server, done = std::move(done)]() {
+        // The server opens again on the first document that holds what it requires: sent
+        // before the catalogue is read again (the kit sends one call at a time).
+        ui::in_background("Sharing", [server, done, app = app_of()]() {
+            const SharingSent how = sharing_flow::send_if_due(server, app);
+            klog::debug("sharing", "after the answer to what a server requires: {}", lantern_kit::name(how));
+            aurore::sync([server, done]() {
+                s_seen.erase(server.uid);
+                tick();
+                if (done) done();
+            });
+        });
+    });
+}
+
+bool left_alone(const Server& server)
+{
+    return lantern_kit::stays_away(server.uid) || s_held.contains(server.uid);
+}
+
+void note_held(const std::string& uid, bool held)
+{
+    if (uid.empty()) return;
+    if (held) s_held.insert(uid);
+    else s_held.erase(uid);
+}
 
 void start(aurore::Activity* main)
 {

@@ -35,6 +35,12 @@ struct Menu
     bool                                        by_server = false;   // every one, a row each
     std::map<std::string, Said>                 said;    // by id; "": every one's games together
     std::vector<std::shared_ptr<const library_flow::Loaded>> read;   // every one's catalogue read, when every one is shown
+    // The first server shown whose requirements are not agreed to, `see` empty when none: what only it offers is left out.
+    struct Terms
+    {
+        std::string           id, name;
+        std::function<void()> see;
+    } terms = {};
 
     std::function<void(const std::string& id, bool by_server)> choose;   // "" every one
     std::function<void(const std::string& id)>                 saved;    // as the server editor's: "" once deleted

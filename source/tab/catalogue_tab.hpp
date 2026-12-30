@@ -69,7 +69,7 @@ class CatalogueTab : public TabBase, public TypeToFind
     // One, its first games and what opens them all (none: they are there); `quiet`: the games without a genre known.
     void add_shelf(const std::string& name, const std::string& about, bool quiet, const std::vector<size_t>& games, std::function<void()> all);
     // One of none: why, and to try again when it can be.
-    void add_note(const std::string& name, const std::string& note, std::function<void()> again);
+    void add_note(const std::string& name, const std::string& note, std::function<void()> again, const std::string& action = "");
     aurore::Box* add_header(const std::string& name, const std::string& about, bool quiet);
     bool rows() const;   // shelves, not pages
     bool needs_facts() const;

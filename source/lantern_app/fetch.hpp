@@ -26,6 +26,9 @@ struct Fetched
     lantern_kit::Status status = lantern_kit::Status::Failed;
     std::string     why;
     bool            closed = false;   // Failed: the server is in maintenance (action/maintenance_flow says until when)
+    // Failed: what the server requires of this app is not agreed to (SPEC.md § 5.10). Nothing is wrong with it: `why`
+    // is one of library::TERMS_REFUSED (not called any more) and library::TERMS_HELD (it answers nothing else).
+    bool            terms = false;
     library::Catalog catalog;
     std::string     endpoint;   // the address used
     bool            on_lan = false;

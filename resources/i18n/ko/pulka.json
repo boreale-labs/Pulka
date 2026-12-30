@@ -67,6 +67,8 @@
         "why_newer": "이 버전의 Pulka에서 읽기에는 너무 최신입니다",
         "why_not_offered": "이 서버에서는 제공하지 않습니다",
         "why_maintenance": "점검 중입니다",
+        "why_terms_held": "동의를 기다리는 중",
+        "why_terms_refused": "더 이상 사용 안 함: 필수 항목에 동의하지 않았습니다",
         "count_lan": "표시된 게임: {} / {} · 이 네트워크",
         "count_wan": "표시된 게임: {} / {} · 인터넷",
         "count_every": "표시된 게임: {} / {}",
