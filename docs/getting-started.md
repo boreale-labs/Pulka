@@ -25,7 +25,7 @@ Installed it when it was called PlayShelf? At its first start, Pulka brings over
 
 The first start asks which look to wear: *Horizon* or *Boréale*, each shown with a picture. Ⓐ takes the one with the focus, Ⓑ leaves it for later, with Horizon. Then **Home** welcomes you: there is no server yet.
 
-- **Add a server**: its name and its `https://` address on your network, over the Internet or both; then **sign in** with your phone, from the QR code Pulka shows, or with an invitation code. See [Adding a server](servers.md#adding-a-server) and [Pairing](servers.md#pairing).
+- **Add a server**: find it on your network, or type its `https://` address; then **sign in** with your phone, from the QR code Pulka shows, or with an invitation code. See [Adding a server](servers.md#adding-a-server) and [Pairing](servers.md#pairing).
 - **Install homebrew** without a server: the Catalogue's *Homebrew* lists those of Bivouac, each with a grade out of five and what to know before installing it. See [Homebrew sources](homebrew-sources.md).
 - **Find on this network**: lists the Lantern servers that answer on the console's network, to pick one.
 

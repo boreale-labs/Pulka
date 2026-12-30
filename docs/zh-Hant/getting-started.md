@@ -1,4 +1,4 @@
-<!-- translated from docs/getting-started.md, sha256 3d63dff59520 -->
+<!-- translated from docs/getting-started.md, sha256 85fb25dabba9 -->
 # 開始使用
 
 Pulka 會瀏覽你自己架設的遊戲庫伺服器，並從中安裝你自己的備份和自製軟體：遊戲的本體、更新和追加內容，格式為 NSP、NSZ、XCI 或 XCZ，透過 HTTPS 傳輸。本頁從 SD 卡一路說明到安裝好第一款遊戲。
@@ -26,7 +26,7 @@ Pulka 把設定和資料保存在 `sd:/config/pulka/`：它的伺服器、下載
 
 第一次啟動會先詢問使用哪種外觀：*Horizon* 或 *Boréale*，各附一張圖片。按 Ⓐ 使用選取的外觀，按 Ⓑ 稍後再選，先使用 Horizon。接著**首頁**歡迎你使用：目前還沒有伺服器。
 
-- **新增伺服器**：它的名稱，以及它在你的網路中、透過網際網路或兩者皆可的 `https://` 位址；然後用手機掃描 Pulka 顯示的 QR 碼，或使用邀請碼**登入**。請見[新增伺服器](servers.md#新增伺服器)和[配對](servers.md#配對)。
+- **新增伺服器**：在你的網路中尋找它，或輸入它的 `https://` 位址；然後用手機掃描 Pulka 顯示的 QR 碼，或使用邀請碼**登入**。請見[新增伺服器](servers.md#新增伺服器)和[配對](servers.md#配對)。
 - **在此網路中尋找**：列出在主機的網路中回應的 Lantern 伺服器，供你選擇。
 
 ## 安裝遊戲

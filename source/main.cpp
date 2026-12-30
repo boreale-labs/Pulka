@@ -30,6 +30,7 @@
 #include <aurore/cadran/view/scroll_view.hpp>
 
 #include "core/sys_platform.h"
+#include "action/server_screen_flow.hpp"
 #include "action/server_sharing_flow.hpp"
 #include "action/lantern_sign_in_flow.hpp"
 #include "action/direct_flow.hpp"
@@ -591,6 +592,7 @@ int main(int argc, char* argv[])
     lantern_kit::set_up({ .scopes = { "library", "saves", "cheats", "requests", "account", "messages", "pickups", "sync.read", "sync.write" },
                           .kept_connections = install::MAX_CONNECTIONS });   // one for each link of a download (lantern_app/range_source)
     server_sharing_flow::install();   // what Pulka reads: before a server is called (what some require, the ones left alone)
+    server_screen_flow::install();    // the servers' screen: after they are shared, and what is sent to them is set up
     lantern_app::set_deposit(lantern_app::resolve_deposit(config::get().deposit_dir, sys_capable(SysCap_Installer)));   // where a `nup` is placed (Preferences › Downloads)
     {
         static const char* LOADED[] = { "missing (first start)", "read", "put aside as config.json.bad", "stuck: not written this run", "newer schema: not written this run" };

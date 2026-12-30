@@ -1,4 +1,4 @@
-<!-- translated from docs/getting-started.md, sha256 3d63dff59520 -->
+<!-- translated from docs/getting-started.md, sha256 85fb25dabba9 -->
 # Aan de slag
 
 Pulka bladert door een bibliotheekserver die je zelf draait en installeert daarvandaan je eigen back-ups en homebrew: de basisgame van een game, zijn updates en zijn extra content, als NSP, NSZ, XCI of XCZ, via HTTPS. Deze pagina loopt van de SD-kaart tot een eerste geïnstalleerde game.
@@ -26,7 +26,7 @@ Heb je de app geïnstalleerd toen die nog PlayShelf heette? Bij de eerste start 
 
 De eerste start vraagt welk uiterlijk je wilt: *Horizon* of *Boréale*, elk met een afbeelding. Ⓐ neemt het geselecteerde, Ⓑ slaat de keuze over, met Horizon. Daarna heet **Start** je welkom: er is nog geen server.
 
-- **Server toevoegen**: zijn naam en zijn `https://`-adres op je netwerk, via internet of allebei; **log** daarna **in** met je telefoon, via de QR-code die Pulka toont, of met een uitnodigingscode. Zie [Een server toevoegen](servers.md#een-server-toevoegen) en [Koppeling](servers.md#koppeling).
+- **Server toevoegen**: zoek hem op je netwerk, of voer zijn `https://`-adres in; **log** daarna **in** met je telefoon, via de QR-code die Pulka toont, of met een uitnodigingscode. Zie [Een server toevoegen](servers.md#een-server-toevoegen) en [Koppeling](servers.md#koppeling).
 - **Zoeken op dit netwerk**: toont de Lantern-servers die antwoorden op het netwerk van de console, om er een te kiezen.
 
 ## Een game installeren

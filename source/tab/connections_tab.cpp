@@ -6,15 +6,14 @@
 #include <utility>
 
 #include "action/account_flow.hpp"
-#include "action/companion_flow.hpp"
 #include "action/component_flow.hpp"
 #include "bl_relay_nx.h"
 #include "action/download_flow.hpp"
 #include "action/registry.hpp"
 #include "action/sent_games_flow.hpp"
 #include "action/server_backup_flow.hpp"
-#include "action/server_order_flow.hpp"
 #include "action/server_sharing_flow.hpp"
+#include "action/servers_flow.hpp"
 #include "action/settings_facts.hpp"
 #include "action/source_flow.hpp"
 #include "action/titledb_flow.hpp"
@@ -173,8 +172,8 @@ Lines ConnectionsTab::menu()
         return settings_lines::summary(names);
     }, [this]() { open_homebrews(this->others); });
     homebrews.applies = [this]() { return !this->others.empty(); };
-    // Whose words and pictures come first when several have a game; there with two servers or more
-    return { server_order_flow::line({ .elsewhere = true }), companion_flow::line(), account, games, list_shared, shared, backup, without_server_screen::line(), console_exchange::line(), homebrew_sources::line(), game_info_screens::line(), home, parts, homebrews };
+    // The servers first: the kit's screen, their order and what each one offers included
+    return { servers_flow::line(), account, games, list_shared, shared, backup, without_server_screen::line(), console_exchange::line(), homebrew_sources::line(), game_info_screens::line(), home, parts, homebrews };
 }
 
 // What the lines say, from the SD card.

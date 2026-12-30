@@ -18,7 +18,6 @@
 #include "action/download_flow.hpp"
 #include "action/download_job.hpp"
 #include "action/installed_flow.hpp"
-#include "action/lantern_find_flow.hpp"
 #include "action/maintenance_flow.hpp"
 #include "action/library_icons.hpp"
 #include "action/nlib_flow.hpp"
@@ -27,8 +26,9 @@
 #include "action/peer_flow.hpp"
 #include "action/popular_flow.hpp"
 #include "action/rebuilt.hpp"
+#include "action/server_screen_flow.hpp"
+#include "action/servers_flow.hpp"
 #include "action/titledb_flow.hpp"
-#include "activity/server_activity.hpp"
 #include "install/console_core.hpp"
 #include "download/recovery.hpp"
 #include "lantern_app/launchers.hpp"
@@ -200,16 +200,6 @@ void fetched(const lantern_kit::Server& server, const std::shared_ptr<Loaded>& l
     aurore::Logger::warning("library: {} could not be read: {}", server.name, f.why);
     s_failed[server.id] = { f.why, std::chrono::steady_clock::now() };
     done(nullptr, f.why);
-}
-
-void open_editor(const lantern_kit::Server& server, bool is_new, const std::function<void(const std::string&)>& saved)
-{
-    klog::info("library", "server editor opened ({})", is_new ? "new server" : "existing server");
-    aurore::Application::pushActivity(new ServerActivity(server, is_new, [saved](const std::string& id) {
-        klog::info("library", "server saved");
-        forget(id);
-        if (saved) saved(id);
-    }));
 }
 }   // namespace
 
@@ -488,36 +478,28 @@ void read(const lantern_kit::Server& server, const Done& all)
 }
 }   // namespace
 
+namespace
+{
+// The kit's own add, then what the screen it was asked from does with the server.
+std::function<void(const std::string&)> added(std::function<void(const std::string&)> saved)
+{
+    return [saved = std::move(saved)](const std::string& id) {
+        klog::info("library", "a server added from a library screen");
+        forget(id);
+        server_screen_flow::look();
+        if (saved) saved(id);
+    };
+}
+}   // namespace
+
 void add(const std::function<void(const std::string&)>& saved)
 {
-    if (ui::refuse_read_only()) {
-        klog::info("library", "add server refused: read-only mode");
-        return;
-    }
-    lantern_kit::Server s;
-    s.id = lantern_kit::new_server_id();
-    open_editor(s, true, saved);
-}
-
-void edit(const lantern_kit::Server& server, const std::function<void(const std::string&)>& saved)
-{
-    open_editor(server, false, saved);
+    servers_flow::add_typed(added(saved));
 }
 
 void discover(const std::function<void(const std::string&)>& saved)
 {
-    if (ui::refuse_read_only()) {
-        klog::info("library", "discovery refused: read-only mode");
-        return;
-    }
-    lantern_find_flow::find([saved](const lantern_find_flow::Picked& picked) {
-        klog::info("library", "a server found on the network picked");
-        lantern_kit::Server s;
-        s.id      = lantern_kit::new_server_id();
-        s.name    = picked.name;
-        s.lan_url = picked.url;
-        open_editor(s, true, saved);
-    });
+    servers_flow::add_found(added(saved));
 }
 
 void reread_installed(const std::function<void()>& after)

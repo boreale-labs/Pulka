@@ -1,4 +1,4 @@
-<!-- translated from docs/servers.md, sha256 0dad264e74df -->
+<!-- translated from docs/servers.md, sha256 e0c130281b92 -->
 # Servidores de biblioteca
 
 O Pulka instala a partir de um servidor de biblioteca que você mesmo mantém, em um computador ou um NAS, e que fale [Lantern](https://lantern.boreale.dev): ele lê o catálogo do servidor e depois baixa os pacotes dele, cada um conferido com o tamanho e o SHA-256 que o servidor anunciou. Até 16 servidores podem ser guardados, cada um com o seu endereço.
@@ -9,14 +9,21 @@ O Pulka nunca envia a um servidor o número de série do console, e não diz nad
 
 ## Adicionar um servidor
 
-**Adicionar um servidor**, em *Início* e no *Catálogo* enquanto não há nenhum servidor, depois pelo botão **Servidor** do *Catálogo*:
+**Conexões › Servidores Lantern** lista os servidores, cada um com o seu estado, e é lá que se adiciona, conecta, renomeia, move ou remove um. A mesma tela está no PlayGuard: os servidores são os de todos os apps Boréale. **Adicionar um servidor**, em *Início* e no *Catálogo* enquanto não há nenhum, e **Gerenciar este servidor**, no botão **Servidor** do *Catálogo*, também levam até lá.
 
-- **Nome**: como o Catálogo o mostra.
-- **Nesta rede** e **Pela internet**: os endereços `https://` do servidor, pelo menos um. Só `https://`: o catálogo e os pacotes precisam chegar por uma conexão verificada.
-- **Endereço usado**: **Automático** usa o endereço da rede quando o servidor responde ali, senão o da internet; ou sempre um dos dois.
-- **Entrada**: se este console está conectado ao servidor. **Salvar** já inicia a entrada em um servidor novo.
+Para adicionar um:
 
-**Procurar nesta rede** envia uma requisição de descoberta pela rede do console (porta UDP 47115) e lista os servidores Lantern que respondem, para adicionar um com o endereço já preenchido.
+- **Procurar nesta rede** envia uma requisição de descoberta pela rede do console (porta UDP 47115) e lista os servidores Lantern que respondem.
+- **Digitar o endereço**: o endereço `https://` do servidor, na sua rede ou pela internet. Somente `https://`: o catálogo e os pacotes precisam chegar por uma conexão verificada.
+
+Depois, o Pulka se conecta a ele. A página de um servidor reúne o resto:
+
+- o que o Pulka tem lá: **Mensagens**, **Minha conta**, **Jogos enviados para cá**, **A lista de desejos da sua conta**, **Backups criptografados**, **Sobre este servidor** e **Compartilhamento com o servidor**, cada um exibido quando o servidor oferece;
+- **Conectar**, ou **Conectar novamente**;
+- **Nome**, como o Catálogo o mostra;
+- **Endereços**: **Nesta rede** e **Pela Internet**, pelo menos um deles, e **Qual endereço**: **Automático** usa o da rede quando o servidor responde nele, senão o da internet; ou sempre um dos dois;
+- **Lugar na lista** e **Baixar também de outros**, com dois servidores ou mais;
+- **Remover este servidor**, de todos os apps Boréale do console.
 
 ## Vários servidores
 
@@ -26,13 +33,13 @@ Com dois servidores ou mais, o botão **Servidor** do *Catálogo* também diz o 
 - **Por servidor**: uma fileira de capas por servidor, com quantos jogos ele tem e se foi acessado nesta rede ou pela internet. **Ver tudo**, no fim de uma fileira, mostra só esse servidor.
 - **Um só servidor**, pelo nome: apenas os jogos dele, com suas seções, mensagens e serviços.
 
-O nome, a imagem, a descrição e a nota de um jogo vêm do primeiro servidor que os tem, e os seguintes completam o que falta. **Ordem dos servidores**, em *Conexões*, muda essa ordem; ela não escolhe de onde um jogo é baixado. Um servidor que não responde não trava nada: os jogos dos outros estão lá, e o botão, ou a fileira dele, diz por que os dele faltam e permite tentar de novo. **Pedidos** vai para o servidor que você escolher, e o Pulka avisa antes se outro dos seus servidores já tem o jogo. Nenhum servidor fica sabendo que você tem outro, e cada um recebe apenas o próprio acesso.
+O nome, a imagem, a descrição e a nota de um jogo vêm do primeiro servidor que os tem, e os seguintes completam o que falta. **Lugar na lista**, na página de um servidor, muda essa ordem; ela não escolhe de onde um jogo é baixado. Um servidor que não responde não trava nada: os jogos dos outros estão lá, e o botão, ou a fileira dele, diz por que os dele faltam e permite tentar de novo. **Pedidos** vai para o servidor que você escolher, e o Pulka avisa antes se outro dos seus servidores já tem o jogo. Nenhum servidor fica sabendo que você tem outro, e cada um recebe apenas o próprio acesso.
 
-**Quando um servidor falha durante um download**, o Pulka continua a partir de outro que tenha exatamente o mesmo arquivo, no byte em que parou: nada é baixado duas vezes. O que cada um envia é verificado com as impressões digitais do próprio jogo, e uma parte que não corresponda é pedida de novo a um só servidor. Se nenhum outro servidor tiver esse arquivo, outro pacote da mesma versão é usado, e o que já está instalado fica. O download em andamento, e depois o menu dele, dizem quem falhou e o que veio de cada um. Um servidor com o download a partir de outros desativado em **Ordem dos servidores** fica de fora.
+**Quando um servidor falha durante um download**, o Pulka continua a partir de outro que tenha exatamente o mesmo arquivo, no byte em que parou: nada é baixado duas vezes. O que cada um envia é verificado com as impressões digitais do próprio jogo, e uma parte que não corresponda é pedida de novo a um só servidor. Se nenhum outro servidor tiver esse arquivo, outro pacote da mesma versão é usado, e o que já está instalado fica. O download em andamento, e depois o menu dele, dizem quem falhou e o que veio de cada um. Um servidor com *Baixar também de outros* desativado na página dele fica de fora.
 
 **Quando dois dos seus servidores têm o mesmo arquivo grande** (100 MB ou mais) e listam as partes dele, os dois podem enviá-lo ao mesmo tempo. O Pulka começa com um, mede a velocidade e depois experimenta o outro ao lado: cada conexão pede a próxima parte ao servidor que a entregaria primeiro, e o número de conexões continua sendo o que você escolheu. O segundo só é mantido se o download ficar pelo menos um quinto mais rápido; caso contrário, é deixado em paz, então dois nunca são mais lentos do que um. Se ele parar de responder, pedir para voltar mais tarde ou enviar uma parte errada, o primeiro continua sozinho. Cada servidor só vê o próprio acesso. O download em andamento diz quem o envia. Não há nada para configurar: um servidor com o download a partir de outros desativado também fica de fora.
 
-**Quando um servidor indica outro seu**, um segundo com as mesmas contas (SPEC § 26), o Pulka pergunta uma única vez se deve adicioná-lo também, com o nome, o endereço e o servidor que o indica: logo depois de parear o primeiro, ou pelo sino. Não é preciso digitar nada de novo: o primeiro servidor responde por este console, e o Pulka não dá nada ao outro antes de verificar que é o indicado. Depois de adicionado, é um servidor como os outros: seus jogos continuam de lá quando o primeiro não funciona. Se você recusar, ele não pergunta de novo: **Servidores não adicionados**, em *Conexões*, guarda o servidor e o adiciona se você mudar de ideia. Se ele mudar de endereço, o Pulka usa o novo sozinho quando ele prova que é o mesmo servidor, e pergunta a você caso contrário.
+**Quando um servidor indica outro seu**, um segundo com as mesmas contas (SPEC § 26), o Pulka pergunta uma única vez se deve adicioná-lo também, com o nome, o endereço e o servidor que o indica: logo depois de parear o primeiro, ou pelo sino. Não é preciso digitar nada de novo: o primeiro servidor responde por este console, e o Pulka não dá nada ao outro antes de verificar que é o indicado. Depois de adicionado, é um servidor como os outros: seus jogos continuam de lá quando o primeiro não funciona. Se você recusar, ele não pergunta de novo: **Servidores não adicionados**, abaixo da lista em *Conexões › Servidores Lantern*, guarda o servidor e o adiciona se você mudar de ideia. Se ele mudar de endereço, o Pulka usa o novo sozinho quando ele prova que é o mesmo servidor, e pergunta a você caso contrário.
 
 **Quando um servidor tem espelhos**, cópias dos seus arquivos em outras máquinas que ele indica com cada arquivo (SPEC § 19.7), o Pulka lê primeiro deles, o que o servidor recomenda antes dos outros, passa para outro quando um fica lento e volta ao servidor para o que nenhum fornece. Um espelho nunca vê o seu acesso ao servidor. Quando o servidor dá a impressão digital de cada pedaço de um arquivo (SPEC § 22.1), o Pulka verifica cada pedaço antes de instalar ou gravar, não importa quem o enviou: o que não confere é pedido em outro lugar, só ele. O menu do pacote, nos *Downloads*, diz quanto veio pelos espelhos. Enquanto o servidor faz seu console esperar a vez, um arquivo que os espelhos dele tenham chega deles nesse meio-tempo, e seu lugar fica guardado para os outros.
 
@@ -68,7 +75,7 @@ O token e a chave ficam em `sd:/config/boreale/lantern.json`, selados para este 
 
 ## Sua conta no servidor
 
-**Minha conta**, no botão **Servidor** do *Catálogo* quando o servidor tem contas, ou **Este console** no perfil do servidor, mostra o que o servidor diz de você: seu nome lá e o que você pode fazer, seus dispositivos e sua atividade recente, que você pode apagar. A página de conta do servidor abre no seu celular com um código QR, e **Sair** também fica lá. **Sobre este servidor**, no mesmo botão, mostra o endereço do servidor, o software, a chave e o que ele diz de si mesmo.
+**Minha conta**, no botão **Servidor** do *Catálogo* quando o servidor tem contas, ou na página do servidor, mostra o que o servidor diz de você: seu nome lá e o que você pode fazer, seus dispositivos e sua atividade recente, que você pode apagar. A página de conta do servidor abre no seu celular com um código QR, e **Sair** também fica lá. **Sobre este servidor**, na página do servidor, mostra o endereço do servidor, o software, a chave e o que ele diz de si mesmo.
 
 **Mensagens**, no mesmo botão quando o servidor as aceita, serve para escrever a quem o administra e ler as respostas e os anúncios. O sino avisa quando há alguma não lida. Uma mensagem pode trazer uma imagem e até três botões: um jogo ou um homebrew do servidor, uma tela do Pulka, uma resposta para enviar, um link mostrado como código QR. Nada se abre até você pressionar um deles, nenhum botão instala algo sozinho, e aquele para o qual o Pulka não tem nada não aparece. O Pulka procura novas mensagens ao iniciar, depois a cada cinco minutos, e a cada 45 segundos enquanto a tela delas está aberta. Uma mensagem também pode aparecer como aviso breve ou como faixa no topo de *Início*, ou em tela cheia ao iniciar o Pulka se você permitir para esse servidor; nunca sobre outra tela ou um jogo, nem durante uma instalação. *Configurações das mensagens*, na tela delas, decide tudo isso servidor por servidor, para todos os apps Boréale, e o servidor só fica sabendo quais você viu se você concordar. Uma mensagem que não pôde ser enviada fica na tela com o motivo, para enviar de novo ou alterar; remover uma a tira só da sua visão. Se este console ainda não pode lê-las, o sino e a tela oferecem **Entrar de novo**. *Minha conta* também fica nas *Conexões*, depois de entrar.
 
@@ -76,7 +83,7 @@ O token e a chave ficam em `sd:/config/boreale/lantern.json`, selados para este 
 
 ## Backups criptografados do Pulka
 
-Quando o servidor oferece isso e quem o administra ativou, **Backups criptografados** (*Conexões*, ou o botão **Servidor** do *Catálogo*) guarda lá uma cópia do Pulka: as configurações, a sua lista de desejos e os jogos que você não quer que sejam sugeridos. Ela é criptografada no console antes de sair: o servidor não consegue ler. Nunca inclui os seus servidores nem os acessos deles, nenhuma chave, nem os endereços que você digitou (bases de títulos, servidores de hora).
+Quando o servidor oferece isso e quem o administra ativou, **Backups criptografados** (*Conexões*, ou a página do servidor) guarda lá uma cópia do Pulka: as configurações, a sua lista de desejos e os jogos que você não quer que sejam sugeridos. Ela é criptografada no console antes de sair: o servidor não consegue ler. Nunca inclui os seus servidores nem os acessos deles, nenhuma chave, nem os endereços que você digitou (bases de títulos, servidores de hora).
 
 Na primeira vez, o Pulka pede o seu acordo e mostra uma **frase de recuperação** para anotar no papel; três dos grupos dela são pedidos de novo. Sem ela, e sem um console que ainda a tenha, ninguém consegue abrir esses backups. É a mesma para todos os homebrews Boréale do console: se o PlayGuard já tiver uma, não há nada novo para anotar. Depois sai no máximo um por dia, ao iniciar o Pulka quando algo mudou, ou na hora com *Fazer backup agora*. O sino avisa se o servidor recusar um.
 
@@ -86,7 +93,7 @@ Restaurar um substitui as configurações do Pulka, a lista de desejos e os jogo
 
 Quando quem administra o servidor pergunta o que há no seu console, uma única tela diz isso depois de você entrar, ou ao abrir o Pulka: o que o console enviaria, o que o servidor faz com isso e por quanto tempo, e depois **Ativar tudo**, **Escolher** ou **Não, obrigado**. Nada sai antes de você concordar, e com um servidor que não pergunta nada é proposto. O Pulka pode dizer o sistema (a versão, o modelo do console, o Atmosphère e o agente Boréale), os jogos, atualizações e conteúdos adicionais instalados com as versões, os homebrews do cartão SD pelo nome e pela versão que dão a si mesmos, e quais mensagens você viu. Quando o servidor pede, o Pulka também pode dizer a que velocidade foram seus downloads desse servidor em 4 semanas: quantos, a velocidade habitual, o que os deixou lentos, Wi-Fi e o sinal ou cabo, memória do console ou cartão SD. Nunca o jogo nem o dia, e nenhum servidor recebe os números de outro. Eles só são guardados no cartão SD depois que você concorda, e apagados se você mudar de ideia; **Ver as velocidades enviadas**, na mesma tela, mostra exatamente o que sai. Nunca o número de série, quem joga, quando nem por quanto tempo, o nome de um arquivo ou o espaço livre. O servidor conhece o console pelo nome que você deu ao entrar e por um identificador sorteado só para aquele servidor. Guardar um histórico do console e contar seus jogos nos rankings têm cada um a sua linha: *Escolher* deixa de fora o que você não quer.
 
-Depois, o Pulka envia isso uma vez por dia, no máximo, e após uma mudança; nunca sozinho enquanto um jogo está aberto. **Compartilhamento com o servidor** (*Conexões*, ou o botão **Servidor** do *Catálogo*) mostra o que está ativo e para uma coisa ou tudo: o que você desliga é apagado do servidor. Sair da conta, excluir o servidor ou mudar o endereço também apaga tudo lá, e mantém seus backups criptografados. Se nessa hora o servidor não puder ser acessado, o Pulka avisa: remova este console da sua conta lá, e o que ele compartilhava vai junto.
+Depois, o Pulka envia isso uma vez por dia, no máximo, e após uma mudança; nunca sozinho enquanto um jogo está aberto. **Compartilhamento com o servidor** (*Conexões*, ou a página do servidor) mostra o que está ativo e para uma coisa ou tudo: o que você desliga é apagado do servidor. Sair da conta, excluir o servidor ou mudar o endereço também apaga tudo lá, e mantém seus backups criptografados. Se nessa hora o servidor não puder ser acessado, o Pulka avisa: remova este console da sua conta lá, e o que ele compartilhava vai junto.
 
 Um servidor pode **exigir** parte disso e **propor** outras linhas. Antes de dar um código de login, uma tela mostra o que ele pede: as linhas exigidas ficam travadas, as propostas começam ligadas e nada é enviado até você escolher. Se recusar, nada é enviado, nem mesmo a recusa, e nenhum código é pedido. Um servidor em que você já tinha entrado e que passa a exigir algo avisa, na hora ou a partir da data informada. Até você aceitar, o *Catálogo* diz *Aguardando sua permissão*; depois de uma recusa, o Pulka não o chama mais e não conta isso como falha. **Ver o que ele pede**, no *Catálogo*, traz a pergunta de volta quando quiser. Desligar depois uma linha exigida avisa antes. Uma versão anterior do Pulka não consegue entrar em um servidor que exige algo. Um download, cheats, saves, um pedido ou um homebrew pedidos a um servidor assim dizem o mesmo e levam a essa tela: assim que você aceitar, o que pediu continua. Enquanto isso, um download fica na fila, ou pega o arquivo de outro dos seus servidores que o tenha, e nenhuma tela se abre sozinha por causa dele.
 
@@ -98,7 +105,7 @@ Pela sua conta no servidor, ou por outro app que tenha permissão, você pode en
 - **Não, obrigado** o recusa: ele sai da lista.
 - Se não houver espaço suficiente, o jogo diz quanto falta: libere espaço ou recuse-o.
 
-**Quando um jogo é enviado** (abaixo dos jogos, ou o botão **Servidor** do *Catálogo*) é escolhido servidor por servidor, só para este console: **Perguntar antes**, como no início; **Baixar na hora**, exceto um jogo que precise da sua resposta, por exemplo por ser feito para um sistema mais novo; ou **Não aceitar nenhum**, que também recusa os que esperam. Com um limite de idade na conta, o Pulka sempre pergunta antes.
+**Quando um jogo é enviado** (abaixo dos jogos, ou **Jogos enviados para cá** na página do servidor) é escolhido servidor por servidor, só para este console: **Perguntar antes**, como no início; **Baixar na hora**, exceto um jogo que precise da sua resposta, por exemplo por ser feito para um sistema mais novo; ou **Não aceitar nenhum**, que também recusa os que esperam. Com um limite de idade na conta, o Pulka sempre pergunta antes.
 
 O Pulka verifica ao iniciar, e depois a cada minuto enquanto está aberto. O servidor fica sabendo o que acontece com cada jogo enviado, e nada mais: visto, baixando, instalado, recusado, ou com falha e por quê. Uma resposta dada quando o servidor está fora de alcance fica no cartão SD e é informada depois; um download interrompido continua de onde parou. Um console que entrou na conta antes de o Pulka poder receber jogos entra de novo uma única vez: o sino oferece isso.
 
@@ -153,7 +160,7 @@ Toda conexão é HTTPS com o certificado verificado; nenhuma configuração desa
 
 - Um servidor com um certificado de uma autoridade conhecida (Let's Encrypt, por exemplo) é aceito como está.
 - Um servidor **na sua rede** com um certificado próprio: o pareamento mostra a impressão digital da chave dele, ao lado do código. Compare-a com a que o servidor mostra; depois de pareado, o servidor só é aceito com essa chave (fixada).
-- Reinstalado, ou com um certificado novo, o servidor mostra outra chave: o Pulka a recusa. Escolha *Este console › Sair* no perfil do servidor e entre de novo, depois de comparar a nova chave.
+- Reinstalado, ou com um certificado novo, o servidor mostra outra chave: o Pulka a recusa. Escolha **Minha conta** na página do servidor, depois **Sair**, e entre de novo, depois de comparar a nova chave.
 
 ## Onde os servidores ficam guardados
 
