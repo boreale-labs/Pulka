@@ -29,6 +29,7 @@
 #include "activity/server_activity.hpp"
 #include "install/console_core.hpp"
 #include "download/recovery.hpp"
+#include "lantern_app/launchers.hpp"
 #include "lantern_app/catalog_map.hpp"
 #include "lantern_app/fetch.hpp"
 #include "lantern_app/kept_catalogue.hpp"
@@ -1061,7 +1062,7 @@ GameLines game_lines(const std::shared_ptr<const Loaded>& data, size_t index, co
         const uint64_t placed_edition = library::installed_edition(done, t.id);
         const uint64_t id = placed_edition ? placed_edition : t.id;
         const std::string name = t.name;
-        if (launcher::can_launch())
+        if (launcher::can_launch() && !lantern_app::installed_launchers(paths::sd_root()).empty())
             out.more.emplace_back("pulka/library/open_in"_i18n, [name]() { open_in_flow::open(name); }, "bolt");
         out.more.emplace_back("pulka/library/remove_placed"_i18n, [id, name]() {
             if (ui::refuse_read_only()) return;

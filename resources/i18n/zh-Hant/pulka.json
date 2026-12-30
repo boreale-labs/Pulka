@@ -606,6 +606,8 @@
         "nup_split_always": "一律分段",
         "nup_split_never": "不分段（單一檔案）",
         "deposit": "NUP 套件資料夾",
+        "deposit_other": "其他資料夾…",
+        "deposit_refused": "無法使用此資料夾。請輸入 SD 卡上的資料夾，例如 /Games/。",
         "space_hint": "約缺少 {} MB。最久未玩且能騰出足夠空間的遊戲：{}。除非你自己在「儲存空間」中操作，否則不會移除任何內容。",
         "internal_memory": "改為安裝到內建儲存空間",
         "internal_go": "安裝到那裡",

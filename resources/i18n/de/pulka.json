@@ -606,6 +606,8 @@
         "nup_split_always": "Immer in Teilen",
         "nup_split_never": "Nie (eine Datei)",
         "deposit": "Ordner für NUP-Pakete",
+        "deposit_other": "Anderer Ordner…",
+        "deposit_refused": "Dieser Ordner kann nicht verwendet werden. Gib einen Ordner der SD-Karte an, zum Beispiel /Games/.",
         "space_hint": "Es fehlen etwa {} MB. Die am längsten nicht gespielten Spiele, die genug Platz schaffen würden: {}. Nichts wird entfernt, außer Sie tun es selbst unter „Speicher“.",
         "internal_memory": "Stattdessen im internen Speicher installieren",
         "internal_go": "Dort installieren",
