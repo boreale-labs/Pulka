@@ -149,6 +149,27 @@ void fill(lantern::Telemetry* document)
                 document->homebrew ? document->homebrew->size() : 0);
 }
 
+bool catalogue_read(const Server& server)
+{
+    const auto l = library_flow::loaded(server.id);
+    return l && l->fetch.status == lantern_kit::Status::Ok;
+}
+
+// The person answered what a server requires, on whichever screen led there
+// (a refusal is kept by the kit): agreed to, it is asked again and what waits goes on.
+void answered(const Server& server)
+{
+    s_seen.erase(server.uid);
+    if (!lantern_kit::stays_away(server.uid)) {
+        note_held(server.uid, false);
+        // A catalogue that could not be read for it is read again, not in half a minute.
+        if (!catalogue_read(server)) library_flow::forget(server.id);
+    }
+    download_flow::terms_changed();
+    ui::refresh_shown_tab();
+    tick();
+}
+
 sharing_flow::App app_of()
 {
     sharing_flow::App app;
@@ -158,14 +179,9 @@ sharing_flow::App app_of()
         if (!s_ready) s_wanted = true;
         return s_ready.load();
     };
-    app.fill = fill;
+    app.fill     = fill;
+    app.answered = answered;
     return app;
-}
-
-bool catalogue_read(const Server& server)
-{
-    const auto l = library_flow::loaded(server.id);
-    return l && l->fetch.status == lantern_kit::Status::Ok;
 }
 
 // The servers' answers, on the UI thread.
@@ -203,11 +219,7 @@ void held(const Server& server, bool asked, std::function<void()> done)
             const SharingSent how = sharing_flow::send_if_due(server, app);
             klog::debug("sharing", "after the answer to what a server requires: {}", lantern_kit::name(how));
             aurore::sync([server, done]() {
-                s_seen.erase(server.uid);
-                // Agreed to (a refusal is kept by the kit): asked again; what waits goes on.
-                if (!lantern_kit::stays_away(server.uid)) note_held(server.uid, false);
-                download_flow::terms_changed();
-                tick();
+                answered(server);   // also when there was nothing to ask any more
                 if (done) done();
             });
         });

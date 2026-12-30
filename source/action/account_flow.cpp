@@ -17,6 +17,7 @@
 #include "action/pairing_flow.hpp"
 #include "action/safe_sheet.hpp"
 #include "action/server_messages_flow.hpp"
+#include "action/sharing_flow.hpp"
 #include "activity/server_account_activity.hpp"
 #include "activity/server_info_activity.hpp"
 #include "kit_text.hpp"
@@ -123,6 +124,7 @@ void open(const lantern_kit::Server& server, Changed changed)
         return lantern_app::clear_activity(current(server), platform.env(), platform.store(), why);
     };
     service.sign_in_again = [server, changed]() { sign_in_again(server, changed); };
+    service.agreement     = sharing_flow::agreement_of(server);
     service.signed_out    = [server, changed]() {
         pairing_flow::forget(server);
         changed_to(server, changed, false);

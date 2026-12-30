@@ -21,7 +21,9 @@ inline server_space::Got got_of(const lantern_kit::Connected& c)
         case lantern_kit::Status::Ok: return server_space::Got::OK;
         case lantern_kit::Status::NotPaired:
         case lantern_kit::Status::Closed: return server_space::Got::SIGNED_OUT;
-        default: return c.closed ? server_space::Got::MAINTENANCE : c.silent ? server_space::Got::UNREACHABLE : server_space::Got::FAILED;
+        default:
+            if (c.away) return server_space::Got::TERMS_REFUSED;
+            return c.closed ? server_space::Got::MAINTENANCE : c.silent ? server_space::Got::UNREACHABLE : server_space::Got::FAILED;
     }
 }
 
@@ -30,6 +32,7 @@ inline server_space::Got got_of(const lantern::Error& e)
     if (lantern_kit::session_closed(e)) return server_space::Got::SIGNED_OUT;
     if (lantern_kit::maintenance::in_maintenance(e)) return server_space::Got::MAINTENANCE;
     if (lantern_kit::no_answer(e)) return server_space::Got::UNREACHABLE;
+    if (lantern_kit::agreement_required(e)) return server_space::Got::TERMS_HELD;
     if (e.status() == 403) return server_space::Got::NOT_ALLOWED;
     return e.status() == 404 ? server_space::Got::NOT_OFFERED : server_space::Got::FAILED;
 }
