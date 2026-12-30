@@ -170,5 +170,5 @@ int main()
         CHECK(!v.has_value() && v.error() == "cancelled");
         CHECK(t.console.writes == 0);
     }
-    CHECK_DONE("verify title: a title read back, what is missing, wrong, unreadable or corrupt named, nothing written passed");
+    return CHECK_DONE("verify title: a title read back, what is missing, wrong, unreadable or corrupt named, nothing written passed");
 }

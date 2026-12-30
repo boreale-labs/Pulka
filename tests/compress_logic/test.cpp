@@ -31,5 +31,5 @@ int main()
         CHECK(ldr_only.find("loader") != std::string::npos && ldr_only.find("file system") == std::string::npos);
         CHECK(both.find("loader and the file system") != std::string::npos);
     }
-    CHECK_DONE("compress_logic");
+    return CHECK_DONE("compress_logic");
 }

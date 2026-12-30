@@ -601,5 +601,5 @@ int main()
     test_plain_peer();
     test_https_peer();
     test_anonymous_peer();
-    CHECK_DONE("lantern peers: peers found, a file read from one, differential ranges asked of it passed");
+    return CHECK_DONE("lantern peers: peers found, a file read from one, differential ranges asked of it passed");
 }

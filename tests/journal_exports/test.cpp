@@ -72,5 +72,5 @@ int main()
     test_moved();
     test_kept();
     test_none();
-    CHECK_DONE("journal_exports");
+    return CHECK_DONE("journal_exports");
 }

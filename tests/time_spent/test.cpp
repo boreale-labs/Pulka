@@ -111,5 +111,5 @@ int main()
     test_enough();
     test_link();
     test_sums();
-    CHECK_DONE("time spent: shares, link, what holds a download back passed");
+    return CHECK_DONE("time spent: shares, link, what holds a download back passed");
 }

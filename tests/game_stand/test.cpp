@@ -39,5 +39,5 @@ int main()
     CHECK(!can_play({ .served = true, .base = true }));
     CHECK(can_play({ .installed = true, .queued = true }));
 
-    CHECK_DONE("game_stand: what a game's page answers first passed");
+    return CHECK_DONE("game_stand: what a game's page answers first passed");
 }

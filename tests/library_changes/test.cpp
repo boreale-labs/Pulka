@@ -99,5 +99,5 @@ int main()
     test_new_and_trends();
     test_schema();
     test_limits();
-    CHECK_DONE("library_changes");
+    return CHECK_DONE("library_changes");
 }

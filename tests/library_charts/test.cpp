@@ -92,5 +92,5 @@ int main()
     gems[3] = game(40, "Known", 0);
     CHECK(ids(Chart::Gems, gems) == (Ids{ 41, 1, 2, 3 }));
 
-    CHECK_DONE("library_charts");
+    return CHECK_DONE("library_charts");
 }

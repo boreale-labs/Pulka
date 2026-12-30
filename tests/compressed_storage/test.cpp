@@ -321,5 +321,5 @@ int main()
     test_tables();
     test_builder_refusals();
     test_reader_refusals();
-    CHECK_DONE("compressed_storage: ok");
+    return CHECK_DONE("compressed_storage: ok");
 }

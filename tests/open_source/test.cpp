@@ -204,5 +204,5 @@ int main()
     test_install();
     test_beside();
     test_typed();
-    CHECK_DONE("open_source");
+    return CHECK_DONE("open_source");
 }

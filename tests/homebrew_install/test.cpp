@@ -382,5 +382,5 @@ int main()
     test_archive();
     test_console();
     test_book();
-    CHECK_DONE("homebrew install: a single file, the book, uninstall, a wrong package refused");
+    return CHECK_DONE("homebrew install: a single file, the book, uninstall, a wrong package refused");
 }

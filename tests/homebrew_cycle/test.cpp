@@ -210,5 +210,5 @@ void test_life()
 int main()
 {
     test_life();
-    CHECK_DONE("homebrew cycle: read, installed, updated from the copy on the card, removed");
+    return CHECK_DONE("homebrew cycle: read, installed, updated from the copy on the card, removed");
 }

@@ -180,5 +180,5 @@ int main()
     limits();
     reads();
     card();
-    CHECK_DONE("launchers");
+    return CHECK_DONE("launchers");
 }

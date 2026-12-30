@@ -117,5 +117,5 @@ int main()
     test_network();
     test_others();
     test_as_the_sdk();
-    CHECK_DONE("download advice: the step for each cause, the causes as the Lantern SDK counts them, passed");
+    return CHECK_DONE("download advice: the step for each cause, the causes as the Lantern SDK counts them, passed");
 }

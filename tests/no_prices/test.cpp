@@ -67,5 +67,5 @@ int main()
 {
     test_clean();
     test_newer_and_missing();
-    CHECK_DONE("no_prices");
+    return CHECK_DONE("no_prices");
 }

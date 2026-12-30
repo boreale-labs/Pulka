@@ -35,5 +35,5 @@ int main()
     // The console's locale as the language.
     CHECK(language_of("fr") == "fr" && language_of("pt-BR") == "pt" && language_of("zh-Hant") == "zh" &&
           language_of("en-US") == "en" && language_of("") == "");
-    CHECK_DONE("library_reach");
+    return CHECK_DONE("library_reach");
 }

@@ -470,5 +470,5 @@ int main()
     test_merge_refusals();
     test_inspect_refusals();
     test_stops();
-    CHECK_DONE("recompress: ok");
+    return CHECK_DONE("recompress: ok");
 }

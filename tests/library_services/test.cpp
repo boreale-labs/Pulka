@@ -39,5 +39,5 @@ int main()
     fs::write(tmp.path() + "/atmosphere/contents/0100AAAA00010000/cheats/readme.txt", "not a build");
     const auto have = installed_cheats(tmp.path(), id);
     CHECK(have == std::vector<std::string>({ "AAAA", "BBBB" }));
-    CHECK_DONE("library services: build ids, cheat paths and the cheats installed passed");
+    return CHECK_DONE("library services: build ids, cheat paths and the cheats installed passed");
 }

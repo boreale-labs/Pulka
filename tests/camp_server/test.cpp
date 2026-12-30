@@ -183,5 +183,5 @@ int main()
     test_its_time();
     test_a_slow_one_is_let_go();
     test_left();
-    CHECK_DONE("camp_server");
+    return CHECK_DONE("camp_server");
 }

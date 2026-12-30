@@ -44,5 +44,5 @@ void test_purge()
 int main()
 {
     test_purge();
-    CHECK_DONE("cache_purge");
+    return CHECK_DONE("cache_purge");
 }

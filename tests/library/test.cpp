@@ -65,5 +65,5 @@ int main()
 {
     test_resolve();
     test_titles();
-    CHECK_DONE("library: addresses, title ids and shown text passed");
+    return CHECK_DONE("library: addresses, title ids and shown text passed");
 }

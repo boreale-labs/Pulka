@@ -42,5 +42,5 @@ int main()
     CHECK(reason_key("Not signed in").empty());
     CHECK(reason_key("storage: the SD card is full").empty());
     CHECK(reason_key("La sauvegarde n'a pas pu \u00eatre lue : connection").empty());
-    CHECK_DONE("library_server_reason");
+    return CHECK_DONE("library_server_reason");
 }

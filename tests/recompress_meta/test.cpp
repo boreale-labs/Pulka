@@ -246,5 +246,5 @@ int main()
     test_meta_nca();
     test_record();
     test_merged_cnmt();
-    CHECK_DONE("recompress_meta: ok");
+    return CHECK_DONE("recompress_meta: ok");
 }

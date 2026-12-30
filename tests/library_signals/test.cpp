@@ -238,5 +238,5 @@ int main()
     test_names_any();
     test_shipped();
     CHECK(base_id_of("0100000000010000") == A && !base_id_of("0100000000010800") && !base_id_of("x"));
-    CHECK_DONE("library_signals");
+    return CHECK_DONE("library_signals");
 }

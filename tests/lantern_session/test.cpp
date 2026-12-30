@@ -338,5 +338,5 @@ int main()
     test_other_server();
     test_down_and_no_address();
     test_relocated();
-    CHECK_DONE("lantern session: address choice, not paired, paged apps and sections, a session closed, another server refused, a server found again by uid passed");
+    return CHECK_DONE("lantern session: address choice, not paired, paged apps and sections, a session closed, another server refused, a server found again by uid passed");
 }

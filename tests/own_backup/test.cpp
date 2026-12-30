@@ -117,5 +117,5 @@ int main()
     test_left_out();
     test_into();
     test_refused();
-    CHECK_DONE("own_backup");
+    return CHECK_DONE("own_backup");
 }

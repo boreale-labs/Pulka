@@ -37,5 +37,5 @@ int main()
     CHECK(!b.from_json(R"({"generated":"2026-11-02","games":{"0100000000010000":[20261204,"A"]}})"));
     CHECK(b.from_json(R"({"schema":1,"generated":"2026-11-02","mood":"calm","games":{"0100000000010000":[20261204,"A",3,"x"]}})"));
     CHECK(b.size() == 1 && b.find(0x0100000000010000)->hypes == 3);
-    CHECK_DONE("library_upcoming");
+    return CHECK_DONE("library_upcoming");
 }

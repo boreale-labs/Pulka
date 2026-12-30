@@ -65,5 +65,5 @@ int main()
 {
     probing();
     wanted();
-    CHECK_DONE("sd_fs");
+    return CHECK_DONE("sd_fs");
 }

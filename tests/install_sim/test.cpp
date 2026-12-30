@@ -128,5 +128,5 @@ int main()
     test_refusals();
     test_undo();
     test_result_text();
-    CHECK_DONE("install on the simulated console: an NSZ installed in a folder, refusals and undo, error codes passed");
+    return CHECK_DONE("install on the simulated console: an NSZ installed in a folder, refusals and undo, error codes passed");
 }

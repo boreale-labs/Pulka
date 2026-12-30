@@ -107,5 +107,5 @@ int main()
             std::fclose(f);
         }
     }
-    CHECK_DONE("report_qr");
+    return CHECK_DONE("report_qr");
 }

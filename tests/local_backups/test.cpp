@@ -49,5 +49,5 @@ int main()
     const std::string safe = safety_name("2026-11-14", "11:12:54");
     CHECK(safe == "before_restore_2026-11-14_11-12-54.zip" && !is_ours(safe));
 
-    CHECK_DONE("local backups: names, what is ours, the oldest beyond the last three of each user, the copies listed passed");
+    return CHECK_DONE("local backups: names, what is ours, the oldest beyond the last three of each user, the copies listed passed");
 }

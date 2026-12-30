@@ -87,5 +87,5 @@ int main()
     test_schema();
     test_days();
     test_ids();
-    CHECK_DONE("library_seen");
+    return CHECK_DONE("library_seen");
 }

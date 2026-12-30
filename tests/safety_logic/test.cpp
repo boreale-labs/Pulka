@@ -34,5 +34,5 @@ int main()
     CHECK(nintendo_blocked({{nowhere, nintendo}}) == Answer::No);
     CHECK(nintendo_blocked({{}, {nintendo}}) == Answer::No);
 
-    CHECK_DONE("safety logic: a warning only for what is known, blocked addresses and answers passed");
+    return CHECK_DONE("safety logic: a warning only for what is known, blocked addresses and answers passed");
 }

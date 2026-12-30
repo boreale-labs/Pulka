@@ -87,5 +87,5 @@ int main()
     }
     CHECK(together({}).list.items.empty());
 
-    CHECK_DONE("homebrew map: files absolute and https, bad made counted, several servers' lists as one");
+    return CHECK_DONE("homebrew map: files absolute and https, bad made counted, several servers' lists as one");
 }
