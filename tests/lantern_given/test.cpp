@@ -262,12 +262,16 @@ void test_giver_leaves()
     Giver   giver(false);
     Taker   taker(giver);
     Collect sink;
-    std::thread closer;
+    bool    closed = false;
+    // Closed before the fifth chunk is asked: from another thread, a busy machine may give the whole game first.
     sink.each = [&]() {
-        if (sink.got.size() >= 4 * CHUNK && !closer.joinable()) closer = std::thread([&]() { giver.server->stop(); });
+        if (!closed && sink.got.size() >= 4 * CHUNK) {
+            closed = true;
+            giver.server->stop();
+        }
     };
     const auto done = taker.take(giver, sink);
-    if (closer.joinable()) closer.join();
+    CHECK(closed);
     CHECK(!done.has_value());
     CHECK(sink.got.size() < giver.package.size());
     CHECK(std::equal(sink.got.begin(), sink.got.end(), giver.package.begin()));
