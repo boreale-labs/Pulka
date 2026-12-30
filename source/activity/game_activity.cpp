@@ -410,7 +410,6 @@ void GameActivity::show_details(std::shared_ptr<const titledb::Details> d)
 {
     this->details = d;
     klog::debug("game", "Nlib details in: name {} byte(s), intro {} byte(s)", d->name.size(), d->intro.size());
-    const uint64_t base = library::base_of(this->page.title_id);
     // Its name, for a game known only by its title id.
     if (!d->name.empty() && this->page.name == title_id::text(this->page.title_id)) {
         this->title->setText(d->name);
