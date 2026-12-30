@@ -73,7 +73,6 @@ UPWARD = re.compile(r'^\s*#\s*include\s+"((?:activity|tab)/[^"]+)"', re.M)
 # A flow that opens its own screen includes it (the flow is the screen's way
 # in); nothing else of action/ includes a screen.
 ACTION_SCREENS = {
-    "source/action/library_flow.cpp": {"activity/server_activity.hpp"},             # a library server's editor
     "source/action/game_page.cpp": {"activity/game_activity.hpp"},                  # a game's page
     "source/action/account_flow.cpp": {"activity/server_account_activity.hpp",      # the kit's account screen
                                        "activity/server_info_activity.hpp"},        # and its server page

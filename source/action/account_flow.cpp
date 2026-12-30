@@ -13,7 +13,6 @@
 #include <aurore/cadran/util/text.hpp>
 
 #include "action/insights.hpp"
-#include "action/lantern_sign_in_flow.hpp"
 #include "action/library_flow.hpp"
 #include "action/pairing_flow.hpp"
 #include "action/safe_sheet.hpp"
@@ -38,8 +37,6 @@ namespace
 // picture at once on the next screen.
 std::mutex                                  s_lock;
 std::map<std::string, server_space::Server> s_known;
-
-bool s_leaving = false;
 
 // `id`'s entry as servers.json has it now: signing in changed it.
 lantern_kit::Server current(const lantern_kit::Server& server)
@@ -183,32 +180,6 @@ void sign_in_again(const lantern_kit::Server& server, Changed changed, std::func
         changed_to(server, changed, true);
         if (then) then();
     });
-}
-
-void leave(const lantern_kit::Server& server, After after)
-{
-    const lantern_kit::Server now = current(server);
-    if (now.uid.empty()) {
-        klog::debug("account", "leave: not signed in, nothing to tell the server");
-        return after(true);
-    }
-    if (s_leaving) return ui::notify(kit_text::str("account/signing_out"));
-    klog::info("account", "leaving a server: signing out first");
-    s_leaving = true;
-    lantern_sign_in_flow::leave(now, [now, after = std::move(after)](bool left) {
-        s_leaving = false;
-        if (left) {
-            pairing_flow::forget(now);
-            library_flow::forget(now.id);
-            lantern_app::drop_catalogue(now.id);
-        }
-        after(left);
-    });
-}
-
-bool leaving()
-{
-    return s_leaving;
 }
 
 }   // namespace account_flow

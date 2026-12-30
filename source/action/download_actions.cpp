@@ -1,4 +1,6 @@
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
+#include "action/server_screen_flow.hpp"
+#include "action/servers_flow.hpp"
 #include "action/download_actions.hpp"
 
 #include <algorithm>
@@ -292,10 +294,10 @@ void open_job(const std::string& job_id)
                     klog::info("downloads", "action: edit the server");
                     const download::Job* job = job_of(job_id);
                     const auto           s = job ? download_flow::server_of(*job) : std::nullopt;
-                    // Saved: the job tried again with what changed.
-                    if (s) library_flow::edit(*s, [job_id](const std::string& saved) {
-                        if (!saved.empty()) download_flow::resume(job_id);
-                    });
+                    if (!s) return;
+                    // At another address: the job tried again.
+                    server_screen_flow::when_moved(s->id, [job_id]() { download_flow::resume(job_id); });
+                    servers_flow::open_server(s->id);
                 }, "server");
                 break;
             case download::Remedy::FindAgain:

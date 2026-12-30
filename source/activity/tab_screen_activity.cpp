@@ -2,6 +2,8 @@
 #include "ui/keys.hpp"
 #include "activity/tab_screen_activity.hpp"
 
+#include "action/server_screen_flow.hpp"
+
 #include <functional>
 #include <utility>
 
@@ -84,6 +86,7 @@ void TabScreenActivity::onResume()
     klog::verbose("ui", "tab screen '{}' resumed", tabs::name_of(this->tab));
     aurore::setHintsOptionalOwner(this->getContentView());
     ui::keep_focus(this);
+    server_screen_flow::look();
 }
 
 void TabScreenActivity::focus_row(const std::string& row)
