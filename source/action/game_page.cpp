@@ -23,6 +23,41 @@ using namespace aurore::literals;
 namespace game_page
 {
 
+namespace
+{
+// A game of Atlas' or of a sheet on any server read, as one of the page's rows.
+void other_of(uint64_t other, std::vector<GameActivity::Other>& out)
+{
+    const insights::Pick p = insights::found_of(other);
+    if (!p.data) {
+        klog::verbose("library", "game page: {:016X} not on any server read", other);
+        return;
+    }
+    const auto   found = p.data;
+    const size_t i = p.index;
+    out.push_back({ p.title().name, [other](library_icons::Done shown) { library_icons::local(other, std::move(shown)); },
+                    [found, i]() { game_page::open(found, i); } });
+}
+
+// The games most like it on any server read: those its server's sheet names, then
+// Atlas', the most alike first; its own editions are in the row above.
+std::function<std::vector<GameActivity::Other>(const std::vector<uint64_t>&)> similar_of(uint64_t id)
+{
+    return [id](const std::vector<uint64_t>& named) {
+        std::vector<uint64_t> ids = named;
+        if (const library::SimilarBook::Row* row = popular_flow::similar()->find(id))
+            for (const auto& [other, score] : *row)
+                if (!std::ranges::contains(ids, other)) ids.push_back(other);
+        std::vector<GameActivity::Other> out;
+        const auto                       editions = popular_flow::editions();
+        for (const uint64_t other : ids)
+            if (editions->game_of(other) != editions->game_of(id)) other_of(other, out);
+        klog::debug("library", "game page: {} similar title(s) for {:016X}, {} named by its server", out.size(), id, named.size());
+        return out;
+    };
+}
+}   // namespace
+
 void open(const std::shared_ptr<const library_flow::Loaded>& data, size_t index)
 {
     if (!data || index >= data->titles.size()) {
@@ -66,21 +101,8 @@ void open(const std::shared_ptr<const library_flow::Loaded>& data, size_t index)
             return std::ranges::contains(f.categories, genre);
         });
     };
-    // A game of Atlas' on any server read, as one of the page's rows.
-    auto other_of = [](uint64_t other, std::vector<GameActivity::Other>& out) {
-        const insights::Pick p = insights::found_of(other);
-        if (!p.data) {
-            klog::verbose("library", "game page: {:016X} not on any server read", other);
-            return;
-        }
-        const auto        found = p.data;
-        const size_t      i = p.index;
-        out.push_back({ p.title().name,
-                        [other](library_icons::Done shown) { library_icons::local(other, std::move(shown)); },
-                        [found, i]() { open(found, i); } });
-    };
     // Its other editions (Atlas), the game first when this is one.
-    page.editions = [id = t.id, other_of]() {
+    page.editions = [id = t.id]() {
         std::vector<GameActivity::Other> out;
         const auto     editions = popular_flow::editions();
         const uint64_t game = editions->game_of(id);
@@ -105,21 +127,7 @@ void open(const std::shared_ptr<const library_flow::Loaded>& data, size_t index)
         klog::debug("library", "game page: {} title(s) in the same series", out.size());
         return out;
     };
-    // The games most like it (Atlas), on any server read, the most
-    // alike first; its own editions are in the row above.
-    page.similar = [id = t.id, other_of]() {
-        std::vector<GameActivity::Other> out;
-        const library::SimilarBook::Row* row = popular_flow::similar()->find(id);
-        if (!row) {
-            klog::verbose("library", "game page: no similar row for {:016X}", id);
-            return out;
-        }
-        const auto editions = popular_flow::editions();
-        for (const auto& [other, score] : *row)
-            if (editions->game_of(other) != editions->game_of(id)) other_of(other, out);
-        klog::debug("library", "game page: {} similar title(s) for {:016X}", out.size(), id);
-        return out;
-    };
+    page.similar = similar_of(t.id);
     GameActivity::show(std::move(page));
 }
 
@@ -241,6 +249,7 @@ void open_console(uint64_t game_id, const std::function<void(const Games&)>& del
             return g && library::same_series(*mine, *g);
         });
     };
+    page.similar = similar_of(game_id);
     GameActivity::show(std::move(page));
 }
 

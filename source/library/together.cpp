@@ -155,18 +155,16 @@ class Merge
         this->out.first.push_back(places.front().catalogue);
     }
 
-    // Its picture and its text: each the first server's that gives one.
+    // Its sheet: each field the first server's that gives it, with its credit.
     void add_sheet(uint64_t id, const std::vector<Origin>& places)
     {
         Sheet sheet;
         for (const Origin& p : places) {
             const auto& sheets = this->shelves[p.catalogue].catalog->sheets;
             const auto  it = sheets.find(id);
-            if (it == sheets.end()) continue;
-            if (sheet.banner_url.empty()) sheet.banner_url = it->second.banner_url;
-            if (sheet.summary.empty()) sheet.summary = it->second.summary;
+            if (it != sheets.end()) merge_sheet(sheet, it->second);
         }
-        if (!sheet.banner_url.empty() || !sheet.summary.empty()) this->out.catalog.sheets.emplace(id, std::move(sheet));
+        if (!sheet.empty()) this->out.catalog.sheets.emplace(id, std::move(sheet));
     }
 };
 }   // namespace

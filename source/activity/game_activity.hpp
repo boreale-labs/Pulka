@@ -65,8 +65,9 @@ class GameActivity : public aurore::Activity
         // the caller's, nullptr for none.
         std::function<std::vector<Other>(const std::string& publisher)> by_publisher;
         std::function<std::vector<Other>(const std::string& genre)>     by_genre;
-        // The games most like it the servers have (Atlas' similar.json).
-        std::function<std::vector<Other>()> similar;
+        // The games most like it the servers have: those its server's sheet
+        // names (`named`), then Atlas' (similar.json).
+        std::function<std::vector<Other>(const std::vector<uint64_t>& named)> similar;
         // Its other editions the servers have, the game itself among them
         // when this is an edition (Atlas' editions.json).
         std::function<std::vector<Other>()> editions;
@@ -87,6 +88,10 @@ class GameActivity : public aurore::Activity
     Page                     page;
     ui::Alive                alive = ui::make_alive();
     bool                     server_banner = false;   // its server's wide picture is shown
+    library::Sheet           sheet;                   // what its servers say of it (action/sheet_flow)
+    std::vector<std::string> shots;                   // the screenshots up (their addresses)
+    std::string              others_of;               // what the rows of more games were made from
+    ui::Alive                shots_alive = ui::make_alive(), others_alive = ui::make_alive();   // false once their rows are gone
     aurore::Image*             icon = nullptr;
     aurore::Label*             title = nullptr;
     aurore::Label*             meta = nullptr;
@@ -111,7 +116,15 @@ class GameActivity : public aurore::Activity
     // The head over the banner, on a shade fading into the page.
     void over_banner();
     void fill_details_tab();
-    void add_screens(int count);
+    void add_screens(const std::vector<std::string>& urls, bool nlib);
+    void leave(aurore::View* box);
+    // What it is about (Nlib API's, else its server's, with who wrote it), its screenshots, more games like it.
+    void show_about();
+    void show_shots();
+    void show_others();
+    void show_banner();
+    // Its servers answered: what changed is shown.
+    void take_sheet(const library::Sheet& fresh);
     void add_others(const std::string& title, std::vector<Other> others);
 
     AURORE_BIND(aurore::Box,   hero,     "gp_hero");
@@ -125,8 +138,13 @@ class GameActivity : public aurore::Activity
     AURORE_BIND(aurore::Box,   lines_box, "gp_lines");
     AURORE_BIND(aurore::Header, screens_header, "gp_screens_header");
     AURORE_BIND(aurore::Box,   screens_box, "gp_screens");
+    AURORE_BIND(aurore::Label, screens_credit, "gp_screens_credit");
+    AURORE_BIND(aurore::Label, intro_credit, "gp_intro_credit");
     AURORE_BIND(aurore::Header, about_header, "gp_about_header");
+    AURORE_BIND(aurore::Label, summary,    "gp_summary");
+    AURORE_BIND(aurore::Label, summary_credit, "gp_summary_credit");
     AURORE_BIND(aurore::Label, description, "gp_description");
+    AURORE_BIND(aurore::Label, description_credit, "gp_description_credit");
     AURORE_BIND(aurore::Box,   others_box, "gp_others");
     AURORE_BIND(aurore::Label, source,   "gp_source");
 };

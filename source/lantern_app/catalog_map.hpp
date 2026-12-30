@@ -35,6 +35,10 @@ struct ServerTitle
     library::Facts facts;
 };
 
+// What a title sheet says for the game's page, bounded, every address made
+// https:// or dropped (`origin` makes a relative one absolute).
+library::Sheet sheet_of(const lantern::Title& title, const std::string& origin);
+
 // `titles` as ServerTitles added to `out` (a title whose id is not 16 hex
 // digits is left out), and each one's icon (https:// only; `origin` makes
 // a relative one absolute) on the items of its game.

@@ -18,6 +18,7 @@
 #include "action/play_flow.hpp"
 #include "action/popular_flow.hpp"
 #include "action/safe_sheet.hpp"
+#include "action/sheet_flow.hpp"
 #include "action/space_logic.hpp"
 #include "action/wishlist.hpp"
 #include "activity/tabs.hpp"
@@ -140,6 +141,10 @@ void ShorePage::onContentAvailable()
     this->about->setMaxWidth(aurore::dp(WORDS_W));
     this->about->setMarginTop(aurore::dp(12));
     this->words->addView(this->about);
+    this->credit = scene_::words("", 15, "cadran/text2");
+    this->credit->setMaxWidth(aurore::dp(WORDS_W));
+    this->credit->setMarginTop(aurore::dp(4));
+    this->words->addView(this->credit);
     canvas.put(this->words, WORDS_TOP);
 
     this->buttons = new horizon_parts::Actions();
@@ -149,12 +154,12 @@ void ShorePage::onContentAvailable()
     this->facts->setGap(aurore::dp(48));
     this->facts->setAlignItems(aurore::AlignItems::FLEX_START);
 
-    const library::Facts f = nlib_flow::facts(this->page.title_id);
-    this->tell(!this->page.lines.summary.empty() ? this->page.lines.summary : f.publisher);
+    this->sheet = sheet_flow::kept(this->page.title_id);
+    this->tell();
     this->lay();
     this->show_facts();
     this->sky = std::make_unique<shore_parts::Sky>(this->screen->scene(), SHORE, [this]() { this->wear(); });
-    this->sky->show(this->page.title_id, this->page.lines.banner_url);
+    this->sky->show(this->page.title_id, this->sheet.banner_url);
 
     aurore::View* content = this->getContentView();
     content->registerAction("hints/back"_i18n, aurore::BUTTON_B, [](aurore::View*) {
@@ -171,26 +176,60 @@ void ShorePage::onContentAvailable()
     this->insights_listener = insights::listen(changed);
     this->maintenance_listener = maintenance_flow::listen(changed);
     if (!this->page.title_id) return;
-    nlib_flow::details(this->page.title_id, ui::guarded(this->alive, [this, content](const std::shared_ptr<const titledb::Details>& d) {
+    this->offer_shots();
+    sheet_flow::read(this->page.title_id, ui::guarded(this->alive, [this](const library::Sheet& fresh) { this->take_sheet(fresh); }));
+    nlib_flow::details(this->page.title_id, ui::guarded(this->alive, [this](const std::shared_ptr<const titledb::Details>& d) {
         if (!d) return;
-        if (!d->intro.empty()) this->tell(d->intro);
+        this->details = d;
+        this->tell();
         this->show_facts();
-        this->shots = d->screens;
-        if (this->shots <= 0) return;
-        content->registerAction("pulka/game/screenshots"_i18n, aurore::BUTTON_X, [this](aurore::View*) {
-            klog::info("game", "X: {} screenshot(s)", this->shots);
-            aurore::Application::pushActivity(new game_parts::ShotActivity(library::base_of(this->page.title_id), this->shots, 1),
-                                              aurore::TransitionAnimation::FADE);
-            return true;
-        });
-        aurore::Application::getGlobalHintsUpdateEvent()->fire();
+        this->offer_shots();
     }));
 }
 
-// What it is about, on two lines at most: the name and where the console stands are over it.
-void ShorePage::tell(const std::string& text)
+void ShorePage::take_sheet(const library::Sheet& fresh)
 {
-    game_parts::set_lines(this->about, text, aurore::dp(WORDS_W), 2);
+    if (fresh == this->sheet) return;
+    klog::debug("game", "shore page: its sheet changed");
+    const bool banner = fresh.banner_url != this->sheet.banner_url;
+    this->sheet = fresh;
+    this->tell();
+    this->show_facts();
+    this->offer_shots();
+    if (banner) this->sky->show(this->page.title_id, this->sheet.banner_url);
+}
+
+void ShorePage::offer_shots()
+{
+    const bool offered = !this->shots.empty();
+    this->shots.clear();
+    if (this->details && this->details->screens > 0)
+        for (int n = 1; n <= this->details->screens; n++)
+            this->shots.push_back(titledb::nlib_screen_url(library::base_of(this->page.title_id), n));
+    else
+        this->shots = this->sheet.screenshots;
+    if (offered || this->shots.empty()) return;
+    this->getContentView()->registerAction("pulka/game/screenshots"_i18n, aurore::BUTTON_X, [this](aurore::View*) {
+        if (this->shots.empty()) return true;
+        klog::info("game", "X: {} screenshot(s)", this->shots.size());
+        aurore::Application::pushActivity(new game_parts::ShotActivity(this->shots, 1), aurore::TransitionAnimation::FADE);
+        return true;
+    });
+    aurore::Application::getGlobalHintsUpdateEvent()->fire();
+}
+
+// What it is about, on two lines at most: the name and where the console stands are over it. Nlib API's
+// introduction, else its server's text with who wrote it, else who publishes it.
+void ShorePage::tell()
+{
+    const bool        own = this->details && !this->details->intro.empty();
+    const std::string said = own                          ? this->details->intro
+                             : !this->sheet.summary.empty() ? this->sheet.summary
+                                                            : nlib_flow::facts(this->page.title_id).publisher;
+    game_parts::set_lines(this->about, said, aurore::dp(WORDS_W), 2);
+    const std::string by = own || this->sheet.summary.empty() ? "" : game_parts::credit_line(this->sheet, "summary");
+    ui::set_text(this->credit, by);
+    ui::set_visible(this->credit, !by.empty());
 }
 
 game_answer::Game ShorePage::game() const
@@ -655,9 +694,9 @@ void ShorePage::show_facts()
         }
         this->facts->addView(fact);
     };
-    if (const int score = game_parts::score_of(this->page.title_id))
-        add(aurore::getStr("pulka/game/critics_score", score),
-            popular_flow::of(this->page.title_id).critics ? "pulka/game/critics"_i18n : "pulka/game/players_rating"_i18n);
+    bool players = false;
+    if (const int score = game_parts::score_of(this->page.title_id, this->sheet, &players))
+        add(aurore::getStr("pulka/game/critics_score", score), players ? "pulka/game/players_rating"_i18n : "pulka/game/critics"_i18n);
     if (f.release_date) add(std::to_string(f.release_date / 10000), f.publisher);
     std::string genres;
     int         shown = 0;

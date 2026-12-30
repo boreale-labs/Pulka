@@ -153,6 +153,40 @@ json facts_json(const ServerTitle& t)
     return j;
 }
 
+// An address from the card, https:// or nothing.
+std::string https_of(const json& j, const char* key)
+{
+    std::string url = text(j, key, 4096);
+    return url.starts_with("https://") ? url : std::string();
+}
+
+library::Sheet sheet_from(const json& j)
+{
+    library::Sheet out;
+    out.banner_url  = https_of(j, "banner");
+    out.summary     = text(j, "summary", 16384);
+    out.description = text(j, "description", 16384);
+    for (const json& url : list(j, "screenshots"))
+        if (out.screenshots.size() < library::MAX_SHOTS && url.is_string() && url.get_ref<const std::string&>().starts_with("https://"))
+            out.screenshots.push_back(url.get<std::string>());
+    for (const json& s : list(j, "scores"))
+        if (out.scores.size() < library::MAX_SCORES && s.is_object() && number<int>(s, "score") <= 100)
+            out.scores.push_back({ text(s, "source"), flag(s, "players"), number<int>(s, "score"), number<uint64_t>(s, "count") });
+    if (const auto p = j.find("popularity"); p != j.end() && p->is_object()) {
+        const auto trend = p->find("trend");
+        out.popularity = library::Popularity{ number<int>(*p, "score"),
+                                              trend != p->end() && trend->is_number_integer() ? trend->get<int>() : 0 };
+    }
+    for (const json& id : list(j, "similar"))
+        if (out.similar.size() < library::MAX_SIMILAR && id.is_number_unsigned()) out.similar.push_back(id.get<uint64_t>());
+    for (const json& s : list(j, "also_on"))
+        if (out.also_on.size() < library::MAX_STORES && s.is_object()) out.also_on.push_back({ text(s, "name"), https_of(s, "url") });
+    for (const json& c : list(j, "credits"))
+        if (out.credits.size() < library::MAX_CREDITS && c.is_object())
+            out.credits.push_back({ text(c, "about"), text(c, "source"), https_of(c, "url"), text(c, "license") });
+    return out;
+}
+
 ServerTitle facts_from(const json& j)
 {
     ServerTitle t;
@@ -218,6 +252,26 @@ std::string kept_to_json(const Fetched& f, const std::string& previous)
         json one{ { "id", id } };
         put(one, "banner", sheet.banner_url);
         put(one, "summary", sheet.summary);
+        put(one, "description", sheet.description);
+        if (!sheet.screenshots.empty()) one["screenshots"] = sheet.screenshots;
+        for (const library::Score& s : sheet.scores) {
+            json score{ { "source", s.source }, { "players", s.players }, { "score", s.score } };
+            if (s.count) score["count"] = s.count;
+            one["scores"].push_back(std::move(score));
+        }
+        if (sheet.popularity) one["popularity"] = json{ { "score", sheet.popularity->score }, { "trend", sheet.popularity->trend } };
+        if (!sheet.similar.empty()) one["similar"] = sheet.similar;
+        for (const library::Shop& s : sheet.also_on) {
+            json store{ { "name", s.name } };
+            put(store, "url", s.url);
+            one["also_on"].push_back(std::move(store));
+        }
+        for (const library::Credit& c : sheet.credits) {
+            json credit{ { "about", c.about }, { "source", c.source } };
+            put(credit, "url", c.url);
+            put(credit, "license", c.license);
+            one["credits"].push_back(std::move(credit));
+        }
         sheets.push_back(std::move(one));
     }
     for (const ServerTitle& t : f.titles) titles.push_back(facts_json(t));
@@ -266,9 +320,7 @@ std::optional<Fetched> kept_from_json(const std::string& all)
     for (const json& s : list(j, "sheets")) {
         const uint64_t id = s.is_object() ? number<uint64_t>(s, "id") : 0;
         if (!id) continue;
-        library::Sheet one{ text(s, "banner"), text(s, "summary", 16384) };
-        if (!one.banner_url.starts_with("https://")) one.banner_url.clear();
-        f.catalog.sheets[id] = std::move(one);
+        f.catalog.sheets[id] = sheet_from(s);
     }
     for (const json& t : list(j, "titles"))
         if (t.is_object() && number<uint64_t>(t, "id")) f.titles.push_back(facts_from(t));

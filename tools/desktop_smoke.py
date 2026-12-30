@@ -864,7 +864,7 @@ def quit_app():
 # lines and bytes of the file itself, which are the lines the file took.
 # scenario: (lines, bytes, writes, writes over 16 ms); None where unknown.
 JOURNAL_BUDGET = {
-    "": (350, 18000, None, None),   # its walk through the menus of settings and the Library's, three times: a line each focus (PULKA_SIM_FOCUS_LOG)
+    "": (360, 18600, None, None),   # its walk through the menus of settings and the Library's, three times, and a game's details to their end: a line each focus (PULKA_SIM_FOCUS_LOG)
     "loading": (50, 3000, None, None),
     "quit_reading": (80, 5000, None, None),
     "quit_checking": (200, 13000, None, None),
@@ -3477,6 +3477,21 @@ if SHEET:
     key("Down", 4)               # down to the age ratings
     time.sleep(1)
     shot("02_game_details")
+    key("Down", 3)               # its server's scores and popularity
+    time.sleep(1)
+    shot("02b_game_reviews")
+    key("Down", 14)              # the other stores, who the texts come from
+    time.sleep(1)
+    shot("02c_game_sources")
+    key("Up", 30)                # back up to the tabs
+    key("l", 2)                  # the Overview: its server's screenshots and the games like it
+    time.sleep(1)
+    key("Down", 4)
+    time.sleep(1)
+    shot("02d_game_screenshots")
+    key("Down", 2)
+    time.sleep(1)
+    shot("02e_game_alike")
     key("Escape")                # back to the Catalogue
     key("Down")                  # the second row
     key("Right", 3)              # Orbit Kitchen: a game with an update

@@ -13,6 +13,7 @@
 #include <map>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace library
@@ -60,14 +61,77 @@ struct Section
     std::string         calculated;   // the day of that count ("2026-12-21"; "" when not said)
 };
 
-// What a server's sheet for a game adds beyond its facts: a wide picture and a
-// short text, for the game's page. Kept once per game (by its base title id),
-// not on each of its items.
+// A score a server says of a game (SPEC.md § 7.1), out of 100.
+struct Score
+{
+    std::string source;             // who gave it ("OpenCritic", "IGDB", "Steam")
+    bool        players = false;    // players' rather than the critics'
+    int         score = 0;          // 0..100
+    uint64_t    count = 0;          // how many ratings (0: not said)
+    bool operator==(const Score&) const = default;
+};
+
+// How much a game is looked at these days (SPEC.md § 7.1).
+struct Popularity
+{
+    int score = 0;    // 1..100 (0: not said)
+    int trend = 0;    // the change over the week, in percent (0: not said or none)
+    bool operator==(const Popularity&) const = default;
+};
+
+// Another store the game is sold on; its page's address is only ever shown, for a phone.
+struct Shop
+{
+    std::string name, url;   // url: https://, "" when not said
+    bool operator==(const Shop&) const = default;
+};
+
+// Who a field of the sheet comes from (L-7.1-8: shown with the field).
+struct Credit
+{
+    std::string about;     // the field: "summary", "description", "screenshots", "icon", "banner", "scores"
+    std::string source;    // "Wikipedia", "IGDB"...
+    std::string url;       // https://, "" when not said
+    std::string license;   // "CC-BY-SA-4.0", "" when not said
+    bool operator==(const Credit&) const = default;
+};
+
+// What a server's sheet for a game adds beyond its facts, for the game's page.
+// Kept once per game (by its base title id), not on each of its items.
 struct Sheet
 {
-    std::string banner_url;   // https:// ("" for none)
-    std::string summary;      // bounded, one text ("" for none)
+    std::string              banner_url{};    // https:// ("" for none)
+    std::string              summary{};       // bounded, one text ("" for none)
+    std::string              description{};   // bounded, several lines ("" for none)
+    std::vector<std::string> screenshots{};   // https://, at most MAX_SHOTS
+    std::vector<Score>       scores{};
+    std::optional<Popularity> popularity{};
+    std::vector<uint64_t>    similar{};       // the base ids of the games most like it, the most alike first
+    std::vector<Shop>        also_on{};
+    std::vector<Credit>      credits{};
+
+    bool empty() const
+    {
+        return banner_url.empty() && summary.empty() && description.empty() && screenshots.empty() && scores.empty() &&
+               !popularity && similar.empty() && also_on.empty() && credits.empty();
+    }
+    // The first credit of a field; nullptr when its server gave none.
+    const Credit* credit(std::string_view about) const;
+    bool operator==(const Sheet&) const = default;
 };
+
+constexpr size_t MAX_SHOTS = 8, MAX_SCORES = 8, MAX_SIMILAR = 24, MAX_STORES = 8, MAX_CREDITS = 16;
+
+// A licence's id as a person reads it: "CC-BY-SA-4.0" -> "CC BY-SA 4.0", anything else as it is.
+std::string license_words(const std::string& id);
+// An address as shown in a line: no scheme, no "www.", no last slash.
+std::string short_address(const std::string& url);
+// "CC BY-SA 4.0" first, then who and where: what goes with a text (the licence is never the part cut off).
+std::string credit_words(const Credit& credit);
+
+// Each field of `from` that `into` lacks, with the credits of that field: two
+// servers' sheets of one game, the first one's word kept.
+void merge_sheet(Sheet& into, const Sheet& from);
 
 struct Catalog
 {
