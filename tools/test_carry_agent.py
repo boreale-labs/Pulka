@@ -84,6 +84,21 @@ class CarryAgent(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 self.carry(released, env={"CARRY_RELEASE_ONLY": "1"})
 
+    def test_the_library_of_the_cards_is_at_its_pin(self):
+        folder = os.path.join(os.path.dirname(self.link), "notify")
+        self.assertEqual(ca.fetch_notify(self.link, folder, "unused"), "")   # an agent that names none
+        ref = os.path.join(self.link, "agent", "NOTIFY_REF")
+        with open(ref, "w", encoding="utf-8") as f:
+            f.write(self.commit + "\n")
+        # Any repository with that commit stands for the library.
+        self.assertEqual(ca.fetch_notify(self.link, folder, self.link), folder)
+        self.assertEqual(ca.git(folder, "rev-parse", "HEAD"), self.commit)
+        self.assertEqual(ca.fetch_notify(self.link, folder, "unused"), folder)   # already there
+        with open(ref, "w", encoding="utf-8") as f:
+            f.write("main\n")
+        with self.assertRaises(ValueError):
+            ca.fetch_notify(self.link, folder, self.link)
+
     def test_the_tag_of_a_release(self):
         light = "aaa\trefs/tags/v0.4.0\n"
         self.assertEqual(ca.tag_commit(light, "0.4.0"), "aaa")
