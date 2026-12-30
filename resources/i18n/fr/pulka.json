@@ -608,6 +608,8 @@
         "nup_split_always": "Toujours en parties",
         "nup_split_never": "Jamais (un seul fichier)",
         "deposit": "Dossier des paquets NUP",
+        "deposit_other": "Autre dossier…",
+        "deposit_refused": "Ce dossier ne convient pas. Indiquez un dossier de la carte SD, par exemple /Games/.",
         "space_hint": "Il manque environ {} Mo. Les jeux joués le moins récemment qui libéreraient assez : {}. Rien n'est supprimé sans vous, depuis Stockage.",
         "internal_memory": "Installer plutôt dans la mémoire interne",
         "internal_go": "Installer là",

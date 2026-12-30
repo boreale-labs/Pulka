@@ -608,6 +608,8 @@
         "nup_split_always": "Siempre en partes",
         "nup_split_never": "Nunca (un solo archivo)",
         "deposit": "Carpeta de los paquetes NUP",
+        "deposit_other": "Otra carpeta…",
+        "deposit_refused": "Esta carpeta no sirve. Indica una carpeta de la tarjeta SD, por ejemplo /Games/.",
         "space_hint": "Faltan unos {} MB. Los juegos que llevas más tiempo sin jugar y que liberarían lo suficiente: {}. No se elimina nada si no lo haces tú, desde Almacenamiento.",
         "internal_memory": "Instalar en la memoria interna",
         "internal_go": "Instalar ahí",

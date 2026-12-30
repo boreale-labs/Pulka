@@ -608,6 +608,8 @@
         "nup_split_always": "항상 조각으로",
         "nup_split_never": "나누지 않음 (파일 하나)",
         "deposit": "NUP 패키지 폴더",
+        "deposit_other": "다른 폴더…",
+        "deposit_refused": "이 폴더는 사용할 수 없습니다. /Games/처럼 SD 카드의 폴더를 입력하세요.",
         "space_hint": "약 {} MB가 부족합니다. 오래 플레이하지 않은 게임 중 공간을 충분히 비울 수 있는 게임: {}. 저장 공간에서 직접 제거하지 않는 한 아무것도 제거되지 않습니다.",
         "internal_memory": "대신 내장 메모리에 설치",
         "internal_go": "그곳에 설치",

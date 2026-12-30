@@ -608,6 +608,8 @@
         "nup_split_always": "Always in parts",
         "nup_split_never": "Never (one file)",
         "deposit": "Folder for NUP packages",
+        "deposit_other": "Another folder…",
+        "deposit_refused": "This folder cannot be used. Give a folder of the SD card, such as /Games/.",
         "space_hint": "About {} MB are missing. The games played least recently that would free enough: {}. Nothing is removed unless you do it, from Storage.",
         "internal_memory": "Install to the internal memory instead",
         "internal_go": "Install there",

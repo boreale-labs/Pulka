@@ -134,20 +134,47 @@ Line screen_off()
     return line;
 }
 
-// The folder of the card a `nup` is placed in: /Games/, or the one a launcher reads (lantern_app/nup_place).
+void set_nup_folder(const std::string& folder)
+{
+    klog::info("prefs", "deposit_dir: {} -> {}", deposit(), folder);
+    config::get().deposit_dir = folder;
+    lantern_app::set_deposit(folder);
+    ui::save_config();
+}
+
+// A folder typed with the keyboard; the leading "/" may be left out.
+void ask_nup_folder(After after)
+{
+    ui::prompt_text("pulka/downloads/deposit"_i18n, deposit(), 200, [after = std::move(after)](std::string text) {
+        if (!text.starts_with('/')) text.insert(text.begin(), '/');
+        const std::string folder = lantern_app::normalize_deposit(text);
+        if (folder.empty()) {
+            klog::warn("prefs", "deposit_dir: \"{}\" is not a folder to write to", text);
+            ui::info("pulka/downloads/deposit_refused"_i18n);
+            return;
+        }
+        set_nup_folder(folder);
+        after();
+    });
+}
+
+// The folder of the card a `nup` is placed in: /Games/, the one a launcher reads, or one typed (lantern_app/nup_place).
 Line nup_folder()
 {
     Line line = settings_lines::value("pf_deposit", "folder", "pulka/downloads/deposit"_i18n, deposit, [](After after) {
         std::vector<std::string> values = lantern_app::deposit_choices(sys_capable(SysCap_Installer));
         const std::string        now    = deposit();
-        // A folder set by hand in config.json stays in the list, as the third choice.
+        // A folder of the user's own stays in the list, as the third choice; the last one asks for another.
         if (std::ranges::find(values, now) == values.end()) values.push_back(now);
         const int at = (int)(std::ranges::find(values, now) - values.begin());
-        ui::pick("pulka/downloads/deposit"_i18n, values, at, [after = std::move(after), values, now](int i) {
-            klog::info("prefs", "deposit_dir: {} -> {}", now, values[(size_t)i]);
-            config::get().deposit_dir = values[(size_t)i];
-            lantern_app::set_deposit(values[(size_t)i]);
-            ui::save_config();
+        std::vector<std::string> labels = values;
+        labels.push_back("pulka/downloads/deposit_other"_i18n);
+        ui::pick("pulka/downloads/deposit"_i18n, labels, at, [after = std::move(after), values](int i) {
+            if ((size_t)i >= values.size()) {
+                ask_nup_folder(after);
+                return;
+            }
+            set_nup_folder(values[(size_t)i]);
             after();
         });
     });
