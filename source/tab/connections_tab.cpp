@@ -55,6 +55,13 @@ std::string broker_text()
     return LinkConfActivity::summary(&color);
 }
 
+// What Home Assistant's line says: an old kaiHEN first, the broker otherwise.
+std::string home_says()
+{
+    const std::string need = kaihen::need();
+    return need.empty() ? broker_text() : need;
+}
+
 // Home Assistant: Pulka's state goes there through the agent (action/link_flow),
 // which the registry file tells (action/registry), and from the agent to the broker.
 Lines home_assistant()
@@ -78,12 +85,15 @@ Lines home_assistant()
                                               []() { aurore::Application::pushActivity(new LinkConfActivity()); });
     // A Switch 2: the agent is PlayGuard's to start, once each time the console is powered on.
     Line playguard = settings_lines::opens("ha_playguard", "server", kit_text::str("agent/title"), []() {
+        if (const std::string need = kaihen::need(); !need.empty()) return need;
         return bl_relay_available() ? "pulka/connections/agent_running"_i18n : "pulka/connections/agent_from_playguard"_i18n;
     }, []() {
-        ui::info("pulka/help/link_agent_switch2/what"_i18n + "\n\n" + "pulka/help/link_agent_switch2/practice"_i18n + "\n\n" + kaihen::text());
+        const std::string advice = kaihen::advice();
+        ui::info((advice.empty() ? "" : advice + "\n\n") + "pulka/help/link_agent_switch2/what"_i18n + "\n\n"
+                 + "pulka/help/link_agent_switch2/practice"_i18n + "\n\n" + kaihen::text());
     });
     playguard.applies = settings_facts::applies(Setting::PlayGuardAgent, settings_facts::agent);
-    playguard.todo    = []() { return !bl_relay_available(); };
+    playguard.todo    = []() { return !kaihen::need().empty() || !bl_relay_available(); };
     playguard.help    = "pulka/help/link_agent_switch2";
     return { agent, playguard, publish, broker };
 }
@@ -163,7 +173,7 @@ Lines ConnectionsTab::menu()
     });
     list_shared.help = "pulka/help/wishes";
     const Line home = prefs_screens::section({ .id = "cn_home", .icon = "home", .title = "pulka/connections/home_assistant"_i18n, .lines = home_assistant,
-                                               .says = broker_text });
+                                               .says = home_says });
     // The Boréale agent: boreale-kit's Components screen (its versions, which ones go with this Pulka).
     Line parts = settings_lines::opens("pf_agent", "bolt", kit_text::str("component/title"), [this]() { return this->components; }, []() { component_flow::open(); });
     parts.todo = [this]() { return this->components_todo; };

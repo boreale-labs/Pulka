@@ -34,6 +34,7 @@
   {"name": "fw", "group": "console", "type": "text", "placeholder": "23.0.1", "suggestions": ["20.5.0", "21.0.0", "22.5.0", "23.0.1", "24.0.0"]},
   {"name": "no_cfw", "group": "console", "type": "bool"},
   {"name": "kaihen", "group": "console", "type": "bool"},
+  {"name": "kaihen_state", "group": "console", "type": "select", "options": ["", "old", "restart"]},
   {"name": "emummc", "group": "console", "type": "bool"},
   {"name": "blank", "group": "console", "type": "bool"},
   {"name": "region", "group": "console", "type": "select", "options": ["", "0", "1", "2", "3", "4", "5"]},

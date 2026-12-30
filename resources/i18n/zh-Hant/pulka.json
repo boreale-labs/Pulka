@@ -1298,7 +1298,11 @@
         "home_assistant": "Home Assistant",
         "agent_running": "已啟動",
         "agent_from_playguard": "請從 PlayGuard 啟動",
-        "fork_unknown": "未知分支"
+        "fork_unknown": "未知分支",
+        "kaihen_old": "需要 kaiHEN {}",
+        "kaihen_restart": "請重新啟動主機",
+        "kaihen_old_about": "這台主機的 kaiHEN 版本低於 {}。請在 SD 卡上更新，然後重新啟動主機。",
+        "kaihen_restart_about": "SD 卡上的 kaiHEN 已是新版，但正在執行的版本低於 {}。請重新啟動主機。"
     },
     "help": {
         "places": {

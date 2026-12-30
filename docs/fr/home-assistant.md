@@ -1,4 +1,4 @@
-<!-- translated from docs/home-assistant.md, sha256 d57cdc5a6c70 -->
+<!-- translated from docs/home-assistant.md, sha256 8fb691b9bdb2 -->
 # Home Assistant et l'agent Boréale
 
 Pulka peut dire à [Home Assistant](https://www.home-assistant.io/) ce qu'il fait : les téléchargements restants, celui en cours, l'espace libre de la carte SD. Il le fait par l'**agent Boréale**, un petit programme qui tourne en arrière-plan sur la console et garde une seule connexion à votre broker MQTT pour tous les homebrews Boréale (PlayGuard et Pulka aujourd'hui). Chaque homebrew y ajoute ses propres informations et ses propres ordres ; l'agent publie seul ceux de la console.
@@ -18,6 +18,10 @@ Il vous faut un broker MQTT (le module Mosquitto de Home Assistant convient), l'
 3. Dans Home Assistant, ajoutez l'intégration Boréale : elle trouve seule la console sur le broker.
 
 La même page propose ensuite **Mettre à jour** quand un agent plus récent est sorti, **Arrêter maintenant** ou **Démarrer maintenant**, **Revenir à la version précédente** et **Retirer**. Arrêter ou mettre à jour fait quitter proprement le broker à l'agent : Home Assistant voit la console passer hors ligne au lieu d'attendre un délai.
+
+## Sur une Switch 2
+
+La version Switch 2 de Pulka est un build de développement (`make switch2`, voir [compiler](../contributing/build.md)), et ce chemin n'a **jamais été essayé sur console**. Il n'y a pas de sysmodule : l'agent est un plugin kaiHEN, porté, installé et démarré par **PlayGuard** (*Connexions*). Pulka ne parle à Home Assistant qu'une fois l'agent démarré par PlayGuard depuis l'allumage de la console ; rien ne le démarre tout seul. *Connexions › Home Assistant* dit s'il tourne, quel kaiHEN (fork et version) a la console (le rapport de diagnostic le dit aussi), et Pulka ne propose pas d'installation. Il faut **kaiHEN 1.0.0 ou plus récent** : sous une version plus ancienne, le même écran le dit, ou demande un redémarrage quand la carte SD est déjà à jour. Pulka fonctionne quand même. La connexion au broker et *Publier l'état de Pulka* marchent comme ci-dessus.
 
 ## Quelle version de l'agent
 

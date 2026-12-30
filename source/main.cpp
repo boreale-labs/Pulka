@@ -654,7 +654,7 @@ int main(int argc, char* argv[])
     register_views();
     // A Switch 2's kaiHEN, fork and release, in the diagnostic report.
     diagnostic::add_header_line([]() {
-        const std::string& k = kaihen::text();
+        const std::string k = kaihen::report();
         return k.empty() ? std::string() : "kaihen      : " + k + "\n";
     });
     // The bell's entries, before anything sets one. Home has a badge of its

@@ -1298,7 +1298,11 @@
         "home_assistant": "Home Assistant",
         "agent_running": "起動済み",
         "agent_from_playguard": "PlayGuard から起動",
-        "fork_unknown": "不明なフォーク"
+        "fork_unknown": "不明なフォーク",
+        "kaihen_old": "kaiHEN {} が必要",
+        "kaihen_restart": "本体を再起動してください",
+        "kaihen_old_about": "この本体の kaiHEN は {} より古いバージョンです。SD カード上で更新してから、本体を再起動してください。",
+        "kaihen_restart_about": "SD カードの kaiHEN は最新ですが、動作中のものは {} より古いバージョンです。本体を再起動してください。"
     },
     "help": {
         "places": {

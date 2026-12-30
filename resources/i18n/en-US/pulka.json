@@ -1298,7 +1298,11 @@
         "home_assistant": "Home Assistant",
         "agent_running": "Started",
         "agent_from_playguard": "Start it from PlayGuard",
-        "fork_unknown": "unknown fork"
+        "fork_unknown": "unknown fork",
+        "kaihen_old": "kaiHEN {} required",
+        "kaihen_restart": "Restart the console",
+        "kaihen_old_about": "This console's kaiHEN is older than {}. Update it on the SD card, then restart the console.",
+        "kaihen_restart_about": "The SD card has an up-to-date kaiHEN, but the one running is older than {}. Restart the console."
     },
     "help": {
         "places": {

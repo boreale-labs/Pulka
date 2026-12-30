@@ -114,6 +114,14 @@
     "kaihen": {
       "label": "Switch 2 mit kaiHEN"
     },
+    "kaihen_state": {
+      "label": "kaiHEN-Version",
+      "options": {
+        "": "Aktuell",
+        "old": "Zu alt",
+        "restart": "Neustart nötig"
+      }
+    },
     "emummc": {
       "label": "emuMMC"
     },

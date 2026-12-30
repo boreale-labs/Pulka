@@ -1298,7 +1298,11 @@
         "home_assistant": "Home Assistant",
         "agent_running": "Запущен",
         "agent_from_playguard": "Запустите из PlayGuard",
-        "fork_unknown": "неизвестный форк"
+        "fork_unknown": "неизвестный форк",
+        "kaihen_old": "Нужен kaiHEN {}",
+        "kaihen_restart": "Перезагрузите консоль",
+        "kaihen_old_about": "kaiHEN на этой консоли старее версии {}. Обновите его на SD-карте и перезагрузите консоль.",
+        "kaihen_restart_about": "На SD-карте обновлённый kaiHEN, но запущенный старее версии {}. Перезагрузите консоль."
     },
     "help": {
         "places": {
