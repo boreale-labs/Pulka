@@ -667,6 +667,10 @@
         "atlas_pictures": "Atlas 圖片（經由 wsrv.nl）",
         "atlas_status": "使用中的 Atlas 資料",
         "atlas_updating": "更新中…",
+        "atlas_updating_percent": "更新中… {}%",
+        "atlas_updating_mb": "更新中… {} MB",
+        "atlas_failed": "更新失敗",
+        "atlas_file_failed": "未更新",
         "atlas_refresh": "立即重新讀取",
         "atlas_unread": "未讀取",
         "atlas_about": "Pulka 每天重新讀取一次 Atlas 的檔案。下方是各檔案產生的日期;沒有日期的檔案尚未讀取(它們只來自 Atlas,關閉 Atlas 資料時完全不會取得)。"

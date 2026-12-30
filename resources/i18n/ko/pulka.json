@@ -667,6 +667,10 @@
         "atlas_pictures": "Atlas 이미지 (wsrv.nl 경유)",
         "atlas_status": "사용 중인 Atlas 데이터",
         "atlas_updating": "업데이트 중…",
+        "atlas_updating_percent": "업데이트 중… {} %",
+        "atlas_updating_mb": "업데이트 중… {} MB",
+        "atlas_failed": "업데이트 실패",
+        "atlas_file_failed": "업데이트되지 않음",
         "atlas_refresh": "지금 다시 읽기",
         "atlas_unread": "읽지 않음",
         "atlas_about": "Pulka는 Atlas의 파일을 하루에 한 번 다시 읽습니다. 각 파일이 만들어진 날이 아래에 있으며, 날짜가 없는 파일은 아직 읽지 않은 것입니다(Atlas에서만 오며, Atlas 데이터를 끄면 전혀 오지 않습니다)."

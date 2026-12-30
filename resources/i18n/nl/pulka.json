@@ -667,6 +667,10 @@
         "atlas_pictures": "Atlas-afbeeldingen (via wsrv.nl)",
         "atlas_status": "Gebruikte Atlas-gegevens",
         "atlas_updating": "Bijwerken…",
+        "atlas_updating_percent": "Bijwerken… {} %",
+        "atlas_updating_mb": "Bijwerken… {} MB",
+        "atlas_failed": "Bijwerken mislukt",
+        "atlas_file_failed": "niet bijgewerkt",
         "atlas_refresh": "Nu opnieuw lezen",
         "atlas_unread": "niet gelezen",
         "atlas_about": "Pulka leest de bestanden van Atlas één keer per dag opnieuw. Hieronder staat de dag waarop elk is gemaakt; een bestand zonder dag is nog niet gelezen (die komen alleen van Atlas, en helemaal niet als Atlas-gegevens uit staan)."

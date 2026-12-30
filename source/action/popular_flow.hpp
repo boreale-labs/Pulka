@@ -69,6 +69,20 @@ std::shared_ptr<const library::AlsoBook> also();
 std::vector<std::pair<std::string, std::string>> status();
 // A fetch is going on.
 bool fetching();
+// How far it is (UI thread): the percentage of the files to download, -1 when
+// the index does not say what they weigh, and the bytes received.
+struct Progress
+{
+    int      percent = -1;
+    uint64_t bytes = 0;
+};
+Progress progress();
+// The files the last fetch did not get, by name; none while one goes on.
+const std::vector<std::string>& failed();
+// Told as the fetch goes on and when it is over, on the UI thread: apart from
+// listen(), whose listeners build their screens again.
+int  listen_status(std::function<void()> changed);
+void unlisten_status(int id);
 
 // Told when a book was read or replaced, on the UI thread.
 int  listen(std::function<void()> changed);

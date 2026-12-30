@@ -667,6 +667,10 @@
         "atlas_pictures": "Картинки Atlas (через wsrv.nl)",
         "atlas_status": "Используемые данные Atlas",
         "atlas_updating": "Обновление…",
+        "atlas_updating_percent": "Обновление… {} %",
+        "atlas_updating_mb": "Обновление… {} МБ",
+        "atlas_failed": "Не удалось обновить",
+        "atlas_file_failed": "не обновлён",
         "atlas_refresh": "Прочитать заново",
         "atlas_unread": "не прочитан",
         "atlas_about": "Pulka перечитывает файлы Atlas раз в день. Ниже указан день, когда сделан каждый; у файла без дня ещё не прочитан (такие приходят только из Atlas и совсем не приходят при выключенных данных Atlas)."

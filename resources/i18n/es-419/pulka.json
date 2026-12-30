@@ -667,6 +667,10 @@
         "atlas_pictures": "Imágenes de Atlas (vía wsrv.nl)",
         "atlas_status": "Datos de Atlas en uso",
         "atlas_updating": "Actualizando…",
+        "atlas_updating_percent": "Actualizando… {} %",
+        "atlas_updating_mb": "Actualizando… {} MB",
+        "atlas_failed": "Falló la actualización",
+        "atlas_file_failed": "sin actualizar",
         "atlas_refresh": "Volver a leer ahora",
         "atlas_unread": "sin leer",
         "atlas_about": "Pulka vuelve a leer los archivos de Atlas una vez al día. Abajo está el día en que se hizo cada uno; uno sin día todavía no se leyó (solo llegan desde Atlas, y no llegan con los datos de Atlas desactivados)."

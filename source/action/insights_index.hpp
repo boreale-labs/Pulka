@@ -7,6 +7,7 @@
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #pragma once
 
+#include <cstdint>
 #include <string>
 
 namespace insights_index
@@ -16,6 +17,9 @@ namespace insights_index
 // (platforms/switch/popular.json, changes.json) is still the one published. When it is,
 // it is marked checked.
 bool unchanged(const std::string& name, const std::string& path);
+// On a worker: the size in bytes of Atlas' `name` as published, 0 when the
+// index is not there or does not list it.
+uint64_t size(const std::string& name);
 // The age in seconds of the cached copy at `path`, from when it was last
 // fetched or found unchanged; -1 when there is none.
 long age(const std::string& path);

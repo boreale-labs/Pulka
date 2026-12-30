@@ -11,6 +11,7 @@
 #include "action/insights_index.hpp"
 #include "core/sim_env.h"
 #include "library/atlas.hpp"
+#include "library/fetch_progress.hpp"
 #include "ui/ui.hpp"
 #include "util/config.hpp"
 #include "util/http.hpp"
@@ -53,7 +54,10 @@ File<library::UpcomingBook> s_upcoming{ "upcoming.json", false };
 File<library::ReachBook>    s_reach{ "reach.json", false };
 File<library::AlsoBook>     s_also{ "also.json", false };
 Listeners                            s_listeners;
+Listeners                            s_status;           // the fetch itself, for Preferences' line
 bool                                 s_fetching = false;
+Progress                             s_progress;         // of the fetch going on
+std::vector<std::string>             s_failed;           // the files the last fetch did not get
 
 void tell()
 {
@@ -128,21 +132,21 @@ void load(File<Book>& file)
     });
 }
 
+// The bytes of a file received so far, from the worker.
+using Received = std::function<void(uint64_t)>;
+
 // On a worker: the newest of a file, kept when it reads; false when it did not come.
-// One the index says is unchanged is not downloaded again.
 template <typename Book>
-bool fetch(File<Book>& file)
+bool fetch(File<Book>& file, const Received& received)
 {
-    if (insights_index::unchanged(file.published(), file.cached())) {
-        klog::debug("popular", "fetch {}: unchanged by the index, kept", file.published());
-        return true;
-    }
     const auto     t0 = std::chrono::steady_clock::now();
     http::Response r;
     std::string    why;
+    http::Call     get;
+    get.progress = [&received](uint64_t done, uint64_t) { received(done); };
     klog::debug("popular", "fetch {}: GET {} (max {} bytes)", file.published(),
                 klog::url_label(std::string(BASE) + file.published()), MAX_BYTES);
-    if (!http::request(std::string(BASE) + file.published(), {}, "", &r, &why, MAX_BYTES, 30) || r.status != 200) {
+    if (!http::call(std::string(BASE) + file.published(), get, {}, "", &r, &why, MAX_BYTES, 30) || r.status != 200) {
         aurore::Logger::debug("insights data: {} not fetched ({} {})", file.published(), r.status, why);
         klog::warn("popular", "fetch {}: failed, status {} ({})", file.published(), r.status, why);
         return false;
@@ -163,21 +167,77 @@ bool fetch(File<Book>& file)
     return true;
 }
 
-// Every file fetched again, one after the other, then the fetch over.
+// A file to download: what the index says it weighs, and how to get it.
+struct Wanted
+{
+    const char*                          name;
+    uint64_t                             size;
+    std::function<bool(const Received&)> get;
+};
+
+// One the index says is unchanged is not downloaded again.
+template <typename Book>
+void plan(File<Book>& file, std::vector<Wanted>& wanted)
+{
+    if (insights_index::unchanged(file.published(), file.cached())) {
+        klog::debug("popular", "fetch {}: unchanged by the index, kept", file.published());
+        return;
+    }
+    wanted.push_back({ file.name, insights_index::size(file.published()),
+                       [&file](const Received& received) { return fetch(file, received); } });
+}
+
+// On the UI thread: the fetch over, with the files it did not get.
+void over(std::vector<std::string> failed)
+{
+    s_fetching = false;
+    s_progress = {};
+    s_failed = std::move(failed);
+    s_status.notify();
+}
+
+// Every file that changed, one after the other, then the fetch over.
 void fetch_all()
 {
     klog::info("popular", "fetching Atlas data files");
-    const auto t0 = std::chrono::steady_clock::now();
-    fetch(s_popular);
-    fetch(s_signals);
-    fetch(s_similar);
-    fetch(s_editions);
-    fetch(s_upcoming);
-    fetch(s_reach);
-    fetch(s_also);
-    klog::info("popular", "Atlas data fetch over in {} ms",
-               std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count());
-    aurore::sync([]() { s_fetching = false; });
+    const auto          t0 = std::chrono::steady_clock::now();
+    std::vector<Wanted> wanted;
+    plan(s_popular, wanted);
+    plan(s_signals, wanted);
+    plan(s_similar, wanted);
+    plan(s_editions, wanted);
+    plan(s_upcoming, wanted);
+    plan(s_reach, wanted);
+    plan(s_also, wanted);
+    std::vector<uint64_t> sizes;
+    for (const Wanted& w : wanted) sizes.push_back(w.size);
+    library::FetchProgress   progress(std::move(sizes));
+    std::vector<std::string> failed;
+    Progress                 told;
+    // The line is told only when what it shows changes: the percentage, or a tenth of a megabyte.
+    const auto report = [&progress, &told]() {
+        const Progress now{ progress.percent(), progress.bytes() };
+        if (now.percent == told.percent && now.bytes * 10 / (1024 * 1024) == told.bytes * 10 / (1024 * 1024)) return;
+        told = now;
+        aurore::sync([now]() {
+            s_progress = now;
+            s_status.notify();
+        });
+    };
+    report();
+    for (const Wanted& w : wanted) {
+        const bool ok = w.get([&progress, &report](uint64_t bytes) {
+            progress.received(bytes);
+            report();
+        });
+        if (!ok) failed.emplace_back(w.name);
+        progress.next();
+        report();
+    }
+    klog::info("popular", "Atlas data fetch over in {} ms, {} of {} files not fetched",
+               std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count(),
+               failed.size(), wanted.size());
+    aurore::sync([failed]() { over(failed); });
 }
 }   // namespace
 
@@ -204,7 +264,7 @@ void start()
         klog::debug("popular", "start: oldest cached file {} s (keep {} s), {}", oldest, KEEP,
                     online && oldest > KEEP ? "fetching" : "no fetch");
         if (online && oldest > KEEP) fetch_all();
-        else aurore::sync([]() { s_fetching = false; });
+        else aurore::sync([]() { over({}); });
     });
 }
 
@@ -216,6 +276,8 @@ void refresh()
     }
     klog::info("popular", "refresh requested");
     s_fetching = true;
+    s_failed.clear();
+    s_status.notify();
     ui::in_background("insights data", []() {
         insights_index::forget();
         fetch_all();
@@ -241,6 +303,26 @@ std::vector<std::pair<std::string, std::string>> status()
 bool fetching()
 {
     return s_fetching;
+}
+
+Progress progress()
+{
+    return s_progress;
+}
+
+const std::vector<std::string>& failed()
+{
+    return s_failed;
+}
+
+int listen_status(std::function<void()> changed)
+{
+    return s_status.listen(std::move(changed));
+}
+
+void unlisten_status(int id)
+{
+    s_status.unlisten(id);
 }
 
 size_t size()
