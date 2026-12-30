@@ -71,5 +71,5 @@ int main()
     CHECK(!free_comm::allowed() && console.opened == 0);
     CHECK(free_comm::now() == State::open && console.opened == 1);
     CHECK(free_comm::allowed() && console.opened == 1);
-    CHECK_DONE("free_comm");
+    return CHECK_DONE("free_comm");
 }

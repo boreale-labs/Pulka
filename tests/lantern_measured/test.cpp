@@ -93,5 +93,5 @@ int main()
     test_said_by_the_server();
     test_where();
     test_nothing_measured();
-    CHECK_DONE("lantern measured: times, what the server said, link and storage passed");
+    return CHECK_DONE("lantern measured: times, what the server said, link and storage passed");
 }

@@ -96,5 +96,5 @@ int main()
     test_carried();
     test_left();
     test_config_missing_or_broken();
-    CHECK_DONE("notices_read");
+    return CHECK_DONE("notices_read");
 }

@@ -261,5 +261,5 @@ int main()
     test_errors();
     test_clear();
     test_messages_again();
-    CHECK_DONE("lantern account: the server's page, the account and its lists, when to sign in again passed");
+    return CHECK_DONE("lantern account: the server's page, the account and its lists, when to sign in again passed");
 }

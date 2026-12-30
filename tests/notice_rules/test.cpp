@@ -34,5 +34,5 @@ int main()
     for (const auto& item : store.visible()) order += item.id + " ";
     CHECK(order == "updates wish.0100000000010000 storage new_games downloads_done ");
     CHECK(store.tab_count("library") == 1 && store.tab_count("catalogue") == 1 && store.tab_count("downloads") == 0);
-    CHECK_DONE("notice_rules");
+    return CHECK_DONE("notice_rules");
 }

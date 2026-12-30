@@ -102,5 +102,5 @@ int main()
     test_source();
     test_installed();
     test_copies();
-    CHECK_DONE("bivouac_moved");
+    return CHECK_DONE("bivouac_moved");
 }

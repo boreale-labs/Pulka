@@ -637,5 +637,5 @@ int main()
     test_ncz_sect2();
     test_packed_layout();
     test_section_inside_header();
-    CHECK_DONE("content stream: NCA, NCZ (stream and blocks), game card header, a .nca taken up again, refusals passed");
+    return CHECK_DONE("content stream: NCA, NCZ (stream and blocks), game card header, a .nca taken up again, refusals passed");
 }

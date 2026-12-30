@@ -34,5 +34,5 @@ int main()
     CHECK(!b.from_json(R"({"generated":"2026-11-11","games":{"0100000000010000":{"steam":["1"]}}})"));
     CHECK(b.from_json(R"({"schema":1,"generated":"2026-11-11","mood":"calm","games":{"0100000000010000":{"steam":["1"],"future":["x"]}}})"));
     CHECK(b.size() == 1 && b.of(0x0100000000010000) == STEAM);
-    CHECK_DONE("library_also");
+    return CHECK_DONE("library_also");
 }

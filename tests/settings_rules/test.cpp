@@ -76,5 +76,5 @@ int main()
         CHECK(start_tab("about", left) == "about");
         CHECK(start_tab("library", {}) == "library");
     }
-    CHECK_DONE("settings_rules");
+    return CHECK_DONE("settings_rules");
 }

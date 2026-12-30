@@ -135,5 +135,5 @@ int main()
     test_worth();
     test_once();
     test_file();
-    CHECK_DONE("library_news");
+    return CHECK_DONE("library_news");
 }

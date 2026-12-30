@@ -1174,5 +1174,5 @@ int main()
     test_merge_faults();
     test_merge_crashes();
     test_merge_restart_and_revert_crash();
-    CHECK_DONE("compress_title: ok");
+    return CHECK_DONE("compress_title: ok");
 }

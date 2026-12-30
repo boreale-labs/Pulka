@@ -456,5 +456,5 @@ int main()
     std::remove(book_file.c_str());
     ::rmdir((root + "/switch").c_str());
     ::rmdir(root.c_str());
-    CHECK_DONE("lantern_peers_serve");
+    return CHECK_DONE("lantern_peers_serve");
 }

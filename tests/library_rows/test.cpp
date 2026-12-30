@@ -104,5 +104,5 @@ int main()
     test_tonight();
     test_language();
     test_series();
-    CHECK_DONE("library_rows");
+    return CHECK_DONE("library_rows");
 }

@@ -11,6 +11,7 @@ Errors:
 - an include going up the layers: ui/, view/ and util/ (the kit's and the
   app's) never include activity/ or tab/; a flow of action/ includes only
   the screens it opens itself, listed below with why;
+- a suite of tests/ that does not return what CHECK_DONE says: it cannot fail;
 - a submodule of library/ (every one .gitmodules lists) pointing at a commit
   that is no `vX.Y.Z` tag of its repository (a release of the app follows the
   releases of its libraries; main may follow a commit).
@@ -158,6 +159,15 @@ def check_library_tag(path, url):
 
 for lib_path, lib_url in submodules():
     check_library_tag(lib_path, lib_url)
+
+# ------------------------------------------------------------- host tests
+# CHECK_DONE (boreale-kit's tests/check.h) hands main() the exit status: not
+# returned, the suite says how many checks failed and still passes.
+UNRETURNED = re.compile(r"^(?![ \t]*(?://|\*|#))(?![^\n]*\breturn[ \t]+CHECK_DONE\b)[^\n]*\bCHECK_DONE[ \t]*\(", re.M)
+for rel, text in sources("tests"):
+    for match in UNRETURNED.finditer(text):
+        line = text.count("\n", 0, match.start()) + 1
+        errors.append(f"{rel}:{line}: CHECK_DONE without `return`: the suite passes whatever its checks say")
 
 for e in errors:
     print("ERROR:", e)

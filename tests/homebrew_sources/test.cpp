@@ -74,5 +74,5 @@ int main()
     test_list();
     test_file();
     test_by_hand();
-    CHECK_DONE("homebrew sources");
+    return CHECK_DONE("homebrew sources");
 }

@@ -215,5 +215,5 @@ int main()
     test_unrelated_seed();
     test_index_not_usable();
     test_wrong_package();
-    CHECK_DONE("lantern delta: a package put together from an older copy passed");
+    return CHECK_DONE("lantern delta: a package put together from an older copy passed");
 }

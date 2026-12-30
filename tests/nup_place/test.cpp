@@ -436,5 +436,5 @@ int main()
     test_commit_replaces_older_version_only_after();
     test_remove_stays_under_games();
     test_deposit_folder();
-    CHECK_DONE("nup place: placement through .part files, parts, resume, the book passed");
+    return CHECK_DONE("nup place: placement through .part files, parts, resume, the book passed");
 }

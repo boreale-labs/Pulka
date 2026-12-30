@@ -456,5 +456,5 @@ int main()
     test_cnmt();
     test_cnmt_serialize();
     test_nca();
-    CHECK_DONE("install formats: crypto, PFS0/HFS0, XCI, CNMT and NCA checks passed");
+    return CHECK_DONE("install formats: crypto, PFS0/HFS0, XCI, CNMT and NCA checks passed");
 }

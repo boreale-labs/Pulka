@@ -153,5 +153,5 @@ int main()
     test_pieces_agree();
     test_damage();
     test_header_refusals();
-    CHECK_DONE("ivfc: ok");
+    return CHECK_DONE("ivfc: ok");
 }

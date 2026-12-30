@@ -71,5 +71,5 @@ int main()
         const RepairPlan p = plan_repair(odd, items, {{update, 65536, Kind::Update}, {game, 0, Kind::Unknown}});
         CHECK(p.items.empty() && p.missing.size() == 2);
     }
-    CHECK_DONE("library repair plan: each damaged title matched to its package, what is missing said passed");
+    return CHECK_DONE("library repair plan: each damaged title matched to its package, what is missing said passed");
 }

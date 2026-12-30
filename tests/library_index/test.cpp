@@ -69,5 +69,5 @@ int main()
     test_read();
     test_hash();
     test_must_fetch();
-    CHECK_DONE("library_index");
+    return CHECK_DONE("library_index");
 }

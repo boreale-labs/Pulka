@@ -201,5 +201,5 @@ int main()
         CHECK(title_request(longest).reason.size() == library::MAX_REASON);
     }
 
-    CHECK_DONE("lantern catalogue: kinds, absolute https addresses, sections by app id passed");
+    return CHECK_DONE("lantern catalogue: kinds, absolute https addresses, sections by app id passed");
 }

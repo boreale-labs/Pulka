@@ -11,5 +11,5 @@ int main()
     CHECK(group_digits(9999, ",") == "9999" && group_digits(10000, ",") == "10,000" && group_digits(214200, ",") == "214,200");
     CHECK(group_digits(1234567, " ") == "1 234 567" && group_digits(100000, "") == "100000");
     CHECK(group_digits(18446744073709551615ULL, ".") == "18.446.744.073.709.551.615");
-    CHECK_DONE("library_digits");
+    return CHECK_DONE("library_digits");
 }

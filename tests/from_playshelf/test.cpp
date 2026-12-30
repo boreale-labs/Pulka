@@ -432,5 +432,5 @@ int main()
     nothing_lost();
     typed();
     app_file();
-    CHECK_DONE("from_playshelf");
+    return CHECK_DONE("from_playshelf");
 }

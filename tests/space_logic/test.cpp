@@ -63,5 +63,5 @@ int main()
         CHECK(p.enough && p.picks == std::vector<size_t>({1}));
     }
     CHECK(!plan(1, {}).enough);
-    CHECK_DONE("space_logic: the room missing, the games to remove for it passed");
+    return CHECK_DONE("space_logic: the room missing, the games to remove for it passed");
 }

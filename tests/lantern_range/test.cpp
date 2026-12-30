@@ -935,5 +935,5 @@ int main()
     test_added_up();
     test_piece_for();
     test_paced();
-    CHECK_DONE("lantern range: a package read by signed ranges, over one connection and several, passed");
+    return CHECK_DONE("lantern range: a package read by signed ranges, over one connection and several, passed");
 }

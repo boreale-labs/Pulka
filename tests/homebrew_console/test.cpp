@@ -88,5 +88,5 @@ int main()
     test_not_told();
     test_fit();
     test_package();
-    CHECK_DONE("homebrew console: the toolkit's record read, nothing guessed, what each console takes");
+    return CHECK_DONE("homebrew console: the toolkit's record read, nothing guessed, what each console takes");
 }

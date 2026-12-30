@@ -199,5 +199,5 @@ int main()
     test_recommend();
     test_varied();
     test_editions();
-    CHECK_DONE("library_recommend");
+    return CHECK_DONE("library_recommend");
 }

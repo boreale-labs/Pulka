@@ -317,5 +317,5 @@ int main()
     test_changed_since();
     test_giver_leaves();
     test_kept_and_forgotten();
-    CHECK_DONE("given games: taken from a console nearby on a permit and installed the same; nothing without one, to the wrong console, or of a game that changed");
+    return CHECK_DONE("given games: taken from a console nearby on a permit and installed the same; nothing without one, to the wrong console, or of a game that changed");
 }

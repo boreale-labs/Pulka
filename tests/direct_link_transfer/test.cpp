@@ -311,5 +311,5 @@ void test_taken_cut_and_resumed()
 int main()
 {
     test_taken_cut_and_resumed();
-    CHECK_DONE("direct link: a game taken whole from a console linked by radio, cut half-way and resumed, installed the same");
+    return CHECK_DONE("direct link: a game taken whole from a console linked by radio, cut half-way and resumed, installed the same");
 }

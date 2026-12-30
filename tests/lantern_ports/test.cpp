@@ -98,5 +98,5 @@ int main()
     ::rmdir((root + "/switch/frost").c_str());
     ::rmdir((root + "/switch").c_str());
     ::rmdir(root.c_str());
-    CHECK_DONE("lantern_ports");
+    return CHECK_DONE("lantern_ports");
 }

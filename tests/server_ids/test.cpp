@@ -58,5 +58,5 @@ int main()
 {
     test_followed();
     test_left_alone();
-    CHECK_DONE("server ids: what is kept by a server follows its new id, a newer file is left");
+    return CHECK_DONE("server ids: what is kept by a server follows its new id, a newer file is left");
 }

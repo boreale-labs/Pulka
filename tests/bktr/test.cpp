@@ -202,5 +202,5 @@ int main()
     test_reads();
     test_other_place();
     test_refusals();
-    CHECK_DONE("bktr: ok");
+    return CHECK_DONE("bktr: ok");
 }

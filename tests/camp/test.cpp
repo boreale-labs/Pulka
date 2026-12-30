@@ -104,5 +104,5 @@ int main()
     test_refused();
     test_may_become();
     test_page();
-    CHECK_DONE("camp");
+    return CHECK_DONE("camp");
 }

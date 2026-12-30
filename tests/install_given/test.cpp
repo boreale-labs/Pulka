@@ -188,5 +188,5 @@ int main()
     test_not_given();
     test_from_the_source_again();
     test_written_and_read();
-    CHECK_DONE("given games: an NSP and a game card image read again as they came, a compressed one refused, the map kept and read back");
+    return CHECK_DONE("given games: an NSP and a game card image read again as they came, a compressed one refused, the map kept and read back");
 }

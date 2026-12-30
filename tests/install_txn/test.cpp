@@ -777,5 +777,5 @@ int main()
     test_content_meta_elsewhere();
     test_other_package_leaves_nothing();
     test_times();
-    CHECK_DONE("install transaction: NSP, NSZ and XCI installed; refusals before writing; every failure undone; paused, resumed, cancelled, gone on from another server passed");
+    return CHECK_DONE("install transaction: NSP, NSZ and XCI installed; refusals before writing; every failure undone; paused, resumed, cancelled, gone on from another server passed");
 }

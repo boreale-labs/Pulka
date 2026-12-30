@@ -169,5 +169,5 @@ int main()
     test_still_signed_in();
     test_other_console();
     test_schema_1();
-    CHECK_DONE("old servers: an earlier Pulka's servers and tokens kept, another console's not opened, schema 1 carried over once passed");
+    return CHECK_DONE("old servers: an earlier Pulka's servers and tokens kept, another console's not opened, schema 1 carried over once passed");
 }

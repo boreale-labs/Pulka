@@ -197,5 +197,5 @@ int main()
     what_is_to_get();
     wishes();
     homebrews();
-    CHECK_DONE("export_logic: the four lists, their columns and empty cells, nothing of a server");
+    return CHECK_DONE("export_logic: the four lists, their columns and empty cells, nothing of a server");
 }
