@@ -15,6 +15,7 @@
 #include "action/download_flow.hpp"
 #include "action/game_answer.hpp"
 #include "action/group_progress.hpp"
+#include "action/info_prefs.hpp"
 #include "action/insights.hpp"
 #include "action/installed_flow.hpp"
 #include "action/library_icons.hpp"
@@ -422,28 +423,34 @@ void GameActivity::show_details(std::shared_ptr<const titledb::Details> d)
     this->show_banner();
 }
 
-// Its server's wide picture first (no third party), else Nlib API's once its details came.
+// Its wide picture, from the sources in the user's order (game_parts::banner_of); asked again when the
+// server's changes, or once Nlib API's details came.
 void GameActivity::show_banner()
 {
-    if (this->server_banner) return;
-    ui::Weak weak(this->alive);
-    if (const std::string& url = this->sheet.banner_url; !url.empty() && !this->details) {
-        klog::debug("game", "server banner asked");
-        library_icons::picture(url, 854, 480, [this, weak](const library_icons::Picture& p) {
-            const ui::Alive held = weak.lock();
-            if (!held || !*held || !library_icons::show(banner, p)) return;
-            banner->setVisibility(aurore::Visibility::VISIBLE);
-            this->over_banner();
-            this->server_banner = true;
-        });
-    }
-    if (!this->details) return;
-    game_parts::banner_of(library::base_of(this->page.title_id), "", [this, weak](const library_icons::Picture& p) {
+    const std::string& url = this->sheet.banner_url;
+    const std::string  key = url + (this->details ? "+" : "");
+    if (key == this->banner_asked) return;
+    this->banner_asked = key;
+    const int now = ++this->banner_turn;
+    ui::Weak  weak(this->alive);
+    game_parts::banner_of(library::base_of(this->page.title_id), url, [this, weak, now](const library_icons::Picture& p) {
         const ui::Alive held = weak.lock();
-        if (!held || !*held || this->server_banner || !library_icons::show(banner, p)) return;
+        if (!held || !*held || now != this->banner_turn || !library_icons::show(banner, p)) return;
         banner->setVisibility(aurore::Visibility::VISIBLE);
         this->over_banner();
     });
+}
+
+library::About GameActivity::about_now() const
+{
+    library::Told told;
+    if (this->details) {
+        told.intro = this->details->intro;
+        told.description = this->details->description;
+        for (int n = 1; n <= this->details->screens; n++)
+            told.screenshots.push_back(titledb::nlib_screen_url(library::base_of(this->page.title_id), n));
+    }
+    return library::about_of(told, this->sheet, info_prefs::now());
 }
 
 namespace
@@ -455,37 +462,30 @@ void say(aurore::Label* label, const std::string& text)
 }
 }   // namespace
 
-// The introduction is Nlib API's (in the player's language) when it has one, else
-// its server's short text, with who wrote it; a credited text the introduction
-// displaced is under About. The description likewise.
+// The introduction and the description: Nlib API's (in the player's language) or
+// its server's, in the user's order (library/about), the server's with who wrote
+// it; a credited text Nlib API's introduction displaced is under About.
 void GameActivity::show_about()
 {
-    const std::string own = this->details ? this->details->intro : "";
-    say(intro, own.empty() ? this->sheet.summary : own);
-    say(intro_credit, own.empty() && !this->sheet.summary.empty() ? credit_line(this->sheet, "summary") : "");
-    const bool beside = !own.empty() && this->sheet.summary != own && !this->sheet.summary.empty() && this->sheet.credit("summary");
-    say(summary, beside ? this->sheet.summary : "");
-    say(summary_credit, beside ? credit_line(this->sheet, "summary") : "");
-    const bool nlib = this->details && !this->details->description.empty();
-    say(description, nlib ? this->details->description : this->sheet.description);
-    say(description_credit, !nlib && !this->sheet.description.empty() ? credit_line(this->sheet, "description") : "");
-    about_header->setVisibility(beside || nlib || !this->sheet.description.empty() ? aurore::Visibility::VISIBLE
-                                                                                  : aurore::Visibility::GONE);
-    klog::debug("game", "about: intro from {}, summary beside {}, description from {}", own.empty() ? "the server" : "Nlib", beside,
-                nlib ? "Nlib" : "the server");
+    const library::About a = this->about_now();
+    say(intro, a.intro);
+    say(intro_credit, a.intro_served ? credit_line(this->sheet, "summary") : "");
+    say(summary, a.summary);
+    say(summary_credit, a.summary.empty() ? "" : credit_line(this->sheet, "summary"));
+    say(description, a.description);
+    say(description_credit, a.description_served ? credit_line(this->sheet, "description") : "");
+    about_header->setVisibility(a.summary.empty() && a.description.empty() ? aurore::Visibility::GONE : aurore::Visibility::VISIBLE);
+    klog::debug("game", "about: intro served {}, summary beside {}, description served {}", a.intro_served, !a.summary.empty(),
+                a.description_served);
     this->show_shots();
     this->show_others();
 }
 
 void GameActivity::show_shots()
 {
-    std::vector<std::string> urls;
-    if (this->details && this->details->screens > 0)
-        for (int n = 1; n <= this->details->screens; n++) urls.push_back(titledb::nlib_screen_url(library::base_of(this->page.title_id), n));
-    else
-        urls = this->sheet.screenshots;
-    if (urls != this->shots) this->add_screens(urls, this->details && this->details->screens > 0);
-    say(screens_credit, this->details && this->details->screens > 0 ? "" : urls.empty() ? "" : credit_line(this->sheet, "screenshots"));
+    const library::About a = this->about_now();
+    if (a.screenshots != this->shots) this->add_screens(a.screenshots, !a.screenshots_served);
+    say(screens_credit, a.screenshots_served && !a.screenshots.empty() ? credit_line(this->sheet, "screenshots") : "");
 }
 
 // Its other editions, its series, the games most like it, then more of its
@@ -493,9 +493,8 @@ void GameActivity::show_shots()
 void GameActivity::show_others()
 {
     const library::Facts f = nlib_flow::facts(this->page.title_id);
-    const std::string    publisher = this->details && !this->details->publisher.empty() ? this->details->publisher : f.publisher;
-    const std::vector<std::string> genres =   // as the other games' facts have them
-        this->details ? library::genre_words(this->details->categories) : f.categories;
+    const std::string    publisher = f.publisher;
+    const std::vector<std::string> genres = f.categories;
     const auto genre = std::ranges::find_if(genres, [](const std::string& g) { return g != "Other"; });
     std::string from = publisher + "|" + (genre == genres.end() ? "" : *genre);
     for (const uint64_t id : this->sheet.similar) from += "," + std::to_string(id);
@@ -585,7 +584,8 @@ void GameActivity::fill_details_tab()
     klog::debug("game", "filling the details tab of {:016X}", this->page.title_id);
     const library::Facts           f = nlib_flow::facts(this->page.title_id);
     const library_flow::GameLines& l = this->page.lines;
-    const library::GameSignals*    sig = popular_flow::signals()->find(this->page.title_id);
+    const bool                     atlas = info_prefs::uses(info_order::Source::Atlas);
+    const library::GameSignals*    sig = atlas ? popular_flow::signals()->find(this->page.title_id) : nullptr;
     // A row: its name and value; what A on it browses the Catalogue by ("publisher", "genre",
     // "series", "theme"), with the label and the filter's word of each of its values.
     struct Row
@@ -709,9 +709,12 @@ void GameActivity::fill_details_tab()
         game.emplace_back("pulka/game/themes"_i18n, traits(sig->themes), "theme", picks_of(sig->themes));
     }
     if (f.players) game.emplace_back("pulka/game/players"_i18n, std::to_string(f.players));
-    // The other stores it is sold on (Atlas, from Wikidata): their names only, when its server's sheet names none.
-    if (const uint8_t stores = popular_flow::also()->of(library::base_of(this->page.title_id)); stores && this->sheet.also_on.empty())
-        game.emplace_back("pulka/game/also_on"_i18n, library::store_names(stores));
+    // The servers' stores or Atlas', whichever the user put first and has some.
+    const uint8_t atlas_stores = atlas ? popular_flow::also()->of(library::base_of(this->page.title_id)) : uint8_t{ 0 };
+    const bool    atlas_first = info_prefs::before(info_order::Kind::Rank, info_order::Source::Atlas, info_order::Source::Server);
+    const bool    server_stores = !this->sheet.also_on.empty() && !(atlas_first && atlas_stores);
+    if (atlas_stores && !server_stores)
+        game.emplace_back("pulka/game/also_on"_i18n, library::store_names(atlas_stores));
     if (f.demo) game.emplace_back("pulka/game/demo"_i18n, "pulka/game/yes"_i18n);
     std::vector<aurore::Box*> pill_rows;
     if (!f.languages.empty()) {
@@ -729,8 +732,11 @@ void GameActivity::fill_details_tab()
     auto tile = [&](int score, const std::string& value, const std::string& caption, const std::string& sub) {
         tiles.push_back(score_tile(value, caption, sub, score_ink(score), score_tint(score)));
     };
-    // Its server's scores when its sheet has some, else Atlas'.
-    for (const library::Score& score : this->sheet.scores) {
+    // Its server's scores or Atlas', whichever the user put first and has some.
+    const library::Renown renown = atlas ? popular_flow::of(this->page.title_id) : library::Renown{};
+    const bool atlas_scores = renown.critics || (sig && (sig->igdb.count >= PLAYERS_TRUSTED || sig->steam.positive + sig->steam.negative));
+    const bool server_scores = !this->sheet.scores.empty() && !(atlas_first && atlas_scores);
+    for (const library::Score& score : server_scores ? this->sheet.scores : std::vector<library::Score>{}) {
         const bool        steam = score.source == "Steam";
         const std::string sub = !score.count ? (score.players ? "pulka/game/players_rating"_i18n : "pulka/game/critics"_i18n)
                                 : steam      ? aurore::getStr("pulka/game/tile_reviews", library_flow::count_text(score.count))
@@ -738,8 +744,8 @@ void GameActivity::fill_details_tab()
         tile(score.score, steam ? std::format("{} %", score.score) : aurore::getStr("pulka/game/critics_score", score.score),
              score.source, sub);
     }
-    if (this->sheet.scores.empty()) {
-        if (const int critics = popular_flow::of(this->page.title_id).critics)
+    if (!server_scores) {
+        if (const int critics = renown.critics)
             tile(critics, aurore::getStr("pulka/game/critics_score", critics), "pulka/game/critics"_i18n, "");
         if (sig && sig->igdb.count >= PLAYERS_TRUSTED)
             tile((int)sig->igdb.rating, aurore::getStr("pulka/game/critics_score", (int)sig->igdb.rating),
@@ -752,11 +758,11 @@ void GameActivity::fill_details_tab()
             }
         }
     }
-    if (const auto& p = this->sheet.popularity) {
+    if (const auto& p = this->sheet.popularity; p && !(atlas_first && renown.score > 0)) {
         tiles.push_back(score_tile(aurore::getStr("pulka/game/critics_score", p->score), "pulka/game/popularity"_i18n,
                                    p->trend > 0 ? aurore::getStr("pulka/game/trend_up", p->trend) : "", "cadran/text2", "cadran/surf2"));
-    } else if (const library::Renown r = popular_flow::of(this->page.title_id); r.score > 0) {
-        const int below = popular_flow::share_below(r.score);
+    } else if (renown.score > 0) {
+        const int below = popular_flow::share_below(renown.score);
         tiles.push_back(score_tile(std::format("{} %", below), "pulka/game/renown_rank"_i18n, "pulka/game/tile_renown"_i18n,
                                    "cadran/text2", "cadran/surf2"));
     }
@@ -809,7 +815,7 @@ void GameActivity::fill_details_tab()
 
     // The other stores, then who the sheet's texts and pictures come from: A shows an address, for a phone.
     Rows stores;
-    for (const library::Shop& store : this->sheet.also_on)
+    for (const library::Shop& store : server_stores ? this->sheet.also_on : std::vector<library::Shop>{})
         stores.push_back(Row::linked(store.name, store.url.empty() ? "pulka/game/yes"_i18n : library::short_address(store.url), store.url));
     section("pulka/game/also_on"_i18n, stores);
     Rows credited;

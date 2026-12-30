@@ -49,5 +49,6 @@ class ShoreLibrary : public ShoreShelf
 
     std::string key;
     int         nlib_listener = 0;
+    uint32_t sources_seen = 0;   // nlib_flow::generation() of the list shown
     int         installed_listener = 0;
 };

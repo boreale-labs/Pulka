@@ -166,8 +166,12 @@ LibraryTab::LibraryTab()
     // title id, once one of them has one.
     this->nlib_listener = nlib_flow::listen(ui::guarded(this->alive, [this]() {
         if (!this->shown_games) return;
+        if (this->sources_seen != nlib_flow::generation()) {
+            this->sources_seen = nlib_flow::generation();
+            return this->show_games(this->shown_games);
+        }
         for (const Entry& e : this->entries)
-            if (e.name == title_id::text(e.game->game.id) && !nlib_flow::facts(e.game->game.id).name.empty())
+            if (e.name == title_id::text(e.game->game.id) && !nlib_flow::name_of(e.game->game.id).empty())
                 return this->show_games(this->shown_games);
         // A filter or the order that needs the facts: the games again.
         klog::verbose("library", "Nlib facts came, needed by the filter or order {}", needs_facts());
@@ -276,16 +280,9 @@ void LibraryTab::show_games(std::shared_ptr<const std::vector<installed_flow::Ga
             e.data = all;
             e.title = t;
         }
-        // Its name: the console's, else the title database's, else its
-        // catalogue's, else Nlib API's, else its title id.
+        // Its name, from the sources in the user's order (insights::name_of).
         if (shelf_choice::library().games_only && !title_id_is_game(g.game.id)) continue;
-        e.name = g.name;
-        if (e.name.empty())
-            if (const auto known = titledb_flow::title(g.game.id)) e.name = known->name;
-        if (e.name.empty() && e.data) e.name = e.data->titles[(size_t)e.title].name;
-        if (e.name.empty()) e.name = nlib_flow::facts(g.game.id).name;
-        if (e.name.empty()) e.name = popular_flow::name_of(g.game.id);
-        if (e.name.empty()) e.name = shown_kinds::unnamed_text(g.game.id);
+        e.name = insights::name_of(g.game.id, g.name);
         if (something_to_get(state_in(e.data, e.title))) to_get++;
         this->entries.push_back(std::move(e));
     }
@@ -476,17 +473,14 @@ void LibraryTab::add_page()
             this->open(at);
             return true;
         });
-        // Its icon: the console's, else its catalogue's, else the title
-        // database's.
+        // Its icon, from the sources in the user's order.
         const int  gen = this->generation;
         const auto shown = [weak = ui::Weak(this->alive), this, at, gen](const library_icons::Picture& p) {
             const ui::Alive held = weak.lock();
             if (held && *held && gen == this->generation && at < this->icons.size()) this->icons[at](p);
         };
         const int px = list ? GameCell::ICON_PX : GameTile::COVER_PX;   // what the view shows, not the file's size
-        if (e.game->icon) library_icons::decode(e.game->icon, shown, px, px);
-        else
-            library_icons::local(e.game->game.id, shown, px, px);
+        library_icons::cover(e.game->game.id, e.game->icon, shown, px, px);
     }
     ui::set_visible(more, this->built < this->entries.size());
     klog::debug("library", "page added: {} of {} cover(s) built", this->built, this->entries.size());

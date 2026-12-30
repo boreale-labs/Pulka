@@ -444,6 +444,11 @@ void ShoreCatalogue::built(const std::vector<uint64_t>& ids)
 
 void ShoreCatalogue::facts_came()
 {
+    if (this->sources_seen != nlib_flow::generation()) {
+        this->sources_seen = nlib_flow::generation();
+        if (!choice().homebrew && !this->all.empty()) this->present();
+        return;
+    }
     // Made again only when what it shows changed: a cover may have the focus
     if (choice().homebrew || !this->needs_facts() || this->all.empty()) return;
     if (this->servers.order() == shelf_choice::SHELVES || this->select() != this->shown) this->present();

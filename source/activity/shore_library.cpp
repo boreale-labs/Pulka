@@ -344,6 +344,14 @@ void ShoreLibrary::built(const std::vector<uint64_t>& ids)
 
 void ShoreLibrary::facts_came()
 {
+    if (this->sources_seen != nlib_flow::generation()) {
+        this->sources_seen = nlib_flow::generation();
+        if (!choice().homebrew) {
+            this->read();
+            this->present();
+        }
+        return;
+    }
     if (choice().homebrew) return;
     // A game known only by its title id has a name, or what is kept or its order changed
     const bool named = std::ranges::any_of(this->all, [](const Entry& e) {

@@ -665,7 +665,22 @@
         "source_line_list": "{} · {} titels · alleen namen, geen SHA-256 gepubliceerd",
         "ghostland": "Ghostland",
         "nxmeta": "NXMeta",
-        "nlib_api": "Pictogrammen en spelpagina's van Nlib API",
+        "info_sources": "Informatiebronnen",
+        "info_order": "Volgorde",
+        "order_auto": "Automatisch",
+        "order_own": "Die van jou",
+        "order_reset": "Terug naar automatisch",
+        "source_console": "De console",
+        "source_server": "Je servers",
+        "source_on": "Aan",
+        "source_off": "Uit",
+        "turn_on": "Gebruiken",
+        "turn_off": "Niet meer gebruiken",
+        "about_console": "De naam en het pictogram van de games die hier staan. Uit toont ze nog een game die verder niets toont.",
+        "about_server": "Wat je servers over hun games zeggen: teksten, afbeeldingen, scores, uitgever, genres, leeftijdsclassificatie. Bij meerdere servers komt elk gegeven van de eerste in je lijst die het heeft. De leeftijd waarop een server filtert, bepaalt altijd de server.",
+        "about_nlib": "Een openbare dienst: pictogrammen, teksten, banners, screenshots, genres en classificatie, in je taal als hij die heeft.",
+        "about_atlas": "De open gegevens van Boréale: namen, scores, populariteit, reeksen, thema's, andere winkels en brede afbeeldingen.",
+        "order_about": "Automatisch houdt wat bij elk gegeven past: eerst de teksten van Nlib API, eerst de afbeeldingen en scores van de servers, eerst naam en pictogram van de console. Verplaats een bron en jouw volgorde geldt voor alles.",
         "popular_online": "Atlas-gegevens",
         "atlas_pictures": "Atlas-afbeeldingen (via wsrv.nl)",
         "atlas_status": "Gebruikte Atlas-gegevens",
@@ -1323,8 +1338,11 @@
             "what": "De homebrews die deze console van je server kreeg, worden aangeboden aan de andere consoles in je netwerk. Die kunnen ze dan hier halen in plaats van ze opnieuw te downloaden.",
             "limits": "Nooit je games, en alleen aan consoles die met dezelfde server verbonden zijn. Uitgeschakeld antwoordt deze console niemand."
         },
+        "info_sources": {
+            "what": "Naam, afbeeldingen, teksten, scores en classificatie van een game komen van de eerste bron, in deze volgorde, die ze heeft.",
+            "practice": "Wat een bron mist, komt van de volgende."
+        },
         "nlib_api": {
-            "what": "Nlib API is een openbare dienst op internet. Pulka vraagt er de pictogrammen op die je servers en de titeldatabase niet hebben, en de pagina's van de games: beschrijving, banner, schermafbeeldingen.",
             "limits": "Die ontvangt het IP-adres van de console en de id van de getoonde games."
         },
         "atlas": {

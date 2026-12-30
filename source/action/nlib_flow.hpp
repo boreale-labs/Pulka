@@ -39,16 +39,26 @@ void details(uint64_t title_id, std::function<void(std::shared_ptr<const titledb
 
 // The facts kept so far.
 const library::FactsBook& book();
-// What is known of a game: its facts kept, else (its publisher, its date)
-// the title database's.
+// What is known of a game, field by field from the sources in the order the
+// user set (library/info_order: Nlib API's kept facts, the servers' sheets),
+// its publisher and date from the title database when neither says them.
 library::Facts facts(uint64_t title_id);
+// Whether Nlib API or a server says anything of it.
+bool known(uint64_t title_id);
+// Nlib API's name of it ("" when it was not read, or does not know it).
+std::string name_of(uint64_t title_id);
 
-// A server's own sheet of a game, kept as its facts when none are known yet
-// and it says something beyond the name (a game Nlib API does not know, or
-// no network); `offered()` once the sheets of a catalogue are all offered.
-// UI thread.
+// A server's own sheet of a game, when it says something beyond the name:
+// `offered()` once those of a catalogue are all offered, in place of what
+// that server said before. Several servers: field by field, in the servers'
+// order. Held in memory: the catalogues give them again. UI thread.
 void offer(uint64_t base_id, library::Facts facts);
-void offered();
+void offered(const std::string& server_id);
+
+// The sources or their order changed: the listeners told, and generation() moved
+// on, for a list to know it must be made again. UI thread.
+void     changed();
+uint32_t generation();
 
 // The games on screen: those not known yet asked of Nlib API, one after
 // the other, in place of the ones asked before and not done.

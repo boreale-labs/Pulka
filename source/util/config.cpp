@@ -309,6 +309,10 @@ static void load_shared()
     read_int(j, "screen_off_minutes", c.screen_off_minutes);
     read_strings(j, "title_sources", c.title_sources);
     read_bool(j, "nlib_api", c.nlib_api);
+    read_string(j, "info_order", c.info_order);
+    read_bool(j, "info_console", c.info_console);
+    read_bool(j, "info_server", c.info_server);
+    read_bool(j, "info_atlas", c.info_atlas);
     read_bool(j, "popular_online", c.popular_online);
     read_bool(j, "atlas_pictures", c.atlas_pictures);
     read_string(j, "support_reminded", c.support_reminded);
@@ -415,6 +419,10 @@ bool snapshot(Snapshot& snap)
     j["screen_off_minutes"] = s_config.screen_off_minutes;
     j["title_sources"] = s_config.title_sources;
     j["nlib_api"] = s_config.nlib_api;
+    j["info_order"] = s_config.info_order;
+    j["info_console"] = s_config.info_console;
+    j["info_server"] = s_config.info_server;
+    j["info_atlas"] = s_config.info_atlas;
     j["popular_online"] = s_config.popular_online;
     j["atlas_pictures"] = s_config.atlas_pictures;
     j["support_reminded"] = s_config.support_reminded;

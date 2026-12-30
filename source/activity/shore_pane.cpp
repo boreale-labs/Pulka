@@ -7,6 +7,7 @@
 #include <aurore/cadran/ui/cadran_kit.hpp>
 #include <aurore/cadran/ui/guarded.hpp>
 
+#include "action/sheet_flow.hpp"
 #include "action/download_flow.hpp"
 #include "action/library_flow.hpp"
 #include "action/nlib_flow.hpp"
@@ -154,7 +155,7 @@ void GamePane::show_game(const Game& game)
     // Its banner and what it is about, once the focus rests on it
     const int now = ++this->asked;
     this->rest.run([this, now, id = game.id, icon = game.own ? game.own->icon : nullptr]() {
-        game_parts::banner_of(library::base_of(id), "", ui::guarded(this->alive, [this, now, id, icon](const library_icons::Picture& p) {
+        game_parts::banner_of(library::base_of(id), sheet_flow::kept(id).banner_url, ui::guarded(this->alive, [this, now, id, icon](const library_icons::Picture& p) {
             if (now != this->asked) return;
             if (p) return this->show_banner(p, aurore::ImageScalingType::FILL);
             // Without one, its cover, whole

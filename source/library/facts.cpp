@@ -130,28 +130,38 @@ bool FactsBook::put(uint64_t base_id, Facts facts)
     return true;
 }
 
+bool fill_facts(Facts& into, Facts from)
+{
+    bool       added = false;
+    const auto take = [&added]<typename T>(T& to, T& value) {
+        if (to != T{} || value == T{}) return;
+        to = std::move(value);
+        added = true;
+    };
+    from.categories = genre_words(from.categories);
+    take(into.name, from.name);
+    take(into.publisher, from.publisher);
+    take(into.developer, from.developer);
+    take(into.release_date, from.release_date);
+    take(into.categories, from.categories);
+    take(into.languages, from.languages);
+    take(into.rating, from.rating);
+    take(into.players, from.players);
+    take(into.nsu_id, from.nsu_id);
+    take(into.demo, from.demo);
+    return added;
+}
+
 bool FactsBook::fill(uint64_t base_id, Facts facts)
 {
     const auto it = this->games.find(base_id);
     if (it == this->games.end()) return this->put(base_id, std::move(facts));
-    Facts& known = it->second;
-    bool   added = false;
-    const auto take = [&added]<typename T>(T& to, T& from) {
-        if (to != T{} || from == T{}) return;
-        to = std::move(from);
-        added = true;
-    };
-    facts.categories = genre_words(facts.categories);
-    take(known.name, facts.name);
-    take(known.publisher, facts.publisher);
-    take(known.developer, facts.developer);
-    take(known.release_date, facts.release_date);
-    take(known.categories, facts.categories);
-    take(known.languages, facts.languages);
-    take(known.rating, facts.rating);
-    take(known.players, facts.players);
-    take(known.nsu_id, facts.nsu_id);
-    return added;
+    return fill_facts(it->second, std::move(facts));
+}
+
+void FactsBook::add_missing_fields(const FactsBook& from)
+{
+    for (const auto& [id, f] : from.games) this->fill(id, f);
 }
 
 void FactsBook::add_missing(const FactsBook& older)

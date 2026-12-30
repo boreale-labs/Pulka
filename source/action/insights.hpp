@@ -143,9 +143,9 @@ void update_all();
 int  listen(std::function<void()> changed);
 void unlisten(int id);
 
-// A game's name: the console's (`console`), the title databases', Nlib
-// API's, the console's own games', a catalogue's, Atlas' (games.json),
-// else its title id.
+// A game's name, from the sources in the user's order (library/info_order):
+// the console's (`console`, else its own games'), the title databases', Nlib
+// API's, a catalogue's, Atlas' (games.json); else its title id.
 std::string name_of(uint64_t id, const std::string& console = "");
 // A game in the catalogues read in this run, with every server's packages of it.
 Pick found_of(uint64_t id);

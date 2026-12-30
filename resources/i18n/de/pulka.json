@@ -665,7 +665,22 @@
         "source_line_list": "{} · {} Titel · nur Namen, kein SHA-256 veröffentlicht",
         "ghostland": "Ghostland",
         "nxmeta": "NXMeta",
-        "nlib_api": "Symbole und Spielseiten von Nlib API",
+        "info_sources": "Informationsquellen",
+        "info_order": "Reihenfolge",
+        "order_auto": "Automatisch",
+        "order_own": "Eigene",
+        "order_reset": "Zurück zu automatisch",
+        "source_console": "Die Konsole",
+        "source_server": "Deine Server",
+        "source_on": "Ein",
+        "source_off": "Aus",
+        "turn_on": "Verwenden",
+        "turn_off": "Nicht mehr verwenden",
+        "about_console": "Name und Symbol der hier installierten Spiele. Ausgeschaltet zeigt sie noch ein Spiel, das sonst nichts zeigt.",
+        "about_server": "Was deine Server über ihre Spiele sagen: Texte, Bilder, Wertungen, Publisher, Genres, Altersfreigabe. Bei mehreren Servern kommt jede Angabe vom ersten in deiner Liste, der sie hat. Das Alter, nach dem ein Server filtert, entscheidet immer der Server.",
+        "about_nlib": "Ein öffentlicher Dienst: Symbole, Texte, Banner, Screenshots, Genres und Altersfreigabe, wenn vorhanden in deiner Sprache.",
+        "about_atlas": "Die offenen Daten von Boréale: Namen, Wertungen, Beliebtheit, Reihen, Themen, weitere Stores und große Bilder.",
+        "order_about": "Automatisch behält, was zu jeder Angabe passt: Texte zuerst von Nlib API, Bilder und Wertungen zuerst von den Servern, Name und Symbol zuerst von der Konsole. Verschiebst du eine Quelle, gilt deine Reihenfolge für alles.",
         "popular_online": "Atlas-Daten",
         "atlas_pictures": "Atlas-Bilder (über wsrv.nl)",
         "atlas_status": "Verwendete Atlas-Daten",
@@ -1323,8 +1338,11 @@
             "what": "Die Homebrews, die diese Konsole von Ihrem Server erhalten hat, werden den anderen Konsolen in Ihrem Netzwerk angeboten. Diese können sie dann hier holen, statt sie erneut herunterzuladen.",
             "limits": "Nie Ihre Spiele, und nur für Konsolen, die mit demselben Server verbunden sind. Ist es aus, antwortet diese Konsole niemandem."
         },
+        "info_sources": {
+            "what": "Name, Bilder, Texte, Wertungen und Altersfreigabe eines Spiels kommen von der ersten Quelle in dieser Reihenfolge, die sie hat.",
+            "practice": "Fehlt einer Quelle eine Angabe, kommt sie von der nächsten."
+        },
         "nlib_api": {
-            "what": "Nlib API ist ein öffentlicher Dienst im Internet. Pulka fragt dort nach den Symbolen, die Ihre Server und die Titeldatenbank nicht haben, und nach den Spieleseiten: Beschreibung, Banner, Screenshots.",
             "limits": "Er erhält die IP-Adresse der Konsole und die Kennung der angezeigten Spiele."
         },
         "atlas": {

@@ -20,6 +20,7 @@
 #include "action/installed_flow.hpp"
 #include "action/lantern_find_flow.hpp"
 #include "action/maintenance_flow.hpp"
+#include "action/library_icons.hpp"
 #include "action/nlib_flow.hpp"
 #include "action/open_in_flow.hpp"
 #include "action/pairing_flow.hpp"
@@ -118,9 +119,10 @@ void fetched(const lantern_kit::Server& server, const std::shared_ptr<Loaded>& l
     if (f.status == lantern_kit::Status::Ok) {
         klog::info("library", "server read: {} item(s), {} game(s), {}", f.catalog.items.size(), l->titles.size(),
                    l->away ? "as kept, it does not answer" : l->kept ? "as kept, it is in maintenance" : f.on_lan ? "on this network" : "remote");
-        // The server's own sheets, for the games Nlib API has no facts for.
+        // The server's own sheets: its games' facts and icons.
         for (const lantern_app::ServerTitle& t : f.titles) nlib_flow::offer(t.base, t.facts);
-        nlib_flow::offered();
+        nlib_flow::offered(server.id);
+        library_icons::offer(server.id, f.catalog.items);
         s_loaded[server.id] = l;
         s_joined = {};
         s_declined.erase(server.id);

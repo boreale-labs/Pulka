@@ -336,7 +336,7 @@ void CatalogueTab::show_status()
         if (this->needs_facts()) {
             std::vector<size_t> known;
             for (const size_t i : every)
-                if (const uint64_t title = this->shown_data->titles[i].id; title && nlib_flow::book().find(title)) known.push_back(i);
+                if (const uint64_t title = this->shown_data->titles[i].id; title && nlib_flow::known(title)) known.push_back(i);
             text += "\n" + aurore::getStr("pulka/filters/known", this->servers.different(known), games);
         }
         if (this->servers.alone() && !f.catalog.motd.empty()) text += "\n" + f.catalog.motd;
@@ -437,6 +437,11 @@ void CatalogueTab::ask_facts()
 
 void CatalogueTab::facts_came()
 {
+    if (this->sources_seen != nlib_flow::generation()) {
+        this->sources_seen = nlib_flow::generation();
+        if (this->shown() && this->shown_data) this->build_grid(true);
+        return;
+    }
     if (!this->shown() || !this->shown_data) return;
     if (!this->needs_facts()) return;
     // The covers built again only when what they show changed (one may

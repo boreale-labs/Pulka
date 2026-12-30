@@ -665,7 +665,22 @@
         "source_line_list": "{} · {} 个游戏 · 仅名称，未公布 SHA-256",
         "ghostland": "Ghostland",
         "nxmeta": "NXMeta",
-        "nlib_api": "从 Nlib API 获取图标和游戏页面",
+        "info_sources": "信息来源",
+        "info_order": "顺序",
+        "order_auto": "自动",
+        "order_own": "自定义",
+        "order_reset": "恢复自动",
+        "source_console": "主机",
+        "source_server": "你的服务器",
+        "source_on": "开启",
+        "source_off": "关闭",
+        "turn_on": "使用",
+        "turn_off": "停止使用",
+        "about_console": "本机已安装游戏的名称和图标。关闭后，没有其他来源的游戏仍会显示它们。",
+        "about_server": "你的服务器提供的游戏信息：简介、图片、评分、发行商、类型、年龄分级。有多台服务器时，每项信息取自列表中最靠前且拥有该项的服务器。服务器用于过滤的年龄始终由服务器决定。",
+        "about_nlib": "公共服务：图标、简介、横幅、截图、类型和分级，如有则使用你的语言。",
+        "about_atlas": "Boréale 的开放数据：名称、评分、热度、系列、主题、其他商店和宽图。",
+        "order_about": "自动模式按信息类型选择合适的顺序：简介优先用 Nlib API，图片和评分优先用服务器，名称和图标优先用主机。移动任一来源后，你的顺序将用于所有信息。",
         "popular_online": "Atlas 数据",
         "atlas_pictures": "Atlas 图片（经由 wsrv.nl）",
         "atlas_status": "正在使用的 Atlas 数据",
@@ -1323,8 +1338,11 @@
             "what": "把本机从你的服务器获得的自制软件提供给网络中的其他主机，它们可以直接从这里获取，无需重新下载。",
             "limits": "绝不包括你的游戏，且只提供给连接到同一服务器的主机。关闭后，本机不会响应任何主机。"
         },
+        "info_sources": {
+            "what": "游戏的名称、图片、简介、评分和分级取自此顺序中第一个拥有它们的来源。",
+            "practice": "某个来源缺少的信息由下一个来源补上。"
+        },
         "nlib_api": {
-            "what": "Nlib API 是互联网上的公共服务。Pulka 向它获取你的服务器和游戏信息数据库中没有的图标，以及游戏页面：简介、横幅、截图。",
             "limits": "它会收到主机的 IP 地址和所显示游戏的标识符。"
         },
         "atlas": {

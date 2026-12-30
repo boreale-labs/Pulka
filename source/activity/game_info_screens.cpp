@@ -9,6 +9,8 @@
 #include <vector>
 
 #include "action/changes_flow.hpp"
+#include "action/info_prefs.hpp"
+#include "action/nlib_flow.hpp"
 #include "action/not_interested.hpp"
 #include "action/popular_flow.hpp"
 #include "action/safe_sheet.hpp"
@@ -230,13 +232,109 @@ Line toggle(const char* id, const char* icon, const std::string& title, const ch
     return line;
 }
 
-Lines lines()
+std::string source_word(info_order::Source s)
 {
-    Line database = settings_lines::value("pf_titledb", "shelf", "pulka/titledb/row"_i18n, database_text, [](After after) { database_sheet(after); });
-    database.applies = settings_facts::applies(Setting::TitleDatabase, settings_facts::games);
-    const Line sources = settings_lines::value("pf_title_sources", "list", "pulka/titledb/sources"_i18n, sources_text, [](After after) { sources_sheet(after); });
-    // The icons none of them has and the games' pages.
-    const Line nlib = toggle("pf_nlib_api", "globe", "pulka/titledb/nlib_api"_i18n, "pulka/help/nlib_api", &config::Config::nlib_api);
+    switch (s) {
+        case info_order::Source::Console: return "pulka/titledb/source_console"_i18n;
+        case info_order::Source::Server: return "pulka/titledb/source_server"_i18n;
+        case info_order::Source::Atlas: return "Atlas";
+        default: return "Nlib API";
+    }
+}
+
+// What the source gives, for its sheet.
+std::string source_about(info_order::Source s)
+{
+    switch (s) {
+        case info_order::Source::Console: return "pulka/titledb/about_console"_i18n;
+        case info_order::Source::Server: return "pulka/titledb/about_server"_i18n;
+        case info_order::Source::Atlas: return "pulka/titledb/about_atlas"_i18n;
+        default: return "pulka/titledb/about_nlib"_i18n;
+    }
+}
+
+// Whether a source is shown, kept where its setting lives.
+bool& source_shown(info_order::Source s)
+{
+    config::Config& c = config::get();
+    switch (s) {
+        case info_order::Source::Console: return c.info_console;
+        case info_order::Source::Server: return c.info_server;
+        case info_order::Source::Atlas: return c.info_atlas;
+        default: return c.nlib_api;
+    }
+}
+
+// The sources changed: kept, and the screens that show games told.
+void sources_changed(const After& after)
+{
+    ui::save_config();
+    nlib_flow::changed();
+    after();
+}
+
+// The source in place `at`: what it gives, up or down, on or off.
+void info_source_sheet(size_t at, const After& after)
+{
+    const info_order::Source source = info_order::listed(info_prefs::now())[at];
+    const auto               move = [source, after](int by) {
+        if (ui::refuse_read_only()) return;
+        std::string next = info_order::moved(info_prefs::now(), source, by);
+        klog::info("prefs", "information sources: {} moved by {}, order \"{}\"", info_order::word(source), by, next);
+        config::get().info_order = std::move(next);
+        sources_changed(after);
+    };
+    std::vector<ui::Choice> lines;
+    const bool              on = source_shown(source);
+    lines.emplace_back(on ? "pulka/titledb/turn_off"_i18n : "pulka/titledb/turn_on"_i18n, [source, after]() {
+        if (ui::refuse_read_only()) return;
+        bool& shown = source_shown(source);
+        klog::info("prefs", "information source {}: {} -> {}", info_order::word(source), shown, !shown);
+        shown = !shown;
+        sources_changed(after);
+    }, on ? "stop" : "check");
+    if (at > 0) lines.emplace_back("pulka/titledb/up"_i18n, [move]() { move(-1); }, "caret-up");
+    if (at + 1 < info_order::listed(info_prefs::now()).size()) lines.emplace_back("pulka/titledb/down"_i18n, [move]() { move(1); }, "caret-down");
+    std::string about = source_about(source);
+    // What a public service is told of this console.
+    if (source == info_order::Source::Nlib) about += "\n" + "pulka/help/nlib_api/limits"_i18n;
+    safe_sheet::open(source_word(source), lines, about);
+}
+
+std::string order_text()
+{
+    return config::get().info_order.empty() ? "pulka/titledb/order_auto"_i18n : "pulka/titledb/order_own"_i18n;
+}
+
+// What "automatic" means, and the way back to it.
+void order_sheet(const After& after)
+{
+    std::vector<ui::Choice> lines;
+    if (!config::get().info_order.empty())
+        lines.emplace_back("pulka/titledb/order_reset"_i18n, [after]() {
+            if (ui::refuse_read_only()) return;
+            klog::info("prefs", "information sources: back to the automatic order");
+            config::get().info_order.clear();
+            sources_changed(after);
+        }, "restore");
+    safe_sheet::open("pulka/titledb/info_order"_i18n, lines, "pulka/titledb/order_about"_i18n);
+}
+
+Lines source_lines()
+{
+    Line order = settings_lines::value("pf_info_order", "list", "pulka/titledb/info_order"_i18n, order_text, [](After after) { order_sheet(after); });
+    order.help = "pulka/help/info_sources";
+    Lines out{ order };
+    for (size_t at = 0; at < 4; at++) {
+        const auto source = [at]() { return info_order::listed(info_prefs::now())[at]; };
+        Line line = settings_lines::value(std::format("pf_info_source_{}", at + 1), "list", source_word(source()),
+                                          [source]() { return source_shown(source()) ? "pulka/titledb/source_on"_i18n : "pulka/titledb/source_off"_i18n; },
+                                          [at](After after) { info_source_sheet(at, after); });
+        line.named = [at, source]() { return std::format("{}. {}", at + 1, source_word(source())); };
+        line.title = line.named();
+        out.push_back(std::move(line));
+    }
+    // Atlas' files: whether they are fetched, its wide pictures, what was read.
     const Line atlas = toggle("pf_popular_online", "bolt", "pulka/titledb/popular_online"_i18n, "pulka/help/atlas", &config::Config::popular_online, [](bool on) {
         if (on) popular_flow::refresh();
         changes_flow::start();
@@ -246,7 +344,34 @@ Lines lines()
     pictures.applies = settings_facts::applies(Setting::AtlasPictures, settings_facts::games);
     Line data = settings_lines::value("pf_atlas_data", "calendar", "pulka/titledb/atlas_status"_i18n, atlas_text, [](After after) { atlas_sheet(after); });
     data.applies = settings_facts::applies(Setting::AtlasData, settings_facts::games);
-    return { database, sources, nlib, atlas, pictures, data,
+    out.push_back(atlas);
+    out.push_back(pictures);
+    out.push_back(data);
+    return out;
+}
+
+// The sources as one line says them: the first two shown, in their order.
+std::string sources_summary()
+{
+    std::vector<std::string> names;
+    for (const info_order::Source s : info_order::listed(info_prefs::now()))
+        if (source_shown(s) && names.size() < 2) names.push_back(source_word(s));
+    return config::get().info_order.empty() ? "pulka/titledb/order_auto"_i18n : settings_lines::summary(names);
+}
+
+Lines lines()
+{
+    Line database = settings_lines::value("pf_titledb", "shelf", "pulka/titledb/row"_i18n, database_text, [](After after) { database_sheet(after); });
+    database.applies = settings_facts::applies(Setting::TitleDatabase, settings_facts::games);
+    const Line sources = settings_lines::value("pf_title_sources", "list", "pulka/titledb/sources"_i18n, sources_text, [](After after) { sources_sheet(after); });
+    const Line info = settings_lines::opens("pf_info_sources", "globe", "pulka/titledb/info_sources"_i18n, sources_summary, []() {
+        LiveSettings::open({ .id = "cn_info_sources", .title = "pulka/titledb/info_sources"_i18n, .lines = source_lines() },
+                           [](std::function<void()> refresh) {
+                               const int atlas = popular_flow::listen(refresh);
+                               return [atlas]() { popular_flow::unlisten(atlas); };
+                           });
+    });
+    return { database, sources, info,
              settings_lines::value("pf_not_interested", "eye", "pulka/not_interested/row"_i18n, put_away_text, [](After after) { put_away_sheet(after); }) };
 }
 }   // namespace
