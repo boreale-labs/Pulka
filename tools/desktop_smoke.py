@@ -2932,8 +2932,16 @@ if WISHES:
 
     def here():
         """Those of this console's."""
-        with open(os.path.join(data_dir, "wishlist.txt"), encoding="utf-8") as f:
-            return {l.strip() for l in f if len(l.strip()) == 16}
+        path = os.path.join(data_dir, "wishlist.txt")
+        end = time.time() + 5
+        while True:   # a save removes the file before renaming the new one over it (paths::atomic_write)
+            try:
+                with open(path, encoding="utf-8") as f:
+                    return {l.strip() for l in f if len(l.strip()) == 16}
+            except FileNotFoundError:
+                if time.time() > end:
+                    raise
+                time.sleep(0.05)
 
     def wait_lists(what, test, most=30):
         end = time.time() + most
