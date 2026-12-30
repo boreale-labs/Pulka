@@ -864,7 +864,7 @@ def quit_app():
 # lines and bytes of the file itself, which are the lines the file took.
 # scenario: (lines, bytes, writes, writes over 16 ms); None where unknown.
 JOURNAL_BUDGET = {
-    "": (350, 18000, None, None),   # its walk through the menus of settings and the Library's, three times: a line each focus (PULKA_SIM_FOCUS_LOG)
+    "": (360, 18600, None, None),   # its walk through the menus of settings and the Library's, three times, and a game's details to their end: a line each focus (PULKA_SIM_FOCUS_LOG)
     "loading": (50, 3000, None, None),
     "quit_reading": (80, 5000, None, None),
     "quit_checking": (200, 13000, None, None),
