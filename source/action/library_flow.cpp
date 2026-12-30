@@ -1,4 +1,5 @@
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
+#include "action/server_sharing_flow.hpp"
 #include "action/library_flow.hpp"
 #include "kit_text.hpp"
 
@@ -29,6 +30,7 @@
 #include "activity/server_activity.hpp"
 #include "install/console_core.hpp"
 #include "download/recovery.hpp"
+#include "lantern_app/launchers.hpp"
 #include "lantern_app/catalog_map.hpp"
 #include "lantern_app/fetch.hpp"
 #include "lantern_app/kept_catalogue.hpp"
@@ -112,6 +114,7 @@ void fetched(const lantern_kit::Server& server, const std::shared_ptr<Loaded>& l
     klog::debug("library", "fetched: status {}, {} item(s), {} title(s), on LAN {}", (int)f.status,
                 f.catalog.items.size(),
                 l->titles.size(), f.on_lan);
+    server_sharing_flow::note_held(server.uid, f.terms);
     if (f.status == lantern_kit::Status::Ok) {
         klog::info("library", "server read: {} item(s), {} game(s), {}", f.catalog.items.size(), l->titles.size(),
                    l->away ? "as kept, it does not answer" : l->kept ? "as kept, it is in maintenance" : f.on_lan ? "on this network" : "remote");
@@ -173,6 +176,17 @@ void fetched(const lantern_kit::Server& server, const std::shared_ptr<Loaded>& l
             s_questions[server.id] = question;
         }
         read_more();
+        return;
+    }
+    if (f.terms) {
+        // Nothing to show of it until the person agrees: nor what was read before, nor its mirrors.
+        lantern_app::drop_catalogue(server.id);
+        lantern_app::drop_permit(server.id);
+        s_loaded.erase(server.id);
+        s_joined = {};
+        s_failed[server.id] = { f.why, std::chrono::steady_clock::now() };
+        download_flow::sources_changed();
+        done(nullptr, f.why);
         return;
     }
     if (f.closed) {
@@ -1057,7 +1071,7 @@ GameLines game_lines(const std::shared_ptr<const Loaded>& data, size_t index, co
         const uint64_t placed_edition = library::installed_edition(done, t.id);
         const uint64_t id = placed_edition ? placed_edition : t.id;
         const std::string name = t.name;
-        if (launcher::can_launch())
+        if (launcher::can_launch() && !lantern_app::installed_launchers(paths::sd_root()).empty())
             out.more.emplace_back("pulka/library/open_in"_i18n, [name]() { open_in_flow::open(name); }, "bolt");
         out.more.emplace_back("pulka/library/remove_placed"_i18n, [id, name]() {
             if (ui::refuse_read_only()) return;

@@ -253,7 +253,9 @@
       "label": "What the demo server asks the console to share",
       "options": {
         "": "Nothing",
-        "on": "Everything a console may share"
+        "on": "Everything a console may share",
+        "requires": "Some things required, some proposed",
+        "requires-soon": "Required from a date two weeks away"
       }
     },
     "rankings": {

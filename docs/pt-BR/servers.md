@@ -1,4 +1,4 @@
-<!-- translated from docs/servers.md, sha256 fc83326d001c -->
+<!-- translated from docs/servers.md, sha256 5895d24f5fd9 -->
 # Servidores de biblioteca
 
 O Pulka instala a partir de um servidor de biblioteca que você mesmo mantém, em um computador ou um NAS, e que fale [Lantern](https://lantern.boreale.dev): ele lê o catálogo do servidor e depois baixa os pacotes dele, cada um conferido com o tamanho e o SHA-256 que o servidor anunciou. Até 16 servidores podem ser guardados, cada um com o seu endereço.

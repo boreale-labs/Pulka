@@ -1,4 +1,4 @@
-<!-- translated from docs/servers.md, sha256 fc83326d001c -->
+<!-- translated from docs/servers.md, sha256 5895d24f5fd9 -->
 # Server della libreria
 
 Pulka installa da un server della libreria che gestisci tu, su un computer o un NAS, e che parla [Lantern](https://lantern.boreale.dev): legge il catalogo del server, poi ne scarica i pacchetti, ciascuno verificato rispetto alla dimensione e allo SHA-256 che il server ha annunciato. Si possono conservare fino a 16 server, ciascuno con il proprio indirizzo.

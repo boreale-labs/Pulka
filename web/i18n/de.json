@@ -253,7 +253,9 @@
       "label": "Was der Demo-Server die Konsole zu teilen bittet",
       "options": {
         "": "Nichts",
-        "on": "Alles, was eine Konsole teilen kann"
+        "on": "Alles, was eine Konsole teilen kann",
+        "requires": "Manches verlangt, manches vorgeschlagen",
+        "requires-soon": "Verlangt ab einem Datum in zwei Wochen"
       }
     },
     "rankings": {

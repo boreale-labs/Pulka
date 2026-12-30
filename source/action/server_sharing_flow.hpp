@@ -8,6 +8,8 @@
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #pragma once
 
+#include <functional>
+#include <string>
 #include <vector>
 
 #include "download/time_spent.hpp"
@@ -21,6 +23,10 @@ class Activity;
 namespace server_sharing_flow
 {
 
+// Once at start-up, before any server is called: says to the kit what this app
+// reads, for a server that requires choices before it gives a code, and has the
+// servers left alone (their requirements refused) not called.
+void install();
 // Once the first screen is there: what each server signed in to asks for, and
 // the question over `main` when one asks for something new, one a start.
 void start(aurore::Activity* main);
@@ -31,6 +37,16 @@ void tick();
 
 // Just signed in to `server`: the same question, over what is there.
 void ask(const lantern_kit::Server& server, std::function<void()> done = nullptr);
+// A server holds Pulka until what it requires is agreed to, or is not called
+// since that was refused: the kit's screen of what it asks. `done` once it is
+// answered or left, when what was agreed to was sent. By itself (`asked` false),
+// once a run for a server, and not over the start's own question.
+void held(const lantern_kit::Server& server, bool asked, std::function<void()> done = nullptr);
+// Whether nothing but what shows the agreement is to be asked of this server: not
+// called since what it requires was refused, or holding Pulka, as its catalogue
+// last said (note_held()). UI thread.
+bool left_alone(const lantern_kit::Server& server);
+void note_held(const std::string& uid, bool held);
 // A package installed from `server`, over all its runs: how fast it came, for
 // that server alone. Kept when the user agreed to share it and it was long
 // enough to count, else nothing is written. Any thread.

@@ -31,11 +31,13 @@ class ShelfServers
         bool        silent = false;   // it did not answer: something the player can look at
         bool        maintenance = false;   // nor failed: it comes back by itself, `text` says until when
         std::string kept = "";        // nor missed: its games are shown as last read, and this says how they are had
+        bool        terms = false;    // nor failed: what it requires is not agreed to, `text` says it (see_terms())
         std::string line() const;     // `kept`, or `text` as what failed when it did
     };
 
     // `changed`: a catalogue came or could not, or another choice was made: refresh() and show it.
-    explicit ShelfServers(std::function<void()> on_change);
+    // `in_front`: whether the look showing them is on screen, for what comes up by itself.
+    ShelfServers(std::function<void()> on_change, std::function<bool()> in_front);
     ~ShelfServers();
 
     // servers.json again, what was read of those shown, and those not read yet asked.
@@ -72,15 +74,23 @@ class ShelfServers
     void look_at(const std::string& id);   // one, for now: the choice kept stays
     void again();                          // those shown, read again
     void again(const std::string& id);     // the one that could not be, asked again
+    // What a server requires, on the kit's screen; read again once it is answered.
+    void see_terms(const std::string& id);
+    // The first of those shown whose requirements are not agreed to, "" when none.
+    std::string terms_server() const;
+    // The kit's sentence of it: what it means for this app, and what brings the server back.
+    std::string terms_note() const;
     void saved(const std::string& id);     // the server editor's: "" once deleted
     // The menu; `shown`: how many games are, of games()'s.
     void open_menu(size_t shown);
 
   private:
     void ask(const lantern_kit::Server& server);
+    void show_terms(const std::string& id, bool asked_for);
     void access_changed(const std::string& id, bool signed_in);
 
     std::function<void()>            changed;
+    std::function<bool()>            in_front;
     std::vector<lantern_kit::Server> servers;
     Loaded                           data;
     size_t                           loaded = 0;

@@ -52,7 +52,7 @@ std::string filter_key(const library::Filter& f)
 }
 }   // namespace
 
-ShoreCatalogue::ShoreCatalogue(shore_parts::Home, horizon_scene::Canvas& laid, horizon_scene::Scene&) : ShoreShelf(laid, s_game), servers([this]() { this->refresh(); })
+ShoreCatalogue::ShoreCatalogue(shore_parts::Home, horizon_scene::Canvas& laid, horizon_scene::Scene&) : ShoreShelf(laid, s_game), servers([this]() { this->refresh(); }, [&laid]() { return laid.getParentActivity() && ui::on_top(laid.getParentActivity()); })
 {
     this->set_keys("pulka/library/search"_i18n);
     this->nlib_listener = nlib_flow::listen(ui::guarded(this->alive, [this]() { this->facts_came(); }));
@@ -171,7 +171,13 @@ void ShoreCatalogue::present()
             // Never read yet, and nothing failed: its operator's words
             if (const auto closed = this->servers.closed(); unread->maintenance && !closed.empty())
                 reason.text = maintenance_text::quote(maintenance_flow::said(closed.front()).value_or(maintenance::Said{}));
-            offered.push_back({ "again", "refresh", "pulka/downloads/retry"_i18n, ui::guarded(this->alive, [this]() { this->reload(); }) });
+            // What it requires, when that is what keeps its games away
+            if (unread->terms) reason.text = this->servers.terms_note();
+            if (unread->terms)
+                offered.push_back({ "terms", "eye", kit_text::str("terms/see"), ui::guarded(this->alive, [this, id = this->servers.terms_server()]() {
+                                       this->servers.see_terms(id);
+                                   }) });
+            else offered.push_back({ "again", "refresh", "pulka/downloads/retry"_i18n, ui::guarded(this->alive, [this]() { this->reload(); }) });
         }
     } else {
         offered.push_back({ "clear", "restore", "pulka/filters/clear"_i18n, ui::guarded(this->alive, [this]() {
@@ -286,6 +292,8 @@ void ShoreCatalogue::make_chips()
     const lantern_kit::Server* one = this->servers.alone();
     const ShelfServers::Unread* unread = this->servers.first_unread();
     const bool                 silent = this->servers.read() && unread && !unread->maintenance;
+    if (const std::string owed = this->servers.terms_server(); !owed.empty() && this->servers.read())
+        this->chip("terms", "eye", kit_text::str("terms/see"), false, ui::guarded(this->alive, [this, owed]() { this->servers.see_terms(owed); }));
     this->chip("server", silent ? "alert" : "server",
                one ? one->name : this->servers.by_server() ? "pulka/shore/by_server"_i18n : "pulka/shore/every_server"_i18n, false,
                [this]() { this->servers.open_menu(this->select().size()); });

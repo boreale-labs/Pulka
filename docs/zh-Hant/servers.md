@@ -1,4 +1,4 @@
-<!-- translated from docs/servers.md, sha256 fc83326d001c -->
+<!-- translated from docs/servers.md, sha256 5895d24f5fd9 -->
 # 遊戲庫伺服器
 
 Pulka 從你自己架設的遊戲庫伺服器（在電腦或 NAS 上）安裝遊戲，這個伺服器使用 [Lantern](https://lantern.boreale.dev) 協定：它讀取伺服器的目錄，然後從伺服器下載軟體包，每個都依伺服器公告的大小和 SHA-256 進行驗證。最多可以保存 16 個伺服器，每個都有自己的位址。

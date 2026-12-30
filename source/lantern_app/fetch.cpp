@@ -9,6 +9,7 @@
 #include "lantern_app/catalog_map.hpp"
 #include "lantern_kit/backup_offer.hpp"
 #include "lantern_kit/maintenance.hpp"
+#include "library/server_reason.hpp"
 #include "util/klog.hpp"
 
 namespace lantern_app
@@ -110,6 +111,12 @@ Fetched fetch(const lantern_kit::Server& server, Env& env, lantern::CredentialSt
     f.on_lan   = c.on_lan;
     f.name     = c.name;
     f.uid      = c.uid;
+    if (c.away) {
+        f.terms = true;
+        f.why   = library::TERMS_REFUSED;
+        klog::info("lantern", "fetch: the server is not called, what it requires was refused");
+        return f;
+    }
     if (c.status != Status::Ok) {
         // Suspended: the kit says it in words alone (lantern_kit/session, sign_in)
         f.took_back = c.why.starts_with("the server suspended");
@@ -156,6 +163,12 @@ Fetched fetch(const lantern_kit::Server& server, Env& env, lantern::CredentialSt
                 cursor.clear();
                 page = -1;
                 continue;
+            }
+            if (lantern_kit::agreement_required(apps.error())) {
+                f.terms = true;
+                f.why   = library::TERMS_HELD;
+                klog::info("lantern", "fetch: the server holds this app until what it requires is agreed to");
+                return f;
             }
             f.why = describe(apps.error());
             if (session_closed(apps.error())) f.status = Status::Closed;
