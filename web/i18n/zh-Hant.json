@@ -114,6 +114,14 @@
     "kaihen": {
       "label": "kaiHEN 下的 Switch 2"
     },
+    "kaihen_state": {
+      "label": "kaiHEN 版本",
+      "options": {
+        "": "最新",
+        "old": "版本過舊",
+        "restart": "需要重新啟動"
+      }
+    },
     "emummc": {
       "label": "emuMMC"
     },

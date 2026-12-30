@@ -680,7 +680,7 @@ jobs:
         run: git -C library/aurore submodule update --init --recursive --depth 1 library/lib/extern/nanovg
       - name: Toolchain image
         env:
-          IMAGE: ghcr.io/boreale-labs/ounce-devkit-drako3d@sha256:1f61a042c8079ef47bc67b4f375266f967c987cf1b286f335c8884ce92c294ee # recipe 3c83268c1c97
+          IMAGE: ghcr.io/boreale-labs/ounce-devkit-drako3d@sha256:eca9d1c000ed4cf851531dafb0935bf0834f00162c933513ccdf7d6c75894d1b # libkaihen of kaiHEN 1.0.0 (Aurore#388)
         run: |
           docker pull --quiet "$IMAGE"
           docker tag "$IMAGE" pulka-switch2
