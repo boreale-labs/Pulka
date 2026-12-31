@@ -1324,10 +1324,9 @@ if HORIZON:
     key("r")                     # those of the servers
     time.sleep(1.2)
     shot("07_catalogue")
-    key("Right", 2)
-    key("x")                     # X: what this one lacks is asked for
+    key("Right", 2)              # Frostline Tales: left alone, so two games are asked
     key("Down")
-    key("x")
+    key("x")                     # X: what this one lacks is asked for
     key("Right", 2)              # one more: something is still to come when they are paused
     key("x")
     shot("08_games_asked")
