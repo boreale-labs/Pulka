@@ -387,14 +387,14 @@ void make()
         const uint32_t first = today(1), last = today(62);
         std::set<uint64_t> seen;
         for (uint64_t id : titledb_flow::released(first, last, 400)) {
-            if (where.contains(id) || !seen.insert(id).second) continue;
+            if (!library::runs_here(id) || where.contains(id) || !seen.insert(id).second) continue;
             const auto t = titledb_flow::title(id);
             if (!t || t->name.empty()) continue;
             const library::Upcoming* a = upcoming->find(id);
             s.coming.push_back({ id, t->name, t->publisher, a && a->date >= first && a->date <= last ? a->date : t->release_date });
         }
         for (const auto& [id, a] : upcoming->all()) {
-            if (a.date < first || a.date > last || where.contains(id) || !seen.insert(id).second) continue;
+            if (a.date < first || a.date > last || !library::runs_here(id) || where.contains(id) || !seen.insert(id).second) continue;
             s.coming.push_back({ id, a.name, "", a.date });
         }
         klog::debug("insights", "make: upcoming window {}..{}, {} candidates before the cut", first, last, s.coming.size());
@@ -417,6 +417,10 @@ void make()
     // One known by its id alone: Nlib API asked for its name.
     std::vector<uint64_t> unnamed;
     for (uint64_t id : wishlist::games()) {
+        if (!library::runs_here(id)) {   // wished for on a Switch 2: kept, not shown here
+            klog::verbose("insights", "make: wish {:016X} is for a Switch 2, not shown", id);
+            continue;
+        }
         Wished w;
         w.id = id;
         w.found = found_in(id);

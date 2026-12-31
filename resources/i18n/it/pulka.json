@@ -82,7 +82,6 @@
         "install_all": "Installa tutto",
         "base": "Gioco base",
         "edition": "Switch 2 Edition",
-        "edition_only": "Solo per Switch 2",
         "edition_elsewhere": "Una Switch 2 Edition funziona solo su una Switch 2: è stata esclusa.",
         "update": "Aggiornamento v{}",
         "group_this": "Questo server",
@@ -93,8 +92,6 @@
         "update_available": "Da aggiornare",
         "install_missing": "Installa ciò che manca",
         "placed": "In Games",
-        "needs_launcher": "Richiede un launcher",
-        "nup_needs_launcher": "Questo gioco è un pacchetto NUP: lo avvia un launcher sulla scheda SD. Attiva «Ho un launcher per i pacchetti NUP» in Preferenze › Download e verrà scaricato in Games.",
         "install_unavailable": "Questa console non può installare giochi. Si scaricano solo i pacchetti NUP, salvati sulla scheda SD per un launcher.",
         "remove_placed": "Rimuovi da Games",
         "remove_placed_body": "Eliminare i file di {} dalla cartella Games della scheda SD? I salvataggi del launcher non vengono toccati.",
@@ -351,7 +348,8 @@
         "link_publish": "Pubblica lo stato di Pulka (agente Boréale)",
         "agent_ntp": "Server orario",
         "places": "Sezioni mostrate",
-        "library_order": "Ordine della libreria"
+        "library_order": "Ordine della libreria",
+        "switch1_homebrew": "Mostra gli homebrew per Switch 1"
     },
     "update": {
         "title": "Aggiornamento disponibile"
@@ -378,7 +376,8 @@
         "part_put_away": "giochi da non suggerire",
         "newer": "Questo backup viene da una versione più recente di Pulka. Aggiorna Pulka per ripristinarlo. Non è stato cambiato nulla.",
         "newer_files": "Alcuni file di questa console vengono da una versione più recente di Pulka. Aggiorna prima Pulka.",
-        "not_written": "Impossibile scrivere sulla scheda SD. Non è stato cambiato nulla."
+        "not_written": "Impossibile scrivere sulla scheda SD. Non è stato cambiato nulla.",
+        "other_model": "Le impostazioni proprie di un modello di console sono state lasciate com'erano: questo backup è stato fatto sull'altro modello, o non dice quale."
     },
     "notices": {
         "atlas_updated": "Dati di Atlas aggiornati",
@@ -627,7 +626,6 @@
             "terms": "Il server richiede qualcosa che non hai accettato. Appena accetti, il download riprende da solo da dove si è fermato."
         },
         "saves_before_update": "Copia i salvataggi prima di un aggiornamento",
-        "sd_launcher": "Ho un launcher per i pacchetti NUP",
         "nup_split": "Dividi in parti i pacchetti NUP grandi",
         "nup_split_auto": "Automatico",
         "nup_split_auto_fat32": "Automatico (scheda FAT32: in parti)",
@@ -1366,10 +1364,6 @@
             "what": "Prima di installare un aggiornamento, i salvataggi di quel gioco vengono copiati sulla scheda SD, per ogni utente della console.",
             "limits": "Si conservano le ultime 10 copie di ogni utente."
         },
-        "sd_launcher": {
-            "what": "Un pacchetto NUP non si installa: lo avvia un launcher che hai messo sulla scheda SD. Se attivo, il Catalogo propone questi pacchetti e Pulka li mette nella cartella indicata sotto.",
-            "limits": "Pulka non include alcun launcher."
-        },
         "deposit": {
             "what": "Dove vanno i pacchetti NUP sulla scheda SD. Scegli la cartella che il tuo launcher legge.",
             "limits": "I giochi già messi restano dove sono."
@@ -1480,6 +1474,9 @@
         },
         "saves_sync_now": {
             "what": "Copia tutti i salvataggi sulla scheda SD, poi invia ciò che il server non ha ancora."
+        },
+        "switch1_homebrew": {
+            "what": "Su una Switch 2, gli homebrew proposti solo per Switch 1 sono nascosti, a meno che non siano già sulla scheda SD. Se attivato, compaiono dopo gli altri e viene chiesta conferma prima di installarli."
         }
     },
     "camp": {

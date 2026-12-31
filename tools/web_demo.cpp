@@ -495,7 +495,10 @@ int main(int argc, char** argv)
         const uint64_t room = (900ull + (k * 373) % 5200) << 20;
         return "\"version_name\": \"1.0.0\", \"installed_size\": " + std::to_string(room) + ", ";
     };
-    int served = 0;
+    // A `nup` game as a Switch 1 is served it (apps-switch1.json): its line of the catalogue, and the installable
+    // package's in its place. A Switch 1 is shown no `nup`, and the simulated one keeps every game.
+    std::vector<std::pair<std::string, std::string>> swaps;
+    int                                              served = 0;
     for (size_t k = 0; k < games.size(); k++) {
         const Game& g = games[k];
         if (!g.on_server) continue;
@@ -517,7 +520,16 @@ int main(int argc, char** argv)
                 bytes.push_back((char)(x >> 11));
             }
             write(out + "/" + file, bytes);
+            size_t at = items.size();
             item(file, bytes.size(), base, base, 0, "base", g.name, base_extra(k));
+            const std::string as_nup = items.substr(at);
+            std::snprintf(file, sizeof file, "files/%016llX.nsp", (unsigned long long)base);
+            const Bytes installable = package(MetaType::Application, base, 0, body, g.name, false);
+            write(out + "/" + file, std::string(installable.begin(), installable.end()));
+            at = items.size();
+            item(file, installable.size(), base, base, 0, "base", g.name, base_extra(k));
+            swaps.emplace_back(as_nup, items.substr(at));
+            items.resize(at);
             served++;
             continue;
         }
@@ -599,6 +611,9 @@ int main(int argc, char** argv)
     for (size_t k = 0; k < games.size(); k++)
         if (games[k].on_server) write(out + "/lantern/titles/" + hex_id(id_of_game(k)) + ".json", title_sheet(games[k], k));
     write(out + "/lantern/apps.json", "{\"schema\": 1, \"items\": [" + items + "\n  ], \"next\": null}\n");
+    for (const auto& [as_nup, installable] : swaps)
+        if (const size_t at = items.find(as_nup); at != std::string::npos) items.replace(at, as_nup.size(), installable);
+    write(out + "/lantern/apps-switch1.json", "{\"schema\": 1, \"items\": [" + items + "\n  ], \"next\": null}\n");
 
     // One homebrew, for the Homebrew tab: a made-up NRO (its header is all a
     // build needs to see) on a one-entry manifest. The server holds its

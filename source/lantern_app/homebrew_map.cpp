@@ -46,6 +46,21 @@ bool for_another(const lantern::Homebrew& e, const std::string& console)
     }
     return named;
 }
+// A Switch 1, and the entry is for a Switch 2 as far as it says: every package names its consoles, a Switch 2
+// among them and no Switch 1 (what says nothing is shown).
+bool switch2_alone(const lantern::Homebrew& e)
+{
+    bool switch2 = false;
+    for (const lantern::Package* p : lantern::packages_of(e)) {
+        const auto consoles = lantern::consoles_of(*p);
+        if (consoles.empty()) return false;
+        for (const auto& c : consoles) {
+            if (std::string_view(c) == "switch1") return false;
+            switch2 |= std::string_view(c) == "switch2";
+        }
+    }
+    return switch2;
+}
 }   // namespace
 
 void add_homebrew(HomebrewList& list, std::span<const lantern::Homebrew> entries, const std::string& origin,
@@ -57,6 +72,10 @@ void add_homebrew(HomebrewList& list, std::span<const lantern::Homebrew> entries
             list.truncated = true;
             klog::warn("homebrew", "list truncated at {} entries", MAX_HOMEBREW);
             return;
+        }
+        if (console == "switch1" && switch2_alone(e)) {
+            klog::verbose("homebrew", "entry {} left out: listed for a Switch 2 alone", std::string(e.id));
+            continue;
         }
         // The one listed for this console among `console_packages` is taken in the entry's place, so that what reads
         // the entry's package later (console check, install, peers) reads that one.

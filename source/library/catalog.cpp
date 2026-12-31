@@ -136,6 +136,17 @@ bool is_edition(uint64_t title_id)
     return (title_id >> 56) == 0x04 && low != 0 && low < EDITION_PAST;
 }
 
+bool switch2_title(uint64_t title_id)
+{
+    return (title_id >> 56) == 0x04;
+}
+
+// A `nup` is the Switch 2 launchers' format.
+bool Item::switch2_only() const
+{
+    return placed() || switch2_title(title_id);
+}
+
 uint64_t first_edition_of(uint64_t game)
 {
     return game + EDITION_SHIFT + 1;

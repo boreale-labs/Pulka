@@ -22,6 +22,7 @@
 #include "action/peer_flow.hpp"
 #include "core/local_time.h"
 #include "core/sim_env.h"
+#include "core/sys_platform.h"
 #include "sim/sim_demo.hpp"
 #include "sim/sim_demo_text.hpp"
 #include "sim/sim_lantern_pickups.hpp"
@@ -116,6 +117,9 @@ std::string peer_mode()
 // The server's list: with a Switch 2 as the other console, it has the same
 // homebrew for it too.
 std::string homebrew_list() { return sim_demo::dir() + (peer_mode() == "switch2" ? "/lantern/homebrew-switch2.json" : "/lantern/homebrew.json"); }
+
+// Its apps: a `nup` for a simulated Switch 2 alone, a Switch 1 is served that game as a package.
+std::string apps_list(const std::string& dir) { return dir + (sys_platform_get_is_switch2() ? "/lantern/apps.json" : "/lantern/apps-switch1.json"); }
 
 // What stands for its public key: only its SHA-256 is looked at.
 constexpr std::string_view PEER_KEY = "the demo console's key", PEER_OLD_KEY = "the key it had before";
@@ -765,7 +769,7 @@ class DemoTransport final : public lantern::Transport
             return answer(h, 200, telemetry::sections(), "application/json");
         if (body = second::companions(path); !body.empty()) return answer(h, r.method == lantern::Method::post ? 201 : 200, body, "application/json");
         if (path == "/api/lantern/v1/apps") {
-            if (!read_file(dir + "/lantern/apps.json", &body)) return answer(h, 404, "{\"status\": 404}", "application/problem+json");
+            if (!read_file(apps_list(dir), &body)) return answer(h, 404, "{\"status\": 404}", "application/problem+json");
             if (second::there()) body = second::first_apps(body);
             body = mirrors::apps(body, dir);
             if (second::first_slow()) std::this_thread::sleep_for(std::chrono::seconds(second::SLOW_S));
@@ -814,7 +818,7 @@ class DemoTransport final : public lantern::Transport
         if (path == "/api/lantern/v1/apps") maintenance::read(maintenance::Which::Second);
         if (path == "/api/lantern/v1/apps" && second::slow()) std::this_thread::sleep_for(std::chrono::seconds(second::SLOW_S));
         if (path == "/api/lantern/v1/apps")
-            return read_file(dir + "/lantern/apps.json", &body) ? answer(h, 200, mirrors::apps(second::apps(body), dir), "application/json") : none();
+            return read_file(apps_list(dir), &body) ? answer(h, 200, mirrors::apps(second::apps(body), dir), "application/json") : none();
         if (path == "/api/lantern/v1/homebrew")
             return read_file(dir + "/lantern/homebrew-second.json", &body) ? answer(h, 200, body, "application/json") : none();
         if (path == "/api/lantern/v1/titles") return titles(h, dir, query);

@@ -34,6 +34,7 @@ struct Held
 {
     std::string           shared;          // config.json, as config::snapshot gives it
     std::vector<uint64_t> wishlist, put_away;   // the latest first
+    bool                  switch2 = false;              // the console it is read on
 };
 
 // The backup, "" when it cannot be made. `print`: the same as long as nothing
@@ -68,10 +69,16 @@ struct Part
 };
 std::vector<Part> parts(const std::string& bytes);
 
+// Some settings mean something on one console model alone (the NUP folder on a Switch 2, compression on a
+// Switch 1…): a backup holds those of the console it is made on and says its model, and one is only put back on
+// the same model.
+
 // The settings a backup carries, out of config.json; "" when it is not read.
-std::string settings_from(const std::string& shared);
-// config.json with the settings of `kept` in it, the rest untouched; "" when
-// one of the two is not read. `changes`: how many differed.
-std::string settings_into(const std::string& current, const std::string& kept, size_t* changes = nullptr);
+std::string settings_from(const std::string& shared, bool switch2);
+// config.json with the settings of `kept` in it, the rest untouched; "" when one of the two is not read.
+// `changes`: how many differed. `left_out`: how many differed and were not taken, being of one model and the
+// backup made on the other, or by a Pulka that did not say which.
+std::string settings_into(const std::string& current, const std::string& kept, bool switch2, size_t* changes = nullptr,
+                          size_t* left_out = nullptr);
 
 }   // namespace own_backup

@@ -119,12 +119,15 @@ int main()
         CHECK(taken && std::string((*taken)->file) == "/files/second.nro");
         CHECK(two.items[0].url == "https://shelf.example.org/files/first.nro");
     }
-    // A Switch 1, or a console that cannot tell: nothing is set apart.
+    // A Switch 1, or a console that cannot tell: nothing is set apart, and a Switch 1 is not shown what is for a
+    // Switch 2 alone.
     for (const char* mine : { "switch1", "" }) {
         HomebrewList other;
         add_homebrew(other, consoles, "https://shelf.example.org", "", mine);
-        if (CHECK(other.items.size() == 5)) {
+        const bool switch1 = std::string_view(mine) == "switch1";
+        if (CHECK(other.items.size() == (switch1 ? 4u : 5u))) {
             CHECK(std::ranges::none_of(other.items, &HomebrewItem::apart));
+            CHECK(std::ranges::none_of(other.items, [switch1](const HomebrewItem& item) { return switch1 && item.name == "org.example.new"; }));
             CHECK(other.items[2].url == "https://shelf.example.org/files/first.nro");
         }
     }

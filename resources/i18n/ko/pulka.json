@@ -82,7 +82,6 @@
         "install_all": "모두 설치",
         "base": "본편",
         "edition": "Switch 2 Edition",
-        "edition_only": "Switch 2 전용",
         "edition_elsewhere": "Switch 2 Edition은 Switch 2에서만 실행되므로 제외했습니다.",
         "update": "업데이트 v{}",
         "group_this": "이 서버",
@@ -93,8 +92,6 @@
         "update_available": "업데이트 있음",
         "install_missing": "빠진 항목 설치",
         "placed": "Games에 있음",
-        "needs_launcher": "런처 필요",
-        "nup_needs_launcher": "이 게임은 NUP 패키지로, SD 카드의 런처가 실행합니다. 환경 설정 › 다운로드에서 \"NUP 패키지용 런처가 있음\"을 켜면 Games에 다운로드됩니다.",
         "install_unavailable": "이 콘솔에서는 게임을 설치할 수 없습니다. 런처용으로 SD 카드에 저장하는 NUP 패키지만 다운로드할 수 있습니다.",
         "remove_placed": "Games에서 제거",
         "remove_placed_body": "SD 카드의 Games 폴더에서 {}의 파일을 삭제하시겠습니까? 런처의 저장 데이터는 그대로 유지됩니다.",
@@ -351,7 +348,8 @@
         "link_publish": "Pulka 상태 게시(Boréale 에이전트)",
         "agent_ntp": "시간 서버",
         "places": "표시할 메뉴",
-        "library_order": "라이브러리 정렬"
+        "library_order": "라이브러리 정렬",
+        "switch1_homebrew": "Switch 1용 홈브류 표시"
     },
     "update": {
         "title": "업데이트 가능"
@@ -378,7 +376,8 @@
         "part_put_away": "추천하지 않을 게임",
         "newer": "더 새로운 버전의 Pulka가 만든 백업입니다. 복원하려면 Pulka를 업데이트하세요. 아무것도 바꾸지 않았습니다.",
         "newer_files": "이 콘솔에 더 새로운 버전의 Pulka가 만든 파일이 있습니다. 먼저 Pulka를 업데이트하세요.",
-        "not_written": "SD 카드에 쓸 수 없습니다. 아무것도 바꾸지 않았습니다."
+        "not_written": "SD 카드에 쓸 수 없습니다. 아무것도 바꾸지 않았습니다.",
+        "other_model": "특정 본체 모델에만 해당하는 설정은 그대로 두었습니다. 이 백업은 다른 모델에서 만들었거나 모델 정보가 없습니다."
     },
     "notices": {
         "atlas_updated": "Atlas 데이터가 업데이트되었습니다",
@@ -627,7 +626,6 @@
             "terms": "서버가 아직 동의하지 않은 항목을 요구합니다. 동의하면 중단된 지점부터 자동으로 이어집니다."
         },
         "saves_before_update": "업데이트 전에 저장 데이터 복사",
-        "sd_launcher": "NUP 패키지용 런처가 있음",
         "nup_split": "큰 NUP 패키지를 여러 부분으로 나누기",
         "nup_split_auto": "자동",
         "nup_split_auto_fat32": "자동 (FAT32 카드: 조각으로)",
@@ -1366,10 +1364,6 @@
             "what": "업데이트를 설치하기 전에, 본체의 각 사용자별로 그 게임의 저장 데이터를 SD 카드에 복사합니다.",
             "limits": "사용자마다 최근 사본 10개를 보관합니다."
         },
-        "sd_launcher": {
-            "what": "NUP 패키지는 설치되지 않고, SD 카드에 넣어 둔 런처가 실행합니다. 켜면 카탈로그에서 이 패키지를 제공하며 Pulka가 아래 폴더에 넣습니다.",
-            "limits": "Pulka에는 런처가 포함되어 있지 않습니다."
-        },
         "deposit": {
             "what": "NUP 패키지를 넣을 SD 카드의 위치입니다. 사용하는 런처가 읽는 폴더를 선택하세요.",
             "limits": "이미 넣은 게임은 그 자리에 그대로 남습니다."
@@ -1480,6 +1474,9 @@
         },
         "saves_sync_now": {
             "what": "모든 세이브를 SD 카드에 복사한 뒤, 서버에 아직 없는 것을 보냅니다."
+        },
+        "switch1_homebrew": {
+            "what": "Switch 2에서는 Switch 1 전용으로 제공되는 홈브류가 SD 카드에 이미 있는 경우를 제외하고 숨겨집니다. 켜면 다른 항목 뒤에 표시되며, 설치 전에 확인을 요청합니다."
         }
     },
     "camp": {

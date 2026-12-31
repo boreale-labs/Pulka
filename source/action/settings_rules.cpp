@@ -11,9 +11,9 @@ bool applies(Setting s, const Facts& f)
     switch (s) {
         // Fetched ahead of an install: a console that only places files has none.
         case Setting::Prefetch: return f.installer;
-        // Without an installer, a launcher is taken as there: nothing to say.
-        case Setting::Launcher: return f.installer;
-        case Setting::NupPlace: return f.launcher || !f.installer;
+        // A `nup` is for a Switch 2 launcher: a Switch 1 is shown neither the packages nor where they go.
+        case Setting::NupPlace: return f.switch2;
+        case Setting::Switch1Homebrew: return f.switch2;
         case Setting::Compression: return f.installer && f.compression;
 
         case Setting::SharingPaused: return f.paused;

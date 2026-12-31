@@ -77,6 +77,16 @@ static void test_first_look()
     std::remove((paths::config_file() + ".bad").c_str());
 }
 
+// The switch of the NUP launcher is gone: an older config.json loses it at the next write.
+static void test_no_launcher_switch()
+{
+    write_config(R"({"schema":1,"sd_launcher":true})");
+    config::load();
+    config::Snapshot files;
+    CHECK(config::snapshot(files) && config::write(files));
+    CHECK(config::snapshot(files) && files.shared.find("sd_launcher") == std::string::npos);
+}
+
 static void test_defaults()
 {
     std::remove(paths::config_file().c_str());
@@ -87,7 +97,7 @@ static void test_defaults()
     CHECK(c.crypto == "auto" && c.cpu_boost);
     CHECK(c.compress_threads == 1);
     CHECK(!c.compression && c.saves_before_update);   // compression off until turned on; the saves copied before an update
-    CHECK(!c.sd_launcher && c.nup_split == "auto" && c.deposit_dir.empty());   // no launcher until the user says so; large NUPs in parts unless the card is exFAT
+    CHECK(!c.show_switch1_homebrew && c.nup_split == "auto" && c.deposit_dir.empty());   // Switch 1 homebrew hidden on a Switch 2; large NUPs in parts unless the card is exFAT
     CHECK(c.look.theme_file.empty());   // the boards' own palette
     CHECK(c.start_tab == "home" && c.logs_keep == 20 && c.logs_keep_days == 0 && c.logs_keep_mb == 0 && c.hidden_tabs.empty());
     CHECK(c.update_via.empty() && c.update_latest.empty() && !c.update_daily && c.sphaira_entry);   // the update method: asked the first time
@@ -498,6 +508,7 @@ int main()
     TempDir tmp("config", TempDir::Enter);   // paths::data_dir() is ./pulka_data on the host
 
     test_defaults();
+    test_no_launcher_switch();
     test_first_look();
     test_damaged();
     test_fields();

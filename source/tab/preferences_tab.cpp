@@ -13,6 +13,7 @@
 #include <vector>
 
 #include "action/download_flow.hpp"
+#include "action/settings_facts.hpp"
 #include "action/settings_rules.hpp"
 #include "action/sidebar_logic.hpp"
 #include "activity/download_screens.hpp"
@@ -100,6 +101,20 @@ Line home_kinds_line()
 }
 
 // The order the Library opens in (tab/shelf_choice), the most played unless chosen otherwise.
+// On a Switch 2: the homebrew listed for a Switch 1 alone, hidden unless asked for (tab/homebrew_panel).
+Line switch1_homebrew_line()
+{
+    Line line    = settings_lines::toggle("pf_switch1_homebrew", "gamepad", "pulka/prefs/switch1_homebrew"_i18n,
+                                          []() { return config::get().show_switch1_homebrew; }, [](bool shown) {
+                                              klog::info("prefs", "show_switch1_homebrew: {}", shown);
+                                              config::get().show_switch1_homebrew = shown;
+                                              ui::save_config();
+                                          });
+    line.help    = "pulka/help/switch1_homebrew";
+    line.applies = settings_facts::applies(settings_rules::Setting::Switch1Homebrew, settings_facts::downloads);
+    return line;
+}
+
 Line library_order_line()
 {
     Line line = settings_lines::value("pf_library_order", "list", "pulka/prefs/library_order"_i18n,
@@ -194,7 +209,7 @@ Lines menu()
     app.start      = start_lines;
     app.tabs       = tab_lines;
     app.start_says = []() { return tab_name(start_now()); };
-    return settings_lines::join(prefs_screens::menu(std::move(app)), { places_line(), download_screens::line() });
+    return settings_lines::join(prefs_screens::menu(std::move(app)), { places_line(), switch1_homebrew_line(), download_screens::line() });
 }
 }   // namespace
 

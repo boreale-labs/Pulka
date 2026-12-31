@@ -82,7 +82,6 @@
         "install_all": "すべてインストール",
         "base": "本編",
         "edition": "Switch 2 Edition",
-        "edition_only": "Switch 2専用",
         "edition_elsewhere": "Switch 2 EditionはSwitch 2でのみ動作するため、除外しました。",
         "update": "更新データ v{}",
         "group_this": "このサーバー",
@@ -93,8 +92,6 @@
         "update_available": "アップデートあり",
         "install_missing": "足りないものをインストール",
         "placed": "Games内",
-        "needs_launcher": "ランチャーが必要",
-        "nup_needs_launcher": "このゲームはNUPパッケージです。SDカードのランチャーが起動します。オプション › ダウンロードで「NUPパッケージ用のランチャーがある」をオンにすると、Gamesにダウンロードされます。",
         "install_unavailable": "このコンソールではゲームをインストールできません。ランチャー用にSDカードへ保存するNUPパッケージのみダウンロードできます。",
         "remove_placed": "Gamesから削除",
         "remove_placed_body": "SDカードのGamesフォルダから{}のファイルを削除しますか？ランチャーのセーブデータはそのまま残ります。",
@@ -351,7 +348,8 @@
         "link_publish": "Pulkaの状態を公開（Boréaleエージェント）",
         "agent_ntp": "時刻サーバー",
         "places": "表示する項目",
-        "library_order": "ライブラリの並び順"
+        "library_order": "ライブラリの並び順",
+        "switch1_homebrew": "Switch 1向けhomebrewを表示"
     },
     "update": {
         "title": "アップデートがあります"
@@ -378,7 +376,8 @@
         "part_put_away": "提案しないゲーム",
         "newer": "新しいバージョンのPulkaで作られたバックアップです。復元するにはPulkaを更新してください。何も変更していません。",
         "newer_files": "この本体に、より新しいバージョンのPulkaのファイルがあります。先にPulkaを更新してください。",
-        "not_written": "SDカードに書き込めませんでした。何も変更していません。"
+        "not_written": "SDカードに書き込めませんでした。何も変更していません。",
+        "other_model": "本体の機種ごとの設定は変更していません。このバックアップはもう一方の機種で作成されたか、機種の記録がありません。"
     },
     "notices": {
         "atlas_updated": "Atlasのデータを更新しました",
@@ -627,7 +626,6 @@
             "terms": "サーバーは、まだ同意していない項目を必須としています。同意すると、中断した位置から自動で再開します。"
         },
         "saves_before_update": "更新前にセーブデータをコピー",
-        "sd_launcher": "NUPパッケージ用のランチャーがある",
         "nup_split": "大きなNUPパッケージを分割",
         "nup_split_auto": "自動",
         "nup_split_auto_fat32": "自動（FAT32 カード：分割）",
@@ -1366,10 +1364,6 @@
             "what": "更新をインストールする前に、本体の各ユーザーのセーブデータをSDカードにコピーします。",
             "limits": "ユーザーごとに直近 10 件を保持します。"
         },
-        "sd_launcher": {
-            "what": "NUPパッケージはインストールせず、SDカードに入れたランチャーが起動します。オンにすると、カタログにこれらのパッケージが表示され、下のフォルダーに保存されます。",
-            "limits": "Pulkaにランチャーは含まれていません。"
-        },
         "deposit": {
             "what": "NUPパッケージを保存するSDカードの場所です。お使いのランチャーが読み込むフォルダーを選んでください。",
             "limits": "すでに保存したゲームは元の場所に残ります。"
@@ -1480,6 +1474,9 @@
         },
         "saves_sync_now": {
             "what": "すべてのセーブを SD カードにコピーし、サーバーにまだないものを送ります。"
+        },
+        "switch1_homebrew": {
+            "what": "Switch 2では、Switch 1専用として公開されているhomebrewは、SDカードにすでにある場合を除いて表示されません。オンにすると他の項目の後に表示され、インストール前に確認します。"
         }
     },
     "camp": {

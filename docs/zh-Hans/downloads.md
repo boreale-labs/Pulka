@@ -37,14 +37,14 @@
 **Switch 2 Edition** 是初代 Switch 游戏的 Switch 2 版本。服务器把它列在该游戏之下，而不是当作另一款游戏：目录只显示一个封面，游戏页面上有一行 **本体游戏** 和一行 **Switch 2 Edition**。
 
 - **在 Switch 2 上**，在游戏页面选择要安装的版本。服务器有 Switch 2 Edition 时，*全部安装* 会选它；选择 *本体游戏* 这一行则安装初代 Switch 的游戏。
-- **在初代 Switch 上**，不会提供该版本：主机无法运行它。服务器只有 Switch 2 Edition 的游戏会标为 *仅限 Switch 2*。
+- **在初代 Switch 上**，不会提供该版本：主机无法运行它。初代 Switch 不会显示仅面向 Switch 2 的内容：Switch 2 Edition 和 Switch 2 游戏及其更新与追加内容、NUP 包，以及仅面向 Switch 2 提供的自制软件。无法判断的内容仍会显示。
 - 安装后，游戏库会在游戏版本旁显示 *Switch 2 Edition*。游戏的更新和追加内容照常列出。
 
 ## NUP 包
 
 服务器可以把游戏作为 **NUP** 包提供，这是 Switch 2 启动器读取的格式。Pulka 从不安装它：而是**把它下载到 SD 卡的 `/Games/` 文件夹**，由你安装的启动器（N Launcher、NX2 BreRun 等）运行。
 
-- 在*偏好设置 › 下载*中打开 **我有 NUP 包的启动器**。在此之前，NUP 在目录中显示为 *需要启动器*，不会下载任何内容。服务器同时以 NUP 和可安装包提供的游戏只显示一次，作为可安装包。
+- NUP 包仅用于 Switch 2：初代 Switch 不显示这些包，也不显示相关设置。服务器同时以 NUP 和可安装包提供的游戏只显示一次，作为可安装包。
 - 文件先写成 `/Games/<游戏> [<id>][v<版本>].nup.part`，待其 SHA-256 与服务器的一致后再改名：中断的下载不会留下启动器会当作完整游戏的东西，并会从中断处继续。
 - FAT32 卡无法存放 4 GiB 及以上的文件。**将较大的 NUP 包拆分成多个部分** 默认为**自动**：Pulka 会向卡询问一次（把临时文件短暂设为 4 GiB 后删除），FAT32 卡上较大的包写成 `….nup.001`、`….nup.002`… 分段，exFAT 卡上则为单个文件。无法判断时（可用空间不足约 4 GiB）使用分段。选择**始终分段**或**从不（单个文件）**可强制指定。
 - **打开方式…**（在已放置游戏的页面上，且 Pulka 是从自制软件菜单启动时）会列出卡上找到的启动器（`/switch/seedswap.nro`、`/switch/nx2-flow/nx2-flow.nro`、`/switch/n-launcher/n-launcher.nro`、`/switch/nx2-brerun/nx2-brerun.nro`），关闭 Pulka 并启动你选的那个。NX2 BreRun 会自行读取 `/Games/` 和 `/nx2-flow/games/`，nx2-flow 读取 `/nx2-flow/games/`；如果是其他文件夹，或使用 N Launcher，Pulka 会告诉你在启动器自己的设置中选择哪个文件夹（它不会改写这些设置）。对于 SeedSwap，当它没有读取存放文件夹时，Pulka 会提议把该文件夹加到 `config/seedswap/config.ini` 的 `dump_dirs` 中：其他行保持原样，并保留一份副本 `config.ini.pulka.bak`；当该文件大于 SeedSwap 能读取的 4,096 字节时，不写入任何内容。SeedSwap 直接读取文件夹中的 `.nup` 文件，不读取分段（`.nup.001`）或子文件夹。只有当卡上有其中某个启动器时才会显示此项。可在 *偏好设置 › 下载 › NUP 包文件夹 › 其他文件夹…* 中输入其他文件夹来存放软件包。

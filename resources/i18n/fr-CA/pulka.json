@@ -82,7 +82,6 @@
         "install_all": "Tout installer",
         "base": "Jeu de base",
         "edition": "Switch 2 Edition",
-        "edition_only": "Switch 2 seulement",
         "edition_elsewhere": "Une Switch 2 Edition ne fonctionne que sur une Switch 2 : elle a été laissée de côté.",
         "update": "Mise à jour v{}",
         "group_this": "Ce serveur",
@@ -93,8 +92,6 @@
         "update_available": "À mettre à jour",
         "install_missing": "Installer ce qui manque",
         "placed": "Dans Games",
-        "needs_launcher": "Demande un launcher",
-        "nup_needs_launcher": "Ce jeu est un paquet NUP : un launcher de la carte SD le lance. Activez « J'ai un launcher pour les paquets NUP » dans Préférences › Téléchargements, il sera alors déposé dans Games.",
         "install_unavailable": "Cette console ne peut pas installer de jeux. Seuls les paquets NUP, déposés sur la carte SD pour un lanceur, se téléchargent.",
         "remove_placed": "Retirer de Games",
         "remove_placed_body": "Supprimer les fichiers de {} du dossier Games de la carte SD ? Les sauvegardes du launcher ne sont pas touchées.",
@@ -351,7 +348,8 @@
         "link_publish": "Publier l'état de Pulka (agent Boréale)",
         "agent_ntp": "Serveur de temps",
         "places": "Rubriques affichées",
-        "library_order": "Tri de la bibliothèque"
+        "library_order": "Tri de la bibliothèque",
+        "switch1_homebrew": "Afficher les homebrews Switch 1"
     },
     "update": {
         "title": "Mise à jour disponible"
@@ -378,7 +376,8 @@
         "part_put_away": "jeux à ne plus suggérer",
         "newer": "Cette sauvegarde vient d'une version plus récente de Pulka. Mettez Pulka à jour pour la restaurer. Rien n'a été changé.",
         "newer_files": "Des fichiers de cette console viennent d'une version plus récente de Pulka. Mettez d'abord Pulka à jour.",
-        "not_written": "La carte SD n'a pas pu être écrite. Rien n'a été changé."
+        "not_written": "La carte SD n'a pas pu être écrite. Rien n'a été changé.",
+        "other_model": "Les réglages propres à un modèle de console ont été laissés tels quels ici : cette copie de sauvegarde vient de l'autre modèle, ou ne précise pas lequel."
     },
     "notices": {
         "atlas_updated": "Données d'Atlas mises à jour",
@@ -627,7 +626,6 @@
             "terms": "Le serveur exige quelque chose que vous n'avez pas accepté. Le téléchargement reprendra de lui-même dès votre accord, là où il s'était arrêté."
         },
         "saves_before_update": "Copier les sauvegardes avant une mise à jour",
-        "sd_launcher": "J'ai un launcher pour les paquets NUP",
         "nup_split": "Découper les gros paquets NUP en parties",
         "nup_split_auto": "Automatique",
         "nup_split_auto_fat32": "Automatique (carte FAT32 : en parties)",
@@ -1366,10 +1364,6 @@
             "what": "Avant d'installer une mise à jour, les sauvegardes de ce jeu sont copiées sur la carte SD, pour chaque utilisateur de la console.",
             "limits": "Les 10 dernières copies de chaque utilisateur sont gardées."
         },
-        "sd_launcher": {
-            "what": "Un paquet NUP ne s'installe pas : un launcher que vous avez mis sur la carte SD le lance. Activé, le Catalogue propose ces paquets et Pulka les dépose dans le dossier indiqué en dessous.",
-            "limits": "Pulka ne fournit pas de launcher."
-        },
         "deposit": {
             "what": "L'endroit où vont les paquets NUP sur la carte SD. Choisissez le dossier que lit votre launcher.",
             "limits": "Les jeux déjà déposés restent où ils sont."
@@ -1480,6 +1474,9 @@
         },
         "saves_sync_now": {
             "what": "Copie toutes les sauvegardes sur la carte SD, puis envoie ce que le serveur n'a pas encore."
+        },
+        "switch1_homebrew": {
+            "what": "Sur une Switch 2, les homebrews offerts pour la seule Switch 1 sont masqués, à moins d'être déjà sur la carte SD. Activé, ils s'affichent après les autres et une confirmation est demandée avant l'installation."
         }
     },
     "camp": {

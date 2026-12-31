@@ -83,34 +83,65 @@ long latest_update(const Title& t)
 
 namespace
 {
-std::atomic<bool> s_editions_run{ false };
+std::atomic<bool> s_switch2{ false };
 }
 
-void set_editions_run(bool run)
+void set_console_switch2(bool switch2)
 {
-    klog::info("library", "Switch 2 Editions: {}", run ? "this console runs them" : "left out, this console cannot run them");
-    s_editions_run = run;
+    klog::info("library", "console: a Switch {}, {}", switch2 ? 2 : 1, switch2 ? "everything is shown" : "what is made for a Switch 2 is left out");
+    s_switch2 = switch2;
 }
 
-bool editions_run()
+bool console_switch2()
 {
-    return s_editions_run;
+    return s_switch2;
+}
+
+bool runs_here(uint64_t title_id)
+{
+    return console_switch2() || !switch2_title(title_id);
+}
+
+void keep_runnable(Catalog& catalog)
+{
+    if (console_switch2()) return;
+    constexpr size_t    GONE = SIZE_MAX;
+    std::vector<size_t> place(catalog.items.size(), GONE);
+    size_t              kept = 0;
+    for (size_t i = 0; i < catalog.items.size(); i++) {
+        Item& it = catalog.items[i];
+        if (it.switch2_only()) {
+            klog::verbose("library", "left out, made for a Switch 2: {:016X} v{} ({})", it.title_id, it.version, it.placed() ? "nup" : "id in 04");
+            continue;
+        }
+        place[i] = kept;
+        if (kept != i) catalog.items[kept] = std::move(it);
+        kept++;
+    }
+    const size_t left = catalog.items.size() - kept;
+    if (!left) return;
+    catalog.items.resize(kept);
+    size_t emptied = 0;
+    std::erase_if(catalog.sections, [&](Section& s) {
+        const bool had = !s.items.empty();
+        std::erase_if(s.items, [&](size_t i) { return i >= place.size() || place[i] == GONE; });
+        for (size_t& i : s.items) i = place[i];
+        const bool gone = had && s.items.empty();
+        emptied += gone;
+        return gone;
+    });
+    klog::debug("library", "{} item(s) made for a Switch 2 left out, {} section(s) left empty", left, emptied);
 }
 
 long edition_item(const Title& t)
 {
-    return editions_run() ? t.edition : -1;
+    return console_switch2() ? t.edition : -1;
 }
 
 long game_item(const Title& t)
 {
     const long edition = edition_item(t);
     return edition >= 0 ? edition : t.base;
-}
-
-bool edition_only_elsewhere(const Title& t)
-{
-    return t.base < 0 && t.edition >= 0 && !editions_run();
 }
 
 uint64_t installed_edition(const std::map<uint64_t, uint32_t>& installed, uint64_t game)
@@ -157,7 +188,7 @@ std::vector<Title> group_titles(const Catalog& catalog)
         else if (t->base < 0 || items[(size_t)t->base].version < it.version) t->base = (long)i;
         else t->dlcs.push_back(i);
         // What this console can take of it: not an edition a Switch 1 cannot run.
-        if (!is_edition(it.title_id) || editions_run()) t->size += it.size;
+        if (!is_edition(it.title_id) || console_switch2()) t->size += it.size;
         title_of[i] = (size_t)(t - titles.data());
     }
     // A game can be in several sections.
@@ -176,7 +207,7 @@ std::vector<Title> group_titles(const Catalog& catalog)
     }
     if (editions)
         klog::debug("library", "{} Switch 2 Edition(s) in the catalogue, {}", editions,
-                    editions_run() ? "offered" : "not offered: this console cannot run them");
+                    console_switch2() ? "offered" : "not offered: this console cannot run them");
     klog::debug("library", "titles grouped: {} items -> {} titles in {} ms", items.size(), titles.size(),
                 (long long)std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count());
     return titles;

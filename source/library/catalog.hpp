@@ -59,6 +59,8 @@ struct Item
 
     // A `nup` is placed on the SD card for a launcher, never installed (SPEC.md Annex A.1).
     bool placed() const { return format == "nup"; }
+    // Made for a Switch 2 alone, as far as it can be told: a Switch 1 is not shown it (library/titles).
+    bool switch2_only() const;
 };
 
 struct Section
@@ -165,6 +167,10 @@ bool is_edition(uint64_t title_id);
 // The edition ids a game (a base game's title id) can have: the first and the last, both included.
 uint64_t first_edition_of(uint64_t game);
 uint64_t last_edition_of(uint64_t game);
+
+// An id in 04: a game made for Switch 2 (its own id, its update and add-ons) or a Switch 2 Edition's program
+// (L-A.1-6). Neither runs on a Switch 1.
+bool switch2_title(uint64_t title_id);
 
 // What a title id is: a base game ends in 000 with bit 12 clear (or is a Switch 2 Edition's program), its update
 // in 800, an add-on has bit 12 set.
