@@ -114,6 +114,13 @@ uint64_t size(const std::string& name)
     return entry ? entry->bytes : 0;
 }
 
+bool unlisted(const std::string& name)
+{
+    const std::lock_guard<std::mutex> g(s_lock);
+    const auto                        index = today();
+    return index && !index->find(name);
+}
+
 long age(const std::string& path)
 {
     const long fetched = mtime_age(path);

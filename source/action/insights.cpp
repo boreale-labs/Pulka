@@ -424,6 +424,8 @@ void make()
         if (!w.found.data && w.name == shown_kinds::unnamed_text(id)) {
             // As the server of the account the list is shared with names it
             if (const std::string told = wish_sync_flow::name_of(id); !told.empty()) w.name = told;
+            // else as Atlas' dates.json does: a game not out yet is in no other list
+            else if (const std::string dated = popular_flow::dates()->name_of(id); !dated.empty()) w.name = dated;
             else unnamed.push_back(id);
         }
         w.installed = installed && installed->count(id);

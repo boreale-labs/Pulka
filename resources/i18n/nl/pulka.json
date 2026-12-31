@@ -400,8 +400,7 @@
         "atlas_new_like": "Zoals {}",
         "trend": "{} is populair",
         "trend_detail": "{}% meer gelezen dan normaal op Wikipedia",
-        "trend_series": "Uit de reeks {0} · {1}% meer gelezen dan normaal op Wikipedia",
-        "day": "{0} {1}"
+        "trend_series": "Uit de reeks {0} · {1}% meer gelezen dan normaal op Wikipedia"
     },
     "cadran": {
         "about": {
@@ -1002,6 +1001,9 @@
         "full": "De verlanglijst is vol (500 games)"
     },
     "wishes": {
+        "due": "Verwacht: {}",
+        "month": "{0} {1}",
+        "quarter": "K{0} {1}",
         "title": "De verlanglijst van je account",
         "account": "Je account op {}",
         "on": "Gedeeld",

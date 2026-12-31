@@ -400,8 +400,7 @@
         "atlas_new_like": "Like {}",
         "trend": "{} is trending",
         "trend_detail": "Read {}% more than usual on Wikipedia",
-        "trend_series": "In the {0} series · read {1}% more than usual on Wikipedia",
-        "day": "{1} {0}"
+        "trend_series": "In the {0} series · read {1}% more than usual on Wikipedia"
     },
     "cadran": {
         "about": {
@@ -1002,6 +1001,9 @@
         "full": "The wishlist is full (500 games)"
     },
     "wishes": {
+        "due": "Coming {}",
+        "month": "{0} {1}",
+        "quarter": "Q{0} {1}",
         "title": "Your account's wishlist",
         "account": "Your account on {}",
         "on": "Shared",

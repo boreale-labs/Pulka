@@ -19,6 +19,7 @@
 
 #include "library/also.hpp"
 #include "library/changes.hpp"
+#include "library/release_dates.hpp"
 #include "library/popular.hpp"
 #include "library/reach.hpp"
 #include "library/signals.hpp"
@@ -93,6 +94,7 @@ int main(int argc, char** argv)
     UpcomingBook upcoming;
     ReachBook   reach;
     AlsoBook    also;
+    DatesBook   dates;
     ChangeBook  changes;
     check(sw, "popular.json", popular, true, [](const PopularBook& b) { return counted(b.size(), b.generated()); });
     if (check(sw, "games.json", games, true, [](const SignalBook& b) { return counted(b.size(), b.generated()); })) {
@@ -116,6 +118,7 @@ int main(int argc, char** argv)
         return counted(b.size(), b.generated()) + ", " + std::to_string(b.languages().size()) + " languages";
     });
     check(sw, "also.json", also, false, [](const AlsoBook& b) { return counted(b.size(), b.generated()); });
+    check(sw, "dates.json", dates, false, [](const DatesBook& b) { return counted(b.size(), b.generated()); });
     check(dir, "changes.json", changes, false, [](const ChangeBook& b) { return std::to_string(b.size()) + " entries, made " + b.generated(); });
     std::printf("\n%s\n", g_failed ? "CONTRACT BROKEN" : "contract holds");
     return g_failed ? 1 : 0;

@@ -25,6 +25,7 @@
 #include "library/popular.hpp"
 #include "library/reach.hpp"
 #include "library/signals.hpp"
+#include "library/release_dates.hpp"
 #include "library/upcoming.hpp"
 
 namespace popular_flow
@@ -63,6 +64,8 @@ std::shared_ptr<const library::UpcomingBook> upcoming();
 std::shared_ptr<const library::ReachBook> reach();
 // also.json's: the other stores each game is sold on, empty until the first fetch.
 std::shared_ptr<const library::AlsoBook> also();
+// dates.json's: when the games come out, empty while unknown (or not published yet).
+std::shared_ptr<const library::DatesBook> dates();
 
 // Each file and the day it was made ("2026-11-10"), "" while none was read
 // (the fetched-only ones before their first fetch), for Preferences.
