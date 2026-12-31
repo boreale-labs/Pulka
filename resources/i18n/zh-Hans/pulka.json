@@ -341,6 +341,10 @@
         "not_written": "无法写入 SD 卡。未作任何更改。"
     },
     "notices": {
+        "atlas_updated": "Atlas 数据已更新",
+        "atlas_updated_detail": "{}的数据",
+        "atlas_failed": "Atlas 数据未能更新",
+        "atlas_failed_detail": "Pulka 保留原有数据。",
         "newer_files": "较新版本 Pulka 的文件",
         "newer_files_detail": "保持原样，未读取：{}。请更新 Pulka 以使用它们。",
         "see": "查看",
@@ -671,6 +675,10 @@
         "atlas_pictures": "Atlas 图片（经由 wsrv.nl）",
         "atlas_status": "正在使用的 Atlas 数据",
         "atlas_updating": "正在更新…",
+        "atlas_updating_percent": "正在更新… {}%",
+        "atlas_updating_mb": "正在更新… {} MB",
+        "atlas_failed": "更新失败",
+        "atlas_file_failed": "未更新",
         "atlas_refresh": "立即重新读取",
         "atlas_unread": "未读取",
         "atlas_about": "Pulka 每天重新读取一次 Atlas 的文件。下面是各文件生成的日期;没有日期的文件尚未读取(它们只来自 Atlas,关闭 Atlas 数据时完全不会获取)。"

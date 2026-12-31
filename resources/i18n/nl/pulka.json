@@ -341,6 +341,10 @@
         "not_written": "De SD-kaart kon niet worden beschreven. Er is niets veranderd."
     },
     "notices": {
+        "atlas_updated": "Atlas-gegevens bijgewerkt",
+        "atlas_updated_detail": "Gegevens van {}",
+        "atlas_failed": "Atlas-gegevens niet bijgewerkt",
+        "atlas_failed_detail": "Pulka houdt wat het had.",
         "newer_files": "Bestanden van een nieuwere Pulka",
         "newer_files_detail": "Ongewijzigd gelaten en niet gelezen: {}. Werk Pulka bij om ze te gebruiken.",
         "see": "Bekijken",
@@ -671,6 +675,10 @@
         "atlas_pictures": "Atlas-afbeeldingen (via wsrv.nl)",
         "atlas_status": "Gebruikte Atlas-gegevens",
         "atlas_updating": "Bijwerken…",
+        "atlas_updating_percent": "Bijwerken… {} %",
+        "atlas_updating_mb": "Bijwerken… {} MB",
+        "atlas_failed": "Bijwerken mislukt",
+        "atlas_file_failed": "niet bijgewerkt",
         "atlas_refresh": "Nu opnieuw lezen",
         "atlas_unread": "niet gelezen",
         "atlas_about": "Pulka leest de bestanden van Atlas één keer per dag opnieuw. Hieronder staat de dag waarop elk is gemaakt; een bestand zonder dag is nog niet gelezen (die komen alleen van Atlas, en helemaal niet als Atlas-gegevens uit staan)."

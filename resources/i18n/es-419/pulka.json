@@ -341,6 +341,10 @@
         "not_written": "No se pudo escribir en la tarjeta SD. No se cambió nada."
     },
     "notices": {
+        "atlas_updated": "Datos de Atlas actualizados",
+        "atlas_updated_detail": "Datos del {}",
+        "atlas_failed": "No se actualizaron los datos de Atlas",
+        "atlas_failed_detail": "Pulka conserva los que tenía.",
         "newer_files": "Archivos de un Pulka más reciente",
         "newer_files_detail": "Se dejaron como están, sin leerlos: {}. Actualiza Pulka para usarlos.",
         "see": "Ver",
@@ -671,6 +675,10 @@
         "atlas_pictures": "Imágenes de Atlas (vía wsrv.nl)",
         "atlas_status": "Datos de Atlas en uso",
         "atlas_updating": "Actualizando…",
+        "atlas_updating_percent": "Actualizando… {} %",
+        "atlas_updating_mb": "Actualizando… {} MB",
+        "atlas_failed": "Falló la actualización",
+        "atlas_file_failed": "sin actualizar",
         "atlas_refresh": "Volver a leer ahora",
         "atlas_unread": "sin leer",
         "atlas_about": "Pulka vuelve a leer los archivos de Atlas una vez al día. Abajo está el día en que se hizo cada uno; uno sin día todavía no se leyó (solo llegan desde Atlas, y no llegan con los datos de Atlas desactivados)."
