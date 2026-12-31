@@ -91,6 +91,8 @@
   "more_messages_text": "服务器管理者可以给你发送带图片和按钮的消息。",
   "more_ha": "Home Assistant",
   "more_ha_text": "查看主机正在下载什么、还剩多少空间，坐在沙发上就能暂停。",
+  "more_apps": "可搭配使用",
+  "more_apps_text": "可与 Pulka 搭配使用的内容会附带可扫描的地址列出，哪些其他自制软件可以使用你的代理服务器由你决定。",
   "more_look": "十五种语言",
   "more_look_text": "浅色、深色或季节配色，使用主机的语言。还可以选择 Horizon，把整个应用放在风景之上。",
   "soon_title": "目前还没有可安装的版本",

@@ -36,5 +36,5 @@ L'agent livré avec un build de développement de Pulka peut venir d'un commit e
 ## Bon à savoir
 
 - Ce que l'agent et Pulka publient va uniquement vers *votre* broker.
-- Le mot de passe du broker est gardé dans `link.conf` sur la carte SD, en clair, comme les réglages des autres homebrews. Utilisez un utilisateur qui n'accède qu'aux topics de cette console, et TLS quand le broker le permet.
+- Le mot de passe du broker est gardé dans `link.conf` sur la carte SD. Pulka le chiffre pour cette console dès que tous les homebrews inscrits sur la carte et l'agent savent l'ouvrir (jamais sur Switch 2 pour l'instant) ; en attendant, il reste en clair. Un homebrew d'un autre auteur qui lit lui-même ce fichier n'obtient plus un mot de passe chiffré. Utilisez un utilisateur qui n'accède qu'aux topics de cette console, et TLS quand le broker le permet.
 - L'agent est installé par Pulka ou par PlayGuard, celui que vous utilisez en premier ; les deux gèrent le même.

@@ -55,7 +55,7 @@ SIMULATOR_DIR = os.environ.get("SITE_SIMULATOR", "")
 # The home page's walk from the server to the console: its steps' screens, in order.
 WAY = ["catalogue", "game_sheet", "downloads", "library"]
 # What else it does, a line each, with the page of the documentation about it.
-MORE = {"homebrew": "homebrew-sources", "sent": "servers", "wishes": "servers", "messages": "servers", "ha": "home-assistant", "look": "themes"}
+MORE = {"homebrew": "homebrew-sources", "sent": "servers", "wishes": "servers", "messages": "servers", "ha": "home-assistant", "apps": "getting-started", "look": "themes"}
 FAQ = ["what", "own", "cfw", "switch2", "https", "maintenance", "line", "away", "consoles", "name"]
 # Until the first release, where it stands: what works, what is under way
 # and what comes next, as the README's warning says it.

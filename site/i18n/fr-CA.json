@@ -91,6 +91,8 @@
   "more_messages_text": "Ceux qui le gèrent peuvent vous écrire, avec une image et des boutons.",
   "more_ha": "Home Assistant",
   "more_ha_text": "Voyez ce que la console télécharge et la place qui reste, et mettez en pause depuis le canapé.",
+  "more_apps": "Ce qui va avec",
+  "more_apps_text": "Ce qui marche avec Pulka est listé avec son adresse à scanner, et c'est vous qui choisissez quels autres homebrews passent par votre broker.",
   "more_look": "Quinze langues",
   "more_look_text": "Clair, sombre ou de saison, dans la langue de la console. Ou Horizon, une apparence qui pose toute l'app sur un paysage.",
   "soon_title": "Rien à installer pour l'instant",

@@ -96,7 +96,7 @@ The screen shows the largest backup the server takes and how many it keeps for e
 
 *What my backups hold*, on that screen, chooses what goes in: the settings, the wishlist, the games not to suggest (all three at first, one at least). A list with nothing in it is left out. When a part you chose cannot be read, no backup is sent and the bell says so, so that short ones never push out whole ones. Restoring changes only what the backup holds; the rest stays as it is on the console. A server may ask to be told which kinds of data a backup holds, with Pulka's version, never their content: it is told only if you say yes, and a server that requires it takes no new backup without.
 
-Restoring one replaces Pulka's settings, the wishlist and the games not to suggest; the servers stay as they are. A backup that does not open whole, or that a newer Pulka made, changes nothing. On another console, the recovery phrase opens them. *Stop the backups* asks whether to keep or erase those on the server.
+Restoring one replaces Pulka's settings, the wishlist and the games not to suggest; the servers stay as they are. A backup that does not open whole, or that a newer Pulka made, changes nothing. On another console, the recovery phrase opens them. *Stop the backups* asks whether to keep or erase those on the server. When the backup holds two kinds of data or more, restoring it first asks which to put back, and only those are downloaded.
 
 ## Sharing with the server
 

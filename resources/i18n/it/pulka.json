@@ -1464,6 +1464,9 @@
             "what": "Le copie dei salvataggi fatte da JKSV e Checkpoint si aggiungono alle copie di ogni gioco, dove «Ripristina una copia salvata» le trova. Nei salvataggi non viene scritto nulla.",
             "limits": "I loro file restano come sono. Una copia di cui non si può sapere il gioco o il profilo resta fuori ed è indicata."
         },
+        "linked_apps": {
+            "what": "Homebrew di altri autori che inviano tramite il collegamento della console. Autorizzane uno, scegli cosa può fare o revoca il permesso."
+        },
         "saves_sync": {
             "what": "Le copie dei salvataggi vengono inviate, cifrate, al server scelto: all'apertura di Pulka e dopo ogni copia. Parte solo la copia più recente di ogni gioco e persona. Nulla viene scritto nel salvataggio di un gioco."
         },
@@ -1736,6 +1739,9 @@
         "receiving": "Mancano {} download",
         "receiving_at": "Mancano {} download · {} %",
         "received": "C’è tutto. Puoi chiudere il collegamento."
+    },
+    "linked": {
+        "refused": "Non confermato: non è stato modificato nulla"
     },
     "saves_sync": {
         "action": "Invia a un server",

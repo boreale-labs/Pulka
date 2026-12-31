@@ -32,5 +32,5 @@ Der Agent, der mit einem Entwicklungs-Build von Pulka kommt, kann aus einem Comm
 ## Gut zu wissen
 
 - Was der Agent und Pulka veröffentlichen, geht nur an *Ihren* Broker.
-- Das Passwort des Brokers liegt in `link.conf` auf der SD-Karte im Klartext, wie die Einstellungen der anderen Homebrews. Nehmen Sie einen Benutzer, der nur die Topics dieser Konsole erreicht, und TLS, wenn der Broker es erlaubt.
+- Das Passwort des Brokers liegt in `link.conf` auf der SD-Karte. Pulka versiegelt es für diese Konsole, sobald jedes auf der Karte eingetragene Homebrew und der Agent es öffnen können (auf der Switch 2 vorerst nie); bis dahin bleibt es im Klartext. Ein Homebrew anderer Autoren, das die Datei selbst liest, erhält ein versiegeltes Passwort nicht mehr. Nehmen Sie einen Benutzer, der nur die Topics dieser Konsole erreicht, und TLS, wenn der Broker es erlaubt.
 - Der Agent wird von Pulka oder von PlayGuard installiert, je nachdem, was Sie zuerst nutzen; beide verwalten denselben.

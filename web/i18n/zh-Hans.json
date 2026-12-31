@@ -378,6 +378,18 @@
         "switch2": "Switch 2（服务器有两种主机的版本）"
       }
     },
+    "pin": {
+      "label": "家长控制密码",
+      "hint": "none：主机未设置密码；refused：取消密码画面。安装了 PlayGuard 时才会询问。",
+      "options": {
+        "": "—",
+        "none": "none",
+        "refused": "refused"
+      }
+    },
+    "agent_old": {
+      "label": "旧版代理"
+    },
     "comm": {
       "label": "家长控制：与他人交流",
       "options": {
