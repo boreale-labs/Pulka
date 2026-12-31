@@ -358,6 +358,9 @@
         "settings": "Settings",
         "wishlist": "Wishlist ({})",
         "put_away": "Games not to suggest ({})",
+        "part_settings": "settings",
+        "part_wishlist": "wishlist",
+        "part_put_away": "games not to suggest",
         "newer": "A newer version of Pulka made this backup. Update Pulka to restore it. Nothing was changed.",
         "newer_files": "Files on this console come from a newer version of Pulka. Update Pulka first.",
         "not_written": "The SD card could not be written. Nothing was changed."

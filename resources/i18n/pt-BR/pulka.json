@@ -358,6 +358,9 @@
         "settings": "Configurações",
         "wishlist": "Lista de desejos ({})",
         "put_away": "Jogos para não sugerir ({})",
+        "part_settings": "configurações",
+        "part_wishlist": "lista de desejos",
+        "part_put_away": "jogos para não sugerir",
         "newer": "Este backup é de uma versão mais recente do Pulka. Atualize o Pulka para restaurá-lo. Nada foi alterado.",
         "newer_files": "Há arquivos neste console de uma versão mais recente do Pulka. Atualize o Pulka primeiro.",
         "not_written": "Não foi possível gravar no cartão SD. Nada foi alterado."

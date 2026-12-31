@@ -24,6 +24,11 @@ constexpr const char* APP         = "Pulka";
 constexpr const char* SETTINGS    = "settings.json";
 constexpr const char* WISHLIST    = "wishlist.txt";
 constexpr const char* PUT_AWAY    = "not_interested.txt";
+// The kinds of data a backup may hold (app_backup::Part), as the person ticks
+// them and as a server that asks is told them (SPEC.md § 9.5): never changed.
+constexpr const char* PART_SETTINGS = "settings";
+constexpr const char* PART_WISHLIST = "wishlist";
+constexpr const char* PART_PUT_AWAY = "put_away";
 
 struct Held
 {
@@ -32,8 +37,11 @@ struct Held
 };
 
 // The backup, "" when it cannot be made. `print`: the same as long as nothing
-// it holds changed, whatever the date and the version.
-std::string make(const std::tm& now, const std::string& version, const Held& held, std::string* print);
+// it holds changed, whatever the date and the version. `parts`: the ids the
+// person wants in it (null: all); an empty list is left out of it and of
+// `parts`, so that restoring keeps the console's, unless nothing else is left.
+std::string make(const std::tm& now, const std::string& version, const Held& held, std::string* print,
+                 std::vector<std::string>* parts = nullptr);
 
 struct Contents
 {

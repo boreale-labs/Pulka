@@ -358,6 +358,9 @@
         "settings": "設定",
         "wishlist": "願望清單（{}）",
         "put_away": "不推薦的遊戲（{}）",
+        "part_settings": "設定",
+        "part_wishlist": "願望清單",
+        "part_put_away": "不推薦的遊戲",
         "newer": "此備份由較新版本的 Pulka 產生。請更新 Pulka 後再還原。未作任何變更。",
         "newer_files": "此主機上有較新版本 Pulka 的檔案。請先更新 Pulka。",
         "not_written": "無法寫入 SD 卡。未作任何變更。"

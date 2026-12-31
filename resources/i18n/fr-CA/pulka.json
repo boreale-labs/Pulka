@@ -358,6 +358,9 @@
         "settings": "Réglages",
         "wishlist": "Liste de souhaits ({})",
         "put_away": "Jeux à ne plus suggérer ({})",
+        "part_settings": "réglages",
+        "part_wishlist": "liste de souhaits",
+        "part_put_away": "jeux à ne plus suggérer",
         "newer": "Cette sauvegarde vient d'une version plus récente de Pulka. Mettez Pulka à jour pour la restaurer. Rien n'a été changé.",
         "newer_files": "Des fichiers de cette console viennent d'une version plus récente de Pulka. Mettez d'abord Pulka à jour.",
         "not_written": "La carte SD n'a pas pu être écrite. Rien n'a été changé."

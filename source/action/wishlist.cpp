@@ -21,6 +21,7 @@ namespace
 {
 std::vector<uint64_t>                s_games;   // the latest first
 bool                                 s_newer = false;   // the file is a newer build's: never written over
+bool                                 s_unread = false;   // the file is there and was not read
 Listeners                            s_listeners;
 
 std::string file()
@@ -35,6 +36,7 @@ void save()
         return;
     }
     klog::debug("wishlist", "save: {} games queued", s_games.size());
+    s_unread = false;   // from now on the file is what is here
     ui::save_later("wishlist", file(), library::ids_text(s_games));
 }
 }   // namespace
@@ -43,6 +45,7 @@ void start()
 {
     std::string text;
     if (!paths::read_file(file(), text)) {
+        s_unread = paths::exists_or_pending(file());
         klog::debug("wishlist", "start: no file ({})", file());
         return;
     }
@@ -91,6 +94,11 @@ void toggle(uint64_t title_id, const std::string& name)
 bool newer()
 {
     return s_newer;
+}
+
+bool unread()
+{
+    return s_unread;
 }
 
 void replace(std::vector<uint64_t> games)

@@ -26,6 +26,8 @@ std::vector<uint64_t> games();
 
 // The file is a newer Pulka's: nothing of it was read, nothing is written.
 bool newer();
+// The file is there and the card did not give it: what is here is not what it holds.
+bool unread();
 // All of them, from a backup (action/server_backup_flow): nothing is said.
 void replace(std::vector<uint64_t> games);
 

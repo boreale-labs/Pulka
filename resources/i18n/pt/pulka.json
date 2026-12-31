@@ -358,6 +358,9 @@
         "settings": "Definições",
         "wishlist": "Lista de desejos ({})",
         "put_away": "Jogos a não sugerir ({})",
+        "part_settings": "definições",
+        "part_wishlist": "lista de desejos",
+        "part_put_away": "jogos a não sugerir",
         "newer": "Esta cópia é de uma versão mais recente do Pulka. Atualize o Pulka para a restaurar. Nada foi alterado.",
         "newer_files": "Há ficheiros nesta consola de uma versão mais recente do Pulka. Atualize primeiro o Pulka.",
         "not_written": "Não foi possível escrever no cartão SD. Nada foi alterado."

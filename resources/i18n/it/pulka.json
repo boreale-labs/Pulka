@@ -358,6 +358,9 @@
         "settings": "Impostazioni",
         "wishlist": "Lista dei desideri ({})",
         "put_away": "Giochi da non suggerire ({})",
+        "part_settings": "impostazioni",
+        "part_wishlist": "lista dei desideri",
+        "part_put_away": "giochi da non suggerire",
         "newer": "Questo backup viene da una versione più recente di Pulka. Aggiorna Pulka per ripristinarlo. Non è stato cambiato nulla.",
         "newer_files": "Alcuni file di questa console vengono da una versione più recente di Pulka. Aggiorna prima Pulka.",
         "not_written": "Impossibile scrivere sulla scheda SD. Non è stato cambiato nulla."

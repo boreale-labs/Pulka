@@ -95,6 +95,8 @@ La primera vez, Pulka pide tu consentimiento y muestra una **frase de recuperaci
 
 La pantalla indica la copia más grande que acepta el servidor y cuántas guarda por consola. Mientras se envía una, muestra el paso, lo que ya ha salido de la consola y lo que contiene (los ajustes, la lista de deseos, los juegos que no sugerir, cada uno con su tamaño). Puedes salir de la pantalla: el envío sigue mientras Pulka esté abierto, y no se inicia otro. Cerrar Pulka lo detiene. *Ver su contenido*, en una copia ya guardada, muestra la misma lista para ella.
 
+*Qué contienen mis copias*, en esa pantalla, elige lo que entra: los ajustes, la lista de deseos, los juegos que no sugerir (los tres al principio, al menos uno). Una lista vacía se deja fuera. Si una parte elegida no se puede leer, no se envía ninguna copia y la campana lo dice, para que las incompletas no desplacen a las completas. Restaurar solo cambia lo que la copia contiene; el resto se queda en la consola como está. Un servidor puede pedir saber qué tipos de datos contiene una copia, con la versión de Pulka, nunca su contenido: solo se le dice si aceptas, y un servidor que lo exige no admite copias nuevas sin ello.
+
 Restaurar una sustituye los ajustes de Pulka, la lista de deseos y los juegos que no sugerir; los servidores se quedan como están. Una copia que no se abre entera, o hecha por un Pulka más reciente, no cambia nada. En otra consola, la frase de recuperación las abre. *Detener las copias* pregunta si conservar o borrar las del servidor.
 
 ## Compartir con el servidor
