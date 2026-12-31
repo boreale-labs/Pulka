@@ -6,9 +6,11 @@
 #include "core/platform.h"
 #include "core/sys_platform.h"
 #include "core/sysinfo.h"
+#include "saves/pending.hpp"
 #include "ui/ui.hpp"
 #include "util/critical_section.hpp"
 #include "util/klog.hpp"
+#include "util/paths.hpp"
 
 using namespace aurore::literals;
 
@@ -42,11 +44,12 @@ std::mutex& mount_lock()
     return lock;
 }
 
-save_restore::Outcome run(const CoreSaveUser& user, uint64_t title_id, const std::string& zip, const std::string& kept, std::string* why)
+namespace
 {
-    const std::lock_guard   mounted(mount_lock());
-    critical_section::Guard critical("save restore");
-    const save_restore::Save save{
+// The calls of one user's mounted save of one game; `user` outlives it.
+save_restore::Save save_of(const CoreSaveUser& user, uint64_t title_id)
+{
+    return {
         [&user, title_id](bool writable, std::string* root) {
             char path[512];
             if (R_FAILED(core_save_mount(&user, title_id, writable, path, sizeof path))) return false;
@@ -56,7 +59,41 @@ save_restore::Outcome run(const CoreSaveUser& user, uint64_t title_id, const std
         []() { return R_SUCCEEDED(core_save_commit()); },
         []() { core_save_unmount(); },
     };
+}
+}   // namespace
+
+save_restore::Outcome run(const CoreSaveUser& user, uint64_t title_id, const std::string& game, const std::string& zip,
+                          const std::string& kept, std::string* why)
+{
+    const std::lock_guard   mounted(mount_lock());
+    critical_section::Guard critical("save restore");
+    save_restore::Save      save = save_of(user, title_id);
+    const save_pending::Note note{ .title_id = title_id, .uid0 = user.uid[0], .uid1 = user.uid[1],
+                                   .kept = kept.substr(kept.find_last_of('/') + 1), .game = game,
+                                   .date = ui::today_date(), .time = ui::now_hms() };
+    save.space = [&user, title_id](uint64_t* size, uint64_t* journal) {
+        u64 s = 0, j = 0;
+        if (R_FAILED(core_save_space(&user, title_id, &s, &j))) return false;
+        *size = s;
+        *journal = j;
+        return true;
+    };
+    save.extend = [&user, title_id](uint64_t size) { return R_SUCCEEDED(core_save_extend(&user, title_id, size)); };
+    save.mark = [&note](const std::string& target_sha) {
+        save_pending::Note written = note;
+        written.target_sha = target_sha;
+        return save_pending::add(paths::data_dir(), written);
+    };
+    save.unmark = [&note]() { save_pending::remove(paths::data_dir(), note); };
+    save.no_room = "pulka/services/save_no_room"_i18n;
+    save.mark_failed = "pulka/services/save_mark_failed"_i18n;
     return save_restore::run(save, zip, kept, "pulka/services/save_mount_failed"_i18n, why);
+}
+
+save_restore::Left look(const CoreSaveUser& user, uint64_t title_id, const std::string& kept, const std::string& target_sha)
+{
+    const std::lock_guard mounted(mount_lock());
+    return save_restore::look(save_of(user, title_id), kept, target_sha);
 }
 
 }   // namespace save_restore_flow

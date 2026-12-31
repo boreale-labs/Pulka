@@ -140,6 +140,62 @@ Result core_save_mount(const CoreSaveUser *user, u64 app_id, bool writable, char
     return rc;
 }
 
+// The id the console knows that save by, 0 when it has none.
+static u64 save_id(const CoreSaveUser *user, u64 app_id, Result *rc)
+{
+    const int            shared = core_save_shared_kind(user);
+    const FsSaveDataType want = shared == CORE_SAVE_DEVICE ? FsSaveDataType_Device
+                              : shared == CORE_SAVE_BCAT   ? FsSaveDataType_Bcat
+                                                           : FsSaveDataType_Account;
+    FsSaveDataInfoReader reader;
+    *rc = fsOpenSaveDataInfoReader(&reader, FsSaveDataSpaceId_User);
+    if (R_FAILED(*rc)) return 0;
+    u64 id = 0;
+    while (!id) {
+        FsSaveDataInfo info[32];
+        s64            got = 0;
+        *rc = fsSaveDataInfoReaderRead(&reader, info, 32, &got);
+        if (R_FAILED(*rc) || got <= 0) break;
+        for (s64 i = 0; i < got && !id; i++) {
+            if (info[i].save_data_type != want || info[i].application_id != app_id) continue;
+            if (!shared && (info[i].uid.uid[0] != user->uid[0] || info[i].uid.uid[1] != user->uid[1])) continue;
+            id = info[i].save_data_id;
+        }
+    }
+    fsSaveDataInfoReaderClose(&reader);
+    if (!id && R_SUCCEEDED(*rc)) *rc = MAKERESULT(Module_Libnx, LibnxError_NotFound);
+    return id;
+}
+
+Result core_save_space(const CoreSaveUser *user, u64 app_id, u64 *size, u64 *journal)
+{
+    Result    rc;
+    const u64 id = save_id(user, app_id, &rc);
+    if (id) {
+        FsSaveDataExtraData extra;
+        memset(&extra, 0, sizeof(extra));
+        rc = fsReadSaveDataFileSystemExtraDataBySaveDataSpaceId(&extra, sizeof(extra), FsSaveDataSpaceId_User, id);
+        if (R_SUCCEEDED(rc)) {
+            *size = (u64)extra.data_size;
+            *journal = (u64)extra.journal_size;
+        }
+    }
+    BL_TRACE(BL_LOG_DEBUG, "core", "save %016llX space rc=0x%08X", (unsigned long long)app_id, (unsigned)rc);
+    return rc;
+}
+
+Result core_save_extend(const CoreSaveUser *user, u64 app_id, u64 size)
+{
+    u64    now = 0, journal = 0;
+    Result rc = core_save_space(user, app_id, &now, &journal);
+    if (R_FAILED(rc) || size <= now) return rc;
+    const u64 id = save_id(user, app_id, &rc);
+    if (id) rc = fsExtendSaveDataFileSystem(FsSaveDataSpaceId_User, id, (s64)size, (s64)journal);
+    BL_TRACE(BL_LOG_INFO, "core", "save %016llX extended from %llu to %llu rc=0x%08X", (unsigned long long)app_id,
+             (unsigned long long)now, (unsigned long long)size, (unsigned)rc);
+    return rc;
+}
+
 Result core_save_commit(void)
 {
     const Result rc = fsdevCommitDevice(MOUNT_NAME);

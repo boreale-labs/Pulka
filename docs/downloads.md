@@ -91,6 +91,8 @@ A server can offer a game as a **NUP** package, the format the Switch 2 launcher
 
 *Preferences › Downloads › Save copies* keeps your games' saves on the SD card, in `sd:/config/pulka/saves/<title id>/`. **Copy all saves now** copies every game's save, for every user of the console; with **Copy the saves when Pulka opens** (off by default) it happens at each start, and **Copy the saves before an update** (on) covers the game about to be updated. A save that has not changed is not copied again, the last 10 copies of each user are kept, and `history.json` beside them says when each was made, whose it is, the game's version and a fingerprint of its contents. **Copies on the SD card** lists them by game with the room they take; a copy is put back from there or from the game's own menu. Copying only reads the saves; the data a game downloaded by itself (BCAT) is left out of the copy of everything.
 
+**Putting a copy back.** The save in place is first copied to the card and that copy read back; only then is it replaced, and what was written is read back too. A larger save from another copy is made room for first. Should the console lose power or Pulka stop in the middle, Pulka says so the next time it opens and offers to put back the save from before, or to leave things as they are. Nothing is written until you choose.
+
 ## Settings
 
 Under the queue, and in [`config.json`](config.md):

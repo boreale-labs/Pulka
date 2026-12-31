@@ -55,6 +55,8 @@ Um servidor pode oferecer um jogo como pacote **NUP**, o formato que os launcher
 
 *Preferências › Transferências › Cópias dos dados guardados* mantém os dados guardados dos teus jogos no cartão SD, em `sd:/config/pulka/saves/<title id>/`. **Copiar agora todos os dados guardados** copia os de cada jogo, de cada utilizador da consola; com **Copiar os dados guardados ao abrir o Pulka** (desligado de início) isso acontece em cada arranque, e a cópia antes de uma atualização (ligada) abrange o jogo que vai ser atualizado. Dados que não mudaram não são copiados de novo, ficam as 10 últimas cópias de cada utilizador, e `history.json` ao lado diz quando cada uma foi feita, de quem é, a versão do jogo e uma impressão digital do conteúdo. **Cópias no cartão SD** lista-as por jogo com o espaço que ocupam; dali ou do menu do jogo pode repor-se uma cópia. Copiar apenas lê os dados; o que um jogo transfere sozinho (BCAT) fica fora da cópia geral.
 
+**Repor uma cópia.** A gravação atual é primeiro copiada para o cartão e essa cópia relida; só então é substituída, e o que foi escrito também é relido. Se a cópia precisar de mais espaço, a gravação é aumentada antes. Se a consola ficar sem energia ou o Pulka parar a meio, o Pulka avisa na abertura seguinte e propõe repor a gravação de antes ou deixar tudo como está. Nada é escrito até escolheres.
+
 ## Definições
 
 Sob a fila, e em [`config.json`](../config.md):

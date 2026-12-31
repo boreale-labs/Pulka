@@ -55,6 +55,8 @@ Un server può offrire un gioco come pacchetto **NUP**, il formato letto dai lau
 
 *Preferenze › Download › Copie dei salvataggi* conserva i salvataggi dei tuoi giochi sulla scheda SD, in `sd:/config/pulka/saves/<title id>/`. **Copia ora tutti i salvataggi** copia il salvataggio di ogni gioco, per ogni utente della console; con **Copia i salvataggi all’apertura di Pulka** (inizialmente disattivata) succede a ogni avvio, e la copia prima di un aggiornamento (attiva) riguarda il gioco che sta per essere aggiornato. Un salvataggio invariato non viene ricopiato, restano le ultime 10 copie di ogni utente, e `history.json` accanto dice quando è stata fatta ciascuna, di chi è, la versione del gioco e un’impronta del contenuto. **Copie sulla scheda SD** le elenca per gioco con lo spazio occupato; da lì o dal menu del gioco si può ripristinarne una. La copia legge soltanto i salvataggi; i dati che un gioco scarica da sé (BCAT) restano fuori dalla copia completa.
 
+**Rimettere una copia.** Il salvataggio attuale viene prima copiato sulla scheda e quella copia riletta; solo allora viene sostituito, e anche quanto scritto viene riletto. Se la copia richiede più spazio, il salvataggio viene prima ingrandito. Se la console resta senza corrente o Pulka si ferma a metà, Pulka lo dice alla riapertura e propone di rimettere il salvataggio di prima o di lasciare tutto com'è. Nulla viene scritto finché non scegli.
+
 ## Impostazioni
 
 Sotto la coda, e in [`config.json`](../config.md):

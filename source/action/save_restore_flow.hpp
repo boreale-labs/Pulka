@@ -20,8 +20,14 @@ bool refused();
 // One save is mounted at a time (core/saves.h): held by whoever mounts one.
 std::mutex& mount_lock();
 
-// The save of `user` for the game replaced by `zip` (save_restore::run). On a
-// worker thread; HOME is blocked and the exit held back meanwhile.
-save_restore::Outcome run(const CoreSaveUser& user, uint64_t title_id, const std::string& zip, const std::string& kept, std::string* why);
+// The save of `user` for the game replaced by `zip` (save_restore::run), the
+// one in place copied to `kept`, in the game's folder of copies; `game` is the
+// name said should the restore be cut. On a worker thread; HOME is blocked and
+// the exit held back meanwhile.
+save_restore::Outcome run(const CoreSaveUser& user, uint64_t title_id, const std::string& game, const std::string& zip,
+                          const std::string& kept, std::string* why);
+
+// What save_restore::look says of a restore that was cut. On a worker thread; reads only.
+save_restore::Left look(const CoreSaveUser& user, uint64_t title_id, const std::string& kept, const std::string& target_sha);
 
 }   // namespace save_restore_flow

@@ -55,6 +55,8 @@ Un servidor puede ofrecer un juego como paquete **NUP**, el formato que leen los
 
 *Preferencias › Descargas › Copias de partidas* guarda las partidas de tus juegos en la tarjeta SD, en `sd:/config/pulka/saves/<title id>/`. **Copiar ahora todas las partidas** copia la partida de cada juego, de cada usuario de la consola; con **Copiar las partidas al abrir Pulka** (desactivado al principio) se hace en cada arranque, y la copia antes de una actualización (activada) cubre el juego que se va a actualizar. Una partida que no ha cambiado no se vuelve a copiar, se conservan las 10 últimas copias de cada usuario, y `history.json` al lado indica cuándo se hizo cada una, de quién es, la versión del juego y una huella de su contenido. **Copias en la tarjeta SD** las lista por juego con el espacio que ocupan; desde ahí o desde el menú del juego se puede restaurar una. Copiar solo lee las partidas; los datos que un juego descarga por su cuenta (BCAT) quedan fuera de la copia de todo.
 
+**Volver a poner una copia.** La partida actual se copia antes en la tarjeta y esa copia se vuelve a leer; solo entonces se sustituye, y lo escrito también se vuelve a leer. Si la copia necesita más sitio, la partida se amplía antes. Si la consola se queda sin corriente o Pulka se detiene a medias, Pulka lo dice al abrirse de nuevo y ofrece volver a poner la partida de antes o dejarlo todo como está. No se escribe nada hasta que elijas.
+
 ## Ajustes
 
 Bajo la cola, y en [`config.json`](../config.md):
