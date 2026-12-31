@@ -1,6 +1,8 @@
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #include "activity/insight_notices.hpp"
 
+#include <algorithm>
+#include <ctime>
 #include <format>
 #include <set>
 #include <string>
@@ -10,6 +12,7 @@
 
 #include "action/account_flow.hpp"
 #include "action/changes_flow.hpp"
+#include "action/dev_build_flow.hpp"
 #include "action/download_flow.hpp"
 #include "action/game_page.hpp"
 #include "action/library_flow.hpp"
@@ -18,15 +21,18 @@
 #include "action/popular_flow.hpp"
 #include "action/sent_games_flow.hpp"
 #include "action/wish_sync_flow.hpp"
+#include "action/wishlist.hpp"
 #include "action/server_backup_flow.hpp"
 #include "activity/storage_activity.hpp"
 #include "activity/tabs.hpp"
 #include "kit_text.hpp"
 #include "library/news.hpp"
+#include "library/release_watch.hpp"
 #include "util/klog.hpp"
 #include "util/paths.hpp"
 #include "tab/library_tab.hpp"
 #include "ui/ui.hpp"
+#include "view/game_parts.hpp"
 
 using namespace aurore::literals;
 
@@ -36,13 +42,97 @@ namespace insight_notices
 namespace
 {
 std::set<std::string> s_wished;   // the wishlist's entries set, to clear those gone
-std::set<std::string> s_news;     // the last run's news said (out today), to clear the older
+std::set<std::string> s_out;      // the releases told (library/release_watch), to clear those gone
 std::set<std::string> s_atlas;    // the last run's new games and trends said, to clear the older
 
 // The games told new or trending once (library/news), read at the first
 // publish; news.json of a newer build is kept in memory only.
 library::TellBook s_told;
 bool              s_told_read = false, s_told_newer = false;
+
+// The wished games' releases told once (library/release_watch), read at the
+// first publish; releases.json of a newer build is kept in memory only.
+library::ReleaseWatch s_releases;
+bool                  s_releases_read = false, s_releases_newer = false;
+
+std::string releases_file() { return paths::data_dir() + "/releases.json"; }
+
+void read_releases()
+{
+    if (s_releases_read) return;
+    s_releases_read = true;
+    std::string text;
+    if (!paths::read_file(releases_file(), text) || text.empty()) {
+        klog::debug("notices", "releases.json absent or empty: nothing told yet");
+        return;
+    }
+    if (library::ReleaseWatch::newer(text)) {
+        aurore::Logger::warning("notices: {} is from a newer Pulka, left as it is", releases_file());
+        s_releases_newer = true;
+    } else if (!s_releases.from_json(text)) {
+        aurore::Logger::warning("notices: {} not read", releases_file());
+    }
+}
+
+// Today as YYYYMMDD, by the console's clock.
+uint32_t today()
+{
+    const std::time_t t = (std::time_t)dev_build_flow::now();
+    std::tm           local{};
+    localtime_r(&t, &local);
+    return (uint32_t)((local.tm_year + 1900) * 10000 + (local.tm_mon + 1) * 100 + local.tm_mday);
+}
+
+// The wished games that came out, told once each however many days later, as
+// lantern-bridge tells them: in the bell while SHOWN_DAYS last and the console
+// has not the game.
+void publish_releases(const insights::Snapshot& s)
+{
+    std::set<std::string> out;
+    // A wish list of a newer build reads as empty: nothing is forgotten for it.
+    if (!wishlist::newer()) {
+        read_releases();
+        const auto wished_of = [&s](uint64_t id) -> const insights::Wished* {
+            const auto it = std::ranges::find(s.wished, id, &insights::Wished::id);
+            return it == s.wished.end() ? nullptr : &*it;
+        };
+        std::vector<library::ReleaseWatch::Wished> list;
+        for (const uint64_t id : wishlist::games()) {
+            const auto release = game_parts::release_of(id);
+            const auto known = wished_of(id);
+            list.push_back({ id, release ? release->day : 0, known && known->installed });
+        }
+        const uint32_t now = today();
+        if (s_releases.look(list, now) && !s_releases_newer) ui::save_later("releases", releases_file(), s_releases.to_json());
+        for (const auto& game : list) {
+            const uint32_t day = s_releases.telling(game.id, now);
+            const auto     w = wished_of(game.id);
+            if (!day || game.installed || !w) continue;
+            const std::string     id = std::format("out.{:016x}", game.id);
+            const auto            release = game_parts::release_of(game.id);
+            const std::string     url = release ? release->url : "";
+            std::function<void()> open;
+            std::string           label;
+            if (const auto data = w->found.data) {
+                open = [data, index = w->found.index]() { game_page::open(data, index); };
+                label = "pulka/notices/see"_i18n;
+            } else if (!url.empty()) {
+                open = [name = w->name, url]() { game_parts::show_link(name, url); };
+                label = "pulka/game/eshop"_i18n;
+            }
+            out.insert(id);
+            notices::set(id, notices::Level::Info, aurore::getStr("pulka/notices/out", w->name),
+                         aurore::getStr("pulka/notices/out_on", game_parts::release_period({ .day = day, .url = {} })), label, open, std::to_string(day));
+        }
+    }
+    for (const std::string& id : s_out)
+        if (!out.contains(id)) {
+            klog::verbose("notices", "out notice {} cleared", id);
+            notices::clear(id);
+        }
+    s_out = out;
+    klog::debug("notices", "{} release notice(s)", out.size());
+}
 
 std::string told_file() { return paths::data_dir() + "/news.json"; }
 
@@ -75,14 +165,6 @@ std::string names(const List& list, Name name)
         out += (n++ ? ", " : "") + name(item);
     }
     return out;
-}
-
-// "12 November": a day of Atlas' run, in the language's words.
-std::string day_text(uint32_t date)
-{
-    const unsigned d = date % 100, m = date / 100 % 100;
-    if (m < 1 || m > 12) return "";
-    return aurore::getStr("pulka/notices/day", d, aurore::getStr(std::format("cadran/months/{}", m)));
 }
 
 // What an entry about these games is about, whatever its words, the order of the
@@ -174,35 +256,10 @@ void publish(const insights::Snapshot& s)
     s_wished = wished;
     klog::debug("notices", "{} wishlist notice(s)", wished.size());
 
-    const auto changes = changes_flow::book();
-    // From the last run of Atlas (changes.json), for the wishlist's games
-    // the console has not: one out that day, as long as that run is the last
-    // one known: the next one's news replaces it (its id has the day: put away, it
-    // does not come back for the same news).
-    std::set<std::string> news;
-    const uint32_t        run_day = changes->day_number();
-    for (const insights::Wished& w : s.wished) {
-        if (w.installed || !run_day) continue;
-        const auto            data = w.found.data;
-        const size_t          index = w.found.index;
-        std::function<void()> open;
-        if (data) open = [data, index]() { game_page::open(data, index); };
-        if (changes->out_today(w.id)) {
-            const std::string id = std::format("out.{:016x}.{}", w.id, run_day);
-            klog::verbose("notices", "wished {:016X} is out (run day {})", w.id, run_day);
-            news.insert(id);
-            notices::set(id, notices::Level::Info, aurore::getStr("pulka/notices/out", w.name),
-                         aurore::getStr("pulka/notices/out_on", day_text(run_day)), data ? see : "", open, std::to_string(run_day));
-        }
-    }
-    for (const std::string& id : s_news)
-        if (!news.contains(id)) {
-            klog::verbose("notices", "out notice {} cleared", id);
-            notices::clear(id);
-        }
-    s_news = news;
-    klog::debug("notices", "run day {}: {} out notice(s)", run_day, news.size());
+    publish_releases(s);
 
+    const auto     changes = changes_flow::book();
+    const uint32_t run_day = changes->day_number();
     // Beyond the wishlist (library/news): the games new on the Switch of a
     // series the console's or the wishlist's games are of, or much like one
     // of them; the wishlist's games, and those of the console's series, read

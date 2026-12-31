@@ -219,7 +219,12 @@ void show_link(const std::string& title, const std::string& url)
 {
     if (!url.starts_with("https://")) return;
     klog::info("game", "A: a link shown as a QR code");
-    auto* dialog = new aurore::Dialog(cadran::kit::qr(url, 240, title, library::short_address(url), 420));
+    // Padded in a box of its own: a bare code pushes its caption under the button.
+    auto* body = new aurore::Box(aurore::Axis::COLUMN);
+    body->setAlignItems(aurore::AlignItems::CENTER);
+    body->setPadding(28, 24, 28, 24);
+    body->addView(cadran::kit::qr(url, 240, title, library::short_address(url), 560));
+    auto* dialog = new aurore::Dialog(body);
     dialog->addButton("hints/back"_i18n, []() {});
     dialog->open();
 }
@@ -268,16 +273,26 @@ void banner_of(uint64_t base_id, const std::string& server_url, const library_ic
 
 std::string eshop_url(uint64_t nsu_id)
 {
-    static const std::pair<const char*, const char*> COUNTRIES[] = {
-        { "en-US", "US" }, { "fr", "FR" }, { "fr-CA", "CA" }, { "de", "DE" },      { "es", "ES" },      { "es-419", "MX" },
-        { "it", "IT" },    { "nl", "NL" }, { "pt", "PT" },    { "pt-BR", "BR" },   { "ru", "RU" },      { "ja", "JP" },
-        { "ko", "KR" },    { "zh-Hans", "HK" }, { "zh-Hant", "HK" },
-    };
-    const std::string locale = live_prefs::locale();
-    const char*       country = "US";
-    for (const auto& [l, c] : COUNTRIES)
-        if (locale == l) country = c;
-    return std::format("https://ec.nintendo.com/apps/{}/{}", nsu_id, country);
+    return library::eshop_page(live_prefs::locale(), std::to_string(nsu_id));
+}
+
+std::optional<library::Release> release_of(uint64_t base_id)
+{
+    return popular_flow::dates()->release(base_id, live_prefs::locale());
+}
+
+std::string release_period(const library::Release& release, bool brief)
+{
+    const unsigned y = release.day ? release.day / 10000 : release.first / 10000;
+    const unsigned m = (release.day ? release.day : release.first) / 100 % 100;
+    const auto     month = [brief, m]() { return aurore::getStr(std::format("cadran/{}/{}", brief ? "months_short" : "months", m)); };
+    if (release.day) return aurore::getStr("pulka/game/date", release.day % 100, month(), y, m);
+    switch (release.precision) {
+    case library::Precision::Month: return aurore::getStr("pulka/wishes/month", month(), y);
+    case library::Precision::Quarter: return aurore::getStr("pulka/wishes/quarter", (m + 2) / 3, y);
+    case library::Precision::Year: return std::to_string(y);
+    default: return "";
+    }
 }
 
 // A row of a card of facts: its name, its value (nothing when it has none).

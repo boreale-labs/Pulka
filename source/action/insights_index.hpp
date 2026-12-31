@@ -20,6 +20,8 @@ bool unchanged(const std::string& name, const std::string& path);
 // On a worker: the size in bytes of Atlas' `name` as published, 0 when the
 // index is not there or does not list it.
 uint64_t size(const std::string& name);
+// On a worker: whether there is an index and it does not list `name`.
+bool unlisted(const std::string& name);
 // The age in seconds of the cached copy at `path`, from when it was last
 // fetched or found unchanged; -1 when there is none.
 long age(const std::string& path);
