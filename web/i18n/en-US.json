@@ -252,10 +252,14 @@
       "label": "Encrypted backups on the demo server",
       "options": {
         "": "Taken",
+        "slow": "Slow to arrive",
         "old": "Signed in by an earlier version",
         "closed": "No new ones",
         "off": "Turned off"
       }
+    },
+    "suspended": {
+      "label": "Access suspended by the server"
     },
     "sharing": {
       "label": "What the demo server asks the console to share",

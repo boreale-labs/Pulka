@@ -67,6 +67,7 @@
         "why_not_offered": "questo server non lo offre",
         "why_maintenance": "è in manutenzione",
         "why_terms_held": "In attesa del tuo consenso",
+        "why_suspended": "il server ha sospeso l'accesso di questa console",
         "why_terms_refused": "Non più usato: ciò che richiede non è stato accettato",
         "count_lan": "Giochi mostrati: {} di {} · su questa rete",
         "count_wan": "Giochi mostrati: {} di {} · via Internet",
@@ -332,6 +333,9 @@
     "backup": {
         "title": "Backup cifrati",
         "what": "impostazioni, lista dei desideri e giochi da non suggerire",
+        "settings": "Impostazioni",
+        "wishlist": "Lista dei desideri ({})",
+        "put_away": "Giochi da non suggerire ({})",
         "newer": "Questo backup viene da una versione più recente di Pulka. Aggiorna Pulka per ripristinarlo. Non è stato cambiato nulla.",
         "newer_files": "Alcuni file di questa console vengono da una versione più recente di Pulka. Aggiorna prima Pulka.",
         "not_written": "Impossibile scrivere sulla scheda SD. Non è stato cambiato nulla."

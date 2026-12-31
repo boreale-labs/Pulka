@@ -80,11 +80,17 @@ The token and the key are kept in `sd:/config/boreale/lantern.json`, sealed for 
 
 **Signed in before.** At sign-in, Pulka asks the server for the catalogue, the cheats, the saves, the requests, the account and the messages; the server gives what it has and what you agree to. Pulka also asks for the right to keep its own encrypted backups there (below). An access gains no right afterwards. A console that signed in before Pulka asked for the account keeps working as before, and the bell offers **Sign in again** to see the account; if you leave it, nothing else changes. Once it has signed in again, its old access is withdrawn from the server. The same goes for the backups: a console that signed in before Pulka asked for them signs in again once.
 
+## A suspended access
+
+The person who runs a server can suspend a console's access. Pulka's screens of that server then say so, with what is closed meanwhile and whom to ask, and offer no new sign-in, which would change nothing. It goes away by itself once lifted. A sign-in code on screen is kept while it lives: leaving the screen and opening it again shows the same one.
+
 ## Encrypted backups of Pulka
 
 When the server offers it and the people who run it turned it on, **Encrypted backups** (*Connections*, or the server's page) keeps a copy of Pulka there: its settings, your wishlist and the games you do not want suggested. It is encrypted on the console before it leaves, so the server cannot read it. Never in it: your servers and their accesses, a key, or the addresses you typed (title databases, time servers).
 
 The first time, Pulka asks for your agreement and shows a **recovery phrase** to write on paper; three of its groups are asked for again. Without it, and without a console that still holds it, nobody can open these backups. It is the same one for all the Boréale homebrews of the console: with PlayGuard's already there, nothing new is written down. Then one leaves a day at most, when Pulka starts and something changed, or at once with *Back up now*. One the server refuses is told in the bell.
+
+The screen shows the largest backup the server takes and how many it keeps for each console. While one is being sent, it shows its step, what has left the console and what it holds (the settings, the wishlist, the games not to suggest, each with its size). You can leave the screen: the sending goes on as long as Pulka stays open, and no second one is started. Closing Pulka stops it. *See what it holds*, on a backup already there, lists the same for that one.
 
 Restoring one replaces Pulka's settings, the wishlist and the games not to suggest; the servers stay as they are. A backup that does not open whole, or that a newer Pulka made, changes nothing. On another console, the recovery phrase opens them. *Stop the backups* asks whether to keep or erase those on the server.
 

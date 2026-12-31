@@ -120,7 +120,7 @@ Fetched fetch(const lantern_kit::Server& server, Env& env, lantern::CredentialSt
     }
     if (c.status != Status::Ok) {
         // Suspended: the kit says it in words alone (lantern_kit/session, sign_in)
-        f.took_back = c.why.starts_with("the server suspended");
+        f.took_back = c.why == library::SUSPENDED;
         klog::debug("lantern", "fetch: stopped, not connected");
         return f;
     }

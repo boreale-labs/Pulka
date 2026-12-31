@@ -252,10 +252,14 @@
       "label": "Backup cifrati sul server demo",
       "options": {
         "": "Accettati",
+        "slow": "Arrivano lentamente",
         "old": "Accesso fatto da una versione precedente",
         "closed": "Nessuno nuovo",
         "off": "Disattivati"
       }
+    },
+    "suspended": {
+      "label": "Accesso sospeso dal server"
     },
     "sharing": {
       "label": "Che cosa il server demo chiede alla console di condividere",

@@ -252,10 +252,14 @@
       "label": "Backups criptografados no servidor de demonstração",
       "options": {
         "": "Aceitos",
+        "slow": "Demoram a chegar",
         "old": "Conectado por uma versão anterior",
         "closed": "Nenhum novo",
         "off": "Desativados"
       }
+    },
+    "suspended": {
+      "label": "Acesso suspenso pelo servidor"
     },
     "sharing": {
       "label": "O que o servidor de demonstração pede que o console compartilhe",

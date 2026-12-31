@@ -252,10 +252,14 @@
       "label": "Cópias encriptadas no servidor de demonstração",
       "options": {
         "": "Aceites",
+        "slow": "Demoram a chegar",
         "old": "Sessão iniciada por uma versão anterior",
         "closed": "Nenhuma nova",
         "off": "Desativadas"
       }
+    },
+    "suspended": {
+      "label": "Acesso suspenso pelo servidor"
     },
     "sharing": {
       "label": "O que o servidor de demonstração pede à consola para partilhar",

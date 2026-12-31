@@ -104,6 +104,17 @@ backup_pack::Status read(const std::string& bytes, Contents* out)
     return Status::Ok;
 }
 
+std::vector<Part> parts(const std::string& bytes)
+{
+    Contents c;
+    if (read(bytes, &c) != backup_pack::Status::Ok) return {};
+    backup_pack::Pack pack;
+    if (backup_pack::read(bytes, APP, &pack) != backup_pack::Status::Ok) return {};
+    return { { SETTINGS, pack.files[SETTINGS].size(), 0 },
+             { WISHLIST, pack.files[WISHLIST].size(), c.wishlist.size() },
+             { PUT_AWAY, pack.files[PUT_AWAY].size(), c.put_away.size() } };
+}
+
 std::string settings_from(const std::string& shared)
 {
     nlohmann::json j;

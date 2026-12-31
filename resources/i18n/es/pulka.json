@@ -67,6 +67,7 @@
         "why_not_offered": "este servidor no lo ofrece",
         "why_maintenance": "está en mantenimiento",
         "why_terms_held": "Esperando tu consentimiento",
+        "why_suspended": "el servidor ha suspendido el acceso de esta consola",
         "why_terms_refused": "Ya no se usa: no has aceptado lo que exige",
         "count_lan": "Juegos mostrados: {} de {} · en esta red",
         "count_wan": "Juegos mostrados: {} de {} · por Internet",
@@ -332,6 +333,9 @@
     "backup": {
         "title": "Copias cifradas",
         "what": "ajustes, lista de deseos y juegos que no sugerir",
+        "settings": "Ajustes",
+        "wishlist": "Lista de deseos ({})",
+        "put_away": "Juegos que no sugerir ({})",
         "newer": "Esta copia es de una versión más reciente de Pulka. Actualiza Pulka para restaurarla. No se cambió nada.",
         "newer_files": "Hay archivos en esta consola de una versión más reciente de Pulka. Actualiza Pulka primero.",
         "not_written": "No se pudo escribir en la tarjeta SD. No se cambió nada."

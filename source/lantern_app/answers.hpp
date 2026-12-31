@@ -22,6 +22,7 @@ inline server_space::Got got_of(const lantern_kit::Connected& c)
         case lantern_kit::Status::NotPaired:
         case lantern_kit::Status::Closed: return server_space::Got::SIGNED_OUT;
         default:
+            if (c.suspended) return server_space::Got::SUSPENDED;
             if (c.away) return server_space::Got::TERMS_REFUSED;
             return c.closed ? server_space::Got::MAINTENANCE : c.silent ? server_space::Got::UNREACHABLE : server_space::Got::FAILED;
     }
@@ -29,6 +30,7 @@ inline server_space::Got got_of(const lantern_kit::Connected& c)
 
 inline server_space::Got got_of(const lantern::Error& e)
 {
+    if (lantern_kit::suspended(e)) return server_space::Got::SUSPENDED;
     if (lantern_kit::session_closed(e)) return server_space::Got::SIGNED_OUT;
     if (lantern_kit::maintenance::in_maintenance(e)) return server_space::Got::MAINTENANCE;
     if (lantern_kit::no_answer(e)) return server_space::Got::UNREACHABLE;

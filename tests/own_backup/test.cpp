@@ -40,6 +40,20 @@ std::string pack_of(std::map<std::string, std::string> files, const char* app = 
     return backup_pack::write(at(23), p);
 }
 
+// What the screen names: the three entries, their size in clear, the games of each list.
+void test_parts()
+{
+    std::string print;
+    const std::vector<own_backup::Part> parts = own_backup::parts(own_backup::make(at(23), "1.2.3", { CONFIG, { B, A }, { C } }, &print));
+    CHECK(parts.size() == 3);
+    if (parts.size() == 3) {
+        CHECK(parts[0].entry == own_backup::SETTINGS && parts[0].size == own_backup::settings_from(CONFIG).size() && parts[0].games == 0);
+        CHECK(parts[1].entry == own_backup::WISHLIST && parts[1].games == 2 && parts[1].size > 0);
+        CHECK(parts[2].entry == own_backup::PUT_AWAY && parts[2].games == 1 && parts[2].size > 0);
+    }
+    CHECK(own_backup::parts("no backup").empty());
+}
+
 void test_round()
 {
     std::string print, other;
@@ -113,6 +127,7 @@ void test_refused()
 
 int main()
 {
+    test_parts();
     test_round();
     test_left_out();
     test_into();
