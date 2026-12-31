@@ -471,6 +471,8 @@ download_advice_SRC   := source/download/time_spent.cpp source/download/advice.c
 download_advice_FLAGS := $(TEST_CXXFLAGS) $(LANTERN_INC)
 download_advice_LIBS  := $(LANTERN_LIB)
 $(TESTOUT)/download_advice: $(LANTERN_LIB)
+# The full build the app tells the console and the agent (source/util/app_build).
+app_build_SRC := source/util/app_build.cpp tests/app_build/test.cpp
 # What Pulka says to Home Assistant through the agent (source/link/): the
 # `state` document built from the queue, and the orders it takes.
 link_state_SRC    := $(filter-out tests/%,$(download_queue_SRC)) source/download/recovery.cpp source/link/link_state.cpp tests/link_state/test.cpp

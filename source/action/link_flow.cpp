@@ -10,7 +10,7 @@
 #include "action/download_flow.hpp"
 #include "app.hpp"
 #include "bl_relay_nx.h"
-#include "core/install.h"
+#include "core/games.h"
 #include "util/config.hpp"
 #include "util/klog.hpp"
 #include "link/link_state.hpp"
@@ -55,7 +55,7 @@ void look_for_agent()
     }
     BlRelayHelloReply reply;
     uint32_t          rc = 0;
-    const bool        opened = bl_relay_open(link_state::MODULE, app::version().c_str(), &reply, &rc);
+    const bool        opened = bl_relay_open(link_state::MODULE, app::build(BL_RELAY_VERSION_MAX).c_str(), &reply, &rc);
     if (!opened || !reply.accepted) {
         klog::debug("link", "look: no session (opened={}, accepted={}, rc 0x{:08X})", opened, opened && reply.accepted, rc);
         return;
@@ -71,11 +71,14 @@ void look_for_agent()
 
 void send_state()
 {
-    u64        free_bytes = 0;
-    const bool free_known = core_free_space(&free_bytes) == 0;
+    // The SD card's, asked of ns: the install services' storage is open during
+    // an install only, and may be the console's memory.
+    u64        total_bytes = 0, free_bytes = 0;
+    const bool free_known = core_sd_space(&total_bytes, &free_bytes);
     const auto live = download_flow::live();
     const auto doc = link_state::state_json(
-        link_state::summarize(download_flow::jobs(), live.done, live.total, free_known, free_bytes, app::version()));
+        link_state::summarize(download_flow::jobs(), live.done, live.total, free_known, free_bytes,
+                               app::build(BL_RELAY_VERSION_MAX)));
     if (doc.empty() || doc == s_sent) {
         klog::verbose("link", "state: nothing new ({} bytes)", doc.size());
         return;
