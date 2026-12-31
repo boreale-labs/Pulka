@@ -3903,9 +3903,22 @@ key("Return")
 time.sleep(1)
 shot("16_link_conf")
 key("Escape", 2)
-# Connections › Other Boréale homebrews: the made-up Lantern.
-open_screen("Other Boréale homebrews")
-shot("14_boreale")
+# Connections › The Boréale universe (boreale-kit's screen): the made-up Lantern,
+# then Boréale's sites, the focused one's address as a QR code beside the list.
+go_to("The Boréale universe")
+shot("14_universe_line")
+key("Return")
+time.sleep(0.6)              # its entrance over
+if not logged("universe opened: 1 other homebrew(s), 5 group(s) of sites", 5) or logged("no sites to list"):
+    fail("the Boréale universe does not list the other homebrew and the sites")
+shot("14_universe")
+key("Down")                  # Boréale's own site
+shot("14_universe_site")
+key("Return")                # its code, larger
+time.sleep(0.6)
+shot("14_universe_code")
+key("Return")                # OK
+time.sleep(0.6)
 key("Escape")
 key("Left")                  # back to the rail, on Connections
 key("Down", 2)               # Help and about

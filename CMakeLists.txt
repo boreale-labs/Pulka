@@ -236,7 +236,8 @@ else ()
                               ${BOREALE_KIT}/core/led.c
                               ${BOREALE_KIT}/core/nacp.c
                               ${BOREALE_KIT}/core/sys_platform.c
-                              ${BOREALE_KIT}/core/capabilities.c)
+                              ${BOREALE_KIT}/core/capabilities.c
+                              ${BOREALE_KIT}/core/sealed_box.c)
 endif ()
 
 # What the Boréale homebrews share (boreale-labs/boreale-link, a submodule in
@@ -421,6 +422,10 @@ set(ASSEMBLE_RESOURCES
     # The kit's own strings (kit.json of every language), then ours on top.
     COMMAND ${CMAKE_COMMAND} -E copy_directory ${BOREALE_KIT}/../resources ${MERGED_RESOURCES}
     COMMAND ${CMAKE_COMMAND} -E copy_directory ${PROJECT_RESOURCES} ${MERGED_RESOURCES}
+    # Boréale's sites, for the kit's screen of the Boréale universe (util/sites):
+    # the menu boreale-site publishes, never a copy kept in this repository.
+    COMMAND ${CMAKE_COMMAND} -E make_directory ${MERGED_RESOURCES}/boreale
+    COMMAND ${CMAKE_COMMAND} -E copy ${CMAKE_CURRENT_SOURCE_DIR}/library/boreale-site/simulator/sites.json ${MERGED_RESOURCES}/boreale/sites.json
     COMMAND ${CMAKE_COMMAND} -E copy_directory ${PROJECT_RESOURCES}/i18n/en-US ${MERGED_RESOURCES}/i18n/en-GB
     # About shows the latest releases from it (util/changelog.cpp).
     COMMAND ${CMAKE_COMMAND} -E copy ${CMAKE_CURRENT_SOURCE_DIR}/CHANGELOG.md ${MERGED_RESOURCES}/CHANGELOG.md

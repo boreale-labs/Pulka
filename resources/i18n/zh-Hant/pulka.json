@@ -381,8 +381,7 @@
     },
     "cadran": {
         "about": {
-            "tagline": "主機上的遊戲庫 · 自由軟體（GPLv3）",
-            "version": "版本 {}"
+            "tagline": "主機上的遊戲庫 · 自由軟體（GPLv3）"
         }
     },
     "install": {
@@ -1032,10 +1031,6 @@
         "about": "在主頁推薦的遊戲上按 X 會放到這裡：不再推薦它，很相似的遊戲也會少推薦。",
         "clear": "全部重新推薦",
         "none": "無"
-    },
-    "boreale": {
-        "open_manual": "請從自製軟體選單開啟 {}。",
-        "others": "其他 Boréale 自製軟體"
     },
     "homebrew": {
         "reading": "正在讀取自製軟體…",

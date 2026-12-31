@@ -620,7 +620,9 @@ FORCE:
 # into <name>.<file>.o each and linked into a C++ suite; one that links
 # util/date.cpp gets CALENDAR_C (with CALENDAR_CFLAGS) when it names none.
 test_flags  = $(or $($1_FLAGS),$(if $(filter %.cpp,$($1_SRC)),$(TEST_CXXFLAGS)))
-test_csrc   = $(or $($1_CSRC),$(if $(filter $(KIT)/util/date.cpp,$($1_SRC)),$(CALENDAR_C)))
+# util/secret_box.cpp opens through core/sealed_box.c: a suite that links it gets that C file too.
+SEALED_C    := $(KIT)/core/sealed_box.c
+test_csrc   = $(or $($1_CSRC),$(if $(filter $(KIT)/util/date.cpp,$($1_SRC)),$(CALENDAR_C))) $(if $(filter $(KIT)/util/secret_box.cpp,$($1_SRC)),$(SEALED_C))
 test_cflags = $(if $($1_CSRC),$($1_CFLAGS),$(CALENDAR_CFLAGS))
 test_cobj   = $(TESTOUT)/$1.$(basename $(notdir $2)).o
 test_cobjs  = $(foreach c,$(call test_csrc,$1),$(call test_cobj,$1,$c))

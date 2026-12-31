@@ -381,8 +381,7 @@
     },
     "cadran": {
         "about": {
-            "tagline": "主机上的游戏库 · 自由软件（GPLv3）",
-            "version": "版本 {}"
+            "tagline": "主机上的游戏库 · 自由软件（GPLv3）"
         }
     },
     "install": {
@@ -1032,10 +1031,6 @@
         "about": "在主页推荐的游戏上按 X 会放到这里：不再推荐它，很相似的游戏也会少推荐。",
         "clear": "全部重新推荐",
         "none": "无"
-    },
-    "boreale": {
-        "open_manual": "请从自制软件菜单打开 {}。",
-        "others": "其他 Boréale 自制软件"
     },
     "homebrew": {
         "reading": "正在读取自制软件…",
