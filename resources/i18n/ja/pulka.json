@@ -406,8 +406,7 @@
         "atlas_new_like": "{}に似たゲーム",
         "trend": "{}が話題です",
         "trend_detail": "Wikipediaで普段より{}%多く読まれています",
-        "trend_series": "{0}シリーズ · Wikipediaで普段より{1}%多く読まれています",
-        "day": "{1}{0}日"
+        "trend_series": "{0}シリーズ · Wikipediaで普段より{1}%多く読まれています"
     },
     "cadran": {
         "about": {
@@ -1008,6 +1007,9 @@
         "full": "ほしいものリストがいっぱいです（500本）"
     },
     "wishes": {
+        "due": "発売予定：{}",
+        "month": "{1}年{0}",
+        "quarter": "{1}年第{0}四半期",
         "title": "アカウントのほしいものリスト",
         "account": "{}のアカウント",
         "on": "共有中",

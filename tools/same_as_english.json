@@ -105,6 +105,8 @@
   "tools/section_system": ["de"],
   "wishes/count": ["nl"],
   "wishes/count_one": ["nl"],
+  "wishes/month": ["de", "es", "es-419", "fr", "fr-CA", "it", "nl", "pt", "pt-BR", "ru"],
+  "wishes/quarter": ["de"],
     "shore/chip_homebrews": ["de", "es", "es-419", "it", "nl"],
     "shore/count_homebrews": ["de", "es", "es-419", "it", "nl"],
     "shore/chip_games": ["nl"],
