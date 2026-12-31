@@ -98,6 +98,7 @@ library::SaveBackup backup_of(const lantern::Save& s)
     b.sha256     = hex_of(s.sha256);
     if (s.game_version_code) b.game_version = *s.game_version_code;
     b.profile    = library::display_text(std::string(s.profile), 64);
+    b.encrypted  = s.encryption.has_value();
     return b;
 }
 

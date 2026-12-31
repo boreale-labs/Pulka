@@ -5,6 +5,7 @@
 #include <charconv>
 #include <dirent.h>
 #include <format>
+#include <random>
 #include <set>
 #include <sys/stat.h>
 
@@ -78,6 +79,8 @@ void add(Index& index, const Entry& e)
     nlohmann::json entry = { { "file", e.file }, { "date", e.date }, { "time", e.time }, { "user", e.tag }, { "kind", e.kind },
                      { "person", e.person }, { "game_version", e.version }, { "content_sha256", e.content_sha256 }, { "size", e.size } };
     if (!e.source.empty()) entry["source"] = e.source;
+    if (!e.id.empty()) entry["id"] = e.id;
+    if (!e.parents.empty()) entry["parents"] = e.parents;
     list.push_back(std::move(entry));
 }
 
@@ -103,19 +106,89 @@ bool knows(const Index& index, const std::string& file)
     return list && std::ranges::any_of(*list, [&](const nlohmann::json& c) { return c.is_object() && text_of(c, "file") == file; });
 }
 
-std::string latest(const Index& index, const std::string& tag)
+namespace
+{
+// The newest copy of `tag` made here (not one kept before a restore, nor one taken from another app).
+const nlohmann::json* newest_of(const Index& index, const std::string& tag)
 {
     const nlohmann::json* list = json_util::array_at(index.doc, COPIES);
-    std::string           newest, content;
-    if (!list) return content;
+    const nlohmann::json* found = nullptr;
+    std::string           at;
+    if (!list) return found;
     for (const nlohmann::json& c : *list) {
         if (!c.is_object() || text_of(c, "user") != tag || !local_backups::is_ours(text_of(c, "file"))) continue;
         const std::string when = text_of(c, "file");   // the date and time come first in the name
-        if (when < newest) continue;
-        newest = when;
-        content = text_of(c, "content_sha256");
+        if (when < at) continue;
+        at = when;
+        found = &c;
     }
-    return content;
+    return found;
+}
+}   // namespace
+
+std::string new_id()
+{
+    static constexpr char HEX[] = "0123456789abcdef";
+    std::random_device    random;
+    std::string           out;
+    for (int i = 0; i < 8; i++) {
+        const uint32_t word = random();
+        for (int shift = 28; shift >= 16; shift -= 4) out += HEX[(word >> shift) & 15];
+        for (int shift = 12; shift >= 0; shift -= 4) out += HEX[(word >> shift) & 15];
+    }
+    return out.substr(0, 32);
+}
+
+namespace
+{
+Entry entry_from(const nlohmann::json& c)
+{
+    Entry e{ .file = text_of(c, "file"), .date = text_of(c, "date"), .time = text_of(c, "time"), .tag = text_of(c, "user"),
+             .kind = text_of(c, "kind"), .person = text_of(c, "person"), .content_sha256 = text_of(c, "content_sha256"),
+             .source = text_of(c, "source"), .id = text_of(c, "id") };
+    if (const auto v = c.find("game_version"); v != c.end() && v->is_number_unsigned()) e.version = v->get<uint32_t>();
+    if (const auto v = c.find("size"); v != c.end() && v->is_number_unsigned()) e.size = v->get<uint64_t>();
+    if (const nlohmann::json* parents = json_util::array_at(c, "parents"))
+        for (const nlohmann::json& p : *parents)
+            if (p.is_string()) e.parents.push_back(p.get<std::string>());
+    return e;
+}
+}   // namespace
+
+bool newest(const Index& index, const std::string& tag, Entry* out)
+{
+    const nlohmann::json* c = newest_of(index, tag);
+    if (c) *out = entry_from(*c);
+    return c != nullptr;
+}
+
+Entry entry_of(const Index& index, const std::string& file)
+{
+    if (const nlohmann::json* list = json_util::array_at(index.doc, COPIES))
+        for (const nlohmann::json& c : *list)
+            if (c.is_object() && text_of(c, "file") == file) return entry_from(c);
+    return {};
+}
+
+std::string latest(const Index& index, const std::string& tag)
+{
+    const nlohmann::json* c = newest_of(index, tag);
+    return c ? text_of(*c, "content_sha256") : std::string();
+}
+
+std::string latest_id(const Index& index, const std::string& tag)
+{
+    const nlohmann::json* c = newest_of(index, tag);
+    return c ? text_of(*c, "id") : std::string();
+}
+
+std::vector<std::string> users(const Index& index)
+{
+    std::set<std::string> tags;
+    if (const nlohmann::json* list = json_util::array_at(index.doc, COPIES))
+        for (const nlohmann::json& c : *list)
+            if (c.is_object() && local_backups::is_ours(text_of(c, "file"))) tags.insert(text_of(c, "user"));
+    return { tags.begin(), tags.end() };
 }
 
 std::string game_of(const Index& index)

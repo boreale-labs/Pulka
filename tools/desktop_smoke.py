@@ -167,7 +167,7 @@ The "maintenance" scenario has a server that goes into maintenance once its cata
 in the Horizon look: the Catalogue still there and what it says, a package asked meanwhile, which waits and is installed by
 itself once it is over, and the focus back on the pill it left from.
 
-Usage: tools/desktop_smoke.py <out-dir> [loading|atlas|journal|nup|hiddentabs|sheet|peers|parental|console|signin|signin_catalogue|signin_declined|account|messages|server_backup|server_sharing|sent_games|wishes|server_charts|server_down|maintenance|waiting_line|line_mirrors|two_servers|server_lost|companion|mirrors|sources|camp|horizon|game_page|tips|firstlook|earlierlook|editions|save_restore|suspended]   (needs DISPLAY, xdotool, ImageMagick)
+Usage: tools/desktop_smoke.py <out-dir> [loading|atlas|journal|nup|hiddentabs|sheet|peers|parental|console|signin|signin_catalogue|signin_declined|account|messages|server_backup|server_sharing|sent_games|wishes|server_charts|server_down|maintenance|waiting_line|line_mirrors|two_servers|server_lost|companion|mirrors|sources|camp|horizon|game_page|tips|firstlook|earlierlook|editions|save_restore|save_sync|suspended]   (needs DISPLAY, xdotool, ImageMagick)
 Environment knobs of the simulated backend (PULKA_SIM_*) are passed
 through; the console time is fixed (PULKA_SIM_NOW, TZ), the focus glow
 still (PULKA_SIM_STILL_FOCUS) and the header's version badge on one
@@ -246,8 +246,9 @@ FIRSTLOOK = SCENARIO == "firstlook"
 EARLIERLOOK = SCENARIO == "earlierlook"
 EDITIONS = SCENARIO == "editions"
 SAVE_RESTORE = SCENARIO == "save_restore"
+SAVE_SYNC = SCENARIO == "save_sync"
 SWITCH2_AGENT = SCENARIO == "switch2_agent"
-if SCENARIO not in ("", "loading", "quit_reading", "quit_checking", "kept_games", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "parental", "console", "signin", "signin_catalogue", "signin_declined", "account", "messages", "server_backup", "server_sharing", "server_terms", "terms_download", "sent_games", "wishes", "releases", "server_charts", "server_down", "maintenance", "waiting_line", "line_mirrors", "two_servers", "server_lost", "two_at_once", "companion", "mirrors", "without_server", "nearby", "sources", "camp", "horizon", "game_page", "tips", "firstlook", "earlierlook", "editions", "switch2_agent", "save_restore", "suspended"):
+if SCENARIO not in ("", "loading", "quit_reading", "quit_checking", "kept_games", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "parental", "console", "signin", "signin_catalogue", "signin_declined", "account", "messages", "server_backup", "server_sharing", "server_terms", "terms_download", "sent_games", "wishes", "releases", "server_charts", "server_down", "maintenance", "waiting_line", "line_mirrors", "two_servers", "server_lost", "two_at_once", "companion", "mirrors", "without_server", "nearby", "sources", "camp", "horizon", "game_page", "tips", "firstlook", "earlierlook", "editions", "switch2_agent", "save_restore", "save_sync", "suspended"):
     print("unknown scenario:", SCENARIO)
     sys.exit(2)
 os.makedirs(OUT, exist_ok=True)
@@ -308,7 +309,7 @@ if TERMS_DOWNLOAD:
               open(os.path.join(run_dir, "pulka_data", "queue.json"), "w"))
 
 # The "horizon" scenario: the look with its places over a landscape.
-if HORIZON or GAME_PAGE or TIPS or SERVER_DOWN or MAINTENANCE or WAITING_LINE or LINE_MIRRORS or TWO_SERVERS or SERVER_LOST or TWO_AT_ONCE or COMPANION or MIRRORS or WITHOUT_SERVER or NEARBY or SENT_GAMES or WISHES or RELEASES or SOURCES or CAMP or SAVE_RESTORE:
+if HORIZON or GAME_PAGE or TIPS or SERVER_DOWN or MAINTENANCE or WAITING_LINE or LINE_MIRRORS or TWO_SERVERS or SERVER_LOST or TWO_AT_ONCE or COMPANION or MIRRORS or WITHOUT_SERVER or NEARBY or SENT_GAMES or WISHES or RELEASES or SOURCES or CAMP or SAVE_RESTORE or SAVE_SYNC:
     open(os.path.join(run_dir, "pulka_data", "config.json"), "w").write(
         json.dumps({"schema": 1, "theme": os.environ.get("SMOKE_THEME", "dark"),
                     "look_extra": {"schema": 1, "values": {"kit/appearance": os.environ.get("SMOKE_LOOK", "horizon")}}}) + "\n")
@@ -735,6 +736,22 @@ def go_to(label, direction="Down", most=25):
         fail(f"no line {label!r} reached with {direction} (the focus on {focused()!r})")
 
 
+def save_key_phrase(data_dir):
+    """The recovery phrase of the save key this simulated console keeps sealed, its groups: opened as the kit's
+    util/secret_box.cpp does, written as the SDK's SaveKey::phrase()."""
+    with open(os.path.join(data_dir, "device.key"), "rb") as f:
+        console = f.read()
+    with open(os.path.join(data_dir, "sd", "config", "boreale", "backup_key.json"), encoding="utf-8") as f:
+        vault = json.load(f)
+    box = base64.b64decode(next(k["key"] for k in vault["keys"] if k["id"] == vault["current"])[len("v1:"):])
+    sealed_by = hmac.new(console, b"boreale secret box: encrypt", hashlib.sha256).digest()[:16]
+    raw = subprocess.run(["openssl", "enc", "-d", "-aes-128-ctr", "-K", sealed_by.hex(), "-iv", box[:16].hex()], input=box[16:-32],
+                         capture_output=True, check=True).stdout
+    bits = int.from_bytes(raw + hashlib.sha256(b"lantern-save-key" + raw).digest()[:3], "big")
+    text = "".join("23456789ABCDEFGHJKLMNPQRSTUVWXYZ"[bits >> 5 * (55 - i) & 31] for i in range(56))
+    return [text[i:i + 4] for i in range(0, 56, 4)]
+
+
 def homebrew_of(server):
     """In the Catalogue's homebrew, its focus on the pill that switches games and homebrew: only this server's, the focus on the origin."""
     key("Left")
@@ -934,6 +951,7 @@ JOURNAL_BUDGET = {
     "messages": (300, 20000, None, None),
     "suspended": (300, 20000, None, None),
     "server_backup": (400, 28000, None, None),
+    "save_sync": (400, 28000, None, None),
     "server_sharing": (400, 28000, None, None),
     "sent_games": (400, 28000, None, None),
     "wishes": (300, 20000, None, None),
@@ -1383,6 +1401,70 @@ if GAME_PAGE:
     shot("05_whole")
     if focused() != "Play":
         fail(f"the whole page opens on {focused()!r}, not on Play")
+    finish()
+
+# The "save_sync" scenario: the saves sent to the demo's server from Save copies: the yes that names it, the key made and
+# its phrase written down, every save copied and sent encrypted, then nothing left to send.
+if SAVE_SYNC:
+    data_dir = os.path.join(run_dir, "pulka_data")
+    book_file = os.path.join(data_dir, "saves", "sync.json")
+
+    def type_group(text):
+        key("Return")
+        time.sleep(1)
+        for c in text:
+            key(c)
+        key("Return")
+        time.sleep(1)
+
+    def lines_sent():
+        with open(book_file, encoding="utf-8") as f:
+            book = json.load(f)
+        return [line for server in book.get("servers", {}).values() for line in server.get("lines", {}).values()]
+
+    time.sleep(2.5)
+    key("minus")                 # Preferences, on its own screen
+    time.sleep(1)
+    open_screen("Downloads")
+    open_screen("Save copies")
+    go_to("Send to a server")
+    shot("01_save_copies")
+    key("Return")
+    time.sleep(1)
+    key("Down")                  # Off, then the demo's server
+    key("Return")
+    time.sleep(1)
+    shot("02_agree")
+    key("Right")
+    key("Return")
+    time.sleep(3)
+    words = save_key_phrase(data_dir)
+    shot("03_phrase")
+    key("Return")                # I have written it down
+    time.sleep(1)
+    for _ in range(3):           # a wrong one first: what it says names the group asked for
+        type_group("2222")
+        asked = re.findall(r"not group (\d+)", "\n".join(log_lines()) + journal_text())
+        if not asked:
+            fail("a wrong group of the phrase was not refused")
+        key("Return")
+        type_group(words[int(asked[-1]) - 1])
+    if not logged("save(s) to send", 30) or not logged("sending over", 30):
+        fail("the saves were not sent")
+    time.sleep(2)
+    shot("04_on")
+    sent = lines_sent()
+    if not sent or not all(line.get("base", "").startswith("s_new_") for line in sent):
+        fail(f"what was sent is not noted: {sent}")
+    go_to("Sync now")
+    key("Return")
+    time.sleep(4)
+    shot("05_nothing_new")
+    if len(lines_sent()) != len(sent):
+        fail("a second sync changed what was sent")
+    key("Return")
+    time.sleep(1)
+    shot("06_last")
     finish()
 
 if SAVE_RESTORE:
@@ -2932,23 +3014,9 @@ if MESSAGES:
 if SERVER_BACKUP:
     data_dir = os.path.join(run_dir, "pulka_data")
     shelf_dir = os.path.join(data_dir, "sim_lantern")
-    vault_file = os.path.join(data_dir, "sd", "config", "boreale", "backup_key.json")
-
-    def openssl(*args, data):
-        return subprocess.run(["openssl", *args], input=data, capture_output=True, check=True).stdout
 
     def phrase():
-        """The recovery phrase on the screen, from the key this simulated console keeps sealed: opened as the kit's
-        util/secret_box.cpp does, written as the SDK's SaveKey::phrase()."""
-        with open(os.path.join(data_dir, "device.key"), "rb") as f:
-            console = f.read()
-        vault = json.load(open(vault_file, encoding="utf-8"))
-        box = base64.b64decode(next(k["key"] for k in vault["keys"] if k["id"] == vault["current"])[len("v1:"):])
-        sealed_by = hmac.new(console, b"boreale secret box: encrypt", hashlib.sha256).digest()[:16]
-        raw = openssl("enc", "-d", "-aes-128-ctr", "-K", sealed_by.hex(), "-iv", box[:16].hex(), data=box[16:-32])
-        bits = int.from_bytes(raw + hashlib.sha256(b"lantern-save-key" + raw).digest()[:3], "big")
-        text = "".join("23456789ABCDEFGHJKLMNPQRSTUVWXYZ"[bits >> 5 * (55 - i) & 31] for i in range(56))
-        return [text[i:i + 4] for i in range(0, 56, 4)]
+        return save_key_phrase(data_dir)
 
     def kept():
         return sorted(n for n in os.listdir(shelf_dir) if n.endswith(".bak")) if os.path.isdir(shelf_dir) else []

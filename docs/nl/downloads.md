@@ -61,6 +61,10 @@ Een server kan een spel aanbieden als **NUP**-pakket, het formaat dat de launche
 
 **Kopieën van JKSV en Checkpoint overnemen** voegt de kopieën die deze apps op de SD-kaart achterlieten toe aan de kopieën van elk spel, waar **Een bewaarde kopie terugzetten** ze vindt, met de naam van de app. Hun bestanden worden alleen gelezen: er wordt niets aan veranderd of verwijderd, en er wordt geen opslag geschreven. Spel en profiel komen uit wat de app schreef: de notitie van JKSV in de kopie, anders de mapnaam en een kopie die heet zoals JKSV haar noemt; bij Checkpoint de titel-ID van de map en de bijnaam na de datum. Een kopie waarvan spel of profiel niet vaststaat, die onleesbaar is of geen bestand bevat, wordt overgeslagen en genoemd. Een tweede keer voegt niets toe wat er al is, en deze kopieën tellen niet mee bij de 10 en worden niet verwijderd.
 
+### Naar een server sturen
+
+**Naar een server sturen** (standaard uit) stuurt de kopieën naar een van je servers, zodat ze niet alleen op de SD-kaart staan. Pulka vraagt het eerst en noemt de server. Ze worden op de console versleuteld met een sleutel uit je **herstelzin**, dezelfde als voor de [versleutelde back-ups van Pulka](servers.md): de server kan ze niet lezen, maar ziet het spel, de datum, de grootte en de naam van de console. Daarna vertrekt na elke kopie de nieuwste kopie van elk spel en elke gebruiker die de server nog niet heeft, en worden de saves gekopieerd telkens als Pulka opent. Een onderbroken verzending gaat verder waar ze was. **Nu synchroniseren** kopieert en verstuurt meteen; **Herstelzin** toont de woorden opnieuw. Je hebt een server nodig die versleutelde saves aanneemt en het recht op saves voor je account. Een vol account wist niets: Pulka meldt het, en jij verwijdert oude saves op de webpagina van de server. In een save van de console wordt nooit geschreven. Bij de saves van een spel op de server zijn zo verstuurde saves als **Versleuteld** gemerkt en kun je ze daar alleen verwijderen.
+
 ## Instellingen
 
 Onder de wachtrij, en in [`config.json`](../config.md):

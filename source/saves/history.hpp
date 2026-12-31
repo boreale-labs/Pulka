@@ -4,7 +4,9 @@
 // (save_archive::Content). That digest is how a copy that would hold nothing
 // new is not made, and what a sync sends later (lantern SPEC.md § 9.6). A
 // file of a newer schema is read as absent and never written over; unknown
-// keys are kept. Plain C++, host-tested (tests/save_history).
+// keys are kept. A copy has an identifier drawn at random and names the copy
+// it follows, so that two consoles can tell their lines apart without a
+// server to number them. Plain C++, host-tested (tests/save_history).
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #pragma once
 
@@ -31,6 +33,8 @@ struct Entry
     std::string content_sha256{};
     uint64_t    size = 0;        // the zip's bytes
     std::string source{};        // "jksv" or "checkpoint" when taken from that app, else ""
+    std::string id{};            // new_id(), "" for a copy from before they had one
+    std::vector<std::string> parents{};   // the ids of the copies it follows
 };
 
 struct Index
@@ -45,7 +49,17 @@ Index read(const std::string& dir);
 // it cannot, or a later version wrote what is there.
 [[nodiscard]] bool write(const std::string& dir, Index& index, uint64_t title_id, const std::string& game);
 
+// 32 lower-case hex digits, drawn at random.
+std::string new_id();
 void add(Index& index, const Entry& entry);
+// The id of the newest copy of `tag` made here, "" when it has none.
+std::string latest_id(const Index& index, const std::string& tag);
+// The entry of the newest copy of `tag` made here; false when there is none.
+bool newest(const Index& index, const std::string& tag, Entry* out);
+// The entry of the copy `file`; an empty one (no file) when it has none.
+Entry entry_of(const Index& index, const std::string& file);
+// The tags of the users with a copy made here.
+std::vector<std::string> users(const Index& index);
 // The entries whose file is not in `files` dropped.
 void prune(Index& index, const std::vector<std::string>& files);
 // Whether a copy of `tag` holds `content`, whatever made it.

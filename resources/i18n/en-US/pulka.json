@@ -223,7 +223,9 @@
         "request_open": "Waiting",
         "request_done": "On the server now",
         "request_declined": "Declined",
-        "save_newer_game": "This backup was made with a newer version of the game ({}) than the one installed ({}): the game may not be able to read it."
+        "save_newer_game": "This backup was made with a newer version of the game ({}) than the one installed ({}): the game may not be able to read it.",
+        "save_encrypted": "Encrypted",
+        "save_encrypted_help": "Sent encrypted by the sync: it can be deleted, not put back from here yet."
     },
     "check": {
         "action": "Check the files",
@@ -1461,6 +1463,12 @@
         "saves_import": {
             "what": "The save copies JKSV and Checkpoint made are added to each game's copies, where “Restore a saved copy” finds them. Nothing is written in the saves.",
             "limits": "Their files stay as they are. A copy of a game or of a profile that cannot be told is left out, and named."
+        },
+        "saves_sync": {
+            "what": "The copies of your saves are sent, encrypted, to the server you pick: as Pulka opens and after each copy. Only the newest copy of each game and person is sent. Nothing is written into a game's save."
+        },
+        "saves_sync_now": {
+            "what": "Copies every save to the SD card, then sends what the server does not have yet."
         }
     },
     "camp": {
@@ -1728,5 +1736,29 @@
         "receiving": "{} download(s) to go",
         "receiving_at": "{} download(s) to go · {} %",
         "received": "Everything is here. You can close the link."
+    },
+    "saves_sync": {
+        "action": "Send to a server",
+        "now": "Sync now",
+        "phrase": "Recovery phrase",
+        "off": "Off",
+        "no_server": "Sign in to a server first, under Connections.",
+        "agree": "Send your save copies to {}?\n\nThey are encrypted on this console with your recovery phrase: the server cannot read them. It still sees the game, the date, the size and this console's name. No save on the console is changed.",
+        "agree_yes": "Send them",
+        "asking": "Asking the server…",
+        "on": "Save copies now go to {}",
+        "working": "Syncing the saves",
+        "running": "The saves are already being sent.",
+        "progress": "Sending {} of {}: {}",
+        "sent": "Saves sent to the server: {}.",
+        "nothing": "The server already has your latest saves.",
+        "too_big": "Too large for the server: {}.",
+        "refused": "Refused by the server: {}.",
+        "full": "Your room for saves on the server is full. Nothing was erased: delete old backups from the server's web page.",
+        "no_right": "This console has no right to saves on this server. Sign in again, or ask who runs it.",
+        "sign_in": "Sign in again",
+        "not_offered": "This server cannot keep encrypted saves for syncing. Its owner has to update it.",
+        "no_key": "The recovery phrase's key is not available on this console.",
+        "failed_at": "failed, {}"
     }
 }

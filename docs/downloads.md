@@ -97,6 +97,10 @@ A server can offer a game as a **NUP** package, the format the Switch 2 launcher
 
 **Import JKSV and Checkpoint copies** adds the copies these apps left on the SD card to each game's copies, where **Restore a saved copy** finds them, marked with the app's name. Their files are only read: nothing of theirs is changed or deleted, and no save is written. The game and the profile come from what the app wrote: JKSV's own note in the copy, else the folder's name and a copy named as JKSV names it; for Checkpoint, the title id of the folder and the nickname after the date. A copy whose game or profile cannot be told, that cannot be read or that holds no file is left out and named. A second run adds nothing already there, and these copies are never counted among the 10 nor deleted.
 
+### Sending them to a server
+
+**Send to a server** (off by default) sends the copies to a server of yours, so that they are not only on the SD card. Pulka asks first, naming the server. They are encrypted on the console with a key from your **recovery phrase**, the same as for the [encrypted backups of Pulka](servers.md): the server cannot read them, but it sees the game, the date, the size and the console's name. From then on the newest copy of each game and user that the server does not have leaves after each copy, and the saves are copied each time Pulka opens. A send that stops resumes where it was. **Sync now** copies and sends at once; **Recovery phrase** shows the words again. It needs a server that takes encrypted saves and the right to saves on your account. A full account erases nothing: Pulka says so, and you delete old saves from the server's web page. Nothing is ever written into a save of the console. In a game's saves on the server, those sent this way are marked **Encrypted** and can only be deleted there.
+
 ## Settings
 
 Under the queue, and in [`config.json`](config.md):

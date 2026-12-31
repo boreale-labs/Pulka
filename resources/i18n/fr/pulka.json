@@ -223,7 +223,9 @@
         "request_open": "En attente",
         "request_done": "Sur le serveur désormais",
         "request_declined": "Refusée",
-        "save_newer_game": "Cette sauvegarde a été faite avec une version du jeu plus récente ({}) que celle installée ({}) : le jeu pourrait ne pas la lire."
+        "save_newer_game": "Cette sauvegarde a été faite avec une version du jeu plus récente ({}) que celle installée ({}) : le jeu pourrait ne pas la lire.",
+        "save_encrypted": "Chiffrée",
+        "save_encrypted_help": "Envoyée chiffrée par la synchronisation : elle peut être supprimée, pas encore remise depuis ici."
     },
     "check": {
         "action": "Vérifier les fichiers",
@@ -1461,6 +1463,12 @@
         "saves_import": {
             "what": "Les copies de parties faites par JKSV et Checkpoint sont ajoutées aux copies de chaque jeu, là où « Restaurer une copie » les trouve. Rien n’est écrit dans les sauvegardes.",
             "limits": "Leurs fichiers ne changent pas. Une copie dont le jeu ou le profil ne peut pas être établi est laissée de côté, et nommée."
+        },
+        "saves_sync": {
+            "what": "Les copies de vos sauvegardes sont envoyées, chiffrées, au serveur choisi : à l'ouverture de Pulka et après chaque copie. Seule la dernière copie de chaque jeu et de chaque personne part. Rien n'est écrit dans la sauvegarde d'un jeu."
+        },
+        "saves_sync_now": {
+            "what": "Copie toutes les sauvegardes sur la carte SD, puis envoie ce que le serveur n'a pas encore."
         }
     },
     "camp": {
@@ -1728,5 +1736,29 @@
         "receiving": "{} téléchargement(s) à recevoir",
         "receiving_at": "{} téléchargement(s) à recevoir · {} %",
         "received": "Tout est là. Vous pouvez fermer la liaison."
+    },
+    "saves_sync": {
+        "action": "Envoyer à un serveur",
+        "now": "Synchroniser maintenant",
+        "phrase": "Phrase de récupération",
+        "off": "Non",
+        "no_server": "Connectez-vous d'abord à un serveur, dans Connexions.",
+        "agree": "Envoyer vos copies de sauvegardes à {} ?\n\nElles sont chiffrées sur cette console avec votre phrase de récupération : le serveur ne peut pas les lire. Il voit tout de même le jeu, la date, la taille et le nom de cette console. Aucune sauvegarde de la console n'est modifiée.",
+        "agree_yes": "Les envoyer",
+        "asking": "Demande au serveur…",
+        "on": "Les copies de sauvegardes vont maintenant sur {}",
+        "working": "Synchronisation des sauvegardes",
+        "running": "Les sauvegardes sont déjà en cours d'envoi.",
+        "progress": "Envoi {} sur {} : {}",
+        "sent": "Sauvegardes envoyées au serveur : {}.",
+        "nothing": "Le serveur a déjà vos dernières sauvegardes.",
+        "too_big": "Trop grosses pour le serveur : {}.",
+        "refused": "Refusées par le serveur : {}.",
+        "full": "Votre place pour les sauvegardes sur le serveur est pleine. Rien n'a été effacé : supprimez d'anciennes sauvegardes sur la page web du serveur.",
+        "no_right": "Cette console n'a pas le droit aux sauvegardes sur ce serveur. Reconnectez-vous, ou demandez à la personne qui le gère.",
+        "sign_in": "Se reconnecter",
+        "not_offered": "Ce serveur ne sait pas garder des sauvegardes chiffrées à synchroniser. Son propriétaire doit le mettre à jour.",
+        "no_key": "La clé de la phrase de récupération n'est pas disponible sur cette console.",
+        "failed_at": "échec, {}"
     }
 }

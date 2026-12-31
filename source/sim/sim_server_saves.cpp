@@ -6,6 +6,7 @@
 #include <cstdlib>
 #include <ctime>
 #include <initializer_list>
+#include <map>
 #include <mutex>
 #include <span>
 #include <string>
@@ -37,6 +38,8 @@ constexpr int         HOUR = 3600, DAY = 24 * HOUR;
 struct Kept
 {
     std::string title_id, id, created, note, bytes;
+    // What its upload's document said, for one sent that way.
+    std::string asked{};
 };
 
 struct Shelf
@@ -45,6 +48,8 @@ struct Shelf
     bool              started = false;
     int               sent = 0;
     std::vector<Kept> saves;
+    // The uploads under way, by their id: what each was opened with, and its title.
+    std::map<std::string, Kept> uploads;
 };
 
 std::string utc(std::time_t t)
@@ -149,6 +154,11 @@ nlohmann::json entry(const Kept& k)
     nlohmann::json j{ { "platform", "switch" }, { "title_id", k.title_id }, { "save_id", k.id }, { "created", k.created }, { "size", k.bytes.size() },
                       { "sha256", sum.hex() }, { "kind", "account" }, { "profile", PLAYER }, { "device", "Living room Switch" } };
     if (!k.note.empty()) j["note"] = k.note;
+    if (const auto asked = nlohmann::json::parse(k.asked, nullptr, false); asked.is_object()) {
+        j.erase("profile");   // sealed, not told
+        for (const char* key : { "kind", "game_version_code", "encryption", "parents", "sealed" })
+            if (asked.contains(key)) j[key] = asked[key];
+    }
     return j;
 }
 
@@ -177,6 +187,32 @@ Answer answer(const lantern::Request& r, const std::string& rest)
         return { 201, said.dump() };
     }
     const std::string id = rest.substr(slash + 1);
+    // § 9.3, in one chunk: a simulated console's saves are small.
+    if (id == "uploads" && r.method == lantern::Method::post) {
+        const std::string name = "u_" + std::to_string(++s.sent);
+        s.uploads[name] = Kept{ title, "", "", "", "", std::string(reinterpret_cast<const char*>(r.body.data()), r.body.size()) };
+        std::string url(r.url.substr(0, r.url.find('?')));
+        return { 201, nlohmann::json{ { "schema", 1 }, { "upload", url + "/" + name }, { "chunk_size", 16777216 }, { "offset", 0 },
+                                      { "expires", utc(console_now() + DAY) } }.dump() };
+    }
+    if (id.starts_with("uploads/")) {
+        const auto at = s.uploads.find(id.substr(8));
+        if (at == s.uploads.end()) return problem(404, "not_found");
+        if (r.method == lantern::Method::delete_) {
+            s.uploads.erase(at);
+            return { 204, "" };
+        }
+        if (r.method != lantern::Method::patch) return problem(405, "method_not_allowed");
+        Kept k = at->second;
+        s.uploads.erase(at);
+        k.id = "s_new_" + std::to_string(++s.sent);
+        k.created = utc(console_now());
+        k.bytes.assign(reinterpret_cast<const char*>(r.body.data()), r.body.size());
+        nlohmann::json said = entry(k);
+        said["schema"] = 1;
+        s.saves.insert(s.saves.begin(), std::move(k));
+        return { 201, said.dump() };
+    }
     const auto        found = std::ranges::find_if(s.saves, [&](const Kept& k) { return k.title_id == title && k.id == id; });
     if (found == s.saves.end()) return problem(404, "not_found");
     if (r.method == lantern::Method::delete_) {

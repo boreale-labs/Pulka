@@ -415,6 +415,13 @@ library_repair_SRC := source/library/catalog.cpp source/library/repair_plan.cpp 
 # A game's local save copies: their names and which to delete.
 local_backups_SRC := source/saves/local_backups.cpp tests/local_backups/test.cpp
 save_history_SRC   := source/saves/history.cpp source/saves/local_backups.cpp $(KIT)/util/paths.cpp tests/save_history/test.cpp
+# What this console has sent of its saves, and what is left to send ...
+save_sync_SRC := source/saves/sync_book.cpp source/saves/history.cpp source/saves/local_backups.cpp $(KIT)/util/paths.cpp tests/save_sync/test.cpp
+# ... and the server it goes to, over a scripted network (source/lantern_app/save_sync).
+lantern_save_sync_SRC   := source/lantern_app/save_sync.cpp $(filter-out tests/%,$(save_sync_SRC)) $(LANTERN_SESSION) $(KIT)/util/sha256.cpp tests/lantern_save_sync/test.cpp
+lantern_save_sync_FLAGS := $(TEST_CXXFLAGS) $(LANTERN_INC)
+lantern_save_sync_LIBS  := $(LANTERN_LIB)
+$(TESTOUT)/lantern_save_sync: $(LANTERN_LIB)
 # What Pulka says of the entries of the notification bell: order, tab, which can be ignored.
 NOTICE_RULES := $(KIT)/util/date.cpp $(KIT)/action/notice_logic.cpp source/action/notice_rules.cpp
 notice_rules_SRC := $(NOTICE_RULES) tests/notice_rules/test.cpp

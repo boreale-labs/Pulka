@@ -8,6 +8,7 @@
 
 #include "action/library_flow.hpp"
 #include "action/local_saves_flow.hpp"
+#include "action/save_sync_flow.hpp"
 #include "activity/prefs_screens.hpp"
 #include "saves/history.hpp"
 #include "ui/ui.hpp"
@@ -72,11 +73,25 @@ Lines lines()
     other.help = "pulka/help/saves_import";
     Line history = settings_lines::value("pf_saves_history", "history", "pulka/saves_local/history"_i18n, room_taken,
                                          [](std::function<void()>) { pick_game(); });
+    Line server = settings_lines::value("pf_saves_sync", "globe", "pulka/saves_sync/action"_i18n,
+                                        []() {
+                                            const std::string name = save_sync_flow::server_name();
+                                            return name.empty() ? "pulka/saves_sync/off"_i18n : name;
+                                        },
+                                        [](std::function<void()> after) { save_sync_flow::choose(after); });
+    server.help = "pulka/help/saves_sync";
+    Line now = settings_lines::value("pf_saves_sync_now", "restore", "pulka/saves_sync/now"_i18n, save_sync_flow::last_result,
+                                     [](std::function<void()> after) { save_sync_flow::send_now(after); });
+    now.applies = save_sync_flow::on;
+    now.help = "pulka/help/saves_sync_now";
+    Line phrase = settings_lines::value("pf_saves_sync_phrase", "eye", "pulka/saves_sync/phrase"_i18n, {},
+                                        [](std::function<void()>) { save_sync_flow::show_phrase(); });
+    phrase.applies = save_sync_flow::on;
     return { all,
              toggle("pf_saves_at_start", "bolt", "pulka/saves_local/at_start"_i18n, "pulka/help/saves_at_start", &config::Config::saves_at_start),
              toggle("pf_saves_before_update", "download", "pulka/downloads/saves_before_update"_i18n, "pulka/help/saves_before_update",
                     &config::Config::saves_before_update),
-             history, other };
+             history, other, server, now, phrase };
 }
 }   // namespace
 
