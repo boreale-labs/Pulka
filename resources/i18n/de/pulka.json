@@ -246,7 +246,7 @@
         "refused_switch2": "Spielstände lassen sich auf einer Switch 2 noch nicht zurückspielen: Das Schreiben ist dort nicht erprobt. Kopieren geht weiterhin.",
         "refused_game": "Ein Spiel ist geöffnet. Schließe es und versuche es erneut.",
         "action": "Spielstände sichern",
-        "done": "{}: Die Spielstände wurden auf der SD-Karte gesichert (die letzten 3 jedes Benutzers bleiben erhalten).",
+        "done": "{}: Die Spielstände wurden auf die SD-Karte kopiert (die letzten 10 jedes Benutzers werden behalten).",
         "none": "{} hat auf dieser Konsole keinen Spielstand.",
         "failed": "Die Spielstände von {} konnten nicht gesichert werden: {}",
         "users_failed": "Die Benutzer der Konsole konnten nicht gelesen werden.",
@@ -256,7 +256,20 @@
         "restore_none": "{} hat noch keine gesicherte Kopie auf der SD-Karte: Sichern Sie zuerst die Spielstände.",
         "restore_pick": "Welche Kopie wiederherstellen?",
         "user_device": "Konsole (gemeinsamer Spielstand)",
-        "user_bcat": "System-Downloads (BCAT)"
+        "user_bcat": "System-Downloads (BCAT)",
+        "screen": "Speicherkopien",
+        "all_action": "Alle Spielstände jetzt kopieren",
+        "all_working": "Spielstände werden kopiert…",
+        "all_progress": "Spiel {} von {}",
+        "all_done": "Kopierte Spielstände: {}. Bereits aktuell: {}.",
+        "all_running": "Die Spielstände werden bereits kopiert.",
+        "at_start": "Spielstände beim Start von Pulka kopieren",
+        "start_done": "Auf die SD-Karte kopierte Spielstände: {}",
+        "start_failed": "Einige Spielstände konnten nicht auf die SD-Karte kopiert werden. „Alle Spielstände jetzt kopieren“ nennt den Grund.",
+        "history": "Kopien auf der SD-Karte",
+        "history_none": "Noch wurde kein Spielstand auf die SD-Karte kopiert.",
+        "unchanged": "{}: Seit der letzten Kopie hat sich nichts geändert.",
+        "no_room": "Nicht genug freier Speicher auf der SD-Karte."
     },
     "installed": {
         "summary": "Auf dieser Konsole",
@@ -1311,7 +1324,7 @@
         },
         "saves_before_update": {
             "what": "Bevor ein Update installiert wird, werden die Speicherdaten des Spiels für jeden Benutzer der Konsole auf die SD-Karte kopiert.",
-            "limits": "Die letzten 3 Kopien jedes Benutzers werden behalten."
+            "limits": "Die letzten 10 Kopien jedes Benutzers werden behalten."
         },
         "sd_launcher": {
             "what": "Ein NUP-Paket wird nicht installiert: Ein Launcher, den Sie auf die SD-Karte gelegt haben, startet es. Ist dies an, bietet der Katalog diese Pakete an und Pulka legt sie in den darunter genannten Ordner.",
@@ -1407,6 +1420,13 @@
         },
         "library_order": {
             "what": "Die Sortierung, mit der sich die Bibliothek öffnet. ZR wählt dort die nächste."
+        },
+        "saves_all": {
+            "what": "Die Spielstände aller Spiele und aller Benutzer der Konsole werden auf die SD-Karte kopiert. In die Spielstände wird nichts geschrieben.",
+            "limits": "Ein unveränderter Spielstand wird nicht erneut kopiert. Die letzten 10 Kopien jedes Benutzers werden behalten. Systemdownloads (BCAT) werden ausgelassen."
+        },
+        "saves_at_start": {
+            "what": "Bei jedem Start von Pulka werden die seit der letzten Kopie geänderten Spielstände auf die SD-Karte kopiert."
         }
     },
     "camp": {

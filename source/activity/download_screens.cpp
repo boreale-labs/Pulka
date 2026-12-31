@@ -15,6 +15,7 @@
 #include "install/split_stream.hpp"
 #include "lantern_app/nup_place.hpp"
 #include "lantern_app/sd_fs.hpp"
+#include "activity/save_screens.hpp"
 #include "ui/ui.hpp"
 #include "util/config.hpp"
 #include "util/klog.hpp"
@@ -206,8 +207,8 @@ Line nup_split()
 
 Lines lines()
 {
-    // An update's saves are copied to the SD card first (action/download_flow).
-    const Line saves = toggle("pf_saves_before_update", "save", "pulka/downloads/saves_before_update"_i18n, "pulka/help/saves_before_update", &config::Config::saves_before_update);
+    // The copies of the saves on the SD card, and when they are made (action/local_saves_flow).
+    const Line saves = save_screens::line();
     // The line under a running download (action/download_tips).
     const Line tips = toggle("pf_download_tips", "bolt", "pulka/downloads/tips"_i18n, "pulka/help/download_tips", &config::Config::download_tips);
     // Off until turned on: the Catalogue then offers a `nup` as "Download to Games" (action/library_flow).

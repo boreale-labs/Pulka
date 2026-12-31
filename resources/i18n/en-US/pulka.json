@@ -246,7 +246,7 @@
         "refused_switch2": "Saves can't be put back on a Switch 2 yet: writing one hasn't been proven there. Copying them still works.",
         "refused_game": "A game is open. Close it, then try again.",
         "action": "Back up the saves",
-        "done": "{}: the saves were backed up to the SD card (the last 3 of each user are kept).",
+        "done": "{}: the saves were backed up to the SD card (the last 10 of each user are kept).",
         "none": "{} has no save on this console.",
         "failed": "The saves of {} could not be backed up: {}",
         "users_failed": "The console's users could not be read.",
@@ -256,7 +256,20 @@
         "restore_none": "{} has no saved copy on the SD card yet: back up the saves first.",
         "restore_pick": "Restore which copy?",
         "user_device": "Console (shared save)",
-        "user_bcat": "System downloads (BCAT)"
+        "user_bcat": "System downloads (BCAT)",
+        "screen": "Save copies",
+        "all_action": "Copy all saves now",
+        "all_working": "Copying the saves…",
+        "all_progress": "Game {} of {}",
+        "all_done": "Saves copied: {}. Already up to date: {}.",
+        "all_running": "The saves are already being copied.",
+        "at_start": "Copy the saves when Pulka opens",
+        "start_done": "Saves copied to the SD card: {}",
+        "start_failed": "Some saves could not be copied to the SD card. “Copy all saves now” says why.",
+        "history": "Copies on the SD card",
+        "history_none": "No save has been copied to the SD card yet.",
+        "unchanged": "{}: nothing has changed since the last copy.",
+        "no_room": "Not enough free space on the SD card."
     },
     "installed": {
         "summary": "On this console",
@@ -1311,7 +1324,7 @@
         },
         "saves_before_update": {
             "what": "Before an update is installed, the saves of that game are copied to the SD card, for every user of the console.",
-            "limits": "The last 3 copies of each user are kept."
+            "limits": "The last 10 copies of each user are kept."
         },
         "sd_launcher": {
             "what": "A NUP package is not installed: a launcher you put on the SD card runs it. Turned on, the Catalogue offers these packages and Pulka places them in the folder shown below.",
@@ -1407,6 +1420,13 @@
         },
         "library_order": {
             "what": "The order the Library opens in. ZR takes the next one while it is shown."
+        },
+        "saves_all": {
+            "what": "Every game's saves, for every user of the console, are copied to the SD card. Nothing is written to the saves.",
+            "limits": "A save that has not changed is not copied again. The last 10 copies of each user are kept. System downloads (BCAT) are left out."
+        },
+        "saves_at_start": {
+            "what": "Each time Pulka starts, the saves that changed since the last copy are copied to the SD card."
         }
     },
     "camp": {

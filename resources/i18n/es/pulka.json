@@ -246,7 +246,7 @@
         "refused_switch2": "Las partidas guardadas aún no se pueden restaurar en una Switch 2: su escritura no está probada allí. Copiarlas sigue funcionando.",
         "refused_game": "Hay un juego abierto. Ciérralo y vuelve a intentarlo.",
         "action": "Hacer copia de las partidas",
-        "done": "{}: las partidas se copiaron en la tarjeta SD (se guardan las 3 últimas de cada usuario).",
+        "done": "{}: las partidas se han copiado en la tarjeta SD (se conservan las 10 últimas de cada usuario).",
         "none": "{} no tiene partida en esta consola.",
         "failed": "No se pudo hacer la copia de las partidas de {}: {}",
         "users_failed": "No se pudieron leer los usuarios de la consola.",
@@ -256,7 +256,20 @@
         "restore_none": "{} aún no tiene ninguna copia en la tarjeta SD: haz primero una copia de las partidas.",
         "restore_pick": "¿Qué copia restaurar?",
         "user_device": "Consola (partida compartida)",
-        "user_bcat": "Descargas del sistema (BCAT)"
+        "user_bcat": "Descargas del sistema (BCAT)",
+        "screen": "Copias de partidas",
+        "all_action": "Copiar ahora todas las partidas",
+        "all_working": "Copiando las partidas…",
+        "all_progress": "Juego {} de {}",
+        "all_done": "Partidas copiadas: {}. Ya al día: {}.",
+        "all_running": "Las partidas ya se están copiando.",
+        "at_start": "Copiar las partidas al abrir Pulka",
+        "start_done": "Partidas copiadas en la tarjeta SD: {}",
+        "start_failed": "Algunas partidas no se han podido copiar en la tarjeta SD. «Copiar ahora todas las partidas» explica el motivo.",
+        "history": "Copias en la tarjeta SD",
+        "history_none": "Todavía no se ha copiado ninguna partida en la tarjeta SD.",
+        "unchanged": "{}: nada ha cambiado desde la última copia.",
+        "no_room": "No hay suficiente espacio libre en la tarjeta SD."
     },
     "installed": {
         "summary": "En esta consola",
@@ -1311,7 +1324,7 @@
         },
         "saves_before_update": {
             "what": "Antes de instalar una actualización, los datos guardados de ese juego se copian en la tarjeta SD, para cada usuario de la consola.",
-            "limits": "Se conservan las 3 últimas copias de cada usuario."
+            "limits": "Se conservan las 10 últimas copias de cada usuario."
         },
         "sd_launcher": {
             "what": "Un paquete NUP no se instala: lo ejecuta un launcher que hayas puesto en la tarjeta SD. Activado, el Catálogo ofrece estos paquetes y Pulka los deja en la carpeta indicada abajo.",
@@ -1407,6 +1420,13 @@
         },
         "library_order": {
             "what": "El orden con el que se abre la biblioteca. ZR pasa al siguiente mientras está en pantalla."
+        },
+        "saves_all": {
+            "what": "Las partidas de todos los juegos, de todos los usuarios de la consola, se copian en la tarjeta SD. No se escribe nada en las partidas.",
+            "limits": "Una partida que no ha cambiado no se vuelve a copiar. Se conservan las 10 últimas copias de cada usuario. Las descargas del sistema (BCAT) se dejan fuera."
+        },
+        "saves_at_start": {
+            "what": "Cada vez que se abre Pulka, las partidas que han cambiado desde la última copia se copian en la tarjeta SD."
         }
     },
     "camp": {

@@ -1251,9 +1251,10 @@ void start_next()
             klog::info("download", "saves of {:016X} copied before its update", game);
             s_asking = true;
             const std::string name = job.game.empty() ? job.name : job.game;
-            ui::in_background("saves before update", [game, name]() {
+            const local_saves_flow::About about = local_saves_flow::about(game);
+            ui::in_background("saves before update", [game, name, about]() {
                 critical_section::Guard critical("saves before update");   // HOME blocked and the exit held back while this writes
-                const local_saves_flow::Outcome o = local_saves_flow::back_up_game(game);
+                const local_saves_flow::Outcome o = local_saves_flow::back_up_game(game, about);
                 aurore::sync([o, name]() {
                     if (o.copies > 0) ui::notify(aurore::getStr("pulka/saves_local/auto_done", name));
                     if (!o.error.empty()) klog::warn("download", "saves before an update: {}", o.error);
