@@ -51,7 +51,7 @@ struct Config : kit_settings::Settings
     int         connections = 4;       // a download's connections at once (install/split_stream), 1 to 8
     bool        download_tips = true;  // Downloads says in a line how to go faster (action/download_tips)
     int         screen_off_minutes = 0; // Downloads › Turn the screen off after (action/screen_flow), 0 (never) to 30
-    bool        sd_launcher = false;   // the user has a launcher that runs a `nup` from the SD card: the Catalogue offers them (action/library_flow, lantern_app/nup_place)
+    bool        show_switch1_homebrew = false;   // on a Switch 2: the homebrew listed for a Switch 1 alone is shown too (tab/homebrew_panel)
     std::string deposit_dir;   // "" = the console's default (/Games/, or /games/ where the app cannot install); else the SD-card folder a `nup` is placed in (Preferences › Downloads, lantern_app/nup_place): "/Games/", a launcher's own, from the card's root, between slashes
     std::string nup_split = "auto";    // a `nup` over 4 GiB - 1 in parts: "auto" (parts unless the card is exFAT: lantern_app/sd_fs), "always" or "never"
     int         give_games = 0;        // the games installed here given to the consoles nearby while their server is away (action/give_flow): 0 no, 1 to this account's consoles, 2 to all of the server's

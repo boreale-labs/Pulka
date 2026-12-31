@@ -17,7 +17,6 @@ struct Facts
 {
     bool installer   = true;    // the console can install (kit core/capabilities)
     bool compression = true;    // and rebuild what is installed
-    bool launcher    = true;    // a launcher for NUP packages is said to be there
     bool agent       = true;    // the Boréale agent is on the SD card
     bool switch2     = false;   // a Switch 2: the agent there is a kaiHEN plugin, installed and started from an app
     bool atlas       = true;    // Atlas' data is read
@@ -31,7 +30,6 @@ enum class Setting
 {
     // Downloads
     Prefetch,         // packages fetched ahead of their install
-    Launcher,         // "I have a launcher for NUP packages"
     NupPlace,         // where a NUP goes, and in how many files
     Compression,
     // Exchange with other consoles
@@ -46,6 +44,8 @@ enum class Setting
     InstallAgent,     // in its place without one
     AgentClock,       // the time server the agent measures the clock against
     AgentPlugin,      // a Switch 2: the agent's kaiHEN plugin, and whether it runs
+    // Homebrew
+    Switch1Homebrew,  // a Switch 2: whether what is listed for a Switch 1 alone is shown
 };
 
 // Whether the setting has any effect now.

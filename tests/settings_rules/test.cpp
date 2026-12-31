@@ -11,20 +11,19 @@ int main()
     // Nothing known: nothing hidden, but the lines that stand in for another or say why something is stopped.
     {
         const Facts f;
-        for (Setting s : { Setting::Prefetch, Setting::Launcher, Setting::NupPlace, Setting::Compression, Setting::OwnKey, Setting::TitleDatabase,
+        for (Setting s : { Setting::Prefetch, Setting::Compression, Setting::OwnKey, Setting::TitleDatabase,
                            Setting::AtlasPictures, Setting::AtlasData, Setting::Publish, Setting::AgentClock })
             CHECK(applies(s, f));
         CHECK(!applies(Setting::SharingPaused, f) && !applies(Setting::InstallAgent, f));
     }
-    // No launcher: where its packages go means nothing.
+    // A `nup` and the Switch 1 homebrew are for a Switch 2 alone: a Switch 1 is shown neither setting.
     {
         Facts f;
-        f.launcher = false;
-        CHECK(applies(Setting::Launcher, f) && !applies(Setting::NupPlace, f));
-        // A console that cannot install only places them, whatever the setting says.
+        CHECK(!applies(Setting::NupPlace, f) && !applies(Setting::Switch1Homebrew, f));
         f.installer = false;
-        CHECK(applies(Setting::NupPlace, f));
-        CHECK(!applies(Setting::Launcher, f) && !applies(Setting::Prefetch, f) && !applies(Setting::Compression, f));
+        f.switch2   = true;
+        CHECK(applies(Setting::NupPlace, f) && applies(Setting::Switch1Homebrew, f));
+        CHECK(!applies(Setting::Prefetch, f) && !applies(Setting::Compression, f));
     }
     {
         Facts f;

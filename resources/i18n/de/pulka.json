@@ -82,7 +82,6 @@
         "install_all": "Alles installieren",
         "base": "Hauptspiel",
         "edition": "Switch 2 Edition",
-        "edition_only": "Nur für Switch 2",
         "edition_elsewhere": "Eine Switch 2 Edition läuft nur auf einer Switch 2: Sie wurde ausgelassen.",
         "update": "Update v{}",
         "group_this": "Dieser Server",
@@ -93,8 +92,6 @@
         "update_available": "Update verfügbar",
         "install_missing": "Fehlendes installieren",
         "placed": "In Games",
-        "needs_launcher": "Braucht einen Launcher",
-        "nup_needs_launcher": "Dieses Spiel ist ein NUP-Paket: Ein Launcher auf der SD-Karte startet es. Aktivieren Sie „Ich habe einen Launcher für NUP-Pakete“ unter Optionen › Downloads, dann wird es nach Games heruntergeladen.",
         "install_unavailable": "Diese Konsole kann keine Spiele installieren. Nur NUP-Pakete, die für einen Launcher auf der SD-Karte abgelegt werden, lassen sich laden.",
         "remove_placed": "Aus Games entfernen",
         "remove_placed_body": "Die Dateien von {} aus dem Ordner Games der SD-Karte löschen? Die Spielstände des Launchers bleiben unberührt.",
@@ -351,7 +348,8 @@
         "link_publish": "Status von Pulka veröffentlichen (Boréale-Agent)",
         "agent_ntp": "Zeitserver",
         "places": "Angezeigte Bereiche",
-        "library_order": "Sortierung der Bibliothek"
+        "library_order": "Sortierung der Bibliothek",
+        "switch1_homebrew": "Switch-1-Homebrew anzeigen"
     },
     "update": {
         "title": "Update verfügbar"
@@ -378,7 +376,8 @@
         "part_put_away": "nicht vorzuschlagende Spiele",
         "newer": "Diese Sicherung stammt von einer neueren Version von Pulka. Aktualisieren Sie Pulka, um sie wiederherzustellen. Nichts wurde geändert.",
         "newer_files": "Dateien auf dieser Konsole stammen von einer neueren Version von Pulka. Aktualisieren Sie zuerst Pulka.",
-        "not_written": "Die SD-Karte konnte nicht beschrieben werden. Nichts wurde geändert."
+        "not_written": "Die SD-Karte konnte nicht beschrieben werden. Nichts wurde geändert.",
+        "other_model": "Einstellungen, die nur zu einem Konsolenmodell gehören, wurden hier nicht geändert: Diese Sicherung stammt vom anderen Modell oder nennt keines."
     },
     "notices": {
         "atlas_updated": "Atlas-Daten aktualisiert",
@@ -627,7 +626,6 @@
             "terms": "Der Server verlangt etwas, dem du nicht zugestimmt hast. Der Download geht nach deiner Zustimmung von selbst dort weiter, wo er angehalten hat."
         },
         "saves_before_update": "Spielstände vor einem Update kopieren",
-        "sd_launcher": "Ich habe einen Launcher für NUP-Pakete",
         "nup_split": "Große NUP-Pakete in Teile aufteilen",
         "nup_split_auto": "Automatisch",
         "nup_split_auto_fat32": "Automatisch (FAT32-Karte: in Teilen)",
@@ -1358,10 +1356,6 @@
             "what": "Bevor ein Update installiert wird, werden die Speicherdaten des Spiels für jeden Benutzer der Konsole auf die SD-Karte kopiert.",
             "limits": "Die letzten 10 Kopien jedes Benutzers werden behalten."
         },
-        "sd_launcher": {
-            "what": "Ein NUP-Paket wird nicht installiert: Ein Launcher, den Sie auf die SD-Karte gelegt haben, startet es. Ist dies an, bietet der Katalog diese Pakete an und Pulka legt sie in den darunter genannten Ordner.",
-            "limits": "Pulka enthält keinen Launcher."
-        },
         "deposit": {
             "what": "Wohin die NUP-Pakete auf der SD-Karte kommen. Wählen Sie den Ordner, den Ihr Launcher liest.",
             "limits": "Bereits abgelegte Spiele bleiben, wo sie sind."
@@ -1472,6 +1466,9 @@
         },
         "saves_sync_now": {
             "what": "Kopiert alle Spielstände auf die SD-Karte und sendet dann, was der Server noch nicht hat."
+        },
+        "switch1_homebrew": {
+            "what": "Auf einer Switch 2 wird Homebrew, das nur für die Switch 1 angeboten wird, ausgeblendet, sofern es nicht schon auf der SD-Karte ist. Eingeschaltet erscheint es nach den anderen, und vor der Installation wird nachgefragt."
         }
     },
     "camp": {

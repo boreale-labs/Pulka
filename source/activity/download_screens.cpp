@@ -211,13 +211,10 @@ Lines lines()
     const Line saves = save_screens::line();
     // The line under a running download (action/download_tips).
     const Line tips = toggle("pf_download_tips", "bolt", "pulka/downloads/tips"_i18n, "pulka/help/download_tips", &config::Config::download_tips);
-    // Off until turned on: the Catalogue then offers a `nup` as "Download to Games" (action/library_flow).
-    Line launcher = toggle("pf_sd_launcher", "gamepad", "pulka/downloads/sd_launcher"_i18n, "pulka/help/sd_launcher", &config::Config::sd_launcher);
-    launcher.applies = settings_facts::applies(Setting::Launcher, settings_facts::downloads);
     // Off until turned on: the storage screen's game menu then offers to compress a game (action/compress_flow).
     Line compression = toggle("pf_compression", "chip", "pulka/compress/pref"_i18n, "pulka/help/compression", &config::Config::compression);
     compression.applies = settings_facts::applies(Setting::Compression, settings_facts::downloads);
-    return { connections(), prefetch(), tips, screen_off(), saves, compression, launcher, nup_folder(), nup_split() };
+    return { connections(), prefetch(), tips, screen_off(), saves, compression, nup_folder(), nup_split() };
 }
 }   // namespace
 
