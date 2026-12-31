@@ -81,11 +81,17 @@ Das Token und der Schlüssel liegen in `sd:/config/boreale/lantern.json`, für d
 
 **Früher angemeldet.** Bei der Anmeldung bittet Pulka den Server um den Katalog, die Cheats, die Spielstände, die Anfragen, das Konto und die Nachrichten; der Server gewährt, was er hat und dem Sie zustimmen. Pulka bittet auch darum, dort seine eigenen verschlüsselten Sicherungen ablegen zu dürfen (siehe unten). Ein Zugang bekommt später keine Rechte dazu. Eine Konsole, die sich angemeldet hat, bevor Pulka nach dem Konto fragte, funktioniert wie bisher, und die Glocke bietet **Erneut anmelden** an, um das Konto zu sehen; lassen Sie es, ändert sich sonst nichts. Nach der erneuten Anmeldung wird der alte Zugang auf dem Server entzogen. Das gilt auch für die Sicherungen: Eine Konsole, die sich angemeldet hat, bevor Pulka danach fragte, meldet sich einmal erneut an.
 
+## Ein gesperrter Zugang
+
+Wer einen Server betreibt, kann den Zugang einer Konsole sperren. Die Bildschirme von Pulka zu diesem Server sagen es dann, mit dem, was solange geschlossen ist, und an wen man sich wendet, und bieten keine neue Anmeldung an, die nichts ändern würde. Der Hinweis verschwindet von selbst, sobald die Sperre aufgehoben ist. Ein angezeigter Anmeldecode bleibt erhalten, solange er gilt: Verlassen Sie den Bildschirm und öffnen Sie ihn wieder, erscheint derselbe.
+
 ## Verschlüsselte Sicherungen von Pulka
 
 Wenn der Server es anbietet und sein Betreiber es eingeschaltet hat, bewahrt **Verschlüsselte Sicherungen** (*Verbindungen* oder die Seite des Servers) dort eine Kopie von Pulka auf: die Einstellungen, Ihre Wunschliste und die Spiele, die nicht mehr vorgeschlagen werden sollen. Sie wird auf der Konsole verschlüsselt, bevor sie gesendet wird: Der Server kann sie nicht lesen. Nie enthalten: Ihre Server und deren Zugänge, ein Schlüssel oder die Adressen, die Sie eingegeben haben (Titeldatenbanken, Zeitserver).
 
 Beim ersten Mal bittet Pulka um Ihre Zustimmung und zeigt eine **Wiederherstellungsphrase**, die Sie auf Papier notieren; drei ihrer Gruppen werden noch einmal abgefragt. Ohne sie und ohne eine Konsole, die sie noch hat, kann niemand diese Sicherungen öffnen. Sie ist für alle Boréale-Homebrews der Konsole dieselbe: Gibt es schon eine von PlayGuard, müssen Sie nichts Neues notieren. Danach geht höchstens eine Sicherung pro Tag ab, beim Start von Pulka, wenn sich etwas geändert hat, oder sofort mit *Jetzt sichern*. Lehnt der Server eine ab, sagt es die Glocke.
+
+Der Bildschirm nennt die größte Sicherung, die der Server annimmt, und wie viele er je Konsole behält. Während eine gesendet wird, zeigt er den Schritt, was die Konsole schon verlassen hat und was die Sicherung enthält (die Einstellungen, die Wunschliste, die nicht vorzuschlagenden Spiele, jeweils mit Größe). Sie können den Bildschirm verlassen: Das Senden läuft weiter, solange Pulka geöffnet bleibt, und es wird kein zweites gestartet. Pulka zu schließen bricht es ab. *Inhalt ansehen* listet bei einer vorhandenen Sicherung dasselbe auf.
 
 Das Wiederherstellen ersetzt die Einstellungen von Pulka, die Wunschliste und die nicht vorzuschlagenden Spiele; die Server bleiben, wie sie sind. Eine Sicherung, die sich nicht vollständig öffnen lässt oder von einem neueren Pulka stammt, ändert nichts. Auf einer anderen Konsole öffnet die Wiederherstellungsphrase sie. *Sicherungen beenden* fragt, ob die auf dem Server bleiben oder gelöscht werden.
 

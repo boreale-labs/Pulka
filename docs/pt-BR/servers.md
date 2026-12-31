@@ -81,11 +81,17 @@ O token e a chave ficam em `sd:/config/boreale/lantern.json`, selados para este 
 
 **Sessão iniciada antes.** Ao entrar, o Pulka pede ao servidor o catálogo, os cheats, os saves, os pedidos, a conta e as mensagens; o servidor concede o que tem e o que você aceita. O Pulka também pede para guardar lá os próprios backups criptografados (abaixo). Um acesso não ganha direitos depois. Um console que entrou antes de o Pulka pedir a conta continua funcionando como antes, e o sino oferece **Entrar de novo** para vê-la; se você não fizer isso, nada mais muda. Depois de entrar de novo, o acesso antigo é retirado do servidor. O mesmo vale para os backups: um console que entrou antes de o Pulka pedir por eles entra de novo uma única vez.
 
+## Um acesso suspenso
+
+Quem administra um servidor pode suspender o acesso de um console. As telas do Pulka desse servidor então dizem isso, com o que fica fechado enquanto isso e a quem perguntar, e não oferecem um novo login, que não mudaria nada. O aviso some sozinho quando a suspensão é retirada. O código de login na tela é mantido enquanto valer: se você sair da tela e abrir de novo, ela mostra o mesmo.
+
 ## Backups criptografados do Pulka
 
 Quando o servidor oferece isso e quem o administra ativou, **Backups criptografados** (*Conexões*, ou a página do servidor) guarda lá uma cópia do Pulka: as configurações, a sua lista de desejos e os jogos que você não quer que sejam sugeridos. Ela é criptografada no console antes de sair: o servidor não consegue ler. Nunca inclui os seus servidores nem os acessos deles, nenhuma chave, nem os endereços que você digitou (bases de títulos, servidores de hora).
 
 Na primeira vez, o Pulka pede o seu acordo e mostra uma **frase de recuperação** para anotar no papel; três dos grupos dela são pedidos de novo. Sem ela, e sem um console que ainda a tenha, ninguém consegue abrir esses backups. É a mesma para todos os homebrews Boréale do console: se o PlayGuard já tiver uma, não há nada novo para anotar. Depois sai no máximo um por dia, ao iniciar o Pulka quando algo mudou, ou na hora com *Fazer backup agora*. O sino avisa se o servidor recusar um.
+
+A tela informa o maior backup que o servidor aceita e quantos ele guarda por console. Enquanto um está sendo enviado, ela mostra a etapa, o que já saiu do console e o que ele contém (as configurações, a lista de desejos, os jogos para não sugerir, cada um com o seu tamanho). Você pode sair da tela: o envio continua enquanto o Pulka estiver aberto, e um segundo não começa. Fechar o Pulka interrompe o envio. *Ver o conteúdo*, em um backup já existente, mostra a mesma lista para ele.
 
 Restaurar um substitui as configurações do Pulka, a lista de desejos e os jogos para não sugerir; os servidores ficam como estão. Um backup que não abre por inteiro, ou feito por um Pulka mais recente, não muda nada. Em outro console, a frase de recuperação abre os backups. *Parar os backups* pergunta se você quer manter ou apagar os do servidor.
 
