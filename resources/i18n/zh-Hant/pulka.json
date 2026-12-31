@@ -1279,7 +1279,6 @@
         "broker": "與代理伺服器（Broker）的連線",
         "home_assistant": "Home Assistant",
         "agent_running": "已啟動",
-        "agent_from_playguard": "請從 PlayGuard 啟動",
         "fork_unknown": "未知分支",
         "kaihen_old": "需要 kaiHEN {}",
         "kaihen_restart": "請重新啟動主機",
@@ -1349,8 +1348,8 @@
             "what": "Pulka 的狀態透過 Boréale 代理程式傳到 Home Assistant，而本機尚未安裝它。Pulka 自帶一份副本：此項會開啟安裝它的畫面。"
         },
         "link_agent_switch2": {
-            "what": "在 Switch 2 上，只有在主機開機後由 PlayGuard 啟動 Boréale 代理程式，Pulka 才能連上 Home Assistant。",
-            "practice": "在 PlayGuard › 連線中安裝一次代理程式，之後每次開機都需啟動它。它不會自動啟動。"
+            "what": "在 Switch 2 上，Pulka 透過 Boréale 代理連接 Home Assistant。該代理是一個 kaiHEN 外掛，需要處於執行狀態。",
+            "practice": "在此安裝一次，之後每次主機開機後啟動它：它不會自行啟動。PlayGuard 使用同一個代理。"
         },
         "tabs": {
             "what": "「首頁」和「偏好設定」一律顯示。隱藏的分頁會保留其設定；通知開啟它時，會顯示到下次啟動為止。"
