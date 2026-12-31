@@ -13,6 +13,7 @@
 #include "core/write_guard.h"
 #include "kit_text.hpp"
 #include "ui/ui.hpp"
+#include "util/app_build.hpp"
 #include "util/config.hpp"
 #include "util/developer_mode.hpp"
 #include "util/klog.hpp"
@@ -25,6 +26,9 @@
 #endif
 #ifndef APP_RELEASE_PR
 #define APP_RELEASE_PR 0
+#endif
+#ifndef APP_NEXT_VERSION
+#define APP_NEXT_VERSION ""
 #endif
 #ifndef APP_RELEASE
 #define APP_RELEASE 0
@@ -90,6 +94,21 @@ std::string badge_commit()
     const int rc = release_pr();
     if (rc <= 0) return commit();
     return "RC #" + std::to_string(rc) + (commit().empty() ? "" : " · " + commit());
+}
+
+std::string display_version()
+{
+#ifndef __SWITCH__
+    if (sim_version()) return version();   // the smoke test's made-up build, as it says
+#endif
+    const std::string next = APP_NEXT_VERSION;
+    return is_release() || next.empty() ? version() : next;
+}
+
+std::string build(size_t max_size)
+{
+    // display_version() is the release a development build leads to.
+    return app_build::text(is_release(), version(), display_version(), pr(), commit(), max_size);
 }
 
 namespace
