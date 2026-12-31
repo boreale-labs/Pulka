@@ -337,6 +337,10 @@
         "not_written": "SD 카드에 쓸 수 없습니다. 아무것도 바꾸지 않았습니다."
     },
     "notices": {
+        "atlas_updated": "Atlas 데이터가 업데이트되었습니다",
+        "atlas_updated_detail": "{} 데이터",
+        "atlas_failed": "Atlas 데이터를 업데이트하지 못했습니다",
+        "atlas_failed_detail": "Pulka는 기존 데이터를 계속 사용합니다.",
         "newer_files": "더 새로운 Pulka의 파일",
         "newer_files_detail": "그대로 두고 읽지 않았습니다: {}. 사용하려면 Pulka를 업데이트하세요.",
         "see": "보기",

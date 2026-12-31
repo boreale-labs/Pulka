@@ -337,6 +337,10 @@
         "not_written": "SDカードに書き込めませんでした。何も変更していません。"
     },
     "notices": {
+        "atlas_updated": "Atlasのデータを更新しました",
+        "atlas_updated_detail": "{}のデータ",
+        "atlas_failed": "Atlasのデータを更新できませんでした",
+        "atlas_failed_detail": "Pulkaは以前のデータを使います。",
         "newer_files": "より新しいPulkaのファイル",
         "newer_files_detail": "そのまま残し、読み込みませんでした：{}。使うにはPulkaを更新してください。",
         "see": "見る",

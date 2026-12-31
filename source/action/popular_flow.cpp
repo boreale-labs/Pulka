@@ -9,6 +9,7 @@
 #include <aurore.hpp>
 
 #include "action/insights_index.hpp"
+#include "action/notices.hpp"
 #include "core/sim_env.h"
 #include "library/atlas.hpp"
 #include "library/fetch_progress.hpp"
@@ -18,6 +19,8 @@
 #include "util/klog.hpp"
 #include "util/listeners.hpp"
 #include "util/paths.hpp"
+
+using namespace aurore::literals;
 
 namespace popular_flow
 {
@@ -187,9 +190,30 @@ void plan(File<Book>& file, std::vector<Wanted>& wanted)
                        [&file](const Received& received) { return fetch(file, received); } });
 }
 
-// On the UI thread: the fetch over, with the files it did not get.
-void over(std::vector<std::string> failed)
+// What the bell says of a fetch: that the data came in, or that some of it did not. Nothing for one that
+// had nothing to download, but that the last failure is over.
+void tell_bell(size_t downloaded, bool failed)
 {
+    constexpr const char* ID = "atlas_data";
+    if (failed) {
+        notices::set(ID, notices::Level::Info, "pulka/notices/atlas_failed"_i18n, "pulka/notices/atlas_failed_detail"_i18n,
+                     "pulka/titledb/atlas_refresh"_i18n, []() { refresh(); });
+        return;
+    }
+    if (!downloaded) {
+        if (!s_failed.empty()) notices::resolved(ID);
+        return;
+    }
+    const std::string day = s_popular.book->generated();
+    notices::set(ID, notices::Level::Info, "pulka/notices/atlas_updated"_i18n,
+                 day.empty() ? std::string() : aurore::getStr("pulka/notices/atlas_updated_detail", ui::day_text(day)),
+                 "", nullptr, day);
+}
+
+// On the UI thread: the fetch over, with the files it did not get of the `asked` ones.
+void over(std::vector<std::string> failed, size_t asked)
+{
+    tell_bell(asked - failed.size(), !failed.empty());
     s_fetching = false;
     s_progress = {};
     s_failed = std::move(failed);
@@ -237,7 +261,7 @@ void fetch_all()
     klog::info("popular", "Atlas data fetch over in {} ms, {} of {} files not fetched",
                std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count(),
                failed.size(), wanted.size());
-    aurore::sync([failed]() { over(failed); });
+    aurore::sync([failed, asked = wanted.size()]() { over(failed, asked); });
 }
 }   // namespace
 
@@ -264,7 +288,7 @@ void start()
         klog::debug("popular", "start: oldest cached file {} s (keep {} s), {}", oldest, KEEP,
                     online && oldest > KEEP ? "fetching" : "no fetch");
         if (online && oldest > KEEP) fetch_all();
-        else aurore::sync([]() { over({}); });
+        else aurore::sync([]() { over({}, 0); });
     });
 }
 
@@ -276,7 +300,6 @@ void refresh()
     }
     klog::info("popular", "refresh requested");
     s_fetching = true;
-    s_failed.clear();
     s_status.notify();
     ui::in_background("insights data", []() {
         insights_index::forget();

@@ -337,6 +337,10 @@
         "not_written": "Не удалось записать на карту SD. Ничего не изменено."
     },
     "notices": {
+        "atlas_updated": "Данные Atlas обновлены",
+        "atlas_updated_detail": "Данные от {}",
+        "atlas_failed": "Данные Atlas не обновлены",
+        "atlas_failed_detail": "Pulka сохраняет прежние данные.",
         "newer_files": "Файлы более новой версии Pulka",
         "newer_files_detail": "Оставлены как есть и не прочитаны: {}. Обновите Pulka, чтобы использовать их.",
         "see": "Открыть",

@@ -337,6 +337,10 @@
         "not_written": "无法写入 SD 卡。未作任何更改。"
     },
     "notices": {
+        "atlas_updated": "Atlas 数据已更新",
+        "atlas_updated_detail": "{}的数据",
+        "atlas_failed": "Atlas 数据未能更新",
+        "atlas_failed_detail": "Pulka 保留原有数据。",
         "newer_files": "较新版本 Pulka 的文件",
         "newer_files_detail": "保持原样，未读取：{}。请更新 Pulka 以使用它们。",
         "see": "查看",

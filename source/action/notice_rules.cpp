@@ -24,6 +24,7 @@ notice_logic::Rules table()
         { .id = "out.", .tab = "catalogue" },
         { .id = "atlas_new.", .tab = "catalogue" },
         { .id = "trend.", .tab = "catalogue" },
+        { .id = "atlas_data", .tab = "connections" },        // action/popular_flow: the data came in, or did not
         { .id = "sent_out.", .tab = "home" },
         { .id = "wishes.", .tab = "connections" },
         { .id = "missing_updates", .tab = "library" },

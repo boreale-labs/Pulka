@@ -337,6 +337,10 @@
         "not_written": "De SD-kaart kon niet worden beschreven. Er is niets veranderd."
     },
     "notices": {
+        "atlas_updated": "Atlas-gegevens bijgewerkt",
+        "atlas_updated_detail": "Gegevens van {}",
+        "atlas_failed": "Atlas-gegevens niet bijgewerkt",
+        "atlas_failed_detail": "Pulka houdt wat het had.",
         "newer_files": "Bestanden van een nieuwere Pulka",
         "newer_files_detail": "Ongewijzigd gelaten en niet gelezen: {}. Werk Pulka bij om ze te gebruiken.",
         "see": "Bekijken",

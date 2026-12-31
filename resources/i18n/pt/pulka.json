@@ -337,6 +337,10 @@
         "not_written": "Não foi possível escrever no cartão SD. Nada foi alterado."
     },
     "notices": {
+        "atlas_updated": "Dados do Atlas atualizados",
+        "atlas_updated_detail": "Dados de {}",
+        "atlas_failed": "Os dados do Atlas não foram atualizados",
+        "atlas_failed_detail": "O Pulka mantém os que tinha.",
         "newer_files": "Ficheiros de um Pulka mais recente",
         "newer_files_detail": "Deixados como estão, sem serem lidos: {}. Atualize o Pulka para os usar.",
         "see": "Ver",

@@ -77,7 +77,7 @@ struct Progress
     uint64_t bytes = 0;
 };
 Progress progress();
-// The files the last fetch did not get, by name; none while one goes on.
+// The files the last fetch did not get, by name (the one before while another goes on).
 const std::vector<std::string>& failed();
 // Told as the fetch goes on and when it is over, on the UI thread: apart from
 // listen(), whose listeners build their screens again.
