@@ -621,6 +621,7 @@ Answer requests_answer(const lantern::Request& r, const std::string& dir)
 class DemoTransport final : public lantern::Transport
 {
   public:
+    [[nodiscard]] bool checks_addresses() const noexcept override { return true; }   // a server in http:// gets its client
     explicit DemoTransport(lantern::ServerTrust& trust) : trust_(trust) {}
 
     [[nodiscard]] bool streams_bodies() const noexcept override { return true; }

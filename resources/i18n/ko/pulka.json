@@ -1326,7 +1326,15 @@
         "next_filter": "다음 필터",
         "next_sort": "다음 정렬"
     },
+    "link": {
+        "confirm_pause": "암호화되지 않은 인터넷 브로커에서 명령이 도착했습니다. 모든 다운로드를 일시 정지할까요?",
+        "confirm_resume": "암호화되지 않은 인터넷 브로커에서 명령이 도착했습니다. 모든 다운로드를 다시 시작할까요?",
+        "pause": "일시 정지",
+        "resume": "다시 시작"
+    },
     "connections": {
+        "agent_old": "에이전트 업데이트 필요",
+        "agent_old_open": "열기",
         "games": "게임 정보",
         "broker": "브로커 연결",
         "home_assistant": "Home Assistant",
@@ -1401,7 +1409,7 @@
         },
         "link_agent_switch2": {
             "what": "Switch 2에서 Pulka는 kaiHEN 플러그인인 Boréale 에이전트를 통해 Home Assistant에 연결합니다. 에이전트가 실행 중이어야 합니다.",
-            "practice": "여기에서 한 번 설치한 뒤 콘솔을 켤 때마다 시작하세요. 저절로 시작되지 않습니다. PlayGuard도 같은 에이전트를 사용합니다."
+            "practice": "여기서 한 번 설치하면 이후 kaiHEN이 시작할 때 함께 시작하며, 해당 화면에서 끌 수 있습니다. kaiHEN 시작 시 콘솔이 멈추면 SD 카드의 kaihen/plugins/boreale-link 폴더를 삭제하세요. PlayGuard도 같은 것을 사용합니다."
         },
         "tabs": {
             "what": "홈과 환경 설정은 항상 표시됩니다. 숨긴 탭도 설정은 유지되며, 알림으로 열면 다음 시작 때까지 표시됩니다."

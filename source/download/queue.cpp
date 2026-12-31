@@ -207,7 +207,7 @@ std::vector<Job> queue_from_json(const std::string& text)
         job.label = str(j, "label", 256);
         job.game_id = u64(j, "game_id");
         job.icon_url = str(j, "icon");
-        if (!job.icon_url.starts_with("https://")) job.icon_url.clear();
+        if (!library::web_address(job.icon_url)) job.icon_url.clear();
         job.url = str(j, "url");
         job.server_id = str(j, "server", 64);
         job.title_id = u64(j, "title_id");
@@ -255,9 +255,10 @@ std::vector<Job> queue_from_json(const std::string& text)
         } else if (jn != j.end())
             job.journal = journal_from_json(*jn);
         job.kept = j.dump();
-        // Only an https address is ever fetched (a file edited by hand).
-        if (job.id.empty() || !job.url.starts_with("https://")) {
-            klog::warn("download", "queue: a job without id or https address dropped");
+        // Only a server's address is kept (a file edited by hand); what may be sent there in
+        // http:// is decided at the connection.
+        if (job.id.empty() || !library::web_address(job.url)) {
+            klog::warn("download", "queue: a job without id or server address dropped");
             dropped++;
             continue;
         }

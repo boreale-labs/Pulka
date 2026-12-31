@@ -252,7 +252,7 @@ list(APPEND PULKA_SRC ${BOREALE_LINK}/bl_kv.c ${BOREALE_LINK}/bl_app.c ${BOREALE
                           ${BOREALE_LINK}/bl_relay.c ${BOREALE_LINK}/bl_relay_nx.c ${BOREALE_LINK}/bl_link_conf.c
                           ${BOREALE_LINK}/bl_log.c ${BOREALE_LINK}/bl_trace.c
                           ${BOREALE_LINK}/bl_agent_conf.c ${BOREALE_LINK}/bl_hosver.c
-                          ${BOREALE_LINK}/bl_grants.c)
+                          ${BOREALE_LINK}/bl_grants.c ${BOREALE_LINK}/bl_address.c ${BOREALE_LINK}/bl_net.c)
 # The kaiHEN of a Switch 2 (util/kaihen): boreale-link's console reader, its libnx half on a console only.
 set(BOREALE_CONSOLE ${CMAKE_CURRENT_SOURCE_DIR}/library/boreale-link/modules/playguard/core)
 list(APPEND PULKA_SRC ${BOREALE_CONSOLE}/console_info_pure.c)

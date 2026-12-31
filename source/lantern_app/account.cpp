@@ -93,7 +93,7 @@ ServerReply read_server(const lantern_kit::Server& server, Env& env, lantern::Cr
     const lantern::Handshake& hs = *c.client->server();
     server_space::Server&     s = r.server;
     s.name    = c.name;
-    s.address = c.endpoint.substr(std::string_view("https://").size());
+    s.address = library::short_address(c.endpoint);   // an http:// one keeps its scheme, to be seen
     if (hs.software) s.software = text(hs.software->name) + (hs.software->version.empty() ? "" : " " + text(hs.software->version));
     if (env.trust.seen()) {
         const auto key = lantern::short_form(*env.trust.seen());

@@ -21,27 +21,35 @@ namespace library
 
 enum class Kind : uint8_t { Unknown, Base, Update, Dlc };
 
+// Whether `url` is an address a server's files are read at: https://, or http://
+// for a server of the local network accepted without encryption. What is sent
+// there is decided at the connection (the kit's clear_link), not here.
+inline bool web_address(std::string_view url)
+{
+    return (url.size() > 8 && url.starts_with("https://")) || (url.size() > 7 && url.starts_with("http://"));
+}
+
 // The list of a file's chunks and their hashes (SPEC.md § 22.1): where the server has it, its own size and SHA-256.
 struct ChunkList
 {
-    std::string url;      // absolute, https://
+    std::string url;      // absolute (web_address)
     uint64_t    size = 0;
     std::string sha256;   // lower-case hex
     bool operator==(const ChunkList&) const = default;
-    bool usable() const { return url.starts_with("https://") && size && sha256.size() == 64; }
+    bool usable() const { return web_address(url) && size && sha256.size() == 64; }
 };
 
 struct Item
 {
     std::string name;   // shown: the server's, else the file name
-    std::string url;    // absolute, https://
+    std::string url;    // absolute (web_address)
     uint64_t    size = 0;
     uint64_t    title_id = 0;   // 0: unknown
     uint32_t    version = 0;
     bool        has_version = false;
     Kind        kind = Kind::Unknown;
     std::string sha256;            // lower-case hex of the file as the server serves it ("" when unknown)
-    std::string icon_url;          // the game's icon, https:// ("" for none: the server did not say)
+    std::string icon_url;          // the game's icon (web_address; "" for none: the server did not say)
     std::string format;            // the package's: "nsp", "nsz", "xci", "nup"... ("" when the server did not say)
     std::string version_name;      // the version as the game shows it ("1.0.3"; "" when the server did not say)
     uint64_t    installed_size = 0;   // what it takes on the console once installed (0: the server did not say)
@@ -147,7 +155,8 @@ constexpr size_t MAX_ITEMS = 100000;
 
 // `ref` made absolute against `base` (RFC 3986: an absolute URL, "//host",
 // "/path", or a path relative to the base's folder, with "." and ".."
-// resolved). "" when the result is not https:// or `ref` is not an address.
+// resolved). "" when the result is not https:// or `ref` is not an address;
+// against an http:// base, when it is not on that base's own origin or https://.
 std::string resolve(const std::string& base, const std::string& ref);
 
 // A Switch 2 Edition's program (SPEC.md Annex A.1, L-A.1-6): an id in 04 whose lowest 13 bits are 1 to 7FF. It is

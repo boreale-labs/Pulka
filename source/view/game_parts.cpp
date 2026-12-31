@@ -217,7 +217,7 @@ int score_of(uint64_t title_id, const library::Sheet& sheet, bool* players)
 
 void show_link(const std::string& title, const std::string& url)
 {
-    if (!url.starts_with("https://")) return;
+    if (!library::web_address(url)) return;
     klog::info("game", "A: a link shown as a QR code");
     // Padded in a box of its own: a bare code pushes its caption under the button.
     auto* body = new aurore::Box(aurore::Axis::COLUMN);

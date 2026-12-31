@@ -170,7 +170,10 @@ The "maintenance" scenario has a server that goes into maintenance once its cata
 in the Horizon look: the Catalogue still there and what it says, a package asked meanwhile, which waits and is installed by
 itself once it is over, and the focus back on the pill it left from.
 
-Usage: tools/desktop_smoke.py <out-dir> [loading|atlas|journal|nup|hiddentabs|sheet|peers|parental|console|signin|signin_catalogue|signin_declined|account|messages|server_backup|server_sharing|sent_games|wishes|server_charts|server_down|maintenance|waiting_line|line_mirrors|two_servers|server_lost|companion|mirrors|sources|camp|horizon|game_page|tips|firstlook|earlierlook|editions|save_restore|save_sync|suspended|linked]   (needs DISPLAY, xdotool, ImageMagick)
+The "cleartext" scenario is what is asked before anything goes without encryption: a server's address typed in http://,
+refused, then TLS turned off for a broker on the Internet, accepted, and the reminder it leaves.
+
+Usage: tools/desktop_smoke.py <out-dir> [loading|atlas|journal|nup|hiddentabs|sheet|peers|parental|console|signin|signin_catalogue|signin_declined|account|messages|server_backup|server_sharing|sent_games|wishes|server_charts|server_down|maintenance|waiting_line|line_mirrors|two_servers|server_lost|companion|mirrors|sources|camp|horizon|game_page|tips|firstlook|earlierlook|editions|save_restore|save_sync|suspended|linked|cleartext]   (needs DISPLAY, xdotool, ImageMagick)
 Environment knobs of the simulated backend (PULKA_SIM_*) are passed
 through; the console time is fixed (PULKA_SIM_NOW, TZ), the focus glow
 still (PULKA_SIM_STILL_FOCUS) and the header's version badge on one
@@ -213,6 +216,7 @@ NUP = SCENARIO == "nup"
 HIDDENTABS = SCENARIO == "hiddentabs"
 PEERS = SCENARIO == "peers"
 LINKED = SCENARIO == "linked"
+CLEARTEXT = SCENARIO == "cleartext"
 PARENTAL = SCENARIO == "parental"
 CONSOLE = SCENARIO == "console"
 SIGNIN = SCENARIO == "signin"
@@ -252,7 +256,7 @@ EDITIONS = SCENARIO == "editions"
 SAVE_RESTORE = SCENARIO == "save_restore"
 SAVE_SYNC = SCENARIO == "save_sync"
 SWITCH2_AGENT = SCENARIO == "switch2_agent"
-if SCENARIO not in ("", "loading", "quit_reading", "quit_checking", "kept_games", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "parental", "console", "signin", "signin_catalogue", "signin_declined", "account", "messages", "server_backup", "server_sharing", "server_terms", "terms_download", "sent_games", "wishes", "releases", "server_charts", "server_down", "maintenance", "waiting_line", "line_mirrors", "two_servers", "server_lost", "two_at_once", "companion", "mirrors", "without_server", "nearby", "sources", "camp", "horizon", "game_page", "tips", "firstlook", "earlierlook", "editions", "switch2_agent", "save_restore", "save_sync", "suspended", "linked"):
+if SCENARIO not in ("", "loading", "quit_reading", "quit_checking", "kept_games", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "parental", "console", "signin", "signin_catalogue", "signin_declined", "account", "messages", "server_backup", "server_sharing", "server_terms", "terms_download", "sent_games", "wishes", "releases", "server_charts", "server_down", "maintenance", "waiting_line", "line_mirrors", "two_servers", "server_lost", "two_at_once", "companion", "mirrors", "without_server", "nearby", "sources", "camp", "horizon", "game_page", "tips", "firstlook", "earlierlook", "editions", "switch2_agent", "save_restore", "save_sync", "suspended", "linked", "cleartext"):
     print("unknown scenario:", SCENARIO)
     sys.exit(2)
 os.makedirs(OUT, exist_ok=True)
@@ -569,6 +573,13 @@ if LINKED:
         "14:58:00.000 I relay app=sketchpad opened: version 0.5.0, identity hbl, protocol 1\n"
         "14:59:00.000 I relay app=sketchpad publish state, retained, 16 B: {\"drawing\":true}\n"
         "15:02:00.000 I relay app=sketchpad closed: 4 published, 0 order(s)\n")
+
+# The "cleartext" scenario: a broker at an address of the Internet set aside for documentation, TLS on.
+if CLEARTEXT:
+    shared = os.path.join(run_dir, "pulka_data", "sd", "config", "boreale")
+    os.makedirs(shared, exist_ok=True)
+    open(os.path.join(shared, "link.conf"), "w").write(
+        "schema=1\nenabled=1\nhost=203.0.113.10\nport=1883\ntls=1\nusername=console\npassword=secret\n")
 
 log = open(os.path.join(OUT, "app.log"), "w")
 
@@ -956,6 +967,7 @@ JOURNAL_BUDGET = {
     "": (400, 20500, None, None),   # its walk through the menus of settings (the sources of information among them) and the Library's, three times, and a game's details to their end: a line each focus (PULKA_SIM_FOCUS_LOG)
     "loading": (50, 3000, None, None),
     "linked": (220, 14000, None, None),
+    "cleartext": (220, 14000, None, None),
     "quit_reading": (80, 5000, None, None),
     "quit_checking": (200, 13000, None, None),
     "kept_games": (120, 8000, None, None),
@@ -2686,6 +2698,56 @@ if HIDDENTABS:
             fail(f"the journal has no line for: {needle}")
     finish()
 
+if CLEARTEXT:
+    shared = os.path.join(run_dir, "pulka_data", "sd", "config", "boreale")
+    time.sleep(4)
+    key("Down", 4)               # Connections
+    key("Right")
+    time.sleep(1)
+    go_to("Lantern servers", "Up")
+    key("Return")
+    time.sleep(1.5)
+    shot("00_servers")
+    key("Down", 2)               # past the server's card and the search: the address typed
+    key("Return")
+    time.sleep(1)
+    subprocess.run(["xdotool", "key", "ctrl+a"], env=env, check=True)
+    for _ in range(12):
+        key("BackSpace")
+    subprocess.run(["xdotool", "type", "--delay", "40", "http://192.168.1.50:8080"], env=env, check=True)
+    time.sleep(0.4)
+    shot("01_address")
+    key("Return")
+    time.sleep(2)
+    shot("02_server_question")
+    if focused() != "Refuse":
+        fail(f"the question about a server in http:// opens on {focused()!r}")
+    key("Return")
+    time.sleep(1)
+    if "192.168.1.50" in open(os.path.join(shared, "servers.json"), errors="replace").read():
+        fail("a server in http:// was kept though refused")
+    key("Escape")
+    time.sleep(1)
+    open_screen("Home Assistant")
+    go_to("Connection to the broker")
+    key("Return")
+    time.sleep(1)
+    go_to("Secure connection (TLS)")
+    key("Return")
+    time.sleep(2)
+    shot("03_broker_question")
+    go_to("Always", "Right", 3)
+    key("Return")
+    time.sleep(1)
+    shot("04_broker_accepted")
+    conf = open(os.path.join(shared, "link.conf")).read()
+    if "tls=0" not in conf:
+        fail(f"the broker without TLS was not saved once accepted: {conf}")
+    key("Escape")
+    time.sleep(1)
+    shot("05_reminder")
+    finish()
+
 if SWITCH2_AGENT:
     card = os.path.join(run_dir, "pulka_data", "sd", "kaihen", "plugins", "boreale-link")
     time.sleep(4)
@@ -2703,8 +2765,8 @@ if SWITCH2_AGENT:
     go_to("Install")
     key("Return")
     time.sleep(1)
-    if not os.path.exists(os.path.join(card, "boreale-link.nso")) or not os.path.exists(os.path.join(card, "flags", "manual.flag")):
-        fail("the plugin is not on the card, with the flag that keeps it from starting by itself")
+    if not os.path.exists(os.path.join(card, "boreale-link.nso")) or os.path.exists(os.path.join(card, "flags", "manual.flag")):
+        fail("the plugin is not on the card, to be started by kaiHEN (no flags/manual.flag)")
     shot("03_installed")
     go_to("Start")
     key("Return")

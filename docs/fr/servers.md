@@ -1,4 +1,4 @@
-<!-- translated from docs/servers.md, sha256 e0c130281b92 -->
+<!-- translated from docs/servers.md, sha256 5c5f1e98a31f -->
 # Serveurs de bibliothèque
 
 Pulka installe depuis un serveur de bibliothèque que vous faites tourner vous-même, sur un ordinateur ou un NAS, et qui parle [Lantern](https://lantern.boreale.dev) : il lit le catalogue du serveur, puis télécharge les paquets, chacun vérifié d'après la taille et le SHA-256 annoncés par le serveur. Jusqu'à 16 serveurs peuvent être gardés, chacun avec ses adresses.
@@ -14,7 +14,7 @@ Pulka n'envoie jamais le numéro de série de la console à un serveur, et ne di
 Pour en ajouter un :
 
 - **Chercher sur ce réseau** envoie une demande de découverte sur le réseau de la console (port UDP 47115) et liste les serveurs Lantern qui répondent.
-- **Saisir son adresse** : l'adresse `https://` du serveur, sur votre réseau ou par Internet. Seulement `https://` : le catalogue et les paquets doivent arriver par une connexion vérifiée.
+- **Saisir son adresse** : l'adresse du serveur. `https://`, sur votre réseau ou par Internet ; `http://` pour un serveur de votre réseau local seulement, [sans chiffrement](#sans-chiffrement).
 
 Pulka s'y connecte ensuite. La page d'un serveur réunit le reste :
 
@@ -24,6 +24,12 @@ Pulka s'y connecte ensuite. La page d'un serveur réunit le reste :
 - **Adresses** : **Sur ce réseau** et **Par Internet**, une au moins, et **Quelle adresse** : **Automatique** prend celle du réseau quand le serveur y répond, sinon celle d'Internet ; ou toujours l'une des deux ;
 - **Place dans la liste** et **Télécharger aussi ailleurs**, à partir de deux serveurs ;
 - **Retirer ce serveur**, de toutes les applications Boréale de la console.
+
+## Sans chiffrement
+
+Un serveur Lantern en `http://` n'est accepté que sur le réseau local, jamais sur Internet, et seulement après votre accord : *Refuser*, *Cette fois* ou *Toujours pour ce serveur*. Sa carte indique ensuite *Non chiffré*, et sa page permet de retirer l'accord. Un serveur appairé en `https://` n'est jamais appelé en `http://`, et la découverte comme les invitations restent en `https://`. Qui est sur votre réseau peut alors lire ce qui passe, code d'appairage compris, et modifier ce que la console télécharge et installe : comparez la clé affichée sur la console avec celle que le serveur montre quand vous l'approuvez.
+
+Un broker MQTT sans TLS demande aussi votre accord : son mot de passe passe en clair, et qui le lit peut envoyer des ordres. Quand le broker est sur Internet, chaque ordre est confirmé sur la console. L'agent doit être à jour pour cela ; Pulka le dit quand il est trop ancien.
 
 ## Plusieurs serveurs
 

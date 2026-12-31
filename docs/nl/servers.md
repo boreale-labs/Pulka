@@ -1,4 +1,4 @@
-<!-- translated from docs/servers.md, sha256 e0c130281b92 -->
+<!-- translated from docs/servers.md, sha256 5c5f1e98a31f -->
 # Bibliotheekservers
 
 Pulka installeert vanaf een bibliotheekserver die je zelf draait, op een computer of een NAS, en die [Lantern](https://lantern.boreale.dev) spreekt: het leest de catalogus van de server en downloadt er dan de pakketten van, elk gecontroleerd aan de hand van de grootte en de SHA-256 die de server heeft opgegeven. Je kunt tot 16 servers bewaren, elk met een eigen adres.
@@ -14,7 +14,7 @@ Pulka stuurt nooit het serienummer van de console naar een server, en zegt zonde
 Zo voeg je er een toe:
 
 - **In dit netwerk zoeken** stuurt een ontdekkingsverzoek over het netwerk van de console (UDP-poort 47115) en toont de Lantern-servers die antwoorden.
-- **Adres invoeren**: het `https://`-adres van de server, op je netwerk of via internet. Alleen `https://`: de catalogus en de pakketten moeten over een geverifieerde verbinding komen.
+- **Adres invoeren**: het adres van de server. `https://`, op je netwerk of via internet; `http://` alleen voor een server op je lokale netwerk, [zonder versleuteling](#zonder-versleuteling).
 
 Daarna meldt Pulka zich erbij aan. De pagina van een server bevat de rest:
 
@@ -24,6 +24,12 @@ Daarna meldt Pulka zich erbij aan. De pagina van een server bevat de rest:
 - **Adressen**: **In dit netwerk** en **Via internet**, minstens één ervan, en **Welk adres**: **Automatisch** gebruikt dat van het netwerk als de server daar antwoordt, anders het internetadres; of altijd een van beide;
 - **Plaats in de lijst** en **Ook elders downloaden**, vanaf twee servers;
 - **Deze server verwijderen**, uit alle Boréale-apps van de console.
+
+## Zonder versleuteling
+
+Een Lantern-server in `http://` wordt alleen op het lokale netwerk geaccepteerd, nooit op internet, en alleen met jouw toestemming: weigeren, deze keer of altijd voor die server. Op zijn kaart staat dan *Niet versleuteld* en op zijn pagina kun je de toestemming intrekken. Een server die via `https://` is gekoppeld, wordt nooit via `http://` benaderd, en zoeken en uitnodigingen blijven `https://`. Wie op je netwerk zit, kan meelezen, ook de koppelcode, en veranderen wat de console downloadt en installeert.
+
+Ook een MQTT-broker zonder TLS vraagt je toestemming: het wachtwoord gaat onversleuteld over de lijn en wie het leest, kan opdrachten sturen. Staat de broker op internet, dan bevestig je elke opdracht op de console. Daarvoor moet de agent bijgewerkt zijn; Pulka meldt het als hij te oud is.
 
 ## Meerdere servers
 

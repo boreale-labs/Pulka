@@ -130,9 +130,9 @@ library::Item item_from(const json& j)
         library::ChunkList chunks{ text(*c, "url"), number<uint64_t>(*c, "size"), text(*c, "sha256", 64) };
         if (chunks.usable()) it.chunks = std::move(chunks);
     }
-    // As when it was read off the server: an https:// file or nothing.
-    if (!it.url.starts_with("https://")) it.url.clear();
-    if (!it.icon_url.starts_with("https://")) it.icon_url.clear();
+    // As when it was read off the server: a server's address or nothing.
+    if (!library::web_address(it.url)) it.url.clear();
+    if (!library::web_address(it.icon_url)) it.icon_url.clear();
     return it;
 }
 
@@ -153,21 +153,21 @@ json facts_json(const ServerTitle& t)
     return j;
 }
 
-// An address from the card, https:// or nothing.
-std::string https_of(const json& j, const char* key)
+// An address from the card, a server's or nothing.
+std::string address_of(const json& j, const char* key)
 {
     std::string url = text(j, key, 4096);
-    return url.starts_with("https://") ? url : std::string();
+    return library::web_address(url) ? url : std::string();
 }
 
 library::Sheet sheet_from(const json& j)
 {
     library::Sheet out;
-    out.banner_url  = https_of(j, "banner");
+    out.banner_url  = address_of(j, "banner");
     out.summary     = text(j, "summary", 16384);
     out.description = text(j, "description", 16384);
     for (const json& url : list(j, "screenshots"))
-        if (out.screenshots.size() < library::MAX_SHOTS && url.is_string() && url.get_ref<const std::string&>().starts_with("https://"))
+        if (out.screenshots.size() < library::MAX_SHOTS && url.is_string() && library::web_address(url.get_ref<const std::string&>()))
             out.screenshots.push_back(url.get<std::string>());
     for (const json& s : list(j, "scores"))
         if (out.scores.size() < library::MAX_SCORES && s.is_object() && number<int>(s, "score") <= 100)
@@ -180,10 +180,10 @@ library::Sheet sheet_from(const json& j)
     for (const json& id : list(j, "similar"))
         if (out.similar.size() < library::MAX_SIMILAR && id.is_number_unsigned()) out.similar.push_back(id.get<uint64_t>());
     for (const json& s : list(j, "also_on"))
-        if (out.also_on.size() < library::MAX_STORES && s.is_object()) out.also_on.push_back({ text(s, "name"), https_of(s, "url") });
+        if (out.also_on.size() < library::MAX_STORES && s.is_object()) out.also_on.push_back({ text(s, "name"), address_of(s, "url") });
     for (const json& c : list(j, "credits"))
         if (out.credits.size() < library::MAX_CREDITS && c.is_object())
-            out.credits.push_back({ text(c, "about"), text(c, "source"), https_of(c, "url"), text(c, "license") });
+            out.credits.push_back({ text(c, "about"), text(c, "source"), address_of(c, "url"), text(c, "license") });
     return out;
 }
 

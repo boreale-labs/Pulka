@@ -24,10 +24,9 @@ namespace
 constexpr uint32_t PER_PAGE = 100;
 constexpr int      MAX_PAGES = 20;
 
-std::string https_or_empty(const std::string& origin, std::string_view url)
+std::string file_address(const std::string& origin, std::string_view url)
 {
-    const std::string abs = library::resolve(origin, std::string(url));
-    return abs.rfind("https://", 0) == 0 ? abs : std::string();
+    return library::resolve(origin, std::string(url));   // https://, or the server's own http://
 }
 
 bool same_text(const std::string& a, const std::string& b)
@@ -72,7 +71,7 @@ void add_homebrew(HomebrewList& list, std::span<const lantern::Homebrew> entries
         }
         const lantern::Homebrew& used = swapped ? *swapped : e;
         const auto               package = lantern::pick_package(used, arch);
-        const std::string url = package ? https_or_empty(origin, (*package)->file) : std::string();
+        const std::string url = package ? file_address(origin, (*package)->file) : std::string();
         if (url.empty() || e.id.empty() || (e.port && !lantern::check_port(e))) {
             klog::verbose("homebrew", "entry skipped: url={} id={} port={}", !url.empty(), !e.id.empty(),
                           e.port.has_value());
@@ -83,14 +82,14 @@ void add_homebrew(HomebrewList& list, std::span<const lantern::Homebrew> entries
         item.entry       = used;
         item.apart       = for_another(e, console);
         item.url         = url;
-        if ((*package)->chunks) item.chunks_url = https_or_empty(origin, (*package)->chunks->url);
+        if ((*package)->chunks) item.chunks_url = file_address(origin, (*package)->chunks->url);
         item.size        = (*package)->size;
         item.name        = library::display_text(std::string(e.name), 128);
         item.author      = library::display_text(std::string(e.author), 128);
         item.summary     = library::display_text(std::string(e.summary), 256);
         item.description = library::display_text(std::string(e.description), 2048);
         item.version     = library::display_text(std::string(e.version), 32);
-        if (e.icon) item.icon = https_or_empty(origin, e.icon->url);
+        if (e.icon) item.icon = file_address(origin, e.icon->url);
         if (item.name.empty()) item.name = std::string(e.id);
         list.items.push_back(std::move(item));
     }

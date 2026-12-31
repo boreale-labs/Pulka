@@ -1,4 +1,4 @@
-<!-- translated from docs/home-assistant.md, sha256 d57cdc5a6c70 -->
+<!-- translated from docs/home-assistant.md, sha256 c6782d365af5 -->
 # Home Assistant e o agente Boréale
 
 O Pulka pode dizer ao [Home Assistant](https://www.home-assistant.io/) o que está fazendo: os downloads restantes, o que está em andamento, o espaço livre do cartão SD. Ele faz isso pelo **agente Boréale**, um pequeno programa que roda em segundo plano no console e mantém uma única conexão com o seu broker MQTT para todos os homebrews Boréale (PlayGuard e Pulka hoje). Cada homebrew acrescenta a ele as próprias informações e ordens; o agente publica sozinho as do console.
@@ -33,4 +33,5 @@ O agente que vem com uma compilação de desenvolvimento do Pulka pode ser feito
 
 - O que o agente e o Pulka publicam vai só para o *seu* broker.
 - A senha do broker fica em `link.conf` no cartão SD. O Pulka a cifra para este console assim que todos os homebrews registrados no cartão e o agente conseguirem abri-la (por enquanto, nunca no Switch 2); até lá ela fica em texto puro. Um homebrew de outro autor que leia o arquivo por conta própria não obtém mais uma senha cifrada. Use um usuário que só alcance os tópicos deste console, e TLS quando o broker permitir.
+- Um broker MQTT sem TLS também precisa do seu consentimento: a senha trafega sem criptografia e quem a ler pode enviar comandos. Se o broker estiver na internet, cada comando é confirmado no console. Para isso o agente precisa estar atualizado; o Pulka avisa quando ele é antigo demais.
 - O agente é instalado pelo Pulka ou pelo PlayGuard, o que você usar primeiro; os dois gerenciam o mesmo.

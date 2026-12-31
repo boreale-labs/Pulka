@@ -1326,7 +1326,15 @@
         "next_filter": "下一个筛选",
         "next_sort": "下一个排序"
     },
+    "link": {
+        "confirm_pause": "收到来自互联网上未加密代理服务器的指令。要暂停所有下载吗？",
+        "confirm_resume": "收到来自互联网上未加密代理服务器的指令。要继续所有下载吗？",
+        "pause": "暂停",
+        "resume": "继续"
+    },
     "connections": {
+        "agent_old": "更新代理程序",
+        "agent_old_open": "打开",
         "games": "游戏信息",
         "broker": "与代理服务器（Broker）的连接",
         "home_assistant": "Home Assistant",
@@ -1401,7 +1409,7 @@
         },
         "link_agent_switch2": {
             "what": "在 Switch 2 上，Pulka 通过 Boréale 代理连接 Home Assistant。该代理是一个 kaiHEN 插件，需要处于运行状态。",
-            "practice": "在此安装一次，之后每次主机开机后启动它：它不会自行启动。PlayGuard 使用同一个代理。"
+            "practice": "在此安装一次即可：之后 kaiHEN 启动时会自动启动它，可在其画面中关闭。如果主机在 kaiHEN 启动时卡死，请从 SD 卡中删除 kaihen/plugins/boreale-link 文件夹。PlayGuard 使用同一个。"
         },
         "tabs": {
             "what": "“主页”和“偏好设置”始终显示。隐藏的标签页会保留其设置；通知打开它时，会显示到下次启动为止。"

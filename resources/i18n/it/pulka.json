@@ -1326,7 +1326,15 @@
         "next_filter": "Filtro successivo",
         "next_sort": "Ordine successivo"
     },
+    "link": {
+        "confirm_pause": "È arrivato un ordine da un broker su Internet senza crittografia. Mettere in pausa tutti i download?",
+        "confirm_resume": "È arrivato un ordine da un broker su Internet senza crittografia. Riprendere tutti i download?",
+        "pause": "Metti in pausa",
+        "resume": "Riprendi"
+    },
     "connections": {
+        "agent_old": "Aggiorna l'agente",
+        "agent_old_open": "Apri",
         "games": "Informazioni sui giochi",
         "broker": "Connessione al broker",
         "home_assistant": "Home Assistant",
@@ -1401,7 +1409,7 @@
         },
         "link_agent_switch2": {
             "what": "Su una Switch 2, Pulka raggiunge Home Assistant tramite l'agente Boréale, un plugin kaiHEN che deve essere in esecuzione.",
-            "practice": "Installalo qui una volta, poi avvialo a ogni accensione della console: nulla lo avvia da solo. PlayGuard usa lo stesso."
+            "practice": "Installalo qui una volta: poi kaiHEN lo avvia al proprio avvio, cosa che si può disattivare dalla sua schermata. Se la console si blocca all'avvio di kaiHEN, elimina la cartella kaihen/plugins/boreale-link dalla scheda SD. PlayGuard usa lo stesso."
         },
         "tabs": {
             "what": "Home e Preferenze restano sempre. Una scheda nascosta mantiene le sue impostazioni, e una notifica che la apre la mostra fino al prossimo avvio."

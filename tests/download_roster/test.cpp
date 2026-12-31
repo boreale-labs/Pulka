@@ -104,7 +104,7 @@ void test_kept()
     job.served[0].mirrors = 60;
     const auto more = queue_from_json(queue_to_json({ job }));
     CHECK(more[0].chunks == job.chunks && more[0].served[0].mirrors == 60 && more[0].served[1].mirrors == 0);
-    job.chunks->url = "http://a.example.org/chunks/1";   // edited by hand
+    job.chunks->url = "ftp://a.example.org/chunks/1";   // edited by hand
     CHECK(!queue_from_json(queue_to_json({ job }))[0].chunks);
     // Gone from the job: gone from what is written too
     Job plain = more[0];

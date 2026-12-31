@@ -1326,7 +1326,15 @@
         "next_filter": "Volgend filter",
         "next_sort": "Volgende volgorde"
     },
+    "link": {
+        "confirm_pause": "Er kwam een opdracht van een broker op internet zonder versleuteling. Alle downloads pauzeren?",
+        "confirm_resume": "Er kwam een opdracht van een broker op internet zonder versleuteling. Alle downloads hervatten?",
+        "pause": "Pauzeren",
+        "resume": "Hervatten"
+    },
     "connections": {
+        "agent_old": "Werk de agent bij",
+        "agent_old_open": "Openen",
         "games": "Game-informatie",
         "broker": "Verbinding met de broker",
         "home_assistant": "Home Assistant",
@@ -1401,7 +1409,7 @@
         },
         "link_agent_switch2": {
             "what": "Op een Switch 2 bereikt Pulka Home Assistant via de Boréale-agent, een kaiHEN-plug-in die actief moet zijn.",
-            "practice": "Installeer hem hier één keer en start hem daarna telkens als je de console aanzet: niets start hem vanzelf. PlayGuard gebruikt dezelfde."
+            "practice": "Installeer hem hier één keer: kaiHEN start hem daarna bij het opstarten, wat je op zijn scherm kunt uitzetten. Loopt de console vast bij het starten van kaiHEN, verwijder dan de map kaihen/plugins/boreale-link van de SD-kaart. PlayGuard gebruikt dezelfde."
         },
         "tabs": {
             "what": "Start en Voorkeuren blijven altijd staan. Een verborgen tabblad behoudt zijn instellingen en een melding die het opent, toont het tot de volgende start."

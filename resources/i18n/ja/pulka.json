@@ -1326,7 +1326,15 @@
         "next_filter": "次のフィルター",
         "next_sort": "次の並び順"
     },
+    "link": {
+        "confirm_pause": "暗号化されていないインターネット上のブローカーから指示が届きました。すべてのダウンロードを一時停止しますか？",
+        "confirm_resume": "暗号化されていないインターネット上のブローカーから指示が届きました。すべてのダウンロードを再開しますか？",
+        "pause": "一時停止",
+        "resume": "再開"
+    },
     "connections": {
+        "agent_old": "エージェントを更新",
+        "agent_old_open": "開く",
         "games": "ゲーム情報",
         "broker": "ブローカーへの接続",
         "home_assistant": "Home Assistant",
@@ -1401,7 +1409,7 @@
         },
         "link_agent_switch2": {
             "what": "Switch 2 では、Pulka は Boréale エージェント（kaiHEN プラグイン）を通じて Home Assistant に接続します。エージェントが動作している必要があります。",
-            "practice": "ここで一度インストールし、本体の電源を入れるたびに開始してください。自動では開始されません。PlayGuard も同じものを使います。"
+            "practice": "ここで一度インストールすると、以降は kaiHEN の起動時に自動で起動します（専用画面でオフにできます）。kaiHEN の起動時に本体がフリーズする場合は、SDカードの kaihen/plugins/boreale-link フォルダーを削除してください。PlayGuard も同じものを使います。"
         },
         "tabs": {
             "what": "「ホーム」と「オプション」は常に表示されます。非表示のタブも設定は保持され、通知から開いた場合は次回の起動まで表示されます。"
