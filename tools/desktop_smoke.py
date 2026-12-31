@@ -2620,6 +2620,11 @@ if ACCOUNT:
     key("Return")
     time.sleep(1)
     shot("05_account")
+    key("Return")                # Synchronise, the first action: the catalogue and messages read again, what is due sent
+    if not logged("synchronised: app's part true, all true", 20):
+        fail("Synchronise did not end well")
+    time.sleep(1)
+    shot("05b_synchronised")
     key("Escape")
     key("Return")
     server_page()
