@@ -16,7 +16,9 @@
 #include "action/library_flow.hpp"
 #include "action/pairing_flow.hpp"
 #include "action/safe_sheet.hpp"
+#include "action/server_backup_flow.hpp"
 #include "action/server_messages_flow.hpp"
+#include "action/server_sync_flow.hpp"
 #include "action/sharing_flow.hpp"
 #include "activity/server_account_activity.hpp"
 #include "activity/server_info_activity.hpp"
@@ -58,6 +60,20 @@ void changed_to(const lantern_kit::Server& server, const Changed& changed, bool 
         insights::refresh();
         ui::refresh_shown_tab();
     });
+}
+
+// Pulka's own part of "Synchronise": its catalogue read again from the server.
+// Ask::Once: a sign-in declined earlier in this run is not asked again.
+void read_again(const lantern_kit::Server& server, std::function<void(bool)> done)
+{
+    library_flow::load(
+        current(server),
+        [done = std::move(done)](const std::shared_ptr<const library_flow::Loaded>& data, const std::string&) {
+            insights::refresh();
+            ui::refresh_shown_tab();
+            done(data && data->away_why.empty());
+        },
+        library_flow::Ask::Once);
 }
 
 // A game the server gave only the title id of, by its name in its catalogue
@@ -124,6 +140,8 @@ void open(const lantern_kit::Server& server, Changed changed)
         return lantern_app::clear_activity(current(server), platform.env(), platform.store(), why);
     };
     service.sign_in_again = [server, changed]() { sign_in_again(server, changed); };
+    service.uid           = server.uid;
+    service.sync          = server_sync_flow::of(current(server), { .read = read_again, .backups = server_backup_flow::app_of(changed) });
     service.agreement     = sharing_flow::agreement_of(server);
     service.signed_out    = [server, changed]() {
         pairing_flow::forget(server);

@@ -67,6 +67,7 @@
         "why_not_offered": "deze server biedt dit niet aan",
         "why_maintenance": "hij is in onderhoud",
         "why_terms_held": "Wacht op je toestemming",
+        "why_suspended": "de server heeft de toegang van deze console opgeschort",
         "why_terms_refused": "Niet meer gebruikt: je hebt niet ingestemd met wat hij vereist",
         "count_lan": "Getoonde games: {} van {} · op dit netwerk",
         "count_wan": "Getoonde games: {} van {} · via internet",
@@ -348,6 +349,9 @@
     "backup": {
         "title": "Versleutelde back-ups",
         "what": "instellingen, verlanglijst en games die niet voorgesteld worden",
+        "settings": "Instellingen",
+        "wishlist": "Verlanglijst ({})",
+        "put_away": "Niet voorgestelde games ({})",
         "newer": "Deze back-up komt van een nieuwere versie van Pulka. Werk Pulka bij om hem terug te zetten. Er is niets veranderd.",
         "newer_files": "Bestanden op deze console komen van een nieuwere versie van Pulka. Werk eerst Pulka bij.",
         "not_written": "De SD-kaart kon niet worden beschreven. Er is niets veranderd."

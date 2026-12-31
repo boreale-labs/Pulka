@@ -2659,6 +2659,11 @@ if ACCOUNT:
     key("Return")
     time.sleep(1)
     shot("05_account")
+    key("Return")                # Synchronise, the first action: the catalogue and messages read again, what is due sent
+    if not logged("synchronised: app's part true, all true", 20):
+        fail("Synchronise did not end well")
+    time.sleep(1)
+    shot("05b_synchronised")
     key("Escape")
     key("Return")
     server_page()
@@ -2902,6 +2907,16 @@ if SERVER_BACKUP:
     key("Return")
     time.sleep(1)
     shot("10_the_backup")
+    key("Down")                  # See what it holds
+    key("Return")
+    time.sleep(1.5)
+    shot("10b_holds")
+    key("Return")                # OK: the screen is made again, the focus on its first action
+    time.sleep(0.6)
+    key("Down", 3)
+    key("Left")                  # the backup again
+    key("Return")
+    time.sleep(1)
     key("Return")                # Restore this backup
     time.sleep(1)
     shot("11_restore_ask")

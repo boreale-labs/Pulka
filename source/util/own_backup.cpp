@@ -110,6 +110,22 @@ backup_pack::Status read(const std::string& bytes, Contents* out)
     return Status::Ok;
 }
 
+std::vector<Part> parts(const std::string& bytes)
+{
+    Contents c;
+    if (read(bytes, &c) != backup_pack::Status::Ok) return {};
+    backup_pack::Pack pack;
+    if (backup_pack::read(bytes, APP, &pack) != backup_pack::Status::Ok) return {};
+    std::vector<Part> out;
+    const auto add = [&](const char* name, size_t games) {
+        if (const auto it = pack.files.find(name); it != pack.files.end()) out.push_back({ name, it->second.size(), games });
+    };
+    add(SETTINGS, 0);
+    add(WISHLIST, c.wishlist ? c.wishlist->size() : 0);
+    add(PUT_AWAY, c.put_away ? c.put_away->size() : 0);
+    return out;
+}
+
 std::string settings_from(const std::string& shared)
 {
     nlohmann::json j;

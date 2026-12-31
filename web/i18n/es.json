@@ -261,10 +261,14 @@
       "label": "Copias cifradas en el servidor de demostración",
       "options": {
         "": "Aceptadas",
+        "slow": "Tardan en llegar",
         "old": "Sesión iniciada por una versión anterior",
         "closed": "Ninguna nueva",
         "off": "Desactivadas"
       }
+    },
+    "suspended": {
+      "label": "Acceso suspendido por el servidor"
     },
     "sharing": {
       "label": "Lo que el servidor de demostración pide compartir a la consola",

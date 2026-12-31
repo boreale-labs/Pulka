@@ -67,6 +67,7 @@
         "why_not_offered": "dieser Server bietet das nicht an",
         "why_maintenance": "er wird gerade gewartet",
         "why_terms_held": "Wartet auf deine Zustimmung",
+        "why_suspended": "Der Server hat den Zugang dieser Konsole gesperrt",
         "why_terms_refused": "Nicht mehr genutzt: Seinen Anforderungen wurde nicht zugestimmt",
         "count_lan": "Angezeigte Spiele: {} von {} · in diesem Netzwerk",
         "count_wan": "Angezeigte Spiele: {} von {} · über das Internet",
@@ -348,6 +349,9 @@
     "backup": {
         "title": "Verschlüsselte Sicherungen",
         "what": "Einstellungen, Wunschliste und nicht vorzuschlagende Spiele",
+        "settings": "Einstellungen",
+        "wishlist": "Wunschliste ({})",
+        "put_away": "Nicht vorzuschlagende Spiele ({})",
         "newer": "Diese Sicherung stammt von einer neueren Version von Pulka. Aktualisieren Sie Pulka, um sie wiederherzustellen. Nichts wurde geändert.",
         "newer_files": "Dateien auf dieser Konsole stammen von einer neueren Version von Pulka. Aktualisieren Sie zuerst Pulka.",
         "not_written": "Die SD-Karte konnte nicht beschrieben werden. Nichts wurde geändert."

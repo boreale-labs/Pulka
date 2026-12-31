@@ -176,6 +176,7 @@ void test_limited()
     auto r = w.account();
     CHECK(r.got == Got::OK && r.account.limited && !r.account.devices && !r.account.activity);
     CHECK(w.net.asked == std::vector<std::string>{ "GET /account" });
+    CHECK(std::ranges::find(r.account.missing, "account") != r.account.missing.end());
     CHECK(fetch(w.server, w.env, w.store).account_again);
     Connected c = connect(w.server, w.env, w.store);
     if (!CHECK(c.client.has_value())) return;
@@ -198,7 +199,8 @@ void test_limited()
     more.net.s.account_scopes = R"("library","account")";
     CHECK(!more.account().account.limited);
     more.net.s.account_scopes = R"("library","account","saves")";
-    CHECK(more.account().account.limited);
+    r = more.account();
+    CHECK(r.account.limited && r.account.missing == std::vector<std::string>{ "saves" });
 }
 
 void test_errors()

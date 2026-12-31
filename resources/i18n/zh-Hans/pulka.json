@@ -67,6 +67,7 @@
         "why_not_offered": "此服务器不提供此功能",
         "why_maintenance": "正在维护",
         "why_terms_held": "等待你的同意",
+        "why_suspended": "服务器已暂停本主机的访问",
         "why_terms_refused": "不再使用：尚未同意它的必要项目",
         "count_lan": "已显示游戏：{} / {} · 此网络",
         "count_wan": "已显示游戏：{} / {} · 通过互联网",
@@ -348,6 +349,9 @@
     "backup": {
         "title": "加密备份",
         "what": "设置、愿望单和不推荐的游戏",
+        "settings": "设置",
+        "wishlist": "愿望单（{}）",
+        "put_away": "不推荐的游戏（{}）",
         "newer": "此备份由更新版本的 Pulka 生成。请更新 Pulka 后再恢复。未作任何更改。",
         "newer_files": "此主机上有较新版本 Pulka 的文件。请先更新 Pulka。",
         "not_written": "无法写入 SD 卡。未作任何更改。"

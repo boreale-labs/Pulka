@@ -67,6 +67,7 @@
         "why_not_offered": "此伺服器不提供此功能",
         "why_maintenance": "正在維護",
         "why_terms_held": "等待你的同意",
+        "why_suspended": "伺服器已暫停本主機的存取",
         "why_terms_refused": "不再使用：尚未同意它的必要項目",
         "count_lan": "已顯示遊戲：{} / {} · 此網路",
         "count_wan": "已顯示遊戲：{} / {} · 透過網際網路",
@@ -348,6 +349,9 @@
     "backup": {
         "title": "加密備份",
         "what": "設定、願望清單和不推薦的遊戲",
+        "settings": "設定",
+        "wishlist": "願望清單（{}）",
+        "put_away": "不推薦的遊戲（{}）",
         "newer": "此備份由較新版本的 Pulka 產生。請更新 Pulka 後再還原。未作任何變更。",
         "newer_files": "此主機上有較新版本 Pulka 的檔案。請先更新 Pulka。",
         "not_written": "無法寫入 SD 卡。未作任何變更。"
