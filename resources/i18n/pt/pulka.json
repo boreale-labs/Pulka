@@ -67,6 +67,7 @@
         "why_not_offered": "este servidor não o oferece",
         "why_maintenance": "está em manutenção",
         "why_terms_held": "A aguardar o seu acordo",
+        "why_suspended": "o servidor suspendeu o acesso desta consola",
         "why_terms_refused": "Já não é usado: o que exige não foi aceite",
         "count_lan": "Jogos apresentados: {} de {} · nesta rede",
         "count_wan": "Jogos apresentados: {} de {} · pela Internet",
@@ -335,6 +336,9 @@
     "backup": {
         "title": "Cópias encriptadas",
         "what": "definições, lista de desejos e jogos a não sugerir",
+        "settings": "Definições",
+        "wishlist": "Lista de desejos ({})",
+        "put_away": "Jogos a não sugerir ({})",
         "newer": "Esta cópia é de uma versão mais recente do Pulka. Atualize o Pulka para a restaurar. Nada foi alterado.",
         "newer_files": "Há ficheiros nesta consola de uma versão mais recente do Pulka. Atualize primeiro o Pulka.",
         "not_written": "Não foi possível escrever no cartão SD. Nada foi alterado."

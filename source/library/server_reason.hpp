@@ -20,6 +20,9 @@ inline constexpr const char* TERMS_REFUSED = "what this server requires was refu
 inline constexpr const char* TERMS_HELD = "agreement: the server requires more than was agreed to";
 inline bool terms_owed(const std::string& why) { return why == TERMS_REFUSED || why == TERMS_HELD; }
 
+// The kit's words for an access the server suspended (lantern_kit/session, sign_in).
+inline constexpr const char* SUSPENDED = "the server suspended this console's access";
+
 // The i18n key that says it, "" when `why` is none of the client's own: words already chosen
 // for the screen, or an error nothing better can be said of.
 std::string reason_key(const std::string& why);

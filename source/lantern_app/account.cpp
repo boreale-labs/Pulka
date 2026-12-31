@@ -148,13 +148,16 @@ server_space::AccountReply read_account(const lantern_kit::Server& server, Env& 
     a.unread   = count_of(d.totals.unread, 0);
     a.saves    = count_of(d.totals.saves, -1);
     a.requests = count_of(d.totals.requests, -1);
+    // What signing in again would add, which the screen names.
     if (has_scope(d.device.scopes, "account")) {
-        a.limited = std::ranges::any_of(
-            SHOWN, [&](std::string_view s) { return has_scope(d.scopes, s) && !has_scope(d.device.scopes, s); });
+        for (const std::string_view s : SHOWN)
+            if (has_scope(d.scopes, s) && !has_scope(d.device.scopes, s)) a.missing.emplace_back(s);
         read_lists(*c.client, &a);
     } else {
-        a.limited = may_gain_account(server, *c.client) || may_gain_messages(server, *c.client);
+        if (may_gain_account(server, *c.client)) a.missing.emplace_back("account");
+        if (may_gain_messages(server, *c.client)) a.missing.emplace_back("messages");
     }
+    a.limited = !a.missing.empty();
     klog::info("lantern", "account read, signing in again would show more: {}", a.limited);
     return r;
 }

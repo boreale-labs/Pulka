@@ -11,6 +11,7 @@
 #include <vector>
 
 #include "action/account_flow.hpp"
+#include "action/app_backup_flow.hpp"
 #include "lantern_kit/servers.hpp"
 
 namespace server_backup_flow
@@ -33,5 +34,9 @@ int64_t last();   // the last one sent (POSIX), 0: none
 // `changed`: told when the user signed in again from there (account_flow).
 void open(const lantern_kit::Server& server, account_flow::Changed changed = nullptr);
 void choose();   // the server first, when several offer them
+
+// What the kit's flow is given of Pulka's backup, for who sends the one of the
+// day (server_sync_flow, "Synchronise" on "My account").
+app_backup_flow::App app_of(account_flow::Changed changed = nullptr);
 
 }   // namespace server_backup_flow

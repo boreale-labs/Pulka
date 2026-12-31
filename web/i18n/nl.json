@@ -261,10 +261,14 @@
       "label": "Versleutelde back-ups op de demoserver",
       "options": {
         "": "Aanvaard",
+        "slow": "Komen traag aan",
         "old": "Aangemeld door een eerdere versie",
         "closed": "Geen nieuwe",
         "off": "Uitgeschakeld"
       }
+    },
+    "suspended": {
+      "label": "Toegang door de server opgeschort"
     },
     "sharing": {
       "label": "Wat de demoserver de console vraagt te delen",

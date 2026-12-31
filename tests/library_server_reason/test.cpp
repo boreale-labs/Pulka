@@ -37,6 +37,7 @@ int main()
     CHECK(reason_key(library::TERMS_REFUSED) == "pulka/library/why_terms_refused");
     CHECK(reason_key(library::TERMS_HELD) == "pulka/library/why_terms_held");
     CHECK(library::terms_owed(library::TERMS_HELD) && library::terms_owed(library::TERMS_REFUSED) && !library::terms_owed("transport: timeout"));
+    CHECK(reason_key(library::SUSPENDED) == "pulka/library/why_suspended");
     // Not the client's: left as they are
     CHECK(reason_key("").empty());
     CHECK(reason_key("Not signed in").empty());
