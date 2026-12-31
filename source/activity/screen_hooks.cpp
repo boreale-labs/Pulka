@@ -163,7 +163,7 @@ void install_screen_hooks()
 
     // Pulka itself, for the header: its version and commit, its logo,
     // its read-only mode, the console's clock, a tab's name.
-    h.version = []() { return app::version(); };
+    h.version = []() { return app::display_version(); };
     h.commit = []() { return app::badge_commit(); };
     h.is_release = []() { return app::is_release(); };
     h.in_focus = app::in_focus;

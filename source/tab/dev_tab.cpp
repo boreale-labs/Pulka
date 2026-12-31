@@ -27,6 +27,7 @@ dev_rows::Hooks dev_hooks()
     // The screen is only for developer mode: back to About.
     h.dev_mode_off = []() { aurore::sync([]() { aurore::Application::popActivity(); }); };
     h.release_pr = []() { return app::release_pr(); };
+    h.display_version = app::display_version;
     return h;
 }
 }   // namespace

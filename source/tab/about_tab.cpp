@@ -43,6 +43,7 @@ about_rows::Hooks hooks()
     };
     // A build of the release pull request says "RC #n" on the version line.
     h.release_pr = []() { return app::release_pr(); };
+    h.display_version = app::display_version;   // the release a development build leads to
     h.turn_dev_mode_on = []() { app::set_dev_mode(true); };
     return h;
 }
