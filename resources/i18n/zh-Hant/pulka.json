@@ -82,7 +82,6 @@
         "install_all": "全部安裝",
         "base": "本體遊戲",
         "edition": "Switch 2 Edition",
-        "edition_only": "僅限 Switch 2",
         "edition_elsewhere": "Switch 2 Edition 只能在 Switch 2 上執行：已略過。",
         "update": "更新 v{}",
         "group_this": "此伺服器",
@@ -93,8 +92,6 @@
         "update_available": "有可用更新",
         "install_missing": "安裝缺少的內容",
         "placed": "已在 Games 中",
-        "needs_launcher": "需要啟動器",
-        "nup_needs_launcher": "此遊戲是 NUP 套件，由 SD 卡上的啟動器執行。在「偏好設定 › 下載」中開啟「我有 NUP 套件的啟動器」，即可將它下載到 Games。",
         "install_unavailable": "此主機無法安裝遊戲。只能下載 NUP 套件，它會放到 SD 卡上供啟動器執行。",
         "remove_placed": "從 Games 中移除",
         "remove_placed_body": "要從 SD 卡的 Games 資料夾中刪除 {} 的檔案嗎？啟動器自己的存檔不受影響。",
@@ -351,7 +348,8 @@
         "link_publish": "發佈 Pulka 的狀態（Boréale 代理程式）",
         "agent_ntp": "時間伺服器",
         "places": "顯示的欄目",
-        "library_order": "遊戲庫排序"
+        "library_order": "遊戲庫排序",
+        "switch1_homebrew": "顯示 Switch 1 自製軟體"
     },
     "update": {
         "title": "有可用更新"
@@ -378,7 +376,8 @@
         "part_put_away": "不推薦的遊戲",
         "newer": "此備份由較新版本的 Pulka 產生。請更新 Pulka 後再還原。未作任何變更。",
         "newer_files": "此主機上有較新版本 Pulka 的檔案。請先更新 Pulka。",
-        "not_written": "無法寫入 SD 卡。未作任何變更。"
+        "not_written": "無法寫入 SD 卡。未作任何變更。",
+        "other_model": "僅屬於某一主機型號的設定維持原狀：此備份來自另一型號，或未註明型號。"
     },
     "notices": {
         "atlas_updated": "Atlas 資料已更新",
@@ -627,7 +626,6 @@
             "terms": "伺服器要求你尚未同意的內容。同意後，下載會從中斷處自動繼續。"
         },
         "saves_before_update": "更新前複製存檔",
-        "sd_launcher": "我有 NUP 套件的啟動器",
         "nup_split": "將較大的 NUP 套件分割成多個部分",
         "nup_split_auto": "自動",
         "nup_split_auto_fat32": "自動（FAT32 卡：分段）",
@@ -1358,10 +1356,6 @@
             "what": "安裝更新前，會把主機上每位使用者的該遊戲存檔複製到 SD 卡。",
             "limits": "每個使用者保留最近 10 份副本。"
         },
-        "sd_launcher": {
-            "what": "NUP 套件不會被安裝，而是由你放在 SD 卡上的啟動器執行。開啟後，目錄會提供這些套件，Pulka 會把它們放到下方所示的資料夾。",
-            "limits": "Pulka 不附帶啟動器。"
-        },
         "deposit": {
             "what": "NUP 套件在 SD 卡上的存放位置。請選擇你的啟動器讀取的資料夾。",
             "limits": "之前放入的遊戲會留在原處。"
@@ -1469,6 +1463,9 @@
         },
         "saves_sync_now": {
             "what": "將所有存檔複製到 SD 卡，然後傳送伺服器上還沒有的部分。"
+        },
+        "switch1_homebrew": {
+            "what": "在 Switch 2 上，僅針對 Switch 1 提供的自製軟體會被隱藏，已在 SD 卡上的除外。開啟後，它們會排在其他軟體之後顯示，安裝前會先詢問。"
         }
     },
     "camp": {

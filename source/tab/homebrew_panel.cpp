@@ -21,6 +21,7 @@
 #include "library/split_grid.hpp"
 #include "library/server_reason.hpp"
 #include "ui/ui.hpp"
+#include "util/config.hpp"
 #include "util/klog.hpp"
 #include "util/perf.hpp"
 #include "view/game_tile.hpp"
@@ -227,6 +228,8 @@ std::vector<HomebrewPanel::Item> HomebrewPanel::gather() const
             const lantern_app::HomebrewItem& one = this->data->list.items[i];
             const auto                       standing = homebrew_flow::standing(one);
             if (this->what.installed_only && standing == homebrew_flow::Standing::New) continue;
+            // On a Switch 2, what is for a Switch 1 alone is shown when asked for, or once on the card.
+            if (one.apart && !config::get().show_switch1_homebrew && standing == homebrew_flow::Standing::New) continue;
             if (!holds(one.name, this->what.query)) continue;
             Item item;
             item.index = i;

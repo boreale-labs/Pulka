@@ -314,6 +314,11 @@ void settle()
         settle_follows(of);
         for (const SentGame& sent : state.open) {
             if (of.decided(sent.id)) continue;
+            if (!library::runs_here(sent.title_id)) {   // made for a Switch 2: said to the sender, not shown here
+                klog::info("sent", "{}: {:016X} is for a Switch 2", sent.id, sent.title_id);
+                of.say(sent.id, "failed", "incompatible");
+                continue;
+            }
             if (here(sent.title_id)) {
                 klog::debug("sent", "{}: {:016X} is on the console already", sent.id, sent.title_id);
                 of.say(sent.id, "installed");
@@ -518,7 +523,7 @@ std::vector<Game> games()
         if (!of || it == s_states.end()) continue;
         for (const SentGame& sent : it->second.open) {
             const bool follows = of->follows_it(sent.id);
-            if (!follows && (of->decided(sent.id) || here(sent.title_id))) continue;
+            if (!follows && (of->decided(sent.id) || here(sent.title_id) || !library::runs_here(sent.title_id))) continue;
             Game g = game_of(server, sent);
             if (follows) g.step = Step::Coming;
             (follows ? going : deciding).push_back(std::move(g));

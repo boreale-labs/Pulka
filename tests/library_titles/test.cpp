@@ -96,8 +96,8 @@ void test_editions()
     c.items.push_back(item("Reef Edition", ALONE, 65536, 500));
     c.sections.push_back({ "new", "New", { 0, 4 }, "", "" });
 
-    set_editions_run(false);   // a Switch 1
-    CHECK(!editions_run());
+    set_console_switch2(false);   // a Switch 1
+    CHECK(!console_switch2());
     std::vector<Title> titles = group_titles(c);
     if (!CHECK(titles.size() == 2)) return;
     const Title* dune = find(titles, GAME);
@@ -106,21 +106,21 @@ void test_editions()
     CHECK(dune->updates == std::vector<size_t>({ 2 }));
     CHECK(dune->size == 1010);   // what this console can take
     CHECK(dune->sections.contains("new"));
-    CHECK(game_item(*dune) == 1 && edition_item(*dune) == -1 && !edition_only_elsewhere(*dune));
+    CHECK(game_item(*dune) == 1 && edition_item(*dune) == -1);
     CHECK(is_game_item(*dune, 0) && is_game_item(*dune, 1) && !is_game_item(*dune, 2));
     const Title* reef = find(titles, 0x0100000000060000);
     if (!CHECK(reef)) return;
     CHECK(reef->name == "Reef Edition" && reef->base == -1 && reef->edition == 4);
-    CHECK(game_item(*reef) == -1 && edition_only_elsewhere(*reef));
+    CHECK(game_item(*reef) == -1);
 
-    set_editions_run(true);   // a Switch 2
+    set_console_switch2(true);   // a Switch 2
     titles = group_titles(c);
     dune = find(titles, GAME);
     reef = find(titles, 0x0100000000060000);
     if (!CHECK(dune && reef)) return;
     CHECK(dune->size == 6910);
     CHECK(game_item(*dune) == 0 && edition_item(*dune) == 0);
-    CHECK(game_item(*reef) == 4 && !edition_only_elsewhere(*reef));
+    CHECK(game_item(*reef) == 4);
 
     // On the console: either is the game, the edition is said, the update is the game's.
     CHECK(installed_edition({ { EDITION, 0 } }, GAME) == EDITION && installed_edition({ { GAME, 0 } }, GAME) == 0);
@@ -133,7 +133,40 @@ void test_editions()
     CHECK(st.base && st.edition && st.version == 131072 && !st.update_available);
     CHECK(!state_of(*dune, c, { { ALONE, 0 } }).base);
     CHECK(is_installed(c.items[0], { { EDITION, 0 } }) && !is_installed(c.items[1], { { EDITION, 0 } }));
-    set_editions_run(false);
+    set_console_switch2(false);
+}
+
+// What a Switch 1 is shown: what is surely made for a Switch 2 goes, what cannot be told stays.
+void test_keep_runnable()
+{
+    constexpr uint64_t GAME = 0x0100000000050000, NATIVE = 0x0400000000070000;
+    CHECK(switch2_title(NATIVE) && switch2_title(NATIVE + 0x800) && switch2_title(0x0400000000050001) && !switch2_title(GAME) && !switch2_title(0));
+    Item nup;
+    nup.title_id = GAME;
+    nup.format   = "nup";
+    Item unknown;   // no title id: stays
+    CHECK(nup.switch2_only() && !unknown.switch2_only());
+
+    Catalog c;
+    Item    game, native, update;
+    game.title_id   = GAME;
+    native.title_id = NATIVE;
+    update.title_id = NATIVE + 0x800;
+    c.items         = { native, game, update, nup, unknown };
+    c.sections      = { { "mixed", "Mixed", { 0, 4, 1 }, "", "" }, { "two", "Two", { 2, 3 }, "", "" }, { "empty", "Empty", {}, "", "" } };
+
+    set_console_switch2(true);
+    Catalog all = c;
+    keep_runnable(all);
+    CHECK(all.items.size() == 5 && all.sections.size() == 3 && runs_here(NATIVE));
+
+    set_console_switch2(false);
+    CHECK(!runs_here(NATIVE) && runs_here(GAME) && runs_here(0));
+    keep_runnable(c);
+    if (!CHECK(c.items.size() == 2 && c.sections.size() == 2)) return;
+    CHECK(c.items[0].title_id == GAME && !c.items[0].placed() && c.items[1].title_id == 0);
+    CHECK(c.sections[0].id == "mixed" && c.sections[0].items == std::vector<size_t>({ 1, 0 }));
+    CHECK(c.sections[1].id == "empty");   // empty as the server sent it: not ours to drop
 }
 
 void test_names()
@@ -377,6 +410,7 @@ int main()
     test_group();
     test_two_bases();
     test_editions();
+    test_keep_runnable();
     test_names();
     test_select();
     test_filter();

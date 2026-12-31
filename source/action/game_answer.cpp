@@ -60,8 +60,6 @@ Answer of(const Game& game)
             return { std::move(text), "server", "cadran/text2" };
         }
         case Stand::Baseless:
-            // A Switch 2 Edition alone on a Switch 1: not a game the server lacks, one this console cannot run.
-            if (game.lines.edition_elsewhere) return { "pulka/library/edition_only"_i18n, "info", "cadran/text2" };
             return { "pulka/stand/no_base"_i18n, "alert", "cadran/amber" };
         case Stand::Unknown: return { "pulka/game/not_installed"_i18n, "info", "cadran/text2" };
         case Stand::ToUpdate: {

@@ -72,7 +72,7 @@ std::shared_ptr<const Installed>                     s_installed = std::make_sha
 struct Joined
 {
     std::vector<std::shared_ptr<const Loaded>> of;
-    bool                                       installs = false, launcher = false;
+    bool                                       installs = false;
     std::shared_ptr<const Loaded>              all;
 };
 Joined s_joined;
@@ -450,6 +450,7 @@ void read(const lantern_kit::Server& server, const Done& all)
             }
         }
         if (l->fetch.status == lantern_kit::Status::Ok) {
+            library::keep_runnable(l->fetch.catalog);
             l->titles = library::group_titles(l->fetch.catalog);
             klog::debug("library", "{} item(s) grouped in {} title(s)", l->fetch.catalog.items.size(),
                         l->titles.size());
@@ -531,13 +532,6 @@ void note_speed(const std::string& server_id, double bytes_per_second)
 
 namespace
 {
-// A console that cannot install (a Switch 2, kit core/capabilities) only places a `nup` for its launcher:
-// the launcher is taken as declared, and nothing else is offered.
-bool launcher_declared()
-{
-    return config::get().sd_launcher || !sys_capable(SysCap_Installer);
-}
-
 const char* install_missing_reason()
 {
     SysPlatformFacts facts;
@@ -667,11 +661,10 @@ std::shared_ptr<const Loaded> together()
     if (now.of.empty()) return nullptr;
     if (now.of.size() == 1) return now.of.front();
     now.installs = sys_capable(SysCap_Installer);
-    now.launcher = launcher_declared();
-    if (s_joined.all && now.of == s_joined.of && now.installs == s_joined.installs && now.launcher == s_joined.launcher) return s_joined.all;
+    if (s_joined.all && now.of == s_joined.of && now.installs == s_joined.installs) return s_joined.all;
 
     library::OneShelf made = library::together(shelves_of(now.of), [&now](const library::Item& it) {
-        return it.placed() ? (now.launcher ? 1 : 0) : now.installs ? 2 : 0;
+        return it.placed() ? 1 : now.installs ? 2 : 0;
     });
     auto all = made_of(std::move(made), now.of);
     klog::info("library", "{} servers' catalogues together: {} item(s), {} game(s)", now.of.size(), all->fetch.catalog.items.size(),
@@ -803,7 +796,7 @@ Queued install(const Loaded& from, const std::vector<size_t>& items, bool repair
             aurore::Logger::info("library: {} from {} rather than {}", l.fetch.catalog.items[i].name, l.server.name, own.server.name);
         const library::Item& it = l.fetch.catalog.items[i];
         // Never offered there, but a game sent to the console or an old list can still name it.
-        if (library::is_edition(it.title_id) && !library::editions_run()) {
+        if (library::is_edition(it.title_id) && !library::console_switch2()) {
             klog::warn("library", "install: item {} {:016X} is a Switch 2 Edition and this console is not a Switch 2: left out", i, it.title_id);
             out.other_console++;
             continue;
@@ -811,10 +804,6 @@ Queued install(const Loaded& from, const std::vector<size_t>& items, bool repair
         if (!it.placed() && !sys_capable(SysCap_Installer)) {
             klog::info("library", "install: item {} left out, this console cannot install ({})", i,
                        install_missing_reason());
-            continue;
-        }
-        if (it.placed() && !launcher_declared()) {
-            klog::info("library", "install: item {} is a nup and no launcher is declared in Preferences: left out", i);
             continue;
         }
         klog::verbose("library", "install: item {} {:016X} v{} {} byte(s), {}", i, it.title_id, it.version, it.size,
@@ -972,7 +961,6 @@ void take(const Loaded& data, const std::vector<size_t>& items, bool said)
     } else if (asked) return;   // a dialog says why
     else if (other_console) ui::notify("pulka/library/edition_elsewhere"_i18n);
     else if (!sys_capable(SysCap_Installer) && nups < items.size()) ui::notify("pulka/library/install_unavailable"_i18n);
-    else if (nups && !launcher_declared()) ui::notify("pulka/library/nup_needs_launcher"_i18n);
     else if (!items.empty()) ui::notify("pulka/downloads/already"_i18n);
 }
 
@@ -987,16 +975,13 @@ GameLines game_lines(const std::shared_ptr<const Loaded>& data, size_t index, co
     const std::vector<library::Item>& items = data->fetch.catalog.items;
     using Choice = ui::Choice;
     const std::shared_ptr<const Installed> have = there();
-    const bool launcher = launcher_declared();
     auto       add = [data](const std::vector<size_t>& chosen) { return [data, chosen]() { take(*data, chosen); }; };
     const library::TitleState st = library::state_of(t, data->fetch.catalog, *have);
     // Its line's end: its size, or that the console has it.
     auto line = [&](std::vector<Choice>& to, size_t i, const char* icon, const std::string& label) {
         const bool has = library::is_installed(items[i], *have);
-        // A `nup`: placed in Games, or waiting for the user to say a launcher runs it.
-        const std::string end = has                                   ? (items[i].placed() ? "pulka/library/placed"_i18n : "pulka/library/installed"_i18n)
-                                : items[i].placed() && !launcher ? "pulka/library/needs_launcher"_i18n
-                                                                  : size_text(items[i].size);
+        // A `nup` is placed in Games, never installed.
+        const std::string end = !has ? size_text(items[i].size) : items[i].placed() ? "pulka/library/placed"_i18n : "pulka/library/installed"_i18n;
         to.emplace_back(label, add({ i }), items[i].placed() ? "folder" : icon, end, "", has ? Choice::Tone::ON : Choice::Tone::PLAIN);
         return has;
     };
@@ -1016,9 +1001,8 @@ GameLines game_lines(const std::shared_ptr<const Loaded>& data, size_t index, co
     if (edition >= 0) line(out.main, (size_t)edition, "gamepad", game_text(t, (size_t)edition));
     const long game = library::game_item(t);
     if (game >= 0) out.base_size = items[(size_t)game].size;
-    out.edition_elsewhere = library::edition_only_elsewhere(t);
     klog::verbose("library", "game lines {:016X}: base {}, edition {} ({}), installed edition {}", t.id, t.base >= 0, t.edition >= 0,
-                  library::editions_run() ? "offered" : "not offered", st.edition);
+                  library::console_switch2() ? "offered" : "not offered", st.edition);
 
     // Its updates: the newest at once when the console has an older one.
     if (lack.latest && st.base)

@@ -5,7 +5,7 @@
 //
 // A Switch 2 Edition is the same game as the first Switch one it upgrades: one title, which can have both. A
 // Switch 2 installs either (the edition unless the user asks for the other); a Switch 1 is never offered the
-// edition (set_editions_run, game_item).
+// edition (set_console_switch2, game_item).
 //
 // Plain C++ for the host tests (tests/library_titles).
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
@@ -43,18 +43,21 @@ enum class Sort : uint8_t { Name, Newest, Largest, Publisher, BestKnown, BestRev
 
 std::vector<Title> group_titles(const Catalog& catalog);
 
-// Whether this console runs Switch 2 Editions: a Switch 2 does, a Switch 1 never. Said once at start (main.cpp),
-// before any catalogue is read; false until then, so nothing is offered that may not run.
-void set_editions_run(bool run);
-bool editions_run();
+// Which console this is, said once at start (main.cpp), before any catalogue is read; a Switch 1 until then, so
+// nothing is offered that may not run. The one rule of what a Switch 1 is shown: what is surely made for a
+// Switch 2 is left out, what cannot be told stays. A Switch 2 is shown everything.
+void set_console_switch2(bool switch2);
+bool console_switch2();
+bool runs_here(uint64_t title_id);
+// `catalog` without what this console is not shown, its sections following (a section left empty goes too). Before
+// group_titles(): every screen reads what is left.
+void keep_runnable(Catalog& catalog);
 
 // The item this console installs as the game itself: its Switch 2 Edition where one runs and the server has it,
 // else its base game; -1 when the server has neither that this console can run.
 long game_item(const Title& t);
 // The edition as this console can take it: -1 on a Switch 1, whatever the server has.
 long edition_item(const Title& t);
-// A game the server has only as a Switch 2 Edition, on a console that cannot run one.
-bool edition_only_elsewhere(const Title& t);
 // `i` is the game itself: its base game or its edition.
 inline bool is_game_item(const Title& t, size_t i) { return (long)i == t.base || (long)i == t.edition; }
 

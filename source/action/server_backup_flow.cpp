@@ -1,6 +1,7 @@
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #include "action/server_sharing_flow.hpp"
 #include "action/server_backup_flow.hpp"
+#include "core/sys_platform.h"
 
 #include <aurore.hpp>
 #include <algorithm>
@@ -63,6 +64,7 @@ bool make(app_backup_flow::Made* made, std::string* why)
             n->newer         = n->newer || wishlist::newer();
             n->read          = n->read && !wishlist::unread();
             n->held.wishlist = wishlist::games();
+            n->held.switch2  = sys_platform_get_is_switch2();
         }
         if (wanted(own_backup::PART_PUT_AWAY)) {
             n->newer         = n->newer || not_interested::newer();
@@ -118,7 +120,7 @@ std::vector<app_backup::Item> contents(const std::string& content)
 // On the UI thread: "" once all the backup has is in place; a part it does not
 // have is left as it is here. The settings first, the only part that can be
 // refused; the two lists are written with the rest of what Pulka saves.
-std::string put_back(const own_backup::Contents& from)
+std::string put_back(const own_backup::Contents& from, size_t* left_out)
 {
     // Only what the backup has is written, and only that stops it.
     if ((from.wishlist && wishlist::newer()) || (from.put_away && not_interested::newer())) return "pulka/backup/newer_files"_i18n;
@@ -126,7 +128,7 @@ std::string put_back(const own_backup::Contents& from)
     if (!from.settings.empty()) {
         config::Snapshot files;
         if (!config::snapshot(files)) return "pulka/backup/newer_files"_i18n;
-        files.shared = own_backup::settings_into(files.shared, from.settings, &changes);
+        files.shared = own_backup::settings_into(files.shared, from.settings, sys_platform_get_is_switch2(), &changes, left_out);
         if (files.shared.empty()) return kit_text::str("backup/damaged");
         if (!config::write(files)) return "pulka/backup/not_written"_i18n;
         config::load();
@@ -168,7 +170,8 @@ app_backup_flow::App app_of(account_flow::Changed changed)
     };
     app.contents = contents;
     auto before  = std::make_shared<Look>();
-    app.restore  = [before](const std::string& content, std::string* why) {
+    auto left    = std::make_shared<size_t>(0);   // settings of one console model, not put back
+    app.restore  = [before, left](const std::string& content, std::string* why) {
         own_backup::Contents from;
         if (const auto st = own_backup::read(content, &from); st != backup_pack::Status::Ok) {
             *why = st == backup_pack::Status::Newer ? "pulka/backup/newer"_i18n : kit_text::str("backup/damaged");
@@ -176,15 +179,22 @@ app_backup_flow::App app_of(account_flow::Changed changed)
             return false;
         }
         ui::settle_writes();   // nothing chosen before is written over what comes back
-        const auto said = ui::from_ui<std::string>([from, before]() {
+        const auto said = ui::from_ui<std::string>([from, before, left]() {
             *before = look_now();
-            return put_back(from);
+            *left   = 0;
+            return put_back(from, left.get());
         });
         *why = said ? *said : "Pulka is closing";
         if (!why->empty()) klog::error("backup", "not restored: {}", *why);
         return why->empty();
     };
-    app.restored = [before]() { follow_settings(*before); };
+    app.restored = [before, left]() {
+        follow_settings(*before);
+        if (*left) {
+            klog::info("backup", "said: {} setting(s) of one console model left as they are", *left);
+            ui::info("pulka/backup/other_model"_i18n);
+        }
+    };
     // Pulka's own way in: not while a download reads from it, and its catalogue read again after.
     app.sign_in_again = [changed](const lantern_kit::Server& server, std::function<void()> done) {
         account_flow::sign_in_again(server, changed, std::move(done));

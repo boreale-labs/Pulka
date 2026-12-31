@@ -47,7 +47,7 @@ void test_parts()
     const std::vector<own_backup::Part> parts = own_backup::parts(own_backup::make(at(23), "1.2.3", { CONFIG, { B, A }, { C } }, &print));
     CHECK(parts.size() == 3);
     if (parts.size() == 3) {
-        CHECK(parts[0].entry == own_backup::SETTINGS && parts[0].size == own_backup::settings_from(CONFIG).size() && parts[0].games == 0);
+        CHECK(parts[0].entry == own_backup::SETTINGS && parts[0].size == own_backup::settings_from(CONFIG, false).size() && parts[0].games == 0);
         CHECK(parts[1].entry == own_backup::WISHLIST && parts[1].games == 2 && parts[1].size > 0);
         CHECK(parts[2].entry == own_backup::PUT_AWAY && parts[2].games == 1 && parts[2].size > 0);
     }
@@ -73,31 +73,57 @@ void test_round()
 // What must never leave the console.
 void test_left_out()
 {
-    const std::string kept = own_backup::settings_from(CONFIG);
+    const std::string kept = own_backup::settings_from(CONFIG, false);
     for (const char* word : { "secret", "example.org", "dev_mode", "share_files", "notices_read", "crash_seen", "token", "from_the_future" })
         CHECK(kept.find(word) == std::string::npos);
     const json j = json::parse(kept);
     CHECK(j["schema"] == 1 && j["language"] == "fr" && j["connections"] == 6 && j["look_extra"]["values"]["kit/festive"] == "off");
-    CHECK(own_backup::settings_from("[]").empty() && own_backup::settings_from(R"({"schema":9})").empty());
+    CHECK(own_backup::settings_from("[]", false).empty() && own_backup::settings_from(R"({"schema":9})", false).empty());
 }
 
 void test_into()
 {
     const std::string here = R"({"schema":1,"language":"de","connections":6,"title_sources":["https://mine.example.org"],"mine":3,
         "look_extra":{"schema":1,"values":{"kit/appearance":"native"}}})";
-    const std::string kept = own_backup::settings_from(CONFIG);
+    const std::string kept = own_backup::settings_from(CONFIG, false);
     size_t n = 0;
-    const json j = json::parse(own_backup::settings_into(here, kept, &n));
+    const json j = json::parse(own_backup::settings_into(here, kept, false, &n));
     CHECK(n == 4);   // language, theme, hidden_tabs, kit/festive
     CHECK(j["language"] == "fr" && j["title_sources"][0] == "https://mine.example.org" && j["mine"] == 3 && !j.contains("dev_mode"));
     CHECK(j["look_extra"]["values"]["kit/festive"] == "off" && j["look_extra"]["values"]["kit/appearance"] == "native");
     // A key a backup should not have is not taken from one.
-    const json k = json::parse(own_backup::settings_into(here, R"({"schema":1,"title_sources":["https://x.example.org"],"dev_mode":true})", &n));
+    const json k = json::parse(own_backup::settings_into(here, R"({"schema":1,"title_sources":["https://x.example.org"],"dev_mode":true})", false, &n));
     CHECK(n == 0 && k["title_sources"][0] == "https://mine.example.org" && !k.contains("dev_mode"));
     // Newer on either side: nothing. A newer look_extra here: left alone.
-    CHECK(own_backup::settings_into(R"({"schema":2})", kept).empty() && own_backup::settings_into(here, R"({"schema":2})").empty());
-    const json l = json::parse(own_backup::settings_into(R"({"look_extra":{"schema":2,"values":{}}})", kept));
+    CHECK(own_backup::settings_into(R"({"schema":2})", kept, false).empty() && own_backup::settings_into(here, R"({"schema":2})", false).empty());
+    const json l = json::parse(own_backup::settings_into(R"({"look_extra":{"schema":2,"values":{}}})", kept, false));
     CHECK(l["look_extra"] == json::parse(R"({"schema":2,"values":{}})"));
+}
+
+// A setting of one console model is never put on the other, nor taken from a backup that does not say its model.
+void test_models()
+{
+    const char* one = R"({"schema":1,"language":"fr","compression":true,"controller_led":true,"deposit_dir":"/a/"})";
+    const char* two = R"({"schema":1,"language":"fr","compression":false,"controller_led":false,"deposit_dir":"/nx2-flow/games/"})";
+    const json  s1 = json::parse(own_backup::settings_from(one, false)), s2 = json::parse(own_backup::settings_from(two, true));
+    CHECK(s1["console"] == "switch1" && s1.contains("compression") && !s1.contains("deposit_dir"));
+    CHECK(s2["console"] == "switch2" && s2.contains("deposit_dir") && !s2.contains("compression") && !s2.contains("controller_led"));
+
+    const std::string here = R"({"schema":1,"language":"de","compression":false,"controller_led":false,"deposit_dir":"/mine/"})";
+    size_t            n = 0, left = 0;
+    // Same model: everything it holds.
+    json j = json::parse(own_backup::settings_into(here, s1.dump(), false, &n, &left));
+    CHECK(n == 3 && left == 0 && j["compression"] == true && j["controller_led"] == true && j["deposit_dir"] == "/mine/");
+    // The other model's, on this one: left, and counted.
+    j = json::parse(own_backup::settings_into(here, s2.dump(), false, &n, &left));
+    CHECK(n == 1 && left == 1 && j["language"] == "fr" && j["deposit_dir"] == "/mine/");
+    j = json::parse(own_backup::settings_into(here, s1.dump(), true, &n, &left));
+    CHECK(n == 1 && left == 2 && j["compression"] == false && j["controller_led"] == false);
+    // An older backup does not say its model: none of either.
+    for (const bool switch2 : { false, true }) {
+        j = json::parse(own_backup::settings_into(here, one, switch2, &n, &left));
+        CHECK(n == 1 && left == 3 && j["compression"] == false && j["deposit_dir"] == "/mine/");
+    }
 }
 
 void test_refused()
@@ -181,6 +207,7 @@ int main()
     test_round();
     test_left_out();
     test_into();
+    test_models();
     test_refused();
     test_partial();
     test_chosen();

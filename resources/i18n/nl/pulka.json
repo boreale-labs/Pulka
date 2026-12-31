@@ -82,7 +82,6 @@
         "install_all": "Alles installeren",
         "base": "Basisgame",
         "edition": "Switch 2 Edition",
-        "edition_only": "Alleen voor Switch 2",
         "edition_elsewhere": "Een Switch 2 Edition werkt alleen op een Switch 2: die is overgeslagen.",
         "update": "Update v{}",
         "group_this": "Deze server",
@@ -93,8 +92,6 @@
         "update_available": "Update beschikbaar",
         "install_missing": "Installeer wat ontbreekt",
         "placed": "In Games",
-        "needs_launcher": "Vereist een launcher",
-        "nup_needs_launcher": "Dit spel is een NUP-pakket: een launcher op de SD-kaart start het. Zet \"Ik heb een launcher voor NUP-pakketten\" aan in Voorkeuren › Downloads, dan wordt het naar Games gedownload.",
         "install_unavailable": "Deze console kan geen games installeren. Alleen NUP-pakketten, die voor een launcher op de SD-kaart worden gezet, kunnen worden gedownload.",
         "remove_placed": "Uit Games verwijderen",
         "remove_placed_body": "De bestanden van {} uit de map Games op de SD-kaart wissen? De savegames van de launcher blijven ongemoeid.",
@@ -351,7 +348,8 @@
         "link_publish": "Status van Pulka publiceren (Boréale-agent)",
         "agent_ntp": "Tijdserver",
         "places": "Getoonde onderdelen",
-        "library_order": "Volgorde van de bibliotheek"
+        "library_order": "Volgorde van de bibliotheek",
+        "switch1_homebrew": "Switch 1-homebrew tonen"
     },
     "update": {
         "title": "Update beschikbaar"
@@ -378,7 +376,8 @@
         "part_put_away": "niet voorgestelde games",
         "newer": "Deze back-up komt van een nieuwere versie van Pulka. Werk Pulka bij om hem terug te zetten. Er is niets veranderd.",
         "newer_files": "Bestanden op deze console komen van een nieuwere versie van Pulka. Werk eerst Pulka bij.",
-        "not_written": "De SD-kaart kon niet worden beschreven. Er is niets veranderd."
+        "not_written": "De SD-kaart kon niet worden beschreven. Er is niets veranderd.",
+        "other_model": "Instellingen die bij één consolemodel horen, zijn hier niet gewijzigd: deze back-up komt van het andere model, of vermeldt niet van welk."
     },
     "notices": {
         "atlas_updated": "Atlas-gegevens bijgewerkt",
@@ -627,7 +626,6 @@
             "terms": "De server vereist iets waar je niet mee akkoord bent gegaan. Zodra je akkoord gaat, gaat de download vanzelf verder waar hij stopte."
         },
         "saves_before_update": "Savegames kopiëren vóór een update",
-        "sd_launcher": "Ik heb een launcher voor NUP-pakketten",
         "nup_split": "Grote NUP-pakketten in delen splitsen",
         "nup_split_auto": "Automatisch",
         "nup_split_auto_fat32": "Automatisch (FAT32-kaart: in delen)",
@@ -1358,10 +1356,6 @@
             "what": "Voordat een update wordt geïnstalleerd, worden de savegames van die game voor elke gebruiker van de console naar de SD-kaart gekopieerd.",
             "limits": "De laatste 10 kopieën van elke gebruiker worden bewaard."
         },
-        "sd_launcher": {
-            "what": "Een NUP-pakket wordt niet geïnstalleerd: een launcher die je op de SD-kaart hebt gezet, start het. Staat dit aan, dan biedt de Catalogus deze pakketten aan en zet Pulka ze in de map hieronder.",
-            "limits": "Pulka bevat geen launcher."
-        },
         "deposit": {
             "what": "Waar de NUP-pakketten op de SD-kaart komen. Kies de map die je launcher leest.",
             "limits": "Games die er al staan, blijven waar ze zijn."
@@ -1469,6 +1463,9 @@
         },
         "saves_sync_now": {
             "what": "Kopieert alle opslagbestanden naar de SD-kaart en stuurt dan wat de server nog niet heeft."
+        },
+        "switch1_homebrew": {
+            "what": "Op een Switch 2 is homebrew die alleen voor de Switch 1 wordt aangeboden verborgen, tenzij die al op de SD-kaart staat. Staat dit aan, dan verschijnt die na de rest en wordt er vóór het installeren om bevestiging gevraagd."
         }
     },
     "camp": {

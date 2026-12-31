@@ -29,8 +29,8 @@ The "atlas" scenario lets the demo's Atlas files come (the other scenarios turn 
 opens, in the Catalogue ordered by the best known, the game the demo's Atlas says most of: its sheet with the score, its
 series row, its Details tab with the reviews' tiles; then the charts, from Home's row of them.
 
-The "nup" scenario places a game the demo serves as a NUP package: the Catalogue says it needs a launcher, Preferences
-declares one, the download puts the file in Games (no .part left, placed.json written) and the game's page says so.
+The "nup" scenario is a Switch 2 (a Switch 1 is not shown NUP packages): it places a game the demo serves as one,
+the file goes to Games (no .part left, placed.json written) and the game's page says so.
 
 The "peers" scenario installs the demo's homebrew that another console of the network has too (PULKA_SIM_PEER=new):
 the question with the fingerprint, refused (the file comes from the server), then the console pinned, listed in
@@ -42,8 +42,9 @@ communicating with others (PULKA_SIM_COMM=restricted): no question, the file fro
 then sharing turned on in Connections, which says it is paused and why.
 
 The "console" scenario installs a homebrew the demo's server has in two versions, one for each console
-(PULKA_SIM_PEER=switch2): the Switch 2 one is refused on this Switch 1, nothing downloaded, then swapped for the
-right one, which says it needs a newer firmware than this console's (PULKA_SIM_FW) and is asked about first; with PULKA_SIM_KAIHEN=1 the console is a Switch 2, which lists the Switch 1 one apart and warns about it.
+(PULKA_SIM_PEER=switch2). This Switch 1 is listed its own alone, which says it needs a newer firmware than this
+console's (PULKA_SIM_FW) and is asked about first. With PULKA_SIM_KAIHEN=1 the console is a Switch 2 asked to show the
+Switch 1 homebrew, which it lists apart: that one is refused, then swapped for the right one.
 
 The run fails when the app's freeze watch counted a freeze of the UI thread (250 ms or more locally,
 600 ms or more on a GitHub runner, the loading scene apart); the last lines of the log name where.
@@ -327,11 +328,10 @@ if RELEASES:
         OUT_NOW: {"name": "Crystal Depths", "eshop": {"US": [20261005, "70010000000002"]}},
     }}, open(os.path.join(data, "cache", "dates.json"), "w"))
 
-# The "editions" scenario: a Switch 2 by default (PULKA_SIM_KAIHEN=0 for a Switch 1), with a launcher declared so
-# that a `nup` can be placed.
+# The "editions" scenario: a Switch 2 by default (PULKA_SIM_KAIHEN=0 for a Switch 1).
 if EDITIONS:
     open(os.path.join(run_dir, "pulka_data", "config.json"), "w").write(
-        json.dumps({"schema": 1, "theme": os.environ.get("SMOKE_THEME", "dark"), "sd_launcher": True,
+        json.dumps({"schema": 1, "theme": os.environ.get("SMOKE_THEME", "dark"),
                     "look_extra": {"schema": 1, "values": {"kit/appearance": os.environ.get("SMOKE_LOOK", "horizon")}}}) + "\n")
 
 # The "server_down" scenario: the demo's server silent from the start (source/sim/sim_lantern_telemetry.cpp).
@@ -352,6 +352,8 @@ if EARLIERLOOK:
 if not FIRSTLOOK and not EARLIERLOOK:
     seeded = json.load(open(config_file)) if os.path.exists(config_file) else {"schema": 1}
     seeded.setdefault("look_extra", {"schema": 1, "values": {}})["values"].setdefault("kit/appearance", "boreale")
+    if CONSOLE and os.environ.get("PULKA_SIM_KAIHEN") == "1":
+        seeded["show_switch1_homebrew"] = True   # hidden unless asked for on a Switch 2: this scenario is about them
     with open(config_file, "w") as f:
         json.dump(seeded, f)
 
@@ -439,6 +441,8 @@ if GAME_PAGE:
     env.setdefault("PULKA_SIM_SPEED", "8")    # the time to pause it, and to see it go
 if EDITIONS:
     env.setdefault("PULKA_SIM_KAIHEN", "1")   # a Switch 2; PULKA_SIM_KAIHEN=0 plays the same on a Switch 1
+if NUP:
+    env["PULKA_SIM_KAIHEN"] = "1"             # a Switch 1 is not shown them
 if TIPS:
     env.setdefault("PULKA_SIM_SPEED", "2")    # still running once everything about it has been read
     env.setdefault("PULKA_SIM_SPENT", "900,9,150,14,12")
@@ -1658,8 +1662,8 @@ if EDITIONS:
             fail(f"the whole page opens on {focused()!r}")
 
     time.sleep(2.5)              # the demo's pictures come
-    if not logged("Switch 2 Editions: " + ("this console runs them" if switch2 else "left out, this console cannot run them"), 3):
-        fail("the journal does not say whether this console runs Switch 2 Editions")
+    if not logged("console: a Switch 2, everything is shown" if switch2 else "console: a Switch 1, what is made for a Switch 2 is left out", 3):
+        fail("the journal does not say which console this is")
     key("r")                     # the games of the console
     time.sleep(1.2)
     key("Down")                  # Turbo Kart Grand Prix, the first of the second row
@@ -1684,7 +1688,7 @@ if EDITIONS:
     if focused() != "Switch 2 Edition":
         fail(f"no line for the edition after the base game's (the focus on {focused()!r})")
     shot("01_edition_offered")
-    key("Return")                # the one chosen: a `nup`, placed in Games for a launcher
+    key("Return")                # the one chosen: a `nup`, placed in Games for a Switch 2 launcher
     if not logged("Turbo Kart Grand Prix placed in Games", 30):
         fail("the edition chosen is not placed")
     if not os.path.exists(placed):
@@ -2682,18 +2686,25 @@ if CONSOLE:
     homebrew_of("Demo shelf")    # Bivouac's own come beside a server's
     key("Down", 2)               # Lamplight for Switch 1, the one for Switch 2 beside it
     # A Switch 2 shows the Switch 1 one apart, under its own heading, below the other
-    key("Down" if switch2 else "Right")
-    shot("01_two_versions")
-    open_unsuited()
-    shot("02_other_console")
-    go_to("Cancel", "Right", 3)
-    key("Return")
-    time.sleep(1)
-    if os.path.exists(lamp + "-switch2"):
-        fail("a homebrew was installed after a Cancel")
-    open_unsuited()
-    key("Return")                # the right one
-    time.sleep(2)
+    if switch2:
+        key("Down")
+    shot("01_versions")          # a Switch 1 is listed its own alone
+    if switch2:
+        open_unsuited()
+        shot("02_other_console")
+        go_to("Cancel", "Right", 3)
+        key("Return")
+        time.sleep(1)
+        if os.path.exists(lamp + "-switch2"):
+            fail("a homebrew was installed after a Cancel")
+        open_unsuited()
+        key("Return")            # the right one
+        time.sleep(2)
+    else:
+        key("Return")
+        time.sleep(1)
+        key("Return")            # Update
+        time.sleep(2)
     if not switch2:
         # It needs a newer firmware than this console's: said first, the focus on Cancel
         if focused() != "Cancel":
@@ -3937,44 +3948,22 @@ if NUP:
     key("Right", 2)              # Frostline Tales: the demo's one game served as a NUP
     key("Return")
     time.sleep(3)
-    shot("01_game_launcher_off")
-    key("Return")                # its line: no launcher declared yet, so a notice says what to turn on
-    time.sleep(1)
-    shot("02_needs_launcher")
-    key("Escape")                # back to the Catalogue
-    key("Escape")                # the rail
-    key("Down", 3)               # Preferences
-    key("Right")
-    open_screen("Downloads")
-    go_to("I have a launcher for NUP packages")
-    shot("03_pref_launcher_row")
-    key("Return")                # on
-    time.sleep(1)
-    shot("04_pref_launcher_on")
-    key("Escape")
-    key("Left", 3)               # back to the rail
-    key("Up", 3)                 # the Catalogue
-    key("Right", 2)
-    key("Down")
-    key("Right", 2)              # Frostline Tales again
-    key("Return")
-    time.sleep(3)
-    shot("05_game_launcher_on")
+    shot("01_game_page")
     key("Return")                # "Base game": placed in Games
     time.sleep(1)
     key("Escape")                # back to the Catalogue
     key("Escape")                # the rail
     key("Down")                  # Downloads
     time.sleep(3)
-    shot("06_downloads_running")
-    games = os.path.join(run_dir, "pulka_data", "sd", "Games")
+    shot("02_downloads_running")
+    games = os.path.join(run_dir, "pulka_data", "sd", "games")   # a Switch 2: one folder for the card's /Games/
     for _ in range(60):
         done = [f for f in os.listdir(games)] if os.path.isdir(games) else []
         if any(f.endswith(".nup") for f in done):
             break
         time.sleep(1)
     time.sleep(2)
-    shot("07_downloads_done")
+    shot("03_downloads_done")
     placed = sorted(os.listdir(games)) if os.path.isdir(games) else []
     print("Games:", placed)
     if not any(f.startswith("Frostline Tales [") and f.endswith("][v0].nup") for f in placed):
@@ -3990,7 +3979,7 @@ if NUP:
     key("Right", 2)
     key("Return")
     time.sleep(3)
-    shot("08_game_placed")
+    shot("04_game_placed")
     finish()
 
 if SHEET:

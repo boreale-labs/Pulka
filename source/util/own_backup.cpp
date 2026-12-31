@@ -29,10 +29,14 @@ constexpr const char* SETTING_KEYS[] = {
     "language", "theme", "theme_file", "text_size", "effects", "density", "rail", "cadran_glow", "intro", "start_tab",
     "hidden_tabs", "home_chart", "library_view", "library_order", "home_kinds", "export_format", "look_shared", "link_publish", "keep_awake_always",
     "controller_led", "haptics", "notices_others", "notices_ack_remind", "support_reminder", "update_via", "update_daily",
-    "saves_before_update", "saves_at_start", "sd_launcher", "deposit_dir", "nup_split_mode", "compression", "connections", "prefetch", "without_server",
+    "saves_before_update", "saves_at_start", "show_switch1_homebrew", "deposit_dir", "nup_split_mode", "compression", "connections", "prefetch", "without_server",
     "download_tips", "screen_off_minutes", "nlib_api", "info_order", "info_console", "info_server", "info_atlas", "popular_online", "atlas_pictures", "logs_keep", "logs_keep_days", "logs_keep_mb",
     "log_level", "log_max_kb", "log_keep_files",
 };
+// Of those, the ones that mean something on one model alone (action/settings_rules).
+constexpr const char* SWITCH1_KEYS[] = { "compression", "prefetch", "controller_led" };
+constexpr const char* SWITCH2_KEYS[] = { "deposit_dir", "nup_split_mode", "show_switch1_homebrew" };
+constexpr const char* CONSOLE    = "console";      // in settings.json: the model it was made on
 constexpr const char* LOOK_EXTRA = "look_extra";   // {"schema", "values"}: merged value by value
 
 std::string dump(const nlohmann::json& j)
@@ -44,6 +48,17 @@ std::string dump(const nlohmann::json& j)
 bool object_of(const std::string& text, int schema, nlohmann::json* out)
 {
     return json_util::parse(text, out) && out->is_object() && !json_util::newer_schema(*out, schema);
+}
+
+const char* model(bool switch2)
+{
+    return switch2 ? "switch2" : "switch1";
+}
+
+bool only_on(const char* key, bool switch2)
+{
+    const auto is = [key](const char* one) { return std::string_view(one) == key; };
+    return switch2 ? std::ranges::any_of(SWITCH2_KEYS, is) : std::ranges::any_of(SWITCH1_KEYS, is);
 }
 
 std::string print_of(const std::map<std::string, std::string>& files)
@@ -68,7 +83,7 @@ std::string make(const std::tm& now, const std::string& version, const Held& hel
     // What goes in, by id.
     std::vector<std::string> in;
     if (wanted(PART_SETTINGS)) {
-        const std::string settings = settings_from(held.shared);
+        const std::string settings = settings_from(held.shared, held.switch2);
         if (settings.empty()) {
             klog::warn("backup", "own backup not made: config.json is not read");
             return "";
@@ -145,24 +160,32 @@ std::vector<Part> parts(const std::string& bytes)
     return out;
 }
 
-std::string settings_from(const std::string& shared)
+std::string settings_from(const std::string& shared, bool switch2)
 {
     nlohmann::json j;
     if (!object_of(shared, config::SCHEMA, &j)) return "";
-    nlohmann::json out = { { "schema", SCHEMA } };
+    nlohmann::json out = { { "schema", SCHEMA }, { CONSOLE, model(switch2) } };
     for (const char* key : SETTING_KEYS)
-        if (const auto it = j.find(key); it != j.end()) out[key] = *it;
+        if (const auto it = j.find(key); it != j.end() && !only_on(key, !switch2)) out[key] = *it;
     if (const nlohmann::json* extra = json_util::object_at(j, LOOK_EXTRA)) out[LOOK_EXTRA] = *extra;
     return dump(out);
 }
 
-std::string settings_into(const std::string& current, const std::string& kept, size_t* changes)
+std::string settings_into(const std::string& current, const std::string& kept, bool switch2, size_t* changes, size_t* left_out)
 {
     nlohmann::json j, k;
     if (!object_of(current, config::SCHEMA, &j) || !object_of(kept, SCHEMA, &k)) return "";
-    size_t n = 0;
+    size_t     n = 0, left = 0;
+    const auto made_on    = k.find(CONSOLE);
+    const bool same_model = made_on != k.end() && made_on->is_string() && made_on->get<std::string>() == model(switch2);
     for (const char* key : SETTING_KEYS)
         if (const auto it = k.find(key); it != k.end() && (!j.contains(key) || j[key] != *it)) {
+            if (only_on(key, !switch2) || (only_on(key, switch2) && !same_model)) {
+                klog::debug("backup", "setting {} left as it is: of one console model, the backup {}", key,
+                            made_on == k.end() ? "does not say which" : "is from the other");
+                left++;
+                continue;
+            }
             klog::verbose("backup", "setting {} differs", key);
             j[key] = *it;
             n++;
@@ -182,6 +205,7 @@ std::string settings_into(const std::string& current, const std::string& kept, s
             j[LOOK_EXTRA] = section;
         }
     if (changes) *changes = n;
+    if (left_out) *left_out = left;
     return dump(j);
 }
 

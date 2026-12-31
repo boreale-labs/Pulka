@@ -166,7 +166,6 @@ struct GameLines
     uint64_t                base_size = 0, updates_size = 0, dlcs_size = 0;
     uint32_t                installed_version = 0, latest_version = 0;   // 0: none
     bool                    installed = false;   // the base game is on the console
-    bool                    edition_elsewhere = false;   // a server has it as a Switch 2 Edition only, and this console is not a Switch 2
     uint32_t                first_seen = 0;      // the day (YYYYMMDD) its server first listed it; 0: unknown
     // The newest version as the game names it ("1.0.3"), what the base game takes once installed (0: not said). What
     // its server's sheet says of the game is action/sheet_flow's.

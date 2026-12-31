@@ -342,7 +342,6 @@ std::string ShoreCatalogue::line_of(const Entry& e, const char** ink) const
         return "pulka/library/installed"_i18n;
     }
     const library::Title& t = e.found.title();
-    if (library::edition_only_elsewhere(t)) return "pulka/library/edition_only"_i18n;
     if (library::game_item(t) < 0) return "pulka/library/no_base"_i18n;
     std::string text = e.size ? library_flow::size_text(e.size) : "";
     if (!t.dlcs.empty())

@@ -21,7 +21,7 @@ Facts downloads()
     Facts f;
     f.installer   = sys_capable(SysCap_Installer);
     f.compression = sys_capable(SysCap_Compression);
-    f.launcher    = config::get().sd_launcher;
+    f.switch2     = sys_platform_get_is_switch2();
     return f;
 }
 
