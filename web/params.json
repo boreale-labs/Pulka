@@ -67,6 +67,7 @@
   {"name": "release_pr", "group": "capture", "type": "number", "min": 1, "panel": false},
   {"name": "native_profile", "group": "capture", "type": "text", "placeholder": "switch", "panel": false},
   {"name": "bundled", "group": "capture", "type": "text", "panel": false},
+  {"name": "agent_outbox", "group": "capture", "type": "bool", "panel": false},
   {"name": "agent_release", "group": "capture", "type": "text", "panel": false},
   {"name": "modules", "group": "console", "type": "text", "panel": false},
   {"name": "hold_loading", "group": "capture", "type": "bool"},

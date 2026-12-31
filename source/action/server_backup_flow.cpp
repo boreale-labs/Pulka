@@ -136,8 +136,9 @@ void follow_settings(const Look& before)
     live_prefs::apply_density();
     live_prefs::language_changed();
 }
+}   // namespace
 
-app_backup_flow::App app_of(account_flow::Changed changed = nullptr)
+app_backup_flow::App app_of(account_flow::Changed changed)
 {
     app_backup_flow::App app;
     app.homebrew = HOMEBREW;
@@ -168,8 +169,6 @@ app_backup_flow::App app_of(account_flow::Changed changed = nullptr)
     };
     return app;
 }
-}   // namespace
-
 void start()
 {
     const std::string agreed = lantern_kit::load_choice().server;
