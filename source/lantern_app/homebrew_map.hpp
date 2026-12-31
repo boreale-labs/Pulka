@@ -8,6 +8,7 @@
 
 #include <span>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include <lantern/lantern.hpp>
@@ -48,6 +49,11 @@ void add_homebrew(HomebrewList& list, std::span<const lantern::Homebrew> entries
 // Not a proof: what each was built for is read from its own bytes.
 constexpr size_t MAX_SAME_APP = 4;
 std::vector<size_t> same_app(const HomebrewList& list, size_t index);
+
+// The firmware `e` states it needs (`requires.min.firmware`, SPEC.md 8.7) when
+// this console's `here` is older; "" when it is met, or either is not a dotted
+// version. A warning, never a reason to refuse.
+std::string firmware_needed(const lantern::Homebrew& e, std::string_view here);
 
 // The homebrew of several servers as one list: each id once, its highest build,
 // at the same build one that is not apart, then the earlier list's; and which list each entry is from, and

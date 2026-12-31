@@ -1094,6 +1094,11 @@
         "remove_failed": "Das Homebrew konnte nicht entfernt werden",
         "consent_body": "{} schreibt an Orte, die den Start der Konsole verändern können:",
         "consent_yes": "Trotzdem installieren",
+        "firmware": {
+            "older": "{} benötigt Firmware {} oder neuer\n\nDiese Konsole hat {}. Es startet vielleicht nicht oder läuft nicht richtig.",
+            "says": "Der Server sagt: {}",
+            "every_console": "Ein Server nennt womöglich nur eine Mindestversion für alle Konsolen, die er bedient: Für deine kann sie zu streng sein."
+        },
         "console": {
             "refused": "{} ist für die Switch 2 gemacht\n\nDiese Konsole ist eine Switch 1, auf der es nicht läuft. Es wurde nichts installiert.",
             "this_unknown": "{} ist für die Switch 2 gemacht\n\nPulka kann nicht erkennen, ob diese Konsole eine ist. Auf einer Switch 1 läuft es nicht.",

@@ -7,6 +7,8 @@
 #include <map>
 #include <optional>
 
+#include <lantern/requires.hpp>
+
 #include "lantern_kit/session.hpp"
 #include "library/catalog.hpp"
 #include "library/server_reason.hpp"
@@ -93,6 +95,21 @@ void add_homebrew(HomebrewList& list, std::span<const lantern::Homebrew> entries
         list.items.push_back(std::move(item));
     }
     klog::debug("homebrew", "entries mapped: {} of {} kept (arch {})", list.items.size() - before, entries.size(), arch);
+}
+
+std::string firmware_needed(const lantern::Homebrew& e, std::string_view here)
+{
+    if (!e.requires_ || !e.requires_->min) return {};
+    for (const auto& [key, raw] : e.requires_->min->members) {
+        if (std::string_view(key) != "firmware") continue;
+        // The value as the server wrote it: a JSON text keeps its quotes.
+        const std::string_view value(raw);
+        if (value.size() < 3 || value.front() != '"' || value.back() != '"') return {};
+        const std::string_view need  = value.substr(1, value.size() - 2);
+        const auto             order = lantern::compare_dotted(here, need);
+        return order && *order < 0 ? library::display_text(std::string(need), 32) : std::string();
+    }
+    return {};
 }
 
 std::vector<size_t> same_app(const HomebrewList& list, size_t index)

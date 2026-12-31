@@ -684,12 +684,17 @@ int main(int argc, char** argv)
             of.insert(of.size() - 2, std::string(", \"consoles\": [\"") + console + "\"]");
             return of;
         };
+        // The Switch 1 one says it needs a firmware, which a console simulated as older is told before the install.
+        const auto needing = [](std::string of) {
+            of.insert(of.size() - 1, ", \"requires\": {\"text\": \"Uses the calendar of recent systems.\", \"min\": {\"firmware\": \"22.0.0\"}}");
+            return of;
+        };
         const std::string id2 = id + "-switch2";
         std::string       nro2 = nro;
         nro2.replace(0, 0x100, head_for(true));
         write(out + "/files/" + id2 + ".nro", nro2);
         write(out + "/lantern/homebrew-switch2.json",
-              "{\"schema\": 1, \"items\": [" + made_for(first, "switch1") + "," + made_for(entry(id2, nro2, ""), "switch2") +
+              "{\"schema\": 1, \"items\": [" + needing(made_for(first, "switch1")) + "," + made_for(entry(id2, nro2, ""), "switch2") +
                   "\n  ], \"next\": null}\n");
         // The demo's second server (PULKA_SIM_SERVERS=2) has an older Lamplight, and a homebrew the first one has not.
         const std::string id3 = "org.example.tidebook", id_old = id + "-old";

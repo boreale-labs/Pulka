@@ -43,7 +43,7 @@ then sharing turned on in Connections, which says it is paused and why.
 
 The "console" scenario installs a homebrew the demo's server has in two versions, one for each console
 (PULKA_SIM_PEER=switch2): the Switch 2 one is refused on this Switch 1, nothing downloaded, then swapped for the
-right one; with PULKA_SIM_KAIHEN=1 the console is a Switch 2, which lists the Switch 1 one apart and warns about it.
+right one, which says it needs a newer firmware than this console's (PULKA_SIM_FW) and is asked about first; with PULKA_SIM_KAIHEN=1 the console is a Switch 2, which lists the Switch 1 one apart and warns about it.
 
 The run fails when the app's freeze watch counted a freeze of the UI thread (250 ms or more locally,
 600 ms or more on a GitHub runner, the loading scene apart); the last lines of the log name where.
@@ -513,6 +513,7 @@ if NEARBY:
 
 if CONSOLE:
     env.setdefault("PULKA_SIM_PEER", "switch2")
+    env.setdefault("PULKA_SIM_FW", "21.2.0")   # under what the Switch 1 version says it needs
 
 # The "switch2_agent" scenario: a Switch 2 whose SD card has no agent yet, the app carrying its kaiHEN plugin.
 if SWITCH2_AGENT:
@@ -2507,8 +2508,17 @@ if CONSOLE:
     if os.path.exists(lamp + "-switch2"):
         fail("a homebrew was installed after a Cancel")
     open_unsuited()
-    key("Return")                # the right one: the other console has it, so it asks
+    key("Return")                # the right one
     time.sleep(2)
+    if not switch2:
+        # It needs a newer firmware than this console's: said first, the focus on Cancel
+        if focused() != "Cancel":
+            fail(f"the firmware warning is not asked (the focus on {focused()!r})")
+        shot("03_firmware")
+        go_to("Install anyway", "Right", 3)
+        key("Return")
+        time.sleep(2)
+    # The other console has it, so it asks
     if focused() != "Refuse":
         fail(f"the right version did not start to install (the focus on {focused()!r})")
     key("Return")

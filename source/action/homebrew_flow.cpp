@@ -14,9 +14,11 @@
 #include "action/library_flow.hpp"
 #include "action/peer_flow.hpp"
 #include "action/source_flow.hpp"
+#include "core/sysinfo.h"
 #include "lantern_app/delta.hpp"
 #include "lantern_app/package.hpp"
 #include "lantern_kit/platform.hpp"
+#include "library/catalog.hpp"
 #include "library/server_reason.hpp"
 #include "ui/ui.hpp"
 #include "util/free_comm.hpp"
@@ -405,6 +407,26 @@ void fetch_and_place(const std::shared_ptr<const Loaded>& data, size_t index, ho
         end_declined(done);
     });
 }
+// On the UI thread. A version that says it needs a newer firmware than this
+// console's is said before it is downloaded; the user decides.
+void check_firmware(const std::shared_ptr<const Loaded>& data, size_t index, homebrew::Console console, homebrew::Built built,
+                    const std::function<void(std::string)>& done)
+{
+    const lantern_app::HomebrewItem& item = data->list.items[index];
+    const std::string                here = ui::hos_text(sysinfo_hos_version());
+    const std::string                need = lantern_app::firmware_needed(item.entry, here);
+    if (need.empty()) return fetch_and_place(data, index, console, built, done);
+    klog::info("homebrew", "{} needs firmware {}, this console has {}: asked", std::string(item.entry.id), need, here);
+    std::string body = aurore::getStr("pulka/homebrew/firmware/older", item.name, need, here);
+    if (const std::string text = library::display_text(std::string(item.entry.requires_->text), 256); !text.empty())
+        body += "\n\n" + aurore::getStr("pulka/homebrew/firmware/says", text);
+    body += "\n\n" + "pulka/homebrew/firmware/every_console"_i18n;
+    ui::confirm(body, "pulka/homebrew/consent_yes"_i18n, [data, index, console, built, done]() { fetch_and_place(data, index, console, built, done); },
+                [done]() {
+                    klog::info("homebrew", "install declined at the firmware warning");
+                    end_declined(done);
+                });
+}
 }   // namespace
 
 void install(const std::shared_ptr<const Loaded>& data, size_t index, const std::function<void(std::string)>& done)
@@ -446,7 +468,7 @@ void install(const std::shared_ptr<const Loaded>& data, size_t index, const std:
         }
         aurore::sync([data, chosen, console, built, stop, done]() {
             if (stop) end_declined(done);
-            else fetch_and_place(data, chosen, console, built, done);
+            else check_firmware(data, chosen, console, built, done);
         });
     });
 }

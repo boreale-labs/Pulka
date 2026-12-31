@@ -1094,6 +1094,11 @@
         "remove_failed": "The homebrew could not be removed",
         "consent_body": "{} writes in places that can change how the console starts:",
         "consent_yes": "Install anyway",
+        "firmware": {
+            "older": "{} needs firmware {} or later\n\nThis console has {}. It may not start, or not work properly.",
+            "says": "The server says: {}",
+            "every_console": "A server may give one minimum for all the consoles it serves, so it can be too strict for yours."
+        },
         "console": {
             "refused": "{} is made for Switch 2\n\nThis console is a Switch 1, where it does not run. Nothing was installed.",
             "this_unknown": "{} is made for Switch 2\n\nPulka cannot tell whether this console is one. It does not run on a Switch 1.",

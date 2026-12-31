@@ -1094,6 +1094,11 @@
         "remove_failed": "無法移除自製軟體",
         "consent_body": "{} 會寫入可能改變主機啟動方式的位置:",
         "consent_yes": "仍然安裝",
+        "firmware": {
+            "older": "{} 需要系統版本 {} 或更新版本\n\n本主機為 {}。它可能無法啟動或運作異常。",
+            "says": "伺服器說明：{}",
+            "every_console": "伺服器可能對其服務的所有主機只提供一個最低版本：對本主機而言可能過於嚴格。"
+        },
         "console": {
             "refused": "{} 是為 Switch 2 製作的\n\n這台主機是 Switch 1，無法執行它。沒有安裝任何內容。",
             "this_unknown": "{} 是為 Switch 2 製作的\n\nPulka 無法判斷這台主機是不是 Switch 2。它無法在 Switch 1 上執行。",
