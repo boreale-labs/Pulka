@@ -340,6 +340,10 @@
         "not_written": "SD 카드에 쓸 수 없습니다. 아무것도 바꾸지 않았습니다."
     },
     "notices": {
+        "atlas_updated": "Atlas 데이터가 업데이트되었습니다",
+        "atlas_updated_detail": "{} 데이터",
+        "atlas_failed": "Atlas 데이터를 업데이트하지 못했습니다",
+        "atlas_failed_detail": "Pulka는 기존 데이터를 계속 사용합니다.",
         "newer_files": "더 새로운 Pulka의 파일",
         "newer_files_detail": "그대로 두고 읽지 않았습니다: {}. 사용하려면 Pulka를 업데이트하세요.",
         "see": "보기",
@@ -670,6 +674,10 @@
         "atlas_pictures": "Atlas 이미지 (wsrv.nl 경유)",
         "atlas_status": "사용 중인 Atlas 데이터",
         "atlas_updating": "업데이트 중…",
+        "atlas_updating_percent": "업데이트 중… {} %",
+        "atlas_updating_mb": "업데이트 중… {} MB",
+        "atlas_failed": "업데이트 실패",
+        "atlas_file_failed": "업데이트되지 않음",
         "atlas_refresh": "지금 다시 읽기",
         "atlas_unread": "읽지 않음",
         "atlas_about": "Pulka는 Atlas의 파일을 하루에 한 번 다시 읽습니다. 각 파일이 만들어진 날이 아래에 있으며, 날짜가 없는 파일은 아직 읽지 않은 것입니다(Atlas에서만 오며, Atlas 데이터를 끄면 전혀 오지 않습니다)."
