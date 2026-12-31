@@ -97,7 +97,7 @@ L'écran donne la plus grosse sauvegarde que le serveur accepte et le nombre qu'
 
 *Ce que mes sauvegardes contiennent*, sur cet écran, choisit ce qui y entre : les réglages, la liste de souhaits, les jeux à ne plus suggérer (les trois au départ, un au moins). Une liste vide est laissée de côté. Quand une partie choisie ne se lit pas, aucune sauvegarde ne part et la cloche le dit, pour que des sauvegardes incomplètes ne chassent jamais les complètes. Restaurer ne change que ce que la sauvegarde contient ; le reste demeure tel quel sur la console. Un serveur peut demander à savoir quels types de données une sauvegarde contient, avec la version de Pulka, jamais leur contenu : il ne le sait que si vous l'acceptez, et un serveur qui l'exige ne prend aucune nouvelle sauvegarde sans cela.
 
-En restaurer une remplace les réglages de Pulka, la liste de souhaits et les jeux à ne plus suggérer ; les serveurs restent tels quels. Une sauvegarde qui ne s'ouvre pas en entier, ou faite par un Pulka plus récent, ne change rien. Sur une autre console, la phrase de récupération les ouvre. *Arrêter les sauvegardes* demande s'il faut garder ou effacer celles du serveur.
+En restaurer une remplace les réglages de Pulka, la liste de souhaits et les jeux à ne plus suggérer ; les serveurs restent tels quels. Une sauvegarde qui ne s'ouvre pas en entier, ou faite par un Pulka plus récent, ne change rien. Sur une autre console, la phrase de récupération les ouvre. *Arrêter les sauvegardes* demande s'il faut garder ou effacer celles du serveur. Quand la sauvegarde contient au moins deux sortes de données, la restaurer demande d'abord lesquelles remettre, et seules celles-là sont téléchargées.
 
 ## Partage avec le serveur
 

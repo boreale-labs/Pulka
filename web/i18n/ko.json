@@ -378,6 +378,18 @@
         "switch2": "Switch 2(서버에 두 본체용이 모두 있음)"
       }
     },
+    "pin": {
+      "label": "자녀 보호 PIN",
+      "hint": "none: PIN 없음. refused: 화면을 취소함. PlayGuard가 설치되어 있으면 묻습니다.",
+      "options": {
+        "": "—",
+        "none": "none",
+        "refused": "refused"
+      }
+    },
+    "agent_old": {
+      "label": "이전 에이전트"
+    },
     "comm": {
       "label": "자녀 보호: 다른 사람과의 커뮤니케이션",
       "options": {

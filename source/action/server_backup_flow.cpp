@@ -169,6 +169,7 @@ app_backup_flow::App app_of(account_flow::Changed changed)
         { own_backup::PART_PUT_AWAY, "pulka/backup/part_put_away"_i18n, "eye" },
     };
     app.contents = contents;
+    app.parts_of = own_backup::parts_of;
     auto before  = std::make_shared<Look>();
     auto left    = std::make_shared<size_t>(0);   // settings of one console model, not put back
     app.restore  = [before, left](const std::string& content, std::string* why) {

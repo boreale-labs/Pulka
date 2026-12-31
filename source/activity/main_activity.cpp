@@ -2,6 +2,9 @@
 #include "ui/keys.hpp"
 #include "activity/main_activity.hpp"
 
+#include "util/paths.hpp"
+#include "action/link_seal_flow.hpp"
+#include "action/shared_bell_logic.hpp"
 #include "action/direct_flow.hpp"
 #include "action/changes_flow.hpp"
 #include "core/capabilities.h"
@@ -286,6 +289,9 @@ void MainActivity::onContentAvailable()
     // registry and its bell, once per start (then at each change of the bell).
     newer_files::notify();   // files a newer Pulka wrote, left as they are
     registry::write();
+    // link.conf's password sealed or in clear, as the homebrews and the agent can read it: it goes by the entry just written.
+    ui::settle_writes(shared_bell_logic::app_file(paths::sd_root()));
+    link_seal_flow::settle();
     notices::publish();
 
     // The look, still to be chosen; a newer version (daily when opted in, and

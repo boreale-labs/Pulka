@@ -378,6 +378,18 @@
         "switch2": "Switch 2 (на сервере есть homebrew для обеих)"
       }
     },
+    "pin": {
+      "label": "PIN родительского контроля",
+      "hint": "none: PIN не задан; refused: экран отменён. Запрашивается, если установлен PlayGuard.",
+      "options": {
+        "": "—",
+        "none": "none",
+        "refused": "refused"
+      }
+    },
+    "agent_old": {
+      "label": "Старый агент"
+    },
     "comm": {
       "label": "Родительский контроль: общение с другими",
       "options": {

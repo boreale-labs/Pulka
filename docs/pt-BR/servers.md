@@ -97,7 +97,7 @@ A tela informa o maior backup que o servidor aceita e quantos ele guarda por con
 
 *O que meus backups contêm*, nessa tela, escolhe o que entra: as configurações, a lista de desejos, os jogos para não sugerir (os três no começo, ao menos um). Uma lista vazia fica de fora. Quando uma parte escolhida não pode ser lida, nenhum backup é enviado e o sino avisa, para que os incompletos nunca tomem o lugar dos completos. Restaurar muda só o que o backup contém; o resto continua no console como está. Um servidor pode pedir para saber que tipos de dados um backup contém, com a versão do Pulka, nunca o conteúdo: ele só fica sabendo se você aceitar, e um servidor que exige isso não recebe backups novos sem isso.
 
-Restaurar um substitui as configurações do Pulka, a lista de desejos e os jogos para não sugerir; os servidores ficam como estão. Um backup que não abre por inteiro, ou feito por um Pulka mais recente, não muda nada. Em outro console, a frase de recuperação abre os backups. *Parar os backups* pergunta se você quer manter ou apagar os do servidor.
+Restaurar um substitui as configurações do Pulka, a lista de desejos e os jogos para não sugerir; os servidores ficam como estão. Um backup que não abre por inteiro, ou feito por um Pulka mais recente, não muda nada. Em outro console, a frase de recuperação abre os backups. *Parar os backups* pergunta se você quer manter ou apagar os do servidor. Se o backup tiver dois tipos de dados ou mais, ao restaurá-lo é perguntado antes quais recuperar, e só esses são baixados.
 
 ## Compartilhamento com o servidor
 

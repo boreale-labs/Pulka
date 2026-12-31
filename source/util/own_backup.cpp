@@ -144,6 +144,14 @@ backup_pack::Status read(const std::string& bytes, Contents* out)
     return Status::Ok;
 }
 
+std::vector<std::string> parts_of(const std::string& entry)
+{
+    if (entry == SETTINGS) return { PART_SETTINGS };
+    if (entry == WISHLIST) return { PART_WISHLIST };
+    if (entry == PUT_AWAY) return { PART_PUT_AWAY };
+    return {};
+}
+
 std::vector<Part> parts(const std::string& bytes)
 {
     Contents c;

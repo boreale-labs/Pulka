@@ -378,6 +378,18 @@
         "switch2": "Switch 2（サーバーに両方の本体用がある）"
       }
     },
+    "pin": {
+      "label": "保護者の暗証番号",
+      "hint": "none: 暗証番号なし。refused: 入力画面をキャンセル。PlayGuard がインストールされていると尋ねます。",
+      "options": {
+        "": "—",
+        "none": "none",
+        "refused": "refused"
+      }
+    },
+    "agent_old": {
+      "label": "古いエージェント"
+    },
     "comm": {
       "label": "みまもり設定：他の人とのコミュニケーション",
       "options": {

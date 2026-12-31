@@ -47,6 +47,7 @@ There is nothing to install yet. The first release will come as `pulka.zip`, to 
 - **NUP packages**: downloaded to `/Games/` for a Switch 2 launcher, in parts on a FAT32 card, never installed.
 - **Server services**, when it has them: cheats, copies of your saves, requests for a game, messages, encrypted backups of Pulka's settings.
 - **Security**: HTTPS only, a certificate trusted after you compare its key, credentials sealed on the SD card, the serial number never sent.
+- **Other apps**: *Apps and companions* lists what works with Pulka, ours and other authors', and *Linked apps* is where you allow another homebrew to use the console's link to your broker, behind PlayGuard's parental code when it is installed. Not yet tried on a console.
 - **Offline names and icons**, from a title database kept on the SD card.
 - 15 languages, light and dark, three looks (Boréale, Horizon, the console's own), [theme files](docs/themes.md).
 

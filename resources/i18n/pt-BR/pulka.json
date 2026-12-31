@@ -1458,6 +1458,9 @@
             "what": "As cópias feitas pelo JKSV e pelo Checkpoint entram nas cópias de cada jogo, onde “Restaurar uma cópia salva” as encontra. Nada é escrito nos dados salvos.",
             "limits": "Os arquivos deles continuam como estão. Uma cópia cujo jogo ou perfil não dá para saber fica de fora e é citada."
         },
+        "linked_apps": {
+            "what": "Homebrews de outros autores que enviam pela conexão do console. Autorize um app, escolha o que ele pode fazer ou retire a autorização."
+        },
         "saves_sync": {
             "what": "As cópias dos seus dados salvos são enviadas, criptografadas, para o servidor escolhido: ao abrir o Pulka e depois de cada cópia. Só vai a cópia mais recente de cada jogo e pessoa. Nada é gravado nos dados de um jogo."
         },
@@ -1733,6 +1736,9 @@
         "receiving": "Faltam {} download(s)",
         "receiving_at": "Faltam {} download(s) · {} %",
         "received": "Chegou tudo. Você pode encerrar a conexão."
+    },
+    "linked": {
+        "refused": "Não confirmado: nada foi alterado"
     },
     "saves_sync": {
         "action": "Enviar para um servidor",

@@ -378,6 +378,18 @@
         "switch2": "Une Switch 2 (le serveur a le homebrew pour les deux)"
       }
     },
+    "pin": {
+      "label": "Code parental",
+      "hint": "none : la console n'a pas de code ; refused : son écran est annulé. Demandé quand PlayGuard est installé.",
+      "options": {
+        "": "—",
+        "none": "none",
+        "refused": "refused"
+      }
+    },
+    "agent_old": {
+      "label": "Ancien agent"
+    },
     "comm": {
       "label": "Contrôle parental : communication avec d'autres joueurs",
       "options": {

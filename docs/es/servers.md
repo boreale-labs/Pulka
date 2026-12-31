@@ -97,7 +97,7 @@ La pantalla indica la copia más grande que acepta el servidor y cuántas guarda
 
 *Qué contienen mis copias*, en esa pantalla, elige lo que entra: los ajustes, la lista de deseos, los juegos que no sugerir (los tres al principio, al menos uno). Una lista vacía se deja fuera. Si una parte elegida no se puede leer, no se envía ninguna copia y la campana lo dice, para que las incompletas no desplacen a las completas. Restaurar solo cambia lo que la copia contiene; el resto se queda en la consola como está. Un servidor puede pedir saber qué tipos de datos contiene una copia, con la versión de Pulka, nunca su contenido: solo se le dice si aceptas, y un servidor que lo exige no admite copias nuevas sin ello.
 
-Restaurar una sustituye los ajustes de Pulka, la lista de deseos y los juegos que no sugerir; los servidores se quedan como están. Una copia que no se abre entera, o hecha por un Pulka más reciente, no cambia nada. En otra consola, la frase de recuperación las abre. *Detener las copias* pregunta si conservar o borrar las del servidor.
+Restaurar una sustituye los ajustes de Pulka, la lista de deseos y los juegos que no sugerir; los servidores se quedan como están. Una copia que no se abre entera, o hecha por un Pulka más reciente, no cambia nada. En otra consola, la frase de recuperación las abre. *Detener las copias* pregunta si conservar o borrar las del servidor. Si la copia contiene dos tipos de datos o más, al restaurarla se pregunta antes cuáles recuperar, y solo se descargan esos.
 
 ## Compartir con el servidor
 

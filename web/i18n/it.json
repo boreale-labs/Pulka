@@ -378,6 +378,18 @@
         "switch2": "Una Switch 2 (il server ha l'homebrew per entrambe)"
       }
     },
+    "pin": {
+      "label": "PIN del filtro famiglia",
+      "hint": "none: la console non ha un PIN; refused: la schermata viene annullata. Richiesto se PlayGuard è installato.",
+      "options": {
+        "": "—",
+        "none": "none",
+        "refused": "refused"
+      }
+    },
+    "agent_old": {
+      "label": "Vecchio agente"
+    },
     "comm": {
       "label": "Filtro famiglia: comunicazione con altri utenti",
       "options": {

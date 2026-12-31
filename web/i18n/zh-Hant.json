@@ -378,6 +378,18 @@
         "switch2": "Switch 2（伺服器有兩種主機的版本）"
       }
     },
+    "pin": {
+      "label": "監護人密碼",
+      "hint": "none：主機未設定密碼；refused：取消密碼畫面。安裝了 PlayGuard 時才會詢問。",
+      "options": {
+        "": "—",
+        "none": "none",
+        "refused": "refused"
+      }
+    },
+    "agent_old": {
+      "label": "舊版代理程式"
+    },
     "comm": {
       "label": "家長監護：與他人交流",
       "options": {
