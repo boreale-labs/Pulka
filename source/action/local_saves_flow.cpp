@@ -17,6 +17,7 @@
 
 #include "action/installed_flow.hpp"
 #include "action/save_restore_flow.hpp"
+#include "action/save_sync_flow.hpp"
 #include "app.hpp"
 #include "core/install.h"
 #include "core/platform.h"
@@ -150,9 +151,11 @@ void copy_save(const CoreSaveUser& user, uint64_t title_id, const About& about, 
         return failed("pulka/saves_local/write_failed"_i18n);
     }
     out.copies++;
+    const std::string before = save_history::latest_id(index, tag);
     save_history::add(index, { .file = name, .date = date, .time = time, .tag = tag, .kind = kind_of(user),
                                .person = core_save_shared_kind(&user) ? std::string() : std::string(user.name),
-                               .version = about.version, .content_sha256 = kept.sha256, .size = size_of(path) });
+                               .version = about.version, .content_sha256 = kept.sha256, .size = size_of(path), .id = save_history::new_id(),
+                               .parents = before.empty() ? std::vector<std::string>{} : std::vector<std::string>{ before } });
     klog::debug("saves", "backup: {} written", name);
 }
 
@@ -343,6 +346,7 @@ void open_all(const std::function<void()>& after)
         aurore::sync([o, cancel, dialog, after]() {
             if (!*cancel) dialog->close();
             if (after) after();
+            save_sync_flow::send_quietly();
             const std::string made = aurore::getStr("pulka/saves_local/all_done", o.copies, o.unchanged);
             if (!o.error.empty()) ui::error("pulka/saves_local/all_action"_i18n, made + "\n\n" + o.error);
             else if (!*cancel) ui::info(made);
@@ -411,27 +415,36 @@ void import_other(const std::function<void()>& after)
     else installed_flow::read(start);
 }
 
+void copy_all(const std::shared_ptr<std::atomic<bool>>& cancel, const std::function<void(const Outcome&)>& done)
+{
+    // Once the console's games are read, for their names and versions.
+    const auto start = [cancel, done](const std::shared_ptr<const std::vector<installed_flow::Game>>& games) {
+        if (game_open()) return done({});
+        if (s_all.exchange(true)) return done({});
+        const auto known = about_of(games ? *games : std::vector<installed_flow::Game>());
+        ui::in_background("copy every save", [known, cancel, done]() {
+            const Outcome o = back_up_all(known, {}, cancel.get());
+            s_all = false;
+            aurore::sync([o, done]() { done(o); });
+        });
+    };
+    if (const auto games = installed_flow::games()) start(games);
+    else installed_flow::read(start);
+}
+
 void at_start()
 {
     static bool done = false;
-    if (done || !config::get().saves_at_start) return;
+    if (done || !(config::get().saves_at_start || save_sync_flow::on())) return;
     done = true;
     if (app::read_only() || game_open()) {
         klog::info("saves", "no copy as Pulka opens: read-only mode or a game open");
         return;
     }
-    // Once the console's games are read, for their names and versions.
-    installed_flow::read([](const std::shared_ptr<const std::vector<installed_flow::Game>>& games) {
-        if (s_all.exchange(true)) return;
-        const auto known = about_of(games ? *games : std::vector<installed_flow::Game>());
-        ui::in_background("copy saves at start", [known]() {
-            const Outcome o = back_up_all(known, {}, nullptr);
-            s_all = false;
-            aurore::sync([o]() {
-                if (o.copies > 0) ui::notify(aurore::getStr("pulka/saves_local/start_done", o.copies));
-                if (!o.error.empty()) ui::notify("pulka/saves_local/start_failed"_i18n);
-            });
-        });
+    copy_all(std::make_shared<std::atomic<bool>>(false), [](const Outcome& o) {
+        if (o.copies > 0) ui::notify(aurore::getStr("pulka/saves_local/start_done", o.copies));
+        if (!o.error.empty()) ui::notify("pulka/saves_local/start_failed"_i18n);
+        save_sync_flow::send_quietly();
     });
 }
 
@@ -451,6 +464,7 @@ void restore_picked(uint64_t title_id, const std::string& name, const CoreSaveUs
         const auto  outcome = save_restore_flow::run(user, title_id, name, zip, kept, &why);
         const bool  ok = outcome == save_restore::Outcome::Done;
         const bool  put_back = outcome == save_restore::Outcome::PutBack;
+        if (ok) save_sync_flow::restored(title_id, user.uid[0], user.uid[1], zip.substr(zip.rfind('/') + 1));
         if (!ok) klog::error("saves", "restore of {:016X} failed: {}", title_id, why);
         klog::debug("saves", "restore took {} ms",
                     std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t_start).count());
@@ -575,6 +589,7 @@ void open(uint64_t title_id, const std::string& name)
     ui::in_background("local saves", [title_id, name, kept]() {
         const Outcome o = back_up_game(title_id, kept);
         aurore::sync([o, name]() {
+            if (o.copies > 0) save_sync_flow::send_quietly();
             if (!o.error.empty()) {
                 ui::error("pulka/saves_local/action"_i18n, aurore::getStr("pulka/saves_local/failed", name, o.error));
                 return;

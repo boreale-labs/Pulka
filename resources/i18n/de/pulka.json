@@ -223,7 +223,9 @@
         "request_open": "Wartet",
         "request_done": "Jetzt auf dem Server",
         "request_declined": "Abgelehnt",
-        "save_newer_game": "Diese Sicherung stammt von einer neueren Version des Spiels ({}) als der installierten ({}): Das Spiel kann sie möglicherweise nicht lesen."
+        "save_newer_game": "Diese Sicherung stammt von einer neueren Version des Spiels ({}) als der installierten ({}): Das Spiel kann sie möglicherweise nicht lesen.",
+        "save_encrypted": "Verschlüsselt",
+        "save_encrypted_help": "Von der Synchronisierung verschlüsselt gesendet: Sie kann gelöscht, aber noch nicht von hier zurückgespielt werden."
     },
     "check": {
         "action": "Dateien prüfen",
@@ -1461,6 +1463,12 @@
         "saves_import": {
             "what": "Die von JKSV und Checkpoint erstellten Kopien kommen zu den Kopien jedes Spiels, wo „Gesicherte Kopie wiederherstellen“ sie findet. In die Spielstände wird nichts geschrieben.",
             "limits": "Ihre Dateien bleiben unverändert. Eine Kopie, deren Spiel oder Profil nicht feststeht, wird ausgelassen und genannt."
+        },
+        "saves_sync": {
+            "what": "Die Kopien Ihrer Spielstände werden verschlüsselt an den gewählten Server gesendet: beim Öffnen von Pulka und nach jeder Kopie. Gesendet wird nur die neueste Kopie je Spiel und Person. In den Spielstand eines Spiels wird nichts geschrieben."
+        },
+        "saves_sync_now": {
+            "what": "Kopiert alle Spielstände auf die SD-Karte und sendet dann, was der Server noch nicht hat."
         }
     },
     "camp": {
@@ -1728,5 +1736,29 @@
         "receiving": "Noch {} Download(s)",
         "receiving_at": "Noch {} Download(s) · {} %",
         "received": "Alles ist da. Du kannst die Verbindung trennen."
+    },
+    "saves_sync": {
+        "action": "An einen Server senden",
+        "now": "Jetzt synchronisieren",
+        "phrase": "Wiederherstellungsphrase",
+        "off": "Aus",
+        "no_server": "Melden Sie sich zuerst unter Verbindungen bei einem Server an.",
+        "agree": "Kopien Ihrer Spielstände an {} senden?\n\nSie werden auf dieser Konsole mit Ihrer Wiederherstellungsphrase verschlüsselt: Der Server kann sie nicht lesen. Er sieht aber Spiel, Datum, Größe und den Namen dieser Konsole. Kein Spielstand auf der Konsole wird verändert.",
+        "agree_yes": "Senden",
+        "asking": "Server wird gefragt…",
+        "on": "Kopien der Spielstände gehen jetzt an {}",
+        "working": "Spielstände werden synchronisiert",
+        "running": "Die Spielstände werden bereits gesendet.",
+        "progress": "Senden {} von {}: {}",
+        "sent": "An den Server gesendete Spielstände: {}.",
+        "nothing": "Der Server hat Ihre neuesten Spielstände bereits.",
+        "too_big": "Zu groß für den Server: {}.",
+        "refused": "Vom Server abgelehnt: {}.",
+        "full": "Ihr Platz für Spielstände auf dem Server ist voll. Nichts wurde gelöscht: Löschen Sie alte Sicherungen auf der Webseite des Servers.",
+        "no_right": "Diese Konsole hat auf diesem Server kein Recht auf Spielstände. Melden Sie sich erneut an oder fragen Sie, wer ihn betreibt.",
+        "sign_in": "Erneut anmelden",
+        "not_offered": "Dieser Server kann keine verschlüsselten Spielstände zum Synchronisieren aufbewahren. Sein Betreiber muss ihn aktualisieren.",
+        "no_key": "Der Schlüssel der Wiederherstellungsphrase ist auf dieser Konsole nicht verfügbar.",
+        "failed_at": "fehlgeschlagen, {}"
     }
 }

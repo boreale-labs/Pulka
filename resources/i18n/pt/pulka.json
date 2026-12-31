@@ -223,7 +223,9 @@
         "request_open": "Em espera",
         "request_done": "Agora no servidor",
         "request_declined": "Recusado",
-        "save_newer_game": "Esta cópia foi feita com uma versão do jogo mais recente ({}) do que a instalada ({}): o jogo pode não conseguir lê-la."
+        "save_newer_game": "Esta cópia foi feita com uma versão do jogo mais recente ({}) do que a instalada ({}): o jogo pode não conseguir lê-la.",
+        "save_encrypted": "Cifrado",
+        "save_encrypted_help": "Enviado cifrado pela sincronização: pode ser eliminado, mas ainda não reposto a partir daqui."
     },
     "check": {
         "action": "Verificar os ficheiros",
@@ -1461,6 +1463,12 @@
         "saves_import": {
             "what": "As cópias feitas pelo JKSV e pelo Checkpoint juntam-se às cópias de cada jogo, onde «Restaurar uma cópia guardada» as encontra. Nada é escrito nos dados guardados.",
             "limits": "Os ficheiros deles ficam como estão. Uma cópia cujo jogo ou perfil não se possa saber fica de fora e é indicada."
+        },
+        "saves_sync": {
+            "what": "As cópias dos seus dados guardados são enviadas, cifradas, para o servidor escolhido: ao abrir o Pulka e depois de cada cópia. Só segue a cópia mais recente de cada jogo e pessoa. Nada é escrito nos dados de um jogo."
+        },
+        "saves_sync_now": {
+            "what": "Copia todos os dados guardados para o cartão SD e envia o que o servidor ainda não tem."
         }
     },
     "camp": {
@@ -1728,5 +1736,29 @@
         "receiving": "Faltam {} transferência(s)",
         "receiving_at": "Faltam {} transferência(s) · {} %",
         "received": "Já está tudo. Pode fechar a ligação."
+    },
+    "saves_sync": {
+        "action": "Enviar para um servidor",
+        "now": "Sincronizar agora",
+        "phrase": "Frase de recuperação",
+        "off": "Não",
+        "no_server": "Inicie sessão primeiro num servidor, em Ligações.",
+        "agree": "Enviar as cópias dos seus dados guardados para {}?\n\nSão cifradas nesta consola com a sua frase de recuperação: o servidor não as pode ler. Vê, no entanto, o jogo, a data, o tamanho e o nome desta consola. Nenhum dado guardado na consola é alterado.",
+        "agree_yes": "Enviar",
+        "asking": "A perguntar ao servidor…",
+        "on": "As cópias dos dados guardados vão agora para {}",
+        "working": "A sincronizar os dados guardados",
+        "running": "Os dados guardados já estão a ser enviados.",
+        "progress": "A enviar {} de {}: {}",
+        "sent": "Dados guardados enviados para o servidor: {}.",
+        "nothing": "O servidor já tem os seus dados mais recentes.",
+        "too_big": "Demasiado grandes para o servidor: {}.",
+        "refused": "Recusados pelo servidor: {}.",
+        "full": "O seu espaço para dados guardados no servidor está cheio. Nada foi apagado: elimine cópias antigas na página web do servidor.",
+        "no_right": "Esta consola não tem direito aos dados guardados neste servidor. Inicie sessão de novo ou pergunte a quem o gere.",
+        "sign_in": "Iniciar sessão de novo",
+        "not_offered": "Este servidor não consegue guardar dados cifrados para sincronizar. O proprietário tem de o atualizar.",
+        "no_key": "A chave da frase de recuperação não está disponível nesta consola.",
+        "failed_at": "falhou, {}"
     }
 }

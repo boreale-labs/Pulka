@@ -61,6 +61,10 @@ Um servidor pode oferecer um jogo como pacote **NUP**, o formato que os launcher
 
 **Importar cópias do JKSV e do Checkpoint** junta às cópias de cada jogo as que estas aplicações deixaram no cartão SD, onde **Restaurar uma cópia guardada** as encontra, com o nome da aplicação. Os ficheiros delas só são lidos: nada é alterado nem apagado, e nenhum dado guardado é escrito. O jogo e o perfil vêm do que a aplicação escreveu: a nota que o JKSV põe na cópia ou, sem ela, o nome da pasta e uma cópia com o nome que o JKSV lhe dá; no Checkpoint, o ID do jogo na pasta e a alcunha depois da data. Uma cópia cujo jogo ou perfil não se possa saber, ilegível ou sem ficheiros fica de fora e é indicada. Uma segunda passagem não acrescenta o que já lá está, e estas cópias não contam para as 10 nem são apagadas.
 
+### Enviá-las para um servidor
+
+**Enviar para um servidor** (desligado no início) envia as cópias para um dos teus servidores, para não ficarem só no cartão SD. O Pulka pergunta antes e diz qual é o servidor. São cifradas na consola com uma chave da tua **frase de recuperação**, a mesma das [cópias cifradas do Pulka](servers.md): o servidor não as consegue ler, mas vê o jogo, a data, o tamanho e o nome da consola. A partir daí, depois de cada cópia sai a cópia mais recente de cada jogo e utilizador que o servidor não tem, e as gravações são copiadas sempre que o Pulka abre. Um envio interrompido continua onde estava. **Sincronizar agora** copia e envia logo; **Frase de recuperação** volta a mostrar as palavras. É preciso um servidor que aceite gravações cifradas e o direito a gravações na tua conta. Uma conta cheia não apaga nada: o Pulka avisa, e tu apagas gravações antigas na página web do servidor. Nunca se escreve numa gravação da consola. Nas gravações de um jogo no servidor, as enviadas assim aparecem como **Cifrado** e ali só se podem apagar.
+
 ## Definições
 
 Sob a fila, e em [`config.json`](../config.md):

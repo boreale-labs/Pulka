@@ -22,6 +22,7 @@
 #include "action/titledb_flow.hpp"
 #include "core/saves.h"
 #include "action/save_restore_flow.hpp"
+#include "action/save_sync_flow.hpp"
 #include "lantern_app/services.hpp"
 #include "lantern_kit/servers.hpp"
 #include "library/catalog.hpp"
@@ -340,7 +341,8 @@ std::shared_ptr<const SaveData> read_saves(const lantern_kit::Server& link, cons
 std::string backup_label(const library::SaveBackup& s)
 {
     const std::string when = s.created ? ui::moment_text(ui::time_text((uint64_t)s.created)) : s.created_at;
-    return s.note.empty() ? when : when + " · " + s.note;
+    const std::string label = s.note.empty() ? when : when + " · " + s.note;
+    return s.encrypted ? label + " · " + "pulka/services/save_encrypted"_i18n : label;
 }
 
 void back_up(const Loaded& l, const CoreSaveUser& user, uint64_t title_id, const std::string& note)
@@ -426,6 +428,7 @@ void restore(const Loaded& l, const CoreSaveUser& user, const library::SaveBacku
                 const auto outcome = save_restore_flow::run(user, backup.title_id, name, zip, path, &why);
                 ok = outcome == save_restore::Outcome::Done;
                 put_back = outcome == save_restore::Outcome::PutBack;
+                if (ok) save_sync_flow::restored(backup.title_id, user.uid[0], user.uid[1], "");
                 if (paths::exists_or_pending(path)) kept = path;
                 klog::debug("saves", "restore {:016X}: {}", backup.title_id, ok ? "ok" : "failed (" + why + ")");
             }
@@ -497,7 +500,10 @@ void game_saves(const Loaded& l, const std::shared_ptr<const SaveData>& d, uint6
         choices.emplace_back(backup_label(s),
                              [l, user, s, here]() {
                                  std::vector<Choice> what;
-                                 if (here)
+                                 // Sealed with the person's key by the sync: listed and erased, not put back from here.
+                                 if (s.encrypted)
+                                     what.emplace_back("pulka/services/save_encrypted_help"_i18n, nullptr, "info");
+                                 else if (here)
                                      what.emplace_back("pulka/services/save_restore"_i18n, [l, user, s]() {
                                          std::string body = aurore::getStr("pulka/services/save_restore_body", game_name(*l, s.title_id, s.title_name),
                                                                            user.name, backup_label(s));

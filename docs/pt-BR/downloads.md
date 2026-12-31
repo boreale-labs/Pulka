@@ -61,6 +61,10 @@ Um servidor pode oferecer um jogo como pacote **NUP**, o formato que os launcher
 
 **Importar cópias do JKSV e do Checkpoint** acrescenta às cópias de cada jogo as que esses apps deixaram no cartão SD, onde **Restaurar uma cópia salva** as encontra, com o nome do app. Os arquivos deles são apenas lidos: nada é alterado nem apagado, e nenhum dado salvo é escrito. O jogo e o perfil vêm do que o app escreveu: a nota que o JKSV coloca na cópia ou, sem ela, o nome da pasta e uma cópia nomeada como o JKSV nomeia; no Checkpoint, o ID do jogo na pasta e o apelido depois da data. Uma cópia cujo jogo ou perfil não dá para saber, ilegível ou sem arquivos fica de fora e é citada. Uma segunda vez não acrescenta o que já está lá, e essas cópias não contam entre as 10 nem são apagadas.
 
+### Enviá-las para um servidor
+
+**Enviar para um servidor** (desligado no começo) envia as cópias para um dos seus servidores, para que não fiquem só no cartão SD. O Pulka pergunta antes e diz qual é o servidor. Elas são criptografadas no console com uma chave da sua **frase de recuperação**, a mesma dos [backups criptografados do Pulka](servers.md): o servidor não consegue lê-las, mas vê o jogo, a data, o tamanho e o nome do console. A partir daí, depois de cada cópia sai a cópia mais recente de cada jogo e usuário que o servidor não tem, e os saves são copiados sempre que o Pulka abre. Um envio interrompido continua de onde parou. **Sincronizar agora** copia e envia na hora; **Frase de recuperação** mostra as palavras de novo. É preciso um servidor que aceite saves criptografados e o direito a saves na sua conta. Uma conta cheia não apaga nada: o Pulka avisa, e você apaga saves antigos na página web do servidor. Nunca se grava em um save do console. Nos saves de um jogo no servidor, os enviados assim aparecem como **Criptografado** e ali só podem ser apagados.
+
 ## Configurações
 
 Sob a fila, e em [`config.json`](../config.md):
