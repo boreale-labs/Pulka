@@ -337,6 +337,10 @@
         "not_written": "SDカードに書き込めませんでした。何も変更していません。"
     },
     "notices": {
+        "atlas_updated": "Atlasのデータを更新しました",
+        "atlas_updated_detail": "{}のデータ",
+        "atlas_failed": "Atlasのデータを更新できませんでした",
+        "atlas_failed_detail": "Pulkaは以前のデータを使います。",
         "newer_files": "より新しいPulkaのファイル",
         "newer_files_detail": "そのまま残し、読み込みませんでした：{}。使うにはPulkaを更新してください。",
         "see": "見る",
@@ -666,6 +670,10 @@
         "atlas_pictures": "Atlasの画像（wsrv.nl経由）",
         "atlas_status": "使用中のAtlasデータ",
         "atlas_updating": "更新中…",
+        "atlas_updating_percent": "更新中… {} %",
+        "atlas_updating_mb": "更新中… {} MB",
+        "atlas_failed": "更新に失敗しました",
+        "atlas_file_failed": "未更新",
         "atlas_refresh": "今すぐ読み直す",
         "atlas_unread": "未読",
         "atlas_about": "PulkaはAtlasのファイルを1日に1回読み直します。各ファイルが作られた日を下に示します。日付のないファイルはまだ読まれていません(Atlasからしか届かず、Atlasデータをオフにすると届きません)。"

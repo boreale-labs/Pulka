@@ -427,6 +427,8 @@ library_upcoming_SRC := source/library/upcoming.cpp source/library/signals.cpp t
 library_reach_SRC := source/library/reach.cpp source/library/signals.cpp tests/library_reach/test.cpp
 # A count with its thousands grouped (the reviews of a game's sheet).
 library_digits_SRC := source/library/digits.cpp tests/library_digits/test.cpp
+# How far a fetch of Atlas' files is, as the line shows it.
+library_progress_SRC := tests/library_progress/test.cpp
 # The other stores a game is sold on (also.json, Atlas).
 library_also_SRC := source/library/also.cpp source/library/signals.cpp tests/library_also/test.cpp
 # Which games Home's Atlas rows pick: Tonight's pick, in your language, missing from your series.
@@ -624,7 +626,8 @@ FORCE:
 test_flags  = $(or $($1_FLAGS),$(if $(filter %.cpp,$($1_SRC)),$(TEST_CXXFLAGS)))
 # util/secret_box.cpp opens through core/sealed_box.c: a suite that links it gets that C file too.
 SEALED_C    := $(KIT)/core/sealed_box.c
-test_csrc   = $(or $($1_CSRC),$(if $(filter $(KIT)/util/date.cpp,$($1_SRC)),$(CALENDAR_C))) $(if $(filter $(KIT)/util/secret_box.cpp,$($1_SRC)),$(SEALED_C))
+sealed_c     = $(if $(filter $(KIT)/util/secret_box.cpp,$($1_SRC)),$(SEALED_C))
+test_csrc   = $(or $($1_CSRC),$(if $(filter $(KIT)/util/date.cpp,$($1_SRC)),$(CALENDAR_C))) $(call sealed_c,$1)
 test_cflags = $(if $($1_CSRC),$($1_CFLAGS),$(CALENDAR_CFLAGS))
 test_cobj   = $(TESTOUT)/$1.$(basename $(notdir $2)).o
 test_cobjs  = $(foreach c,$(call test_csrc,$1),$(call test_cobj,$1,$c))
