@@ -385,8 +385,7 @@
     },
     "cadran": {
         "about": {
-            "tagline": "本体で使うゲームライブラリ · フリーソフトウェア（GPLv3）",
-            "version": "バージョン {}"
+            "tagline": "本体で使うゲームライブラリ · フリーソフトウェア（GPLv3）"
         }
     },
     "install": {
@@ -1040,10 +1039,6 @@
         "about": "ホームが提案するゲームで X を押すとここに入ります。もう提案されず、よく似たゲームも出にくくなります。",
         "clear": "すべて再び提案する",
         "none": "なし"
-    },
-    "boreale": {
-        "open_manual": "Homebrew メニューから {} を開いてください。",
-        "others": "ほかのBoréale homebrew"
     },
     "homebrew": {
         "reading": "ホームブリューを読み込み中…",

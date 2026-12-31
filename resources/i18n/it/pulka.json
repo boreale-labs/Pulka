@@ -385,8 +385,7 @@
     },
     "cadran": {
         "about": {
-            "tagline": "La tua libreria di giochi sulla console · software libero (GPLv3)",
-            "version": "Versione {}"
+            "tagline": "La tua libreria di giochi sulla console · software libero (GPLv3)"
         }
     },
     "install": {
@@ -1040,10 +1039,6 @@
         "about": "X su un gioco suggerito dalla Home lo mette qui: non viene più suggerito, e i giochi molto simili lo sono meno.",
         "clear": "Suggeriscili tutti di nuovo",
         "none": "Nessuno"
-    },
-    "boreale": {
-        "open_manual": "Apri {} dal menu degli homebrew.",
-        "others": "Altri homebrew Boréale"
     },
     "homebrew": {
         "reading": "Lettura degli homebrew…",

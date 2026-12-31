@@ -1,5 +1,4 @@
 {
-  "cadran/about/version": ["de", "fr", "fr-CA"],
   "charts/names/trending": ["nl"],
   "compress/plus_update": ["nl"],
   "connections/home_assistant": ["de", "es", "es-419", "fr", "fr-CA", "it", "ja", "ko", "nl", "pt", "pt-BR", "ru", "zh-Hans", "zh-Hant"],

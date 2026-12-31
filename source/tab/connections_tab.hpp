@@ -3,10 +3,9 @@
 // encrypted backups (each there only with a server that has it), the other
 // consoles (activity/console_exchange), where the games' names and pictures
 // come from (activity/game_info_screens), Home Assistant, the components
-// (boreale-kit's screen: the Boréale agent), and the other Boréale homebrews on
-// the console, each with its version; Ⓐ on one closes Pulka and starts it
-// (hbloader's next load), or says to open it from the homebrew menu when it
-// cannot be started from here (an applet, no .nro known).
+// (boreale-kit's screen: the Boréale agent), and the Boréale universe
+// (boreale-kit's screen: the other homebrews of this console and Boréale's
+// sites), with the names of those homebrews.
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #pragma once
 

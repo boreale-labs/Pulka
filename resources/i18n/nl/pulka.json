@@ -385,8 +385,7 @@
     },
     "cadran": {
         "about": {
-            "tagline": "Je gamebibliotheek op de console · vrije software (GPLv3)",
-            "version": "Versie {}"
+            "tagline": "Je gamebibliotheek op de console · vrije software (GPLv3)"
         }
     },
     "install": {
@@ -1040,10 +1039,6 @@
         "about": "X op een game die Start voorstelt zet hem hier: hij wordt niet meer voorgesteld, en sterk gelijkende games minder vaak.",
         "clear": "Ze allemaal weer voorstellen",
         "none": "Geen"
-    },
-    "boreale": {
-        "open_manual": "Open {} via het homebrewmenu.",
-        "others": "Andere Boréale-homebrews"
     },
     "homebrew": {
         "reading": "Homebrew wordt gelezen…",

@@ -23,7 +23,7 @@
 #include "activity/game_info_screens.hpp"
 #include "activity/link_conf_activity.hpp"
 #include "activity/prefs_screens.hpp"
-#include "activity/settings_activity.hpp"
+#include "activity/universe_activity.hpp"
 #include "activity/without_server_screen.hpp"
 #include "kit_text.hpp"
 #include "lantern_kit/servers.hpp"
@@ -32,7 +32,6 @@
 #include "util/config.hpp"
 #include "util/kaihen.hpp"
 #include "util/klog.hpp"
-#include "util/launcher.hpp"
 #include "util/paths.hpp"
 #include "util/perf.hpp"
 #include "view/server_card.hpp"
@@ -96,30 +95,6 @@ Lines home_assistant()
     playguard.help    = "pulka/help/link_agent_switch2";
     return { agent, playguard, publish, broker };
 }
-
-void open_homebrew(const App& app)
-{
-    klog::info("boreale", "A: {} chosen, launch possible {}", app.module, launcher::can_launch());
-    if (!app.nro.empty() && launcher::can_launch() && launcher::launch_nro(app.nro)) {
-        aurore::Logger::info("boreale: opens {} ({})", app.module, app.nro);
-        aurore::Application::quit();   // hbloader starts it as soon as Pulka exits
-        return;
-    }
-    klog::warn("boreale", "{} cannot be started from here: nro \"{}\"", app.module, app.nro);
-    ui::info(aurore::getStr("pulka/boreale/open_manual", app.name));
-}
-
-// The other homebrews, each with its version: PlayGuard's own sign, a gamepad for the rest.
-void open_homebrews(const std::vector<App>& apps)
-{
-    klog::debug("boreale", "{} other homebrew(s) shown", apps.size());
-    Lines lines;
-    for (const App& app : apps)
-        lines.push_back(settings_lines::value("bo_" + app.module, app.module == "playguard" ? "shield" : "gamepad", app.name, [version = app.version]() {
-            return version.empty() ? std::string() : aurore::getStr("pulka/cadran/about/version", version);
-        }, [app](std::function<void()>) { open_homebrew(app); }));
-    SettingsActivity::open({ .id = "homebrews", .title = "pulka/boreale/others"_i18n, .lines = std::move(lines) });
-}
 }   // namespace
 
 ConnectionsTab::ConnectionsTab()
@@ -176,14 +151,17 @@ Lines ConnectionsTab::menu()
     // The Boréale agent: boreale-kit's Components screen (its versions, which ones go with this Pulka).
     Line parts = settings_lines::opens("pf_agent", "bolt", kit_text::str("component/title"), [this]() { return this->components; }, []() { component_flow::open(); });
     parts.todo = [this]() { return this->components_todo; };
-    Line homebrews = settings_lines::opens("bh_homebrews", "gamepad", "pulka/boreale/others"_i18n, [this]() {
+    // boreale-kit's screen: the other homebrews of this console, then Boréale's sites.
+    Line universe = settings_lines::opens("bh_universe", "globe", kit_text::str("universe/title"), [this]() {
         std::vector<std::string> names;
         for (const App& app : this->others) names.push_back(app.name);
         return settings_lines::summary(names);
-    }, [this]() { open_homebrews(this->others); });
-    homebrews.applies = [this]() { return !this->others.empty(); };
+    }, []() {
+        klog::info("universe", "A: the Boréale universe");
+        aurore::Application::pushActivity(new UniverseActivity());
+    });
     // The servers first: the kit's screen, their order and what each one offers included
-    return { servers_flow::line(), account, games, list_shared, shared, backup, without_server_screen::line(), console_exchange::line(), homebrew_sources::line(), game_info_screens::line(), home, parts, homebrews };
+    return { servers_flow::line(), account, games, list_shared, shared, backup, without_server_screen::line(), console_exchange::line(), homebrew_sources::line(), game_info_screens::line(), home, parts, universe };
 }
 
 // What the lines say, from the SD card.
