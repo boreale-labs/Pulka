@@ -39,6 +39,11 @@ void open(uint64_t title_id, const std::string& name);
 // dialog that says how far it got and may stop it. `after` once it ends.
 void open_all(const std::function<void()>& after = {});
 
+// "Import JKSV and Checkpoint copies" of Preferences: what those apps left on the SD card, taken
+// into the history (saves/foreign) on a worker, then what was left out and why. No save of the
+// console is written. `after` once it ends.
+void import_other(const std::function<void()>& after = {});
+
 // Once a run, when the preference asks: the same, silent unless something was copied or failed.
 void at_start();
 

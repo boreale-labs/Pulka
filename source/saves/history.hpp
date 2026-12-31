@@ -30,6 +30,7 @@ struct Entry
     uint32_t    version = 0;     // the game's, 0 when unknown
     std::string content_sha256{};
     uint64_t    size = 0;        // the zip's bytes
+    std::string source{};        // "jksv" or "checkpoint" when taken from that app, else ""
 };
 
 struct Index
@@ -47,6 +48,8 @@ Index read(const std::string& dir);
 void add(Index& index, const Entry& entry);
 // The entries whose file is not in `files` dropped.
 void prune(Index& index, const std::vector<std::string>& files);
+// Whether a copy of `tag` holds `content`, whatever made it.
+bool holds(const Index& index, const std::string& tag, const std::string& content);
 // Whether `file` has an entry.
 bool knows(const Index& index, const std::string& file);
 // What the newest copy of `tag` holds, "" when there is none. The copy kept

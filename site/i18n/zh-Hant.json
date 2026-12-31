@@ -58,7 +58,7 @@
   "saves_old": "不會遺失",
   "saves_old_text": "取代存檔之前，Pulka 會先把舊存檔保留在 SD 卡上。",
   "saves_card": "保存在卡上",
-  "saves_card_text": "Pulka 也將所有存檔保存在 SD 卡上，僅在有變化時記錄，每位使用者保留最近 10 份。",
+  "saves_card_text": "Pulka 也將所有存檔保存在 SD 卡上，僅在有變化時記錄，每位使用者保留最近 10 份。JKSV 和 Checkpoint 製作的副本也可以匯入。",
   "stands_title": "今晚玩什麼？",
   "stands_text": "「{{app:tabs/home}}」會推薦一款遊戲，並告訴你理由。如果你的伺服器會統計，它還會顯示那裡玩得最多的遊戲。",
   "safe_title": "用手機打開這扇門",

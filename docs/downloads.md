@@ -93,6 +93,10 @@ A server can offer a game as a **NUP** package, the format the Switch 2 launcher
 
 **Putting a copy back.** The save in place is first copied to the card and that copy read back; only then is it replaced, and what was written is read back too. A larger save from another copy is made room for first. Should the console lose power or Pulka stop in the middle, Pulka says so the next time it opens and offers to put back the save from before, or to leave things as they are. Nothing is written until you choose.
 
+### Coming from JKSV or Checkpoint
+
+**Import JKSV and Checkpoint copies** adds the copies these apps left on the SD card to each game's copies, where **Restore a saved copy** finds them, marked with the app's name. Their files are only read: nothing of theirs is changed or deleted, and no save is written. The game and the profile come from what the app wrote: JKSV's own note in the copy, else the folder's name and a copy named as JKSV names it; for Checkpoint, the title id of the folder and the nickname after the date. A copy whose game or profile cannot be told, that cannot be read or that holds no file is left out and named. A second run adds nothing already there, and these copies are never counted among the 10 nor deleted.
+
 ## Settings
 
 Under the queue, and in [`config.json`](config.md):

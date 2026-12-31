@@ -275,7 +275,20 @@
         "history": "Cópias no cartão SD",
         "history_none": "Nenhum dado salvo foi copiado para o cartão SD ainda.",
         "unchanged": "{}: nada mudou desde a última cópia.",
-        "no_room": "Não há espaço livre suficiente no cartão SD."
+        "no_room": "Não há espaço livre suficiente no cartão SD.",
+        "import_action": "Importar cópias do JKSV e do Checkpoint",
+        "import_working": "Importando cópias…",
+        "import_progress": "Cópia {} de {}",
+        "import_done": "Cópias importadas: {}. Já presentes: {}.",
+        "import_none": "Nenhuma cópia do JKSV ou do Checkpoint foi encontrada no cartão SD.",
+        "import_left": "Não importadas: {}",
+        "import_more": "e mais {}",
+        "why_unknown_game": "jogo desconhecido",
+        "why_unknown_owner": "nada diz de quem são os dados salvos",
+        "why_other_profile": "um perfil que não está neste console",
+        "why_unreadable": "ilegível",
+        "why_empty": "não tem nenhum arquivo",
+        "why_newer": "uma versão mais nova do Pulka escreveu o histórico deste jogo"
     },
     "installed": {
         "summary": "Neste console",
@@ -1444,6 +1457,10 @@
         },
         "saves_at_start": {
             "what": "Toda vez que o Pulka abre, os dados salvos que mudaram desde a última cópia são copiados para o cartão SD."
+        },
+        "saves_import": {
+            "what": "As cópias feitas pelo JKSV e pelo Checkpoint entram nas cópias de cada jogo, onde “Restaurar uma cópia salva” as encontra. Nada é escrito nos dados salvos.",
+            "limits": "Os arquivos deles continuam como estão. Uma cópia cujo jogo ou perfil não dá para saber fica de fora e é citada."
         }
     },
     "camp": {

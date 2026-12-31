@@ -275,7 +275,20 @@
         "history": "Copies on the SD card",
         "history_none": "No save has been copied to the SD card yet.",
         "unchanged": "{}: nothing has changed since the last copy.",
-        "no_room": "Not enough free space on the SD card."
+        "no_room": "Not enough free space on the SD card.",
+        "import_action": "Import JKSV and Checkpoint copies",
+        "import_working": "Importing copies…",
+        "import_progress": "Copy {} of {}",
+        "import_done": "Copies imported: {}. Already there: {}.",
+        "import_none": "No JKSV or Checkpoint copy was found on the SD card.",
+        "import_left": "Left out: {}",
+        "import_more": "and {} more",
+        "why_unknown_game": "unknown game",
+        "why_unknown_owner": "nothing says whose save it is",
+        "why_other_profile": "a profile that is not on this console",
+        "why_unreadable": "unreadable",
+        "why_empty": "holds no file",
+        "why_newer": "a newer version of Pulka wrote this game's history"
     },
     "installed": {
         "summary": "On this console",
@@ -1444,6 +1457,10 @@
         },
         "saves_at_start": {
             "what": "Each time Pulka starts, the saves that changed since the last copy are copied to the SD card."
+        },
+        "saves_import": {
+            "what": "The save copies JKSV and Checkpoint made are added to each game's copies, where “Restore a saved copy” finds them. Nothing is written in the saves.",
+            "limits": "Their files stay as they are. A copy of a game or of a profile that cannot be told is left out, and named."
         }
     },
     "camp": {

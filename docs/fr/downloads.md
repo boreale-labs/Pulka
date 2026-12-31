@@ -94,6 +94,10 @@ Un serveur peut proposer un jeu en paquet **NUP**, le format que lisent les laun
 
 **Remettre une copie.** La sauvegarde en place est d’abord copiée sur la carte et cette copie relue ; elle n’est remplacée qu’ensuite, et ce qui a été écrit est relu aussi. Si la copie à remettre est plus grosse, la sauvegarde est agrandie avant. Si la console perd le courant ou que Pulka s’arrête en route, Pulka le dit à la prochaine ouverture et propose de remettre la sauvegarde d’avant, ou de laisser les choses telles quelles. Rien n’est écrit avant votre choix.
 
+### Venir de JKSV ou de Checkpoint
+
+**Reprendre les copies JKSV et Checkpoint** ajoute les copies que ces applications ont laissées sur la carte SD aux copies de chaque jeu, là où **Restaurer une copie** les trouve, avec le nom de l’application. Leurs fichiers sont seulement lus : rien n’y est modifié ni supprimé, et aucune sauvegarde n’est écrite. Le jeu et le profil viennent de ce que l’application a écrit : la note que JKSV met dans la copie, sinon le nom du dossier et une copie nommée comme JKSV la nomme ; pour Checkpoint, l’identifiant du jeu dans le dossier et le surnom après la date. Une copie dont le jeu ou le profil ne peut pas être établi, illisible ou sans aucun fichier est laissée de côté et nommée. Un second passage n’ajoute rien de ce qui est déjà là, et ces copies ne comptent pas parmi les 10 ni ne sont supprimées.
+
 ## Réglages
 
 Sous la file, et dans [`config.json`](../config.md) :

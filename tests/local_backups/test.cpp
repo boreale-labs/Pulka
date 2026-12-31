@@ -59,5 +59,13 @@ int main()
     const std::string safe = safety_name("2026-11-14", "11:12:54", user_tag(1, 2));
     CHECK(safe == "before_restore_2026-11-14_11-12-54_" + user_tag(1, 2) + ".zip" && !is_ours(safe));
 
+    // A copy taken from another app: listed with where it came from, never counted.
+    const std::string from = imported_name("jksv", "2026-11-14", "11:12:54", tag);
+    CHECK(from == "from_jksv_2026-11-14_11-12-54_" + tag + ".zip" && !is_ours(from));
+    const auto theirs = copies({ from, imported_name("checkpoint", "2026-11-13", "09:00:00", tag, 12), "from_other_2026-11-14_11-12-54_" + tag + ".zip" });
+    CHECK(theirs.size() == 2 && theirs[0].from == "jksv" && theirs[0].tag == tag && theirs[0].time == "11:12:54");
+    CHECK(theirs[1].from == "checkpoint" && theirs[1].date == "2026-11-13" && theirs[1].tag == tag);
+    CHECK(expired({ from }, 0).empty());
+
     return CHECK_DONE("local backups: names, what is ours, the oldest beyond the last few of each user, the copies listed passed");
 }

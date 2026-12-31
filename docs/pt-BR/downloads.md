@@ -57,6 +57,10 @@ Um servidor pode oferecer um jogo como pacote **NUP**, o formato que os launcher
 
 **Restaurar uma cópia.** O save atual é primeiro copiado para o cartão e essa cópia relida; só então ele é substituído, e o que foi gravado também é relido. Se a cópia precisar de mais espaço, o save é aumentado antes. Se o console ficar sem energia ou o Pulka parar no meio, o Pulka avisa na próxima abertura e oferece restaurar o save de antes ou deixar como está. Nada é gravado antes da sua escolha.
 
+### Vindo do JKSV ou do Checkpoint
+
+**Importar cópias do JKSV e do Checkpoint** acrescenta às cópias de cada jogo as que esses apps deixaram no cartão SD, onde **Restaurar uma cópia salva** as encontra, com o nome do app. Os arquivos deles são apenas lidos: nada é alterado nem apagado, e nenhum dado salvo é escrito. O jogo e o perfil vêm do que o app escreveu: a nota que o JKSV coloca na cópia ou, sem ela, o nome da pasta e uma cópia nomeada como o JKSV nomeia; no Checkpoint, o ID do jogo na pasta e o apelido depois da data. Uma cópia cujo jogo ou perfil não dá para saber, ilegível ou sem arquivos fica de fora e é citada. Uma segunda vez não acrescenta o que já está lá, e essas cópias não contam entre as 10 nem são apagadas.
+
 ## Configurações
 
 Sob a fila, e em [`config.json`](../config.md):

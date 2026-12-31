@@ -275,7 +275,20 @@
         "history": "Copie sulla scheda SD",
         "history_none": "Nessun salvataggio è ancora stato copiato sulla scheda SD.",
         "unchanged": "{}: nulla è cambiato dall’ultima copia.",
-        "no_room": "Spazio libero insufficiente sulla scheda SD."
+        "no_room": "Spazio libero insufficiente sulla scheda SD.",
+        "import_action": "Importa le copie di JKSV e Checkpoint",
+        "import_working": "Importazione delle copie…",
+        "import_progress": "Copia {} di {}",
+        "import_done": "Copie importate: {}. Già presenti: {}.",
+        "import_none": "Nessuna copia di JKSV o Checkpoint trovata sulla scheda SD.",
+        "import_left": "Non importate: {}",
+        "import_more": "e altre {}",
+        "why_unknown_game": "gioco sconosciuto",
+        "why_unknown_owner": "nulla dice di chi è il salvataggio",
+        "why_other_profile": "un profilo che non è su questa console",
+        "why_unreadable": "illeggibile",
+        "why_empty": "non contiene alcun file",
+        "why_newer": "una versione più recente di Pulka ha scritto la cronologia di questo gioco"
     },
     "installed": {
         "summary": "Su questa console",
@@ -1444,6 +1457,10 @@
         },
         "saves_at_start": {
             "what": "A ogni avvio di Pulka, i salvataggi cambiati dall’ultima copia vengono copiati sulla scheda SD."
+        },
+        "saves_import": {
+            "what": "Le copie dei salvataggi fatte da JKSV e Checkpoint si aggiungono alle copie di ogni gioco, dove «Ripristina una copia salvata» le trova. Nei salvataggi non viene scritto nulla.",
+            "limits": "I loro file restano come sono. Una copia di cui non si può sapere il gioco o il profilo resta fuori ed è indicata."
         }
     },
     "camp": {

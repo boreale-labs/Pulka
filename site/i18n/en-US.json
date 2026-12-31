@@ -58,7 +58,7 @@
   "saves_old": "Lose nothing",
   "saves_old_text": "Before replacing a save, Pulka keeps the old one on the SD card.",
   "saves_card": "On the card",
-  "saves_card_text": "Pulka also keeps every save on the SD card, with a history of the last 10 copies of each user, only when something changed.",
+  "saves_card_text": "Pulka also keeps every save on the SD card, with a history of the last 10 copies of each user, only when something changed. It can take in the copies JKSV and Checkpoint made too.",
   "stands_title": "What to play tonight?",
   "stands_text": "“{{app:tabs/home}}” suggests a game and says why. It also shows the most played games on your server, when the server counts them.",
   "safe_title": "Your phone opens the door",

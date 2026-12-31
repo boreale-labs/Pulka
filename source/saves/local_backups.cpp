@@ -16,6 +16,7 @@ namespace
 constexpr size_t STAMP = 19;   // "2026-11-14_11-12-54"
 constexpr size_t TAG = 16;
 constexpr const char* BEFORE = "before_restore_";
+constexpr const char* FOREIGN[] = { "jksv", "checkpoint" };
 
 bool digits(const std::string& s, size_t from, size_t n)
 {
@@ -80,7 +81,17 @@ std::vector<Copy> copies(const std::vector<std::string>& names)
     for (const std::string& n : names) {
         Copy c;
         c.before_restore = n.starts_with(BEFORE);
-        const std::string rest = c.before_restore ? n.substr(std::string(BEFORE).size()) : n;
+        std::string rest = c.before_restore ? n.substr(std::string(BEFORE).size()) : n;
+        for (const char* from : FOREIGN) {
+            const std::string prefix = std::string("from_") + from + "_";
+            if (c.before_restore || !rest.starts_with(prefix)) continue;
+            c.from = from;
+            rest.erase(0, prefix.size());
+            // The "-2" of a second copy of the same moment.
+            const size_t dash = STAMP + 1 + TAG;
+            if (rest.size() > dash + 5 && rest[dash] == '-' && digits(rest, dash + 1, rest.size() - dash - 5))
+                rest.erase(dash, rest.size() - dash - 4);
+        }
         if (!is_ours(rest, &c.tag)) continue;
         c.name = n;
         c.date = rest.substr(0, 10);
@@ -91,6 +102,13 @@ std::vector<Copy> copies(const std::vector<std::string>& names)
     std::sort(out.begin(), out.end(), [](const Copy& a, const Copy& b) { return a.date + a.time + a.name > b.date + b.time + b.name; });   // newest first
     klog::debug("saves", "local backups: {} of {} names are ours", out.size(), names.size());
     return out;
+}
+
+std::string imported_name(const std::string& from, const std::string& date, const std::string& time, const std::string& tag, int n)
+{
+    std::string name = "from_" + from + "_" + file_name(date, time, tag);
+    if (n > 1) name.insert(name.size() - 4, "-" + std::to_string(n));
+    return name;
 }
 
 std::string safety_name(const std::string& date, const std::string& time, const std::string& tag)

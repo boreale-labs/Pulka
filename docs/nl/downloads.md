@@ -57,6 +57,10 @@ Een server kan een spel aanbieden als **NUP**-pakket, het formaat dat de launche
 
 **Een kopie terugzetten.** De huidige save wordt eerst naar de kaart gekopieerd en die kopie teruggelezen; pas dan wordt hij vervangen, en ook het geschrevene wordt teruggelezen. Heeft de kopie meer ruimte nodig, dan wordt de save eerst vergroot. Valt de stroom uit of stopt Pulka halverwege, dan zegt Pulka dat bij de volgende start en biedt het aan de save van daarvoor terug te zetten of alles zo te laten. Er wordt niets geschreven voordat je kiest.
 
+### Van JKSV of Checkpoint komen
+
+**Kopieën van JKSV en Checkpoint overnemen** voegt de kopieën die deze apps op de SD-kaart achterlieten toe aan de kopieën van elk spel, waar **Een bewaarde kopie terugzetten** ze vindt, met de naam van de app. Hun bestanden worden alleen gelezen: er wordt niets aan veranderd of verwijderd, en er wordt geen opslag geschreven. Spel en profiel komen uit wat de app schreef: de notitie van JKSV in de kopie, anders de mapnaam en een kopie die heet zoals JKSV haar noemt; bij Checkpoint de titel-ID van de map en de bijnaam na de datum. Een kopie waarvan spel of profiel niet vaststaat, die onleesbaar is of geen bestand bevat, wordt overgeslagen en genoemd. Een tweede keer voegt niets toe wat er al is, en deze kopieën tellen niet mee bij de 10 en worden niet verwijderd.
+
 ## Instellingen
 
 Onder de wachtrij, en in [`config.json`](../config.md):
