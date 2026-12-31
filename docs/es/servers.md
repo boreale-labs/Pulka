@@ -85,6 +85,8 @@ El token y la clave se guardan en `sd:/config/boreale/lantern.json`, sellados pa
 
 Quien gestiona un servidor puede suspender el acceso de una consola. Las pantallas de Pulka de ese servidor lo dicen entonces, con lo que queda cerrado mientras tanto y a quién preguntar, y no ofrecen un nuevo inicio de sesión, que no cambiaría nada. Desaparece solo cuando se levanta la suspensión. El código de inicio de sesión en pantalla se conserva mientras sea válido: si sales de la pantalla y la vuelves a abrir, muestra el mismo.
 
+Si ha indicado el motivo y la fecha de fin, las pantallas también los muestran, y sus mensajes siguen abiertos, para leer y responder, si el servidor los mantiene abiertos. La consola conserva su clave de dispositivo de un servidor después de cerrar sesión y la vuelve a enviar al emparejarse de nuevo, para que la suspensión no se levante así.
+
 ## Copias cifradas de Pulka
 
 Cuando el servidor lo ofrece y quien lo gestiona lo ha activado, **Copias cifradas** (*Conexiones*, o la página del servidor) guarda allí una copia de Pulka: sus ajustes, tu lista de deseos y los juegos que no quieres que se te sugieran. Se cifra en la consola antes de salir: el servidor no puede leerla. Nunca incluye tus servidores ni sus accesos, ninguna clave, ni las direcciones que escribiste (bases de títulos, servidores de hora).

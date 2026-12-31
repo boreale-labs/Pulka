@@ -45,7 +45,8 @@ std::unique_ptr<Link> open(const lantern_kit::Server& server, lantern::Family fa
 {
     klog::debug("lantern", "service link: open family {}", (int)family);
     auto link = std::make_unique<Link>(server);
-    if (!link->client()) {
+    // A suspended access keeps a client for its messages alone: nothing else is asked with it.
+    if (link->connected.status != Status::Ok || !link->client()) {
         *why = link->connected.why;
         klog::warn("lantern", "service link: not connected: {}", *why);
         return nullptr;

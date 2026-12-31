@@ -85,6 +85,8 @@ Il token e la chiave sono conservati in `sd:/config/boreale/lantern.json`, sigil
 
 Chi gestisce un server può sospendere l'accesso di una console. Le schermate di Pulka di quel server allora lo dicono, con ciò che resta chiuso nel frattempo e a chi rivolgersi, e non propongono un nuovo accesso, che non cambierebbe nulla. L'avviso scompare da solo quando la sospensione è tolta. Il codice di accesso sullo schermo resta lo stesso finché è valido: se esci dalla schermata e la riapri, mostra lo stesso.
 
+Se ha indicato il motivo e la data di fine, le schermate dicono anche quelli, e i suoi messaggi restano aperti, da leggere e a cui rispondere, se il server li tiene aperti. La console conserva la chiave del dispositivo di un server dopo la disconnessione e la invia di nuovo a un nuovo abbinamento, così la sospensione non si toglie in questo modo.
+
 ## Backup cifrati di Pulka
 
 Quando il server lo offre e chi lo gestisce lo ha attivato, **Backup cifrati** (*Connessioni*, o la pagina del server) vi conserva una copia di Pulka: le sue impostazioni, la tua lista dei desideri e i giochi che non vuoi più vedere suggeriti. È cifrata sulla console prima di partire: il server non può leggerla. Mai inclusi: i tuoi server e i loro accessi, una chiave, o gli indirizzi che hai digitato (database dei titoli, server dell'ora).

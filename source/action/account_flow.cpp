@@ -181,7 +181,7 @@ void open_server(const lantern_kit::Server& server, Changed changed)
             const std::lock_guard hold(s_lock);
             s_known.insert_or_assign(server.id, read.server);
         }
-        return ServerInfoActivity::Reply{ read.got, library_flow::reason_text(read.detail), read.server };
+        return ServerInfoActivity::Reply{ read.got, library_flow::reason_text(read.detail), read.server, read.suspension };
     };
     if (const auto data = library_flow::loaded(server.id); data && data->fetch.account)
         service.open_account = [server, changed]() { open(server, changed); };

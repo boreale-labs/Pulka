@@ -85,6 +85,8 @@ O token e a chave ficam em `sd:/config/boreale/lantern.json`, selados para este 
 
 Quem administra um servidor pode suspender o acesso de um console. As telas do Pulka desse servidor então dizem isso, com o que fica fechado enquanto isso e a quem perguntar, e não oferecem um novo login, que não mudaria nada. O aviso some sozinho quando a suspensão é retirada. O código de login na tela é mantido enquanto valer: se você sair da tela e abrir de novo, ela mostra o mesmo.
 
+Se ela informou o motivo e a data de término, as telas também os mostram, e as mensagens dela continuam abertas, para ler e responder, se o servidor as mantiver abertas. O console guarda a chave de dispositivo de um servidor depois de sair e a envia de novo em um novo pareamento, para que a suspensão não seja retirada dessa forma.
+
 ## Backups criptografados do Pulka
 
 Quando o servidor oferece isso e quem o administra ativou, **Backups criptografados** (*Conexões*, ou a página do servidor) guarda lá uma cópia do Pulka: as configurações, a sua lista de desejos e os jogos que você não quer que sejam sugeridos. Ela é criptografada no console antes de sair: o servidor não consegue ler. Nunca inclui os seus servidores nem os acessos deles, nenhuma chave, nem os endereços que você digitou (bases de títulos, servidores de hora).

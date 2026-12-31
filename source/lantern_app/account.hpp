@@ -18,6 +18,7 @@ struct ServerReply
     server_space::Got    got = server_space::Got::FAILED;
     std::string          detail;
     server_space::Server server;
+    suspension::Notice   suspension{};   // with SUSPENDED
 };
 // What the server says of itself, its picture checked against the digest it
 // announced, its key against the one kept when this console signed in.

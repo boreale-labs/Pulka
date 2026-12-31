@@ -85,6 +85,8 @@ Het token en de sleutel worden bewaard in `sd:/config/boreale/lantern.json`, ver
 
 Wie een server beheert, kan de toegang van een console opschorten. De schermen van Pulka voor die server zeggen dat dan, met wat intussen gesloten is en bij wie je terecht kunt, en bieden geen nieuwe aanmelding aan, die niets zou veranderen. Het verdwijnt vanzelf zodra de opschorting is opgeheven. Een aanmeldcode op het scherm blijft bewaard zolang hij geldig is: verlaat je het scherm en open je het opnieuw, dan zie je dezelfde.
 
+Zijn er een reden en een einddatum opgegeven, dan tonen de schermen die ook, en blijven de berichten open om te lezen en te beantwoorden als de server ze openhoudt. De console bewaart na het afmelden de apparaatsleutel voor een server en stuurt die opnieuw bij een nieuwe koppeling, zodat een schorsing zo niet wordt opgeheven.
+
 ## Versleutelde back-ups van Pulka
 
 Als de server het aanbiedt en de beheerder het heeft aangezet, bewaart **Versleutelde back-ups** (*Verbindingen*, of de pagina van de server) er een kopie van Pulka: de instellingen, je verlanglijst en de games die je niet voorgesteld wilt krijgen. Die wordt op de console versleuteld voordat hij vertrekt: de server kan hem niet lezen. Nooit erin: je servers en hun toegang, een sleutel, of de adressen die je hebt ingevoerd (titeldatabases, tijdservers).

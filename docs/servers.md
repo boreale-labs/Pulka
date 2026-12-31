@@ -84,6 +84,8 @@ The token and the key are kept in `sd:/config/boreale/lantern.json`, sealed for 
 
 The person who runs a server can suspend a console's access. Pulka's screens of that server then say so, with what is closed meanwhile and whom to ask, and offer no new sign-in, which would change nothing. It goes away by itself once lifted. A sign-in code on screen is kept while it lives: leaving the screen and opening it again shows the same one.
 
+When they said why and until when, the screens say that too, and their messages stay open, to read and answer, if the server keeps them open. The console keeps its device key for a server after signing out, and sends it again when pairing again, so that a suspension is not lifted that way.
+
 ## Encrypted backups of Pulka
 
 When the server offers it and the people who run it turned it on, **Encrypted backups** (*Connections*, or the server's page) keeps a copy of Pulka there: its settings, your wishlist and the games you do not want suggested. It is encrypted on the console before it leaves, so the server cannot read it. Never in it: your servers and their accesses, a key, or the addresses you typed (title databases, time servers).

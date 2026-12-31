@@ -85,6 +85,8 @@ Das Token und der Schlüssel liegen in `sd:/config/boreale/lantern.json`, für d
 
 Wer einen Server betreibt, kann den Zugang einer Konsole sperren. Die Bildschirme von Pulka zu diesem Server sagen es dann, mit dem, was solange geschlossen ist, und an wen man sich wendet, und bieten keine neue Anmeldung an, die nichts ändern würde. Der Hinweis verschwindet von selbst, sobald die Sperre aufgehoben ist. Ein angezeigter Anmeldecode bleibt erhalten, solange er gilt: Verlassen Sie den Bildschirm und öffnen Sie ihn wieder, erscheint derselbe.
 
+Wurden ein Grund und ein Enddatum angegeben, nennen die Bildschirme auch diese, und die Nachrichten bleiben zum Lesen und Beantworten offen, wenn der Server sie offen lässt. Die Konsole behält nach dem Abmelden ihren Geräteschlüssel für einen Server und sendet ihn beim erneuten Koppeln wieder, damit eine Sperre so nicht aufgehoben wird.
+
 ## Verschlüsselte Sicherungen von Pulka
 
 Wenn der Server es anbietet und sein Betreiber es eingeschaltet hat, bewahrt **Verschlüsselte Sicherungen** (*Verbindungen* oder die Seite des Servers) dort eine Kopie von Pulka auf: die Einstellungen, Ihre Wunschliste und die Spiele, die nicht mehr vorgeschlagen werden sollen. Sie wird auf der Konsole verschlüsselt, bevor sie gesendet wird: Der Server kann sie nicht lesen. Nie enthalten: Ihre Server und deren Zugänge, ein Schlüssel oder die Adressen, die Sie eingegeben haben (Titeldatenbanken, Zeitserver).
