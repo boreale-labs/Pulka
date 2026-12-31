@@ -100,14 +100,34 @@ void test_refused()
     CHECK(own_backup::read(pack_of(files(settings, "schema=2\n", none)), &c) == Status::Newer);
     CHECK(own_backup::read(pack_of(files(settings, ids, "schema=2\n")), &c) == Status::Newer);
     CHECK(own_backup::read(pack_of(files("[]", ids, none)), &c) == Status::Damaged);
-    CHECK(own_backup::read(pack_of({ { "settings.json", settings }, { "wishlist.txt", ids } }), &c) == Status::Damaged);
+    // Nothing in it that Pulka knows.
+    CHECK(own_backup::read(pack_of({ { "later.json", "{}" } }), &c) == Status::Damaged && c.version == "untouched");
     std::string cut = pack_of(files(settings, ids, none));
     cut.resize(cut.size() / 2);
     CHECK(own_backup::read(cut, &c) != Status::Ok && c.version == "untouched");
     // An entry of a later build is passed over.
     auto more = files(settings, ids, none);
     more["later.json"] = "{}";
-    CHECK(own_backup::read(pack_of(more), &c) == Status::Ok && c.wishlist.size() == 1 && c.put_away.empty());
+    CHECK(own_backup::read(pack_of(more), &c) == Status::Ok && c.wishlist && c.wishlist->size() == 1 && c.put_away &&
+          c.put_away->empty());
+}
+
+// A part left out of a backup is not an empty one: it says nothing about what
+// this console has.
+void test_partial()
+{
+    const std::string ids = "schema=1\n0100000000010000\n", settings = R"({"schema":1})";
+    own_backup::Contents c;
+    CHECK(own_backup::read(pack_of({ { "settings.json", settings } }), &c) == Status::Ok);
+    CHECK(c.settings == settings && !c.wishlist && !c.put_away);
+    CHECK(own_backup::read(pack_of({ { "wishlist.txt", ids } }), &c) == Status::Ok);
+    CHECK(c.settings.empty() && c.wishlist && c.wishlist->size() == 1 && !c.put_away);
+    CHECK(own_backup::read(pack_of({ { "not_interested.txt", "schema=1\n" } }), &c) == Status::Ok);
+    CHECK(c.settings.empty() && !c.wishlist && c.put_away && c.put_away->empty());
+    // A part that is there is still checked.
+    CHECK(own_backup::read(pack_of({ { "wishlist.txt", "schema=2\n" } }), &c) == Status::Newer);
+    CHECK(own_backup::read(pack_of({ { "settings.json", "[]" } }), &c) == Status::Damaged);
+    CHECK(own_backup::read(pack_of({ { "settings.json", "" } }), &c) == Status::Damaged);
 }
 }   // namespace
 
@@ -117,5 +137,6 @@ int main()
     test_left_out();
     test_into();
     test_refused();
+    test_partial();
     return CHECK_DONE("own_backup");
 }

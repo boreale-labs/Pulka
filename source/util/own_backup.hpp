@@ -9,6 +9,7 @@
 
 #include <cstdint>
 #include <ctime>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -37,11 +38,12 @@ std::string make(const std::tm& now, const std::string& version, const Held& hel
 struct Contents
 {
     std::string           created, version;
-    std::string           settings;        // settings.json
-    std::vector<uint64_t> wishlist, put_away;
+    std::string           settings;        // settings.json, "" when the backup has none
+    std::optional<std::vector<uint64_t>> wishlist, put_away;   // none when the backup has none
 };
-// Read whole or not at all: on anything but Ok `out` is left as it was. An
-// entry this build does not know is passed over.
+// Read whole or not at all: on anything but Ok `out` is left as it was. A part
+// the backup does not have is not an error (what the console has stays), one
+// with none of them is Damaged. An entry this build does not know is passed over.
 backup_pack::Status read(const std::string& bytes, Contents* out);
 
 // The settings a backup carries, out of config.json; "" when it is not read.
