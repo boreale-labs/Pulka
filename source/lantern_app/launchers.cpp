@@ -3,6 +3,8 @@
 
 #include <algorithm>
 #include <cctype>
+#include <cerrno>
+#include <cstring>
 #include <sys/stat.h>
 
 #include "util/klog.hpp"
@@ -127,14 +129,15 @@ std::vector<Launcher> installed_launchers(const std::string& sd_root)
     return out;
 }
 
-bool launcher_reads(LauncherId id, std::string_view folder)
+bool launcher_reads(const std::string& sd_root, LauncherId id, std::string_view folder)
 {
-    const std::string dir = lower(seedswap_folder(folder));
+    const std::string dir = seedswap_folder(folder);
+    if (dir.empty()) return false;
     switch (id) {
-    case LauncherId::Nx2BreRun: return dir == "/games" || dir == "/nx2-flow/games";
-    case LauncherId::Nx2Flow: return dir == "/nx2-flow/games";
-    case LauncherId::NLauncher:
-    case LauncherId::SeedSwap: return false;
+    case LauncherId::Nx2BreRun: return same_folder(dir, "/games") || same_folder(dir, "/nx2-flow/games");
+    case LauncherId::Nx2Flow:
+    case LauncherId::NLauncher: return games_folder_check(sd_root, id, dir).edit == GamesEdit::Covered;
+    case LauncherId::SeedSwap: return seedswap_reads(sd_root, dir);
     }
     return false;
 }
@@ -158,6 +161,218 @@ PartsChoice parts_choice(const std::vector<Launcher>& installed, std::string_vie
     const auto has = [&](LauncherId id) { return std::ranges::any_of(installed, [id](const Launcher& l) { return l.id == id; }); };
     const bool flow = has(LauncherId::Nx2Flow), n = has(LauncherId::NLauncher);
     return { n && !flow, n && flow };
+}
+
+PlacedForm placed_form(std::string_view path)
+{
+    const auto name_of = [](std::string_view p) { return p.substr(p.find_last_of('/') + 1); };
+    const auto digits = [](std::string_view s) {
+        return !s.empty() && std::ranges::all_of(s, [](unsigned char c) { return std::isdigit(c) != 0; });
+    };
+    PlacedForm       out;
+    std::string_view name = name_of(path);
+    const size_t     slash = path.find_last_of('/');
+    // "game.nsp/00": the folder stands for the file.
+    if (name.size() == 2 && digits(name) && slash != std::string_view::npos) {
+        name = name_of(path.substr(0, slash));
+        out.split = out.folder_parts = true;
+    }
+    size_t dot = name.find_last_of('.');
+    // "game.nsp.001"
+    if (!out.folder_parts && dot != std::string_view::npos && name.size() - dot == 4 && digits(name.substr(dot + 1))) {
+        name = name.substr(0, dot);
+        out.split = true;
+        dot = name.find_last_of('.');
+    }
+    if (dot != std::string_view::npos) out.format = lower(std::string(name.substr(dot + 1)));
+    return out;
+}
+
+std::vector<std::string> formats_unread(LauncherId id, const std::vector<std::string>& files)
+{
+    std::vector<std::string> out;
+    for (const std::string& file : files) {
+        const PlacedForm f = placed_form(file);
+        if (!launcher_takes(id, f.format, f.split, f.folder_parts) && std::ranges::find(out, f.format) == out.end())
+            out.push_back(f.format);
+    }
+    return out;
+}
+
+std::vector<Launcher> launchers_taking(const std::vector<Launcher>& installed, const std::vector<std::string>& files)
+{
+    std::vector<Launcher> out;
+    for (const Launcher& l : installed)
+        if (formats_unread(l.id, files).empty()) out.push_back(l);
+    return out;
+}
+
+std::string_view own_games_folder(LauncherId id)
+{
+    switch (id) {
+    case LauncherId::Nx2Flow: return "/nx2-flow/games";
+    case LauncherId::NLauncher: return "/switch/n-launcher/input";
+    case LauncherId::SeedSwap:
+    case LauncherId::Nx2BreRun: break;
+    }
+    return "";
+}
+
+std::string menu_cfg_path(const std::string& sd_root, LauncherId id)
+{
+    const char* dir = id == LauncherId::Nx2Flow     ? "/nx2-flow"
+                      : id == LauncherId::NLauncher ? "/switch/n-launcher"
+                                                    : nullptr;
+    if (!dir || !is_dir(join(sd_root, dir))) return "";
+    return join(sd_root, std::string(dir) + "/menu.cfg");
+}
+
+GamesResult set_games_folder(std::string_view file, std::string_view folder, std::string_view own)
+{
+    GamesResult       r;
+    const std::string dir = seedswap_folder(folder);
+    if (dir.empty()) return r;
+    r.before = std::string(own);
+    if (file.size() > MENU_CFG_LIMIT) {
+        r.edit = GamesEdit::TooLarge;
+        return r;
+    }
+    const auto refuse = [&](const char* why) {
+        klog::warn("launchers", "menu.cfg left as it is: {}", why);
+        r.edit = GamesEdit::NotUnderstood;
+        return r;
+    };
+    if (file.starts_with("\xEF\xBB\xBF")) return refuse("it starts with a byte order mark");
+
+    const auto trimmed = [](std::string_view s) {
+        while (!s.empty() && (s.back() == ' ' || s.back() == '\t')) s.remove_suffix(1);
+        while (!s.empty() && (s.front() == ' ' || s.front() == '\t')) s.remove_prefix(1);
+        return s;
+    };
+    const std::vector<Line> lines = lines_of(file);
+    const Line*             key = nullptr;
+    std::string_view        value;
+    for (const Line& l : lines) {
+        if (l.next - l.begin > MENU_CFG_MAX_LINE) return refuse("a line is longer than its reader takes");
+        const std::string_view text = file.substr(l.begin, l.end - l.begin);
+        if (std::ranges::any_of(text, [](unsigned char c) { return (c < 0x20 && c != '\t') || c == 0x7f; }))
+            return refuse("a control character");
+        const std::string_view t = trimmed(text);
+        if (t.empty() || t.front() == '#') continue;
+        const size_t eq = t.find('=');
+        if (eq == std::string_view::npos || eq == 0) return refuse("a line that is not key=value");
+        if (trimmed(t.substr(0, eq)) != "games") continue;
+        if (key) return refuse("games= twice");
+        key = &l;
+        value = trimmed(t.substr(eq + 1));
+    }
+    // An empty value leaves the launcher on its own folder.
+    if (!value.empty()) r.before = std::string(value);
+    if (same_folder(seedswap_folder(r.before), dir)) {
+        r.edit = GamesEdit::Covered;
+        return r;
+    }
+
+    const std::string line = "games=" + dir;
+    if (line.size() + 2 > MENU_CFG_MAX_LINE) return r;
+    if (key) {
+        r.content.assign(file.substr(0, key->begin));
+        r.content += line;
+        r.content.append(file.substr(key->end));
+    } else {
+        r.content.assign(file);
+        const bool  crlf = !lines.empty() && lines.front().next > lines.front().end + 1 && file[lines.front().end] == '\r';
+        const char* eol = crlf ? "\r\n" : "\n";
+        if (!r.content.empty() && r.content.back() != '\n') r.content += eol;
+        r.content += line + eol;
+    }
+    if (r.content.size() > MENU_CFG_LIMIT) {
+        r.content.clear();
+        r.edit = GamesEdit::TooLarge;
+        return r;
+    }
+    r.edit = GamesEdit::Changed;
+    return r;
+}
+
+namespace
+{
+// menu.cfg as it is ("" when there is none); false when it is there and cannot be read.
+bool read_menu_cfg(const std::string& path, std::string& content)
+{
+    content.clear();
+    struct stat st;
+    if (::stat(path.c_str(), &st) != 0) return errno == ENOENT;
+    // Never read past what would be refused anyway.
+    if (!S_ISREG(st.st_mode)) return false;
+    if ((size_t)st.st_size > MENU_CFG_LIMIT) {
+        content.assign(MENU_CFG_LIMIT + 1, '#');
+        return true;
+    }
+    return paths::read_file(path, content);
+}
+}   // namespace
+
+GamesResult games_folder_check(const std::string& sd_root, LauncherId id, std::string_view folder)
+{
+    GamesResult       r;
+    const std::string path = menu_cfg_path(sd_root, id);
+    if (path.empty()) return r;
+    std::string content;
+    if (!read_menu_cfg(path, content)) {
+        r.edit = GamesEdit::NotUnderstood;
+        return r;
+    }
+    return set_games_folder(content, folder, own_games_folder(id));
+}
+
+GamesApplied games_folder_apply(const std::string& sd_root, LauncherId id, const std::string& folder)
+{
+    GamesApplied      out;
+    const std::string path = menu_cfg_path(sd_root, id);
+    if (path.empty()) {
+        out.why = "no settings folder";
+        return out;
+    }
+    std::string content;
+    if (!read_menu_cfg(path, content)) {
+        out.edit = GamesEdit::NotUnderstood;
+        out.why = "menu.cfg cannot be read";
+        return out;
+    }
+    const GamesResult r = set_games_folder(content, folder, own_games_folder(id));
+    out.edit = r.edit;
+    if (r.edit == GamesEdit::Covered) return out;
+    if (r.edit != GamesEdit::Changed) {
+        out.why = r.edit == GamesEdit::TooLarge        ? "menu.cfg is too large"
+                  : r.edit == GamesEdit::NotUnderstood ? "menu.cfg is not one Pulka understands"
+                                                       : "not a folder to set";
+        return out;
+    }
+    std::string err;
+    const std::string bak = path + ".pulka.bak";
+    if (is_file(path) && !is_file(bak)) {
+        if (!paths::atomic_write(bak, content, &err)) {
+            klog::warn("launchers", "the copy {} failed: {}", bak, err);
+            out.why = "the copy of menu.cfg failed: " + err;
+            return out;
+        }
+        klog::debug("launchers", "copy kept at {}", bak);
+    }
+    const std::string games = join(sd_root, seedswap_folder(folder));
+    if (!is_dir(games) && ::mkdir(games.c_str(), 0777) != 0) {
+        klog::warn("launchers", "{} cannot be made: {}", games, std::strerror(errno));
+        out.why = "the games folder cannot be made";
+        return out;
+    }
+    if (!paths::atomic_write(path, r.content, &err)) {
+        klog::error("launchers", "{} not written: {}", path, err);
+        out.why = "menu.cfg not written: " + err;
+        return out;
+    }
+    out.written = true;
+    klog::info("launchers", "games={} set in {} (it was {})", seedswap_folder(folder), path, r.before);
+    return out;
 }
 
 std::string seedswap_folder(std::string_view folder)
