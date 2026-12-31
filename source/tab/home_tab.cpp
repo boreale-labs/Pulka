@@ -29,6 +29,7 @@
 #include "action/not_interested.hpp"
 #include "action/safe_sheet.hpp"
 #include "action/wishlist.hpp"
+#include "activity/wishes_activity.hpp"
 #include "activity/charts_activity.hpp"
 #include "activity/search_activity.hpp"
 #include "activity/storage_activity.hpp"
@@ -149,7 +150,8 @@ std::string key_of(const insights::Snapshot& s)
     for (const insights::Played& p : s.recent) key += std::format("{:x}.{},", p.game.game.id, p.game.last_played);
     for (const insights::Played& p : s.together) key += std::format("{:x}.{},", p.game.game.id, p.figure);
     for (const insights::Played& p : s.tonight) key += std::format("{:x}.{},", p.game.game.id, p.figure);
-    for (const insights::Wished& w : s.wished) key += std::format("{:x}.{}{},", w.id, w.found.data != nullptr, w.installed);
+    for (const insights::Wished& w : s.wished)
+        key += std::format("{:x}.{}{}.{},", w.id, w.found.data != nullptr, w.installed, wished::waiting_line(w.id));
     for (const insights::Coming& c : s.coming) key += std::format("{:x},", c.id);
     for (const insights::SeriesGap& g : s.gaps) key += std::format("{:x},", g.id);
     return key;
@@ -650,17 +652,13 @@ void HomeTab::add_wished(const std::vector<insights::Wished>& wished)
             this->tiles.push_back(tile);
             this->show_icon(w.id);
         } else {
-            // On no server yet: A takes it off the list.
-            tile = this->lone_tile(w.id, w.name, { "pulka/home/wish_waiting"_i18n, "cadran/text3" });
+            // On no server yet: its date when known, and A to see it or take it off.
+            tile = this->lone_tile(w.id, w.name, { wished::waiting_line(w.id), "cadran/text3" });
             const uint64_t    game_id = w.id;
             const std::string name = w.name;
             tile->registerClickAction([game_id, name](aurore::View*) {
                 klog::info("home", "A: wished game {:016X} not on a server yet", game_id);
-                safe_sheet::open(name, { ui::Choice("pulka/wishlist/remove"_i18n, [game_id, name]() {
-                                             klog::info("home", "action: {:016X} off the wishlist", game_id);
-                                             wishlist::toggle(game_id, name);
-                                         }, "trash", "", "", ui::Choice::Tone::DANGER) },
-                                 "pulka/home/wish_waiting_long"_i18n);
+                wished::open_waiting(game_id, name);
                 return true;
             });
         }

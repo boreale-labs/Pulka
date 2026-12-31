@@ -2,6 +2,8 @@
 #include "library/changes.hpp"
 #include "library/atlas.hpp"
 
+#include <unordered_set>
+
 #include <aurore/extern/nlohmann/json.hpp>
 
 #include "library/signals.hpp"
@@ -12,17 +14,6 @@ namespace library
 
 namespace
 {
-// The base games' ids of a list of them; nothing of anything else.
-void ids_of(const nlohmann::json& list, std::unordered_set<uint64_t>& into)
-{
-    if (!list.is_array()) return;
-    for (const nlohmann::json& v : list) {
-        if (into.size() >= ChangeBook::MAX_IDS) return;
-        if (!v.is_string()) continue;
-        if (const uint64_t id = base_id_of(v.get<std::string>())) into.insert(id);
-    }
-}
-
 // A trend's bounds: popular.json's, -100 to 999.
 bool is_trend(const nlohmann::json& v)
 {
@@ -32,7 +23,6 @@ bool is_trend(const nlohmann::json& v)
 
 bool ChangeBook::from_json(const std::string& text)
 {
-    this->out.clear();
     this->fresh.clear();
     this->moved.clear();
     this->day.clear();
@@ -57,7 +47,6 @@ bool ChangeBook::from_json(const std::string& text)
         klog::debug("insights", "changes: no switch section");
         return true;
     }
-    if (const auto o = sw->find("out_today"); o != sw->end()) ids_of(*o, this->out);
     if (const auto n = sw->find("new"); n != sw->end() && n->is_array()) {
         std::unordered_set<uint64_t> once;
         for (const nlohmann::json& v : *n) {
@@ -75,7 +64,7 @@ bool ChangeBook::from_json(const std::string& text)
             if (id && once.insert(id).second) this->moved.push_back({ id, { v[1].get<int>(), v[2].get<int>() } });
         }
     }
-    klog::debug("insights", "changes read ({}): {} out today, {} new, {} trends", this->day, this->out.size(),
+    klog::debug("insights", "changes read ({}): {} new, {} trends", this->day,
                 this->fresh.size(), this->moved.size());
     return true;
 }
@@ -88,7 +77,7 @@ uint32_t ChangeBook::day_number() const
 
 size_t ChangeBook::size() const
 {
-    return this->out.size() + this->fresh.size() + this->moved.size();
+    return this->fresh.size() + this->moved.size();
 }
 
 }   // namespace library

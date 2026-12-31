@@ -41,6 +41,7 @@ struct File
     const char*                 name;
     bool                        shipped;
     std::shared_ptr<const Book> book = std::make_shared<Book>();
+    bool                        optional = false;   // not published yet: its absence is no failure
 
     std::string cached() const { return paths::cache_dir() + "/" + name; }
     std::string published() const { return std::string(FOLDER) + name; }
@@ -56,6 +57,7 @@ File<library::EditionBook> s_editions{ "editions.json", false };
 File<library::UpcomingBook> s_upcoming{ "upcoming.json", false };
 File<library::ReachBook>    s_reach{ "reach.json", false };
 File<library::AlsoBook>     s_also{ "also.json", false };
+File<library::DatesBook>    s_dates{ "dates.json", false, std::make_shared<library::DatesBook>(), true };
 Listeners                            s_listeners;
 Listeners                            s_status;           // the fetch itself, for Preferences' line
 bool                                 s_fetching = false;
@@ -150,6 +152,10 @@ bool fetch(File<Book>& file, const Received& received)
     klog::debug("popular", "fetch {}: GET {} (max {} bytes)", file.published(),
                 klog::url_label(std::string(BASE) + file.published()), MAX_BYTES);
     if (!http::call(std::string(BASE) + file.published(), get, {}, "", &r, &why, MAX_BYTES, 30) || r.status != 200) {
+        if (file.optional && r.status == 404) {
+            klog::debug("popular", "fetch {}: not published yet", file.published());
+            return true;
+        }
         aurore::Logger::debug("insights data: {} not fetched ({} {})", file.published(), r.status, why);
         klog::warn("popular", "fetch {}: failed, status {} ({})", file.published(), r.status, why);
         return false;
@@ -184,6 +190,11 @@ void plan(File<Book>& file, std::vector<Wanted>& wanted)
 {
     if (insights_index::unchanged(file.published(), file.cached())) {
         klog::debug("popular", "fetch {}: unchanged by the index, kept", file.published());
+        return;
+    }
+    // One Atlas does not publish yet: not asked for while its index does not list it.
+    if (file.optional && insights_index::unlisted(file.published())) {
+        klog::debug("popular", "fetch {}: not in the index yet", file.published());
         return;
     }
     wanted.push_back({ file.name, insights_index::size(file.published()),
@@ -233,6 +244,7 @@ void fetch_all()
     plan(s_upcoming, wanted);
     plan(s_reach, wanted);
     plan(s_also, wanted);
+    plan(s_dates, wanted);
     std::vector<uint64_t> sizes;
     for (const Wanted& w : wanted) sizes.push_back(w.size);
     library::FetchProgress   progress(std::move(sizes));
@@ -279,6 +291,7 @@ void start()
         load(s_upcoming);
         load(s_reach);
         load(s_also);
+        load(s_dates);
         long oldest = -1;
         // The oldest cached file decides; a missing one is as old as can be.
         for (const std::string& file : { s_popular.cached(), s_signals.cached(), s_similar.cached() }) {
@@ -387,6 +400,11 @@ std::shared_ptr<const library::UpcomingBook> upcoming()
 std::shared_ptr<const library::ReachBook> reach()
 {
     return s_reach.book;
+}
+
+std::shared_ptr<const library::DatesBook> dates()
+{
+    return s_dates.book;
 }
 
 std::shared_ptr<const library::AlsoBook> also()

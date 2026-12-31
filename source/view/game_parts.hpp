@@ -5,12 +5,14 @@
 #pragma once
 
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
 
 #include "action/library_icons.hpp"
 #include "library/catalog.hpp"
+#include "library/release_dates.hpp"
 #include <aurore.hpp>
 #include <aurore/cadran/ui/guarded.hpp>
 #include <aurore/cadran/ui/ui.hpp>
@@ -119,6 +121,12 @@ void banner_of(uint64_t base_id, const std::string& server_url, const library_ic
 // Its eShop page: ec.nintendo.com sends a phone to the shop of the country
 // Pulka's language is spoken in.
 std::string eshop_url(uint64_t nsu_id);
+
+// When a game comes out and its eShop page (Atlas' dates.json), in the region of Pulka's language.
+std::optional<library::Release> release_of(uint64_t base_id);
+// Its day ("12 November 2026"; `brief`: the month cut short) or the period announced ("March 2027", "2027"),
+// "" when neither is known.
+std::string release_period(const library::Release& release, bool brief = false);
 
 // One screenshot on the whole screen, black around it: ◀ ▶ the others, B
 // back to the page.

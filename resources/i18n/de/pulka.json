@@ -383,8 +383,7 @@
         "atlas_new_like": "Wie {}",
         "trend": "{} ist gerade gefragt",
         "trend_detail": "Auf Wikipedia {} % mehr gelesen als sonst",
-        "trend_series": "Aus der Reihe {0} · auf Wikipedia {1} % mehr gelesen als sonst",
-        "day": "{0}. {1}"
+        "trend_series": "Aus der Reihe {0} · auf Wikipedia {1} % mehr gelesen als sonst"
     },
     "cadran": {
         "about": {
@@ -985,6 +984,9 @@
         "full": "Die Wunschliste ist voll (500 Spiele)"
     },
     "wishes": {
+        "due": "Erscheint: {}",
+        "month": "{0} {1}",
+        "quarter": "Q{0} {1}",
         "title": "Die Wunschliste Ihres Kontos",
         "account": "Ihr Konto auf {}",
         "on": "Geteilt",

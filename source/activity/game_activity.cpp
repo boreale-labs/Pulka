@@ -833,15 +833,18 @@ void GameActivity::fill_details_tab()
     section("pulka/game/section_ids"_i18n, ids);
 
     // The right column: its eShop page as a QR code, its age rating as chips (nothing, no column).
-    if (f.nsu_id || !f.rating.empty()) {
+    // Atlas' dates.json has the page in this language's eShop, else Nlib API's id.
+    const auto        release = release_of(this->page.title_id);
+    const std::string shop = release && !release->url.empty() ? release->url : f.nsu_id ? eshop_url(f.nsu_id) : std::string();
+    if (!shop.empty() || !f.rating.empty()) {
         auto* right = new aurore::Box(aurore::Axis::COLUMN);
         right->setWidth(280);
         right->setShrink(0);
         right->setMarginLeft(24);
         right->setAlignItems(aurore::AlignItems::STRETCH);
         columns->addView(right);
-        if (f.nsu_id)
-            right->addView(kit::qr(eshop_url(f.nsu_id), 200, "pulka/game/eshop"_i18n, "pulka/game/eshop_caption"_i18n));
+        if (!shop.empty())
+            right->addView(kit::qr(shop, 200, "pulka/game/eshop"_i18n, "pulka/game/eshop_caption"_i18n));
         if (!f.rating.empty()) {
             std::vector<Pill> pills;
             for (const std::string& r : f.rating) pills.push_back({r, false});

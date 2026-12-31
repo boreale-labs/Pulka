@@ -452,7 +452,10 @@ sim_demo_text_SRC := source/sim/sim_demo_text.cpp tests/sim_demo_text/test.cpp
 # What Atlas knows of each game beyond its popularity (games.json,
 # similar.json), and the recommendations made from every signal.
 library_signals_SRC := source/library/signals.cpp tests/library_signals/test.cpp
-# What Atlas' last run changed (changes.json): the games out today, the games new, the trends moved.
+# When the wished games come out (dates.json), and which were told.
+library_releases_SRC := source/library/signals.cpp source/library/release_dates.cpp source/library/release_watch.cpp \
+                        tests/library_releases/test.cpp
+# What Atlas' last run changed (changes.json): the games new, the trends moved.
 library_changes_SRC := source/library/signals.cpp source/library/changes.cpp tests/library_changes/test.cpp
 # What the bell tells of Atlas' new games and trends, each once (news.json).
 library_news_SRC := source/library/signals.cpp source/library/changes.cpp source/library/seen.cpp \
@@ -662,7 +665,7 @@ test:
 
 # Atlas' published files (jsDelivr) read by Pulka's own readers: tools/atlas_contract.py. Needs the
 # network; the weekly workflow atlas-contract.yml runs it.
-ATLAS_CONTRACT_SOURCES := tools/atlas_contract.cpp source/library/also.cpp source/library/changes.cpp source/library/popular.cpp \
+ATLAS_CONTRACT_SOURCES := tools/atlas_contract.cpp source/library/also.cpp source/library/changes.cpp source/library/release_dates.cpp source/library/popular.cpp \
                           source/library/reach.cpp source/library/signals.cpp source/library/upcoming.cpp
 $(BUILD)/atlas_contract: $(ATLAS_CONTRACT_SOURCES) $(wildcard source/library/*.hpp)
 	@mkdir -p $(BUILD)
