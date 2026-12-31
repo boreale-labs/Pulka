@@ -9,10 +9,14 @@
 
 #include "action/download_flow.hpp"
 #include "app.hpp"
+#include "ui/ui.hpp"
+#include "bl_link_conf.h"
 #include "bl_relay_nx.h"
 #include "core/games.h"
 #include "util/config.hpp"
 #include "util/klog.hpp"
+#include "action/link_conf_logic.hpp"
+#include "util/paths.hpp"
 #include "link/link_state.hpp"
 
 namespace link_flow
@@ -25,6 +29,8 @@ constexpr int BUILD_EVERY = 5;   // seconds between two builds of the document
 
 bool        s_started = false;
 bool        s_open = false;        // a session with the agent
+uint32_t    s_features = 0;        // BL_RELAY_FEATURE_* the agent of the session offers
+bool        s_asking = false;      // an order waits for an answer on the screen: no other is taken
 bool        s_held = false;        // an install, an update or a stop of the agent goes on: no session
 int         s_idle = LOOK_EVERY;   // seconds since the last look (the first turn looks)
 int         s_since_build = BUILD_EVERY;
@@ -53,13 +59,16 @@ void look_for_agent()
                       bl_relay_available());
         return;
     }
-    BlRelayHelloReply reply;
-    uint32_t          rc = 0;
-    const bool        opened = bl_relay_open(link_state::MODULE, app::build(BL_RELAY_VERSION_MAX).c_str(), &reply, &rc);
-    if (!opened || !reply.accepted) {
-        klog::debug("link", "look: no session (opened={}, accepted={}, rc 0x{:08X})", opened, opened && reply.accepted, rc);
+    BlRelayOpenReply reply;
+    uint32_t         rc = 0;
+    const bool       opened = bl_relay_open_app(link_state::MODULE, app::build(BL_RELAY_VERSION_MAX).c_str(), nullptr,
+                                                BL_RELAY_FEATURE_ORDERS | BL_RELAY_FEATURE_RETAINED | BL_RELAY_FEATURE_CONFIRMS,
+                                                &reply, &rc);
+    if (!opened) {
+        klog::debug("link", "look: no session (reason {}, rc 0x{:08X})", (int)reply.reason, rc);
         return;
     }
+    s_features = reply.features;
     s_open = true;
     s_sent.clear();             // the agent has nothing of ours yet
     s_watch = {};               // what happened before the session is not told: the first look only learns
@@ -67,6 +76,8 @@ void look_for_agent()
     s_since_build = BUILD_EVERY;
     aurore::Logger::info("link: publishing through the agent");
     klog::info("link", "session open with the agent (rc 0x{:08X})", rc);
+    klog::debug("link", "the agent offers features 0x{:X}", s_features);
+    if (agent_old()) klog::warn("link", "the broker has no TLS and this agent asks before no order: to be updated");
 }
 
 void send_state()
@@ -121,9 +132,43 @@ void send_events()
     gone_if_closed();
 }
 
+void carry_out(link_state::Order order)
+{
+    const bool pause = order == link_state::Order::PauseDownloads;
+    if (pause) {
+        download_flow::pause_all();
+        aurore::Logger::info("link: downloads paused from Home Assistant");
+    } else {
+        download_flow::resume_all();
+        aurore::Logger::info("link: downloads resumed from Home Assistant");
+    }
+    s_since_build = BUILD_EVERY;   // say so soon
+    klog::info("link", "order: {} all downloads", pause ? "pause" : "resume");
+}
+
+// An order from a broker on the Internet without TLS: anyone on the way could
+// have written it, so the person says.
+void ask_order(link_state::Order order)
+{
+    const bool pause = order == link_state::Order::PauseDownloads;
+    s_asking = true;
+    klog::info("link", "order from a public broker without TLS: asked on the console ({})", pause ? "pause" : "resume");
+    ui::confirm(
+        pause ? aurore::getStr("pulka/link/confirm_pause") : aurore::getStr("pulka/link/confirm_resume"),
+        pause ? aurore::getStr("pulka/link/pause") : aurore::getStr("pulka/link/resume"),
+        [order]() {
+            s_asking = false;
+            carry_out(order);
+        },
+        []() {
+            s_asking = false;
+            klog::info("link", "order refused on the console");
+        });
+}
+
 void take_orders()
 {
-    for (int n = 0; n < 4 && s_open; n++) {
+    for (int n = 0; n < 4 && s_open && !s_asking; n++) {
         BlRelayInOrder in;
         bool           got = false;
         const int orc = bl_relay_pop_order(&in, &got);
@@ -134,23 +179,10 @@ void take_orders()
         const std::string sub = in.sub;
         klog::debug("link", "order '{}' received ({} bytes, retained={})", sub, in.payload_len, in.retained);
         const std::string_view payload(static_cast<const char*>(in.payload), in.payload_len);
-        switch (link_state::parse_order(sub, payload)) {
-        case link_state::Order::PauseDownloads:
-            download_flow::pause_all();
-            s_since_build = BUILD_EVERY;   // say so soon
-            aurore::Logger::info("link: downloads paused from Home Assistant");
-            klog::info("link", "order: pause all downloads");
-            break;
-        case link_state::Order::ResumeDownloads:
-            download_flow::resume_all();
-            s_since_build = BUILD_EVERY;
-            aurore::Logger::info("link: downloads resumed from Home Assistant");
-            klog::info("link", "order: resume all downloads");
-            break;
-        case link_state::Order::None:
-            klog::verbose("link", "order '{}' not known, ignored", sub);
-            break;
-        }
+        const link_state::Order order = link_state::parse_order(sub, payload);
+        if (order == link_state::Order::None) klog::verbose("link", "order '{}' not known, ignored", sub);
+        else if (in.confirm) ask_order(order);
+        else carry_out(order);
         // Taken: the retained order is cleared on the broker, or a reconnection would bring it back.
         if (in.retained && bl_relay_publish(sub.c_str(), "", 0, true) != 0) {
             klog::warn("link", "retained order '{}' could not be cleared on the broker", sub);
@@ -200,6 +232,13 @@ void hold(bool on)
         s_events.clear();
     }
     if (!on) s_idle = LOOK_EVERY;   // look for the agent at the next turn
+}
+
+bool agent_old()
+{
+    if (!s_open || (s_features & BL_RELAY_FEATURE_CONFIRMS)) return false;
+    const BlLinkConf c = link_conf_logic::load(paths::sd_root()).conf;
+    return c.enabled && !c.tls && c.host[0];
 }
 
 void start()

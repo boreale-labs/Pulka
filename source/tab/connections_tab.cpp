@@ -22,6 +22,7 @@
 #include "activity/console_exchange.hpp"
 #include "activity/homebrew_sources.hpp"
 #include "activity/game_info_screens.hpp"
+#include "action/link_flow.hpp"
 #include "activity/link_conf_activity.hpp"
 #include "core/sys_platform.h"
 #include "activity/linked_apps_activity.hpp"
@@ -86,7 +87,7 @@ Lines home_assistant()
     publish.help    = "pulka/help/link_publish";
     const Line broker = settings_lines::opens("pf_link_conf", "globe", "pulka/connections/broker"_i18n, broker_text,
                                               []() { aurore::Application::pushActivity(new LinkConfActivity()); });
-    // A Switch 2: the agent is a kaiHEN plugin, started once each time the console is powered on.
+    // A Switch 2: the agent is a kaiHEN plugin, which kaiHEN starts at its launch unless that is turned off.
     Line plugin = settings_lines::opens("ha_plugin", "server", kit_text::str("agent/title"), []() {
         if (const std::string need = kaihen::need(); !need.empty()) return need;
         return bl_relay_available() ? "pulka/connections/agent_running"_i18n : agent_plugin_flow::summary();
@@ -94,7 +95,16 @@ Lines home_assistant()
     plugin.applies = settings_facts::applies(Setting::AgentPlugin, settings_facts::agent);
     plugin.todo    = []() { return !kaihen::need().empty() || !bl_relay_available(); };
     plugin.help    = "pulka/help/link_agent_switch2";
-    return { agent, plugin, publish, broker };
+    // The broker has no TLS and the agent holding the link asks before no order: said, with the way to its update.
+    Line old_agent = settings_lines::opens("ha_agent_old", "shield", kit_text::str("clear/pill"), []() { return "pulka/connections/agent_old"_i18n; }, []() {
+        ui::confirm(kit_text::str("clear/agent_old"), "pulka/connections/agent_old_open"_i18n, []() {
+            if (sys_platform_get_is_switch2()) agent_plugin_flow::open();
+            else component_flow::open("agent");
+        });
+    });
+    old_agent.applies = []() { return link_flow::agent_old(); };
+    old_agent.todo    = []() { return true; };
+    return { agent, plugin, publish, broker, old_agent };
 }
 }   // namespace
 

@@ -22,9 +22,21 @@ void test_resolve()
     CHECK(resolve(base, "HTTPS://Other/f") == "https://Other/f");
     CHECK(resolve(base, "http://other/f") == "");
     CHECK(resolve(base, "ftp://other/f") == "");
+    CHECK(resolve(base, "http://h.example:8443/f") == "");   // never back to plain HTTP from https
+    // A server of the local network reached in http://: its own files, and https ones.
+    const std::string plain = "http://nas.local:8080/lantern/index";
+    CHECK(resolve(plain, "c.nsp") == "http://nas.local:8080/lantern/c.nsp");
+    CHECK(resolve(plain, "/files/c.nsp") == "http://nas.local:8080/files/c.nsp");
+    CHECK(resolve(plain, "http://nas.local:8080/c.nsp") == "http://nas.local:8080/c.nsp");
+    CHECK(resolve(plain, "//nas.local:8080/c.nsp") == "http://nas.local:8080/c.nsp");
+    CHECK(resolve(plain, "https://cdn.example/f") == "https://cdn.example/f");
+    CHECK(resolve(plain, "http://nas.local:80800/c.nsp") == "");
+    CHECK(resolve(plain, "http://other.local/c.nsp") == "");
+    CHECK(resolve(plain, "//other.local/c.nsp") == "");
+    CHECK(resolve("http://", "c.nsp") == "");
     CHECK(resolve(base, "javascript:alert(1)") == "");
     CHECK(resolve("https://h.example", "c") == "https://h.example/c");
-    CHECK(resolve("http://h.example/", "c") == "");
+    CHECK(resolve("ftp://h.example/", "c") == "");
     CHECK(resolve("https://", "c") == "");
     CHECK(resolve(base, "") == "");
 }

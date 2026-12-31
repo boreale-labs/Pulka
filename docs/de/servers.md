@@ -1,4 +1,4 @@
-<!-- translated from docs/servers.md, sha256 e0c130281b92 -->
+<!-- translated from docs/servers.md, sha256 5c5f1e98a31f -->
 # Bibliotheksserver
 
 Pulka installiert von einem Bibliotheksserver, den Sie selbst betreiben, auf einem Computer oder einem NAS, und der [Lantern](https://lantern.boreale.dev) spricht: Es liest den Katalog des Servers und lädt dann die Pakete von dort herunter, jedes geprüft gegen die Größe und die SHA-256, die der Server angekündigt hat. Bis zu 16 Server können gespeichert werden, jeder mit seiner eigenen Adresse.
@@ -14,7 +14,7 @@ Pulka sendet nie die Seriennummer der Konsole an einen Server und sagt ohne Ihre
 So fügen Sie einen hinzu:
 
 - **In diesem Netzwerk suchen** sendet eine Discovery-Anfrage ins Netzwerk der Konsole (UDP-Port 47115) und listet die Lantern-Server auf, die antworten.
-- **Adresse eingeben**: die `https://`-Adresse des Servers, in Ihrem Netzwerk oder über das Internet. Nur `https://`: Der Katalog und die Pakete müssen über eine verifizierte Verbindung kommen.
+- **Adresse eingeben**: die Adresse des Servers. `https://` in Ihrem Netzwerk oder über das Internet; `http://` nur für einen Server Ihres lokalen Netzwerks, [ohne Verschlüsselung](#ohne-verschlüsselung).
 
 Danach meldet Pulka sich bei ihm an. Die Seite eines Servers enthält alles Weitere:
 
@@ -24,6 +24,12 @@ Danach meldet Pulka sich bei ihm an. Die Seite eines Servers enthält alles Weit
 - **Adressen**: **In diesem Netzwerk** und **Über das Internet**, mindestens eine davon, und **Welche Adresse**: **Automatisch** nimmt die des Netzwerks, wenn der Server dort antwortet, sonst die Internetadresse; oder immer eine von beiden;
 - **Platz in der Liste** und **Auch anderswo herunterladen**, ab zwei Servern;
 - **Diesen Server entfernen**, aus allen Boréale-Apps der Konsole.
+
+## Ohne Verschlüsselung
+
+Ein Lantern-Server in `http://` wird nur im lokalen Netzwerk akzeptiert, nie im Internet, und erst nach Ihrer Zustimmung: *Ablehnen*, diesmal oder immer für diesen Server. Seine Karte zeigt dann *Nicht verschlüsselt*, und auf seiner Seite lässt sich die Zustimmung widerrufen. Ein über `https://` gekoppelter Server wird nie in `http://` angesprochen, und Suche und Einladungen bleiben bei `https://`. Wer in Ihrem Netzwerk ist, kann dann alles mitlesen, auch den Kopplungscode, und ändern, was die Konsole lädt und installiert.
+
+Ein MQTT-Broker ohne TLS braucht ebenfalls Ihre Zustimmung: Sein Passwort wird unverschlüsselt gesendet, und wer es liest, kann Befehle senden. Liegt der Broker im Internet, wird jeder Befehl auf der Konsole bestätigt. Dafür muss der Agent aktuell sein; Pulka meldet, wenn er zu alt ist.
 
 ## Mehrere Server
 

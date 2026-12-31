@@ -23,7 +23,8 @@ The latest release. Fixes are not backported. While no release is out, `main`.
 - **Credentials** — a server's password, token or address reaching a log, the diagnostic
   report, a backup or anything written in the clear on the SD card.
 - **TLS** — a connection that skips certificate verification, or accepts another certificate
-  than the one pinned for a local server.
+  than the one pinned for a local server; anything sent in plain HTTP or without TLS to a
+  server or a broker the person did not accept.
 - **What a server sends** — a malformed index, section, image or file making Pulka
   crash, write outside the folders it installs to, or install something other than what was
   chosen.

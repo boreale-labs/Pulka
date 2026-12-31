@@ -47,7 +47,7 @@ struct Job
     std::string label;       // which package of it: "Base game", "Update v65536", an add-on's name
     uint64_t    game_id = 0; // its base game's title id (0: unknown, a line of its own)
     std::string icon_url;    // the game's icon on its server ("" for none)
-    std::string url;         // https://
+    std::string url;         // library::web_address
     std::string server_id;   // the library server's (library/servers), "" for none
     uint64_t    title_id = 0;
     std::optional<uint32_t> version;   // the package's, as the catalogue gives it

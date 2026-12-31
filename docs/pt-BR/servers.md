@@ -1,4 +1,4 @@
-<!-- translated from docs/servers.md, sha256 e0c130281b92 -->
+<!-- translated from docs/servers.md, sha256 5c5f1e98a31f -->
 # Servidores de biblioteca
 
 O Pulka instala a partir de um servidor de biblioteca que você mesmo mantém, em um computador ou um NAS, e que fale [Lantern](https://lantern.boreale.dev): ele lê o catálogo do servidor e depois baixa os pacotes dele, cada um conferido com o tamanho e o SHA-256 que o servidor anunciou. Até 16 servidores podem ser guardados, cada um com o seu endereço.
@@ -14,7 +14,7 @@ O Pulka nunca envia a um servidor o número de série do console, e não diz nad
 Para adicionar um:
 
 - **Procurar nesta rede** envia uma requisição de descoberta pela rede do console (porta UDP 47115) e lista os servidores Lantern que respondem.
-- **Digitar o endereço**: o endereço `https://` do servidor, na sua rede ou pela internet. Somente `https://`: o catálogo e os pacotes precisam chegar por uma conexão verificada.
+- **Digitar o endereço**: o endereço do servidor. `https://`, na sua rede ou pela internet; `http://` somente para um servidor da sua rede local, [sem criptografia](#sem-criptografia).
 
 Depois, o Pulka se conecta a ele. A página de um servidor reúne o resto:
 
@@ -24,6 +24,12 @@ Depois, o Pulka se conecta a ele. A página de um servidor reúne o resto:
 - **Endereços**: **Nesta rede** e **Pela Internet**, pelo menos um deles, e **Qual endereço**: **Automático** usa o da rede quando o servidor responde nele, senão o da internet; ou sempre um dos dois;
 - **Lugar na lista** e **Baixar também de outros**, com dois servidores ou mais;
 - **Remover este servidor**, de todos os apps Boréale do console.
+
+## Sem criptografia
+
+Um servidor Lantern em `http://` só é aceito na rede local, nunca na internet, e só com o seu consentimento: recusar, desta vez ou sempre para esse servidor. O cartão dele passa a indicar *Não criptografado*, e na página dele é possível retirar o consentimento. Um servidor pareado em `https://` nunca é chamado em `http://`, e a busca e os convites continuam em `https://`. Quem estiver na sua rede pode ler o que passa, inclusive o código de pareamento, e alterar o que o console baixa e instala.
+
+Um broker MQTT sem TLS também precisa do seu consentimento: a senha trafega sem criptografia e quem a ler pode enviar comandos. Se o broker estiver na internet, cada comando é confirmado no console. Para isso o agente precisa estar atualizado; o Pulka avisa quando ele é antigo demais.
 
 ## Vários servidores
 

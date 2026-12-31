@@ -10,6 +10,7 @@
 #include "lantern_app/range_source.hpp"
 #include "lantern_kit/line.hpp"
 #include "lantern_kit/maintenance.hpp"
+#include "util/clear_link.hpp"
 #include "util/klog.hpp"
 
 #include <array>
@@ -113,6 +114,7 @@ std::unique_ptr<lantern::Client> away_client(Platform& platform, lantern::Transp
     const std::string     origin = origin_of(url);
     lantern::ClientConfig config;
     config.origin       = origin;
+    config.plain_http   = clear_link::allowed(origin);
     config.user_agent   = env.user_agent;
     config.platform     = env.platform;
     config.random       = &env.random;
@@ -145,6 +147,7 @@ std::unique_ptr<lantern::Client> greet(Env& env, lantern::Transport& transport, 
     const std::string     origin = origin_of(url);   // outlives config, which only views it
     lantern::ClientConfig config;
     config.origin     = origin;
+    config.plain_http = clear_link::allowed(origin);   // the person accepted that server, or no client is made
     config.user_agent = env.user_agent;
     config.platform   = env.platform;
     config.random     = &env.random;
@@ -175,7 +178,8 @@ std::unique_ptr<lantern::Client> open_over(Platform& platform, lantern::Transpor
                                            bool waits = true)
 {
     if (!on_server(server, url, why)) return nullptr;
-    klog::debug("download", "package link: opening a client to the server's own address");
+    klog::debug("download", "package link: opening a client to the server's own address{}",
+                clear_link::is_plain(url) ? ", without encryption" : "");
     Env& env = platform.env();
     trust_server(env.trust, platform.store(), server);
     auto link = greet(env, transport, &env.trust, server, url, why, pace, in_turn, waits);

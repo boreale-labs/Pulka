@@ -28,7 +28,7 @@ A server of another kind (AeroFoil, Ownfoil, RomM, a Tinfoil shop) needs a bridg
 ## Requirements
 
 - A Nintendo Switch running **Atmosphère**, with [sys-patch](https://github.com/impeeza/sys-patch) or sigpatches for the installed games to start.
-- A Lantern server on your network or reachable over HTTPS: [lantern-bridge](https://github.com/boreale-labs/lantern-bridge), or one made with [lantern-sdk](https://github.com/boreale-labs/lantern-sdk).
+- A Lantern server on your network or reachable over HTTPS (plain HTTP on your own network only, after a warning): [lantern-bridge](https://github.com/boreale-labs/lantern-bridge), or one made with [lantern-sdk](https://github.com/boreale-labs/lantern-sdk).
 - `make switch2` compiles a Switch 2 build. It is not supported yet.
 
 ## Install

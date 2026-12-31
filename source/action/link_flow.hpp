@@ -12,6 +12,9 @@
 // that fails because the agent went away ends the session; Pulka looks
 // for the agent again. A retained order is cleared on the broker once taken,
 // so a reconnection does not replay it.
+//
+// An order received from a broker on the Internet without TLS is confirmed on
+// the console before it is carried out (BL_RELAY_FEATURE_CONFIRMS).
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #pragma once
 
@@ -26,5 +29,9 @@ void start();
 // (boreale-kit's agent_manage_flow). The turns look for the agent again
 // right away when it ends, whether it came back or not.
 void hold(bool on);
+
+// The broker is reached without TLS through an agent that asks before no order:
+// one from before BL_RELAY_FEATURE_CONFIRMS, to update. False with no session.
+bool agent_old();
 
 }   // namespace link_flow

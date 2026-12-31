@@ -84,7 +84,7 @@ void test_file()
 
     // What a file edited by hand cannot hold.
     CHECK(queue_from_json("not json").empty());
-    CHECK(queue_from_json(R"({"jobs": [{"id": "1", "url": "http://plain/x.nsp"}, {"url": "https://a/x.nsp"},
+    CHECK(queue_from_json(R"({"jobs": [{"id": "1", "url": "ftp://plain/x.nsp"}, {"url": "https://a/x.nsp"},
                              {"id": "2", "url": "https://a/x.nsp", "state": "elsewhere"}]})").size() == 1);
     const auto odd = queue_from_json(R"({"jobs": [{"id": "3", "url": "https://a/x.nsp", "journal":
         {"registered": ["zz", "0101010101010101010101010101010101"], "writing": "03030303030303030303030303030303",

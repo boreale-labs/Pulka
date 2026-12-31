@@ -1,4 +1,4 @@
-<!-- translated from docs/home-assistant.md, sha256 d57cdc5a6c70 -->
+<!-- translated from docs/home-assistant.md, sha256 c6782d365af5 -->
 # Home Assistant 与 Boréale 代理
 
 Pulka 可以告诉 [Home Assistant](https://www.home-assistant.io/) 它在做什么：剩余的下载、正在进行的下载、SD 卡的剩余空间。它通过 **Boréale 代理**来实现，这是一个在主机后台运行的小程序，为所有 Boréale 自制软件（目前是 PlayGuard 和 Pulka）保持与你的 MQTT broker 的同一个连接。每个自制软件把自己的信息和指令加进去；代理则自行发布主机本身的信息。
@@ -33,4 +33,5 @@ Pulka 开发版自带的代理可能来自某个提交，而不是发布版本�
 
 - 代理和 Pulka 发布的内容只会发到*你的* broker。
 - 代理服务器的密码保存在 SD 卡的 `link.conf` 中。当卡上登记的所有自制软件和代理都能打开时，Pulka 会为本主机加密它（Switch 2 上暂不加密）；在此之前仍为明文。其他作者自行读取该文件的自制软件将无法再获得加密后的密码。请使用只能访问本主机主题的用户，并在代理服务器支持时使用 TLS。
+- 不使用 TLS 的 MQTT 代理服务器同样需要你同意：密码以明文发送，读到它的人可以发送指令。如果代理服务器在互联网上，每条指令都需在主机上确认。为此代理程序必须是最新版本；过旧时 Pulka 会提示。
 - 代理由 Pulka 或 PlayGuard 安装，谁先用就由谁安装；两者管理的是同一个代理。

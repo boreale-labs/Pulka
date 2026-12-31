@@ -64,19 +64,30 @@ std::string resolve(const std::string& base, const std::string& ref)
 {
     auto https = [](const std::string& u) { return u.size() > 8 && u.starts_with("https://") ? u : std::string(); };
     if (ref.empty()) return "";
-    // Any scheme of its own: kept only when https.
+    // From a server reached in http://, its own files only: an http:// address of
+    // another origin is dropped, as any is when the server is reached in https://.
+    const bool        plain = base.starts_with("http://");
+    const size_t      start = plain ? 7 : 8;
+    const size_t      host_end = base.size() > start ? base.find_first_of("/?#", start) : std::string::npos;
+    const std::string origin = base.substr(0, host_end);
+    auto own = [&](const std::string& u) {
+        return plain && origin.size() > start && u.starts_with(origin) &&
+                       (u.size() == origin.size() || u[origin.size()] == '/' || u[origin.size()] == '?' || u[origin.size()] == '#')
+                   ? u
+                   : std::string();
+    };
+    // Any scheme of its own: https, or http on the server's own origin.
     const size_t colon = ref.find(':');
     const size_t slash = ref.find('/');
     if (colon != std::string::npos && (slash == std::string::npos || colon < slash)) {
         std::string scheme = ref.substr(0, colon);
         std::transform(scheme.begin(), scheme.end(), scheme.begin(), [](unsigned char c) { return (char)std::tolower(c); });
-        return scheme == "https" ? https("https" + ref.substr(colon)) : "";
+        if (scheme == "https") return https("https" + ref.substr(colon));
+        return scheme == "http" ? own("http" + ref.substr(colon)) : "";
     }
-    if (!base.starts_with("https://")) return "";
-    const size_t host_end = base.find_first_of("/?#", 8);
-    const std::string origin = base.substr(0, host_end);
-    if (origin.size() <= 8) return "";
-    if (ref.starts_with("//")) return https("https:" + ref);
+    if (!plain && !base.starts_with("https://")) return "";
+    if (origin.size() <= start) return "";
+    if (ref.starts_with("//")) return plain ? own("http:" + ref) : https("https:" + ref);
     std::string path;
     if (ref[0] == '/') {
         path = ref;
@@ -111,7 +122,7 @@ std::string resolve(const std::string& base, const std::string& ref)
     for (const std::string& p : parts)
         out += "/" + p;
     if (parts.empty()) out += "/";
-    return https(out + query);
+    return plain ? own(out + query) : https(out + query);
 }
 
 namespace
@@ -186,7 +197,7 @@ std::string license_words(const std::string& id)
 std::string short_address(const std::string& url)
 {
     std::string out = url;
-    if (out.starts_with("https://")) out.erase(0, 8);
+    if (out.starts_with("https://")) out.erase(0, 8);   // an http:// one is shown whole
     if (out.starts_with("www.")) out.erase(0, 4);
     if (out.ends_with("/")) out.pop_back();
     return out;

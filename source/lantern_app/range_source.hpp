@@ -65,6 +65,8 @@ class RangeTap final : public lantern::Transport
   public:
     explicit RangeTap(lantern::Transport& t) : inner(t) {}
     lantern::Result<void> send(const lantern::Request& request, lantern::ResponseHandler& handler) override;
+    // What the transport says of the addresses it reaches: without it, no client for a server in http://.
+    [[nodiscard]] bool checks_addresses() const noexcept override { return inner.checks_addresses(); }
 
     // For the requests that follow: `arrived(bytes)` for each part of a 206's
     // body once it is in the buffer (false gives up), and what gives up. `line` is then told first, for a client that

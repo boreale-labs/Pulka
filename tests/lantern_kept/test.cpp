@@ -82,11 +82,11 @@ void test_round()
 void test_damaged()
 {
     CHECK(!kept_from_json("") && !kept_from_json("[]") && !kept_from_json("{") && !kept_from_json("{}"));
-    // Chunks that are not at an https:// address, or whose own size or hash is missing: a file without them.
+    // Chunks that are not at a server address, or whose own size or hash is missing: a file without them.
     for (const char* key : { "url", "size", "sha256" }) {
         json k = json::parse(kept_to_json(shelf()));
         for (auto& i : k["items"])
-            if (i.contains("chunks")) i["chunks"][key] = "http://x";
+            if (i.contains("chunks")) i["chunks"][key] = "ftp://x";
         const auto f = kept_from_json(k.dump());
         CHECK(f && f->catalog.items.size() == 2 && !f->catalog.items[0].chunks);
     }

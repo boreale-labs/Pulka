@@ -1324,7 +1324,15 @@
         "next_filter": "Filtro seguinte",
         "next_sort": "Ordem seguinte"
     },
+    "link": {
+        "confirm_pause": "Chegou uma ordem de um broker na Internet sem encriptação. Colocar todas as transferências em pausa?",
+        "confirm_resume": "Chegou uma ordem de um broker na Internet sem encriptação. Retomar todas as transferências?",
+        "pause": "Pausar",
+        "resume": "Retomar"
+    },
     "connections": {
+        "agent_old": "Atualizar o agente",
+        "agent_old_open": "Abrir",
         "games": "Informações dos jogos",
         "broker": "Ligação ao broker",
         "home_assistant": "Home Assistant",
@@ -1395,7 +1403,7 @@
         },
         "link_agent_switch2": {
             "what": "Numa Switch 2, o Pulka chega ao Home Assistant através do agente Boréale, um plugin kaiHEN que tem de estar a funcionar.",
-            "practice": "Instale-o aqui uma vez e inicie-o sempre que ligar a consola: nada o inicia sozinho. O PlayGuard usa o mesmo."
+            "practice": "Instale-o aqui uma vez: depois o kaiHEN inicia-o no arranque, o que pode desativar no respetivo ecrã. Se a consola bloquear no arranque do kaiHEN, apague a pasta kaihen/plugins/boreale-link do cartão SD. O PlayGuard usa o mesmo."
         },
         "tabs": {
             "what": "Início e Preferências ficam sempre. Um separador oculto mantém as suas definições, e uma notificação que o abra mostra-o até ao próximo arranque."

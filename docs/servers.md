@@ -13,7 +13,7 @@ Pulka never sends the console's serial number to a server, and says nothing of w
 To add one:
 
 - **Find on this network** sends a discovery request on the console's network (UDP port 47115) and lists the Lantern servers that answer.
-- **Type its address**: the server's `https://` address, on your network or over the Internet. Only `https://`: the catalogue and the packages must come over a verified connection.
+- **Type its address**: the server's address. `https://`, on your network or over the Internet; `http://` for a server of your local network only, [without encryption](#without-encryption).
 
 Pulka then signs in to it. A server's own page holds the rest:
 
@@ -23,6 +23,12 @@ Pulka then signs in to it. A server's own page holds the rest:
 - **Addresses**: **On this network** and **Over the Internet**, one of them at least, and **Which address**: **Automatic** uses the network's when the server answers there, else the Internet one; or always one of them;
 - **Place in the list** and **Also download elsewhere**, with two servers or more;
 - **Remove this server**, from every Boréale app of the console.
+
+## Without encryption
+
+A Lantern server in `http://` is accepted on the local network only, never on the Internet, and only once you agreed: *Refuse*, *This time* or *Always for this server*. Its card then says *Not encrypted*, and its page lets you withdraw the agreement. A server paired in `https://` is never called in `http://`, and discovery and invitations stay in `https://`. Whoever is on your network can then read what passes, the pairing code included, and change what the console downloads and installs: compare the key shown on the console with the one the server shows when you approve it.
+
+An MQTT broker without TLS needs your agreement too: its password goes unencrypted, and whoever reads it can send orders. When the broker is on the Internet, each order is confirmed on the console. The agent must be up to date for that; Pulka says when it is too old.
 
 ## Several servers
 
