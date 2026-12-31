@@ -55,13 +55,13 @@ int main()
         f.agent = false;
         CHECK(!applies(Setting::Publish, f) && !applies(Setting::AgentClock, f) && applies(Setting::InstallAgent, f));
     }
-    // A Switch 2: no sysmodule to install or set up; PlayGuard's plugin carries what Pulka publishes.
+    // A Switch 2: no sysmodule to install or set up; the agent's kaiHEN plugin carries what Pulka publishes.
     {
         Facts f;
-        CHECK(!applies(Setting::PlayGuardAgent, f));
+        CHECK(!applies(Setting::AgentPlugin, f));
         f.switch2 = true;
         f.agent = false;
-        CHECK(applies(Setting::PlayGuardAgent, f) && applies(Setting::Publish, f));
+        CHECK(applies(Setting::AgentPlugin, f) && applies(Setting::Publish, f));
         CHECK(!applies(Setting::InstallAgent, f) && !applies(Setting::AgentClock, f));
         f.agent = true;
         CHECK(!applies(Setting::AgentClock, f) && !applies(Setting::InstallAgent, f));

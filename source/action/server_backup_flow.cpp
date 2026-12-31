@@ -85,21 +85,24 @@ Look look_now()
     return { l.language, l.text_size, l.density, config::get().hidden_tabs };
 }
 
-// On the UI thread: "" once all of it is in place. The settings first, the
-// only part that can be refused; the two lists are written with the rest of
-// what Pulka saves.
+// On the UI thread: "" once all the backup has is in place; a part it does not
+// have is left as it is here. The settings first, the only part that can be
+// refused; the two lists are written with the rest of what Pulka saves.
 std::string put_back(const own_backup::Contents& from)
 {
     config::Snapshot files;
     if (!config::snapshot(files) || wishlist::newer() || not_interested::newer()) return "pulka/backup/newer_files"_i18n;
     size_t changes = 0;
-    files.shared   = own_backup::settings_into(files.shared, from.settings, &changes);
-    if (files.shared.empty()) return kit_text::str("backup/damaged");
-    if (!config::write(files)) return "pulka/backup/not_written"_i18n;
-    config::load();
-    wishlist::replace(from.wishlist);
-    not_interested::replace(from.put_away);
-    klog::info("backup", "restored: {} setting(s) changed, {} game(s) wished for, {} put away", changes, from.wishlist.size(), from.put_away.size());
+    if (!from.settings.empty()) {
+        files.shared = own_backup::settings_into(files.shared, from.settings, &changes);
+        if (files.shared.empty()) return kit_text::str("backup/damaged");
+        if (!config::write(files)) return "pulka/backup/not_written"_i18n;
+        config::load();
+    }
+    if (from.wishlist) wishlist::replace(*from.wishlist);
+    if (from.put_away) not_interested::replace(*from.put_away);
+    klog::info("backup", "restored: {} setting(s) changed, lists put back: {} wished for, {} put away", changes,
+               from.wishlist ? "yes" : "no", from.put_away ? "yes" : "no");
     return "";
 }
 

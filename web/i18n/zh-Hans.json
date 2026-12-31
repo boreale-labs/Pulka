@@ -114,6 +114,15 @@
     "kaihen": {
       "label": "kaiHEN 下的 Switch 2"
     },
+    "hen": {
+      "label": "代理插件（kaiHEN）",
+      "options": {
+        "": "无响应",
+        "stopped": "已停止",
+        "running": "运行中",
+        "old": "kaiHEN 版本过旧，无法告知"
+      }
+    },
     "kaihen_state": {
       "label": "kaiHEN 版本",
       "options": {

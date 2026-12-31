@@ -114,6 +114,15 @@
     "kaihen": {
       "label": "Switch 2 под kaiHEN"
     },
+    "hen": {
+      "label": "Плагин агента (kaiHEN)",
+      "options": {
+        "": "Нет ответа",
+        "stopped": "Остановлен",
+        "running": "Работает",
+        "old": "kaiHEN слишком старый, чтобы ответить"
+      }
+    },
     "kaihen_state": {
       "label": "Версия kaiHEN",
       "options": {

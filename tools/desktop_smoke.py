@@ -240,7 +240,8 @@ FIRSTLOOK = SCENARIO == "firstlook"
 EARLIERLOOK = SCENARIO == "earlierlook"
 EDITIONS = SCENARIO == "editions"
 SAVE_RESTORE = SCENARIO == "save_restore"
-if SCENARIO not in ("", "loading", "quit_reading", "quit_checking", "kept_games", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "parental", "console", "signin", "signin_catalogue", "signin_declined", "account", "messages", "server_backup", "server_sharing", "server_terms", "terms_download", "sent_games", "wishes", "server_charts", "server_down", "maintenance", "waiting_line", "line_mirrors", "two_servers", "server_lost", "two_at_once", "companion", "mirrors", "without_server", "nearby", "sources", "camp", "horizon", "game_page", "tips", "firstlook", "earlierlook", "editions", "save_restore"):
+SWITCH2_AGENT = SCENARIO == "switch2_agent"
+if SCENARIO not in ("", "loading", "quit_reading", "quit_checking", "kept_games", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "parental", "console", "signin", "signin_catalogue", "signin_declined", "account", "messages", "server_backup", "server_sharing", "server_terms", "terms_download", "sent_games", "wishes", "server_charts", "server_down", "maintenance", "waiting_line", "line_mirrors", "two_servers", "server_lost", "two_at_once", "companion", "mirrors", "without_server", "nearby", "sources", "camp", "horizon", "game_page", "tips", "firstlook", "earlierlook", "editions", "switch2_agent", "save_restore"):
     print("unknown scenario:", SCENARIO)
     sys.exit(2)
 os.makedirs(OUT, exist_ok=True)
@@ -512,6 +513,17 @@ if NEARBY:
 
 if CONSOLE:
     env.setdefault("PULKA_SIM_PEER", "switch2")
+
+# The "switch2_agent" scenario: a Switch 2 whose SD card has no agent yet, the app carrying its kaiHEN plugin.
+if SWITCH2_AGENT:
+    env.setdefault("PULKA_SIM_KAIHEN", "1")
+    env.setdefault("PULKA_SIM_HEN", "stopped")
+    plugin = os.path.join(bundled_dir, "agent-switch2")
+    os.makedirs(plugin, exist_ok=True)
+    open(os.path.join(plugin, "boreale-link.nso"), "w").write("PLUGIN")
+    open(os.path.join(plugin, "toolbox.json"), "w").write('{"name": "Boreale Link", "auto_start": false}')
+    open(os.path.join(plugin, "version.txt"), "w").write(
+        "version=1.0.0\ncommit=abcdef0\nsha256=" + hashlib.sha256(b"PLUGIN").hexdigest() + "\nsource=boreale-link\nchannel=main\n")
 
 log = open(os.path.join(OUT, "app.log"), "w")
 
@@ -923,6 +935,7 @@ JOURNAL_BUDGET = {
     "firstlook": (300, 20000, None, None),
     "earlierlook": (200, 12000, None, None),
     "editions": (300, 20000, None, None),
+    "switch2_agent": (300, 20000, None, None),
     "save_restore": (250, 16000, None, None),
     "journal": (2200, 150000, 60, 2),
 }
@@ -2390,6 +2403,37 @@ if HIDDENTABS:
     for needle in ("sidebar tab 'library' shown", "sidebar tab 'catalogue' hidden"):
         if needle not in journal:
             fail(f"the journal has no line for: {needle}")
+    finish()
+
+if SWITCH2_AGENT:
+    card = os.path.join(run_dir, "pulka_data", "sd", "kaihen", "plugins", "boreale-link")
+    time.sleep(4)
+    key("Down", 4)               # Connections
+    key("Right")
+    time.sleep(1)
+    shot("00_connections")
+    open_screen("Home Assistant")
+    time.sleep(1)
+    go_to("Boréale agent", "Up")
+    shot("01_home_assistant")
+    key("Return")
+    time.sleep(1)
+    shot("02_agent")
+    go_to("Install")
+    key("Return")
+    time.sleep(1)
+    if not os.path.exists(os.path.join(card, "boreale-link.nso")) or not os.path.exists(os.path.join(card, "flags", "manual.flag")):
+        fail("the plugin is not on the card, with the flag that keeps it from starting by itself")
+    shot("03_installed")
+    go_to("Start")
+    key("Return")
+    time.sleep(1)
+    shot("04_start_question")
+    go_to("Start", "Right", 3)
+    key("Return")
+    time.sleep(2)
+    shot("05_running")
+    go_to("Stop")
     finish()
 
 if CONSOLE:
@@ -3969,9 +4013,22 @@ key("Return")
 time.sleep(1)
 shot("16_link_conf")
 key("Escape", 2)
-# Connections › Other Boréale homebrews: the made-up Lantern.
-open_screen("Other Boréale homebrews")
-shot("14_boreale")
+# Connections › The Boréale universe (boreale-kit's screen): the made-up Lantern,
+# then Boréale's sites, the focused one's address as a QR code beside the list.
+go_to("The Boréale universe")
+shot("14_universe_line")
+key("Return")
+time.sleep(0.6)              # its entrance over
+if not logged("universe opened: 1 other homebrew(s), 5 group(s) of sites", 5) or logged("no sites to list"):
+    fail("the Boréale universe does not list the other homebrew and the sites")
+shot("14_universe")
+key("Down")                  # Boréale's own site
+shot("14_universe_site")
+key("Return")                # its code, larger
+time.sleep(0.6)
+shot("14_universe_code")
+key("Return")                # OK
+time.sleep(0.6)
 key("Escape")
 key("Left")                  # back to the rail, on Connections
 key("Down", 2)               # Help and about

@@ -388,8 +388,7 @@
     },
     "cadran": {
         "about": {
-            "tagline": "主机上的游戏库 · 自由软件（GPLv3）",
-            "version": "版本 {}"
+            "tagline": "主机上的游戏库 · 自由软件（GPLv3）"
         }
     },
     "install": {
@@ -1044,10 +1043,6 @@
         "clear": "全部重新推荐",
         "none": "无"
     },
-    "boreale": {
-        "open_manual": "请从自制软件菜单打开 {}。",
-        "others": "其他 Boréale 自制软件"
-    },
     "homebrew": {
         "reading": "正在读取自制软件…",
         "failed": "无法读取自制软件:{}",
@@ -1287,7 +1282,6 @@
         "broker": "与代理服务器（Broker）的连接",
         "home_assistant": "Home Assistant",
         "agent_running": "已启动",
-        "agent_from_playguard": "请从 PlayGuard 启动",
         "fork_unknown": "未知分支",
         "kaihen_old": "需要 kaiHEN {}",
         "kaihen_restart": "请重启主机",
@@ -1357,8 +1351,8 @@
             "what": "Pulka 的状态通过 Boréale 代理传到 Home Assistant，而本机尚未安装它。Pulka 自带一份副本：此项会打开安装它的界面。"
         },
         "link_agent_switch2": {
-            "what": "在 Switch 2 上，只有在主机开机后由 PlayGuard 启动 Boréale 代理，Pulka 才能连接到 Home Assistant。",
-            "practice": "在 PlayGuard › 连接中安装一次代理，之后每次开机都需启动它。它不会自动启动。"
+            "what": "在 Switch 2 上，Pulka 通过 Boréale 代理连接 Home Assistant。该代理是一个 kaiHEN 插件，需要处于运行状态。",
+            "practice": "在此安装一次，之后每次主机开机后启动它：它不会自行启动。PlayGuard 使用同一个代理。"
         },
         "tabs": {
             "what": "“主页”和“偏好设置”始终显示。隐藏的标签页会保留其设置；通知打开它时，会显示到下次启动为止。"

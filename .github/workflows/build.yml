@@ -357,7 +357,7 @@ jobs:
         tips parental kept_games server_down firstlook earlierlook
         signin_declined mirrors signin_catalogue loading quit_reading
         nearby quit_checking line_mirrors editions server_terms
-        terms_download save_restore
+        terms_download switch2_agent save_restore
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -711,7 +711,7 @@ jobs:
           docker run --rm -v "$PWD:/src" -w /src -e PULKA_COMMIT -e PULKA_NEXT_VERSION pulka-switch2 sh -c '
             git config --global --add safe.directory "*" 2> /dev/null
             # The portlibs of the Switch build that run on libounce unchanged (C library and libnx only)
-            for p in switch-libwebp switch-mbedtls switch-zstd; do
+            for p in switch-libwebp switch-mbedtls switch-zstd switch-zlib; do
               dkp-pacman -Q "$p" > /dev/null 2>&1 && continue
               for try in 1 2 3; do dkp-pacman -Sy --noconfirm "$p" && break; sleep $((try * 20)); done
             done
