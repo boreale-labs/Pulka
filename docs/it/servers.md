@@ -97,7 +97,7 @@ La schermata indica il backup più grande che il server accetta e quanti ne cons
 
 *Cosa contengono i miei backup*, in quella schermata, sceglie cosa vi entra: le impostazioni, la lista dei desideri, i giochi da non suggerire (all'inizio tutti e tre, almeno uno). Un elenco vuoto viene lasciato fuori. Se una parte scelta non si legge, non parte nessun backup e la campanella lo dice, così quelli incompleti non scacciano mai quelli completi. Il ripristino cambia solo ciò che il backup contiene; il resto rimane sulla console com'è. Un server può chiedere di sapere quali tipi di dati contiene un backup, con la versione di Pulka, mai il loro contenuto: lo sa solo se accetti, e un server che lo richiede non prende nuovi backup senza.
 
-Ripristinarne uno sostituisce le impostazioni di Pulka, la lista dei desideri e i giochi da non suggerire; i server restano come sono. Un backup che non si apre per intero, o fatto da un Pulka più recente, non cambia nulla. Su un'altra console li apre la frase di recupero. *Interrompi i backup* chiede se tenere o cancellare quelli sul server.
+Ripristinarne uno sostituisce le impostazioni di Pulka, la lista dei desideri e i giochi da non suggerire; i server restano come sono. Un backup che non si apre per intero, o fatto da un Pulka più recente, non cambia nulla. Su un'altra console li apre la frase di recupero. *Interrompi i backup* chiede se tenere o cancellare quelli sul server. Se il backup contiene almeno due tipi di dati, il ripristino chiede prima quali recuperare, e scarica solo quelli.
 
 ## Condivisione con il server
 

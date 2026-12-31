@@ -31,6 +31,8 @@
   {"name": "line", "group": "library", "type": "select", "options": ["", "on", "short", "both"]},
   {"name": "peer", "live": true, "group": "library", "type": "select", "options": ["", "new", "changed", "plain", "anonymous", "switch2"]},
   {"name": "comm", "live": true, "group": "library", "type": "select", "options": ["", "restricted", "lifted", "unreadable"]},
+  {"name": "pin", "live": true, "group": "library", "type": "select", "options": ["", "none", "refused"]},
+  {"name": "agent_old", "group": "console", "type": "bool"},
   {"name": "link", "live": true, "group": "library", "type": "select", "options": ["", "wifi0", "wifi1", "wifi2", "wired", "none"]},
   {"name": "speed", "live": true, "group": "library", "type": "number", "min": 0, "placeholder": "96"},
   {"name": "free_mb", "live": true, "group": "library", "type": "number", "min": 0, "placeholder": "32768"},

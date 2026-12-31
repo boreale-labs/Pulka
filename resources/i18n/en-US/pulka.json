@@ -1461,6 +1461,9 @@
         "saves_import": {
             "what": "The save copies JKSV and Checkpoint made are added to each game's copies, where “Restore a saved copy” finds them. Nothing is written in the saves.",
             "limits": "Their files stay as they are. A copy of a game or of a profile that cannot be told is left out, and named."
+        },
+        "linked_apps": {
+            "what": "The linked apps: other authors' homebrews that send through the console's link. Allow one, choose what it may do, or take it back."
         }
     },
     "camp": {
@@ -1728,5 +1731,8 @@
         "receiving": "{} download(s) to go",
         "receiving_at": "{} download(s) to go · {} %",
         "received": "Everything is here. You can close the link."
+    },
+    "linked": {
+        "refused": "Not confirmed, so nothing was changed"
     }
 }

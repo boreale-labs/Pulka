@@ -23,6 +23,10 @@
 #include "activity/homebrew_sources.hpp"
 #include "activity/game_info_screens.hpp"
 #include "activity/link_conf_activity.hpp"
+#include "core/sys_platform.h"
+#include "activity/linked_apps_activity.hpp"
+#include "action/parent_code.hpp"
+#include "action/works_with_flow.hpp"
 #include "activity/prefs_screens.hpp"
 #include "activity/universe_activity.hpp"
 #include "activity/without_server_screen.hpp"
@@ -94,10 +98,25 @@ Lines home_assistant()
 }
 }   // namespace
 
+namespace
+{
+// What Pulka adds to the kit's screen of the linked apps: PlayGuard's code, and the agent's page.
+void set_linked_hooks()
+{
+    auto& hooks      = LinkedAppsActivity::hooks();
+    hooks.allowed    = []() { return parent_code::allow(); };
+    hooks.open_agent = []() {
+        if (sys_platform_get_is_switch2()) agent_plugin_flow::open();
+        else component_flow::open("agent");
+    };
+}
+}   // namespace
+
 ConnectionsTab::ConnectionsTab()
     : TabBase("xml/tab/connections.xml", false), list(this), rows((this->read(), this->list.content()), this->menu())
 {
     klog::debug("prefs", "connections tab built");
+    set_linked_hooks();
     this->rows.set_on_change(this->refresher());
     this->list.apply(this->rows.icons());
     // The day's check of the agent's releases, a change made from its screen; the title database's progress.
@@ -157,8 +176,16 @@ Lines ConnectionsTab::menu()
         klog::info("universe", "A: the Boréale universe");
         aurore::Application::pushActivity(new UniverseActivity());
     });
+    // boreale-kit's screen: the other authors' apps that use the console's link, and what each may do.
+    Line linked = settings_lines::opens("pf_linked", "shield", kit_text::str("linked/title"), [this]() { return this->linked_apps; }, []() {
+        klog::info("prefs", "A: linked apps");
+        aurore::Application::pushActivity(new LinkedAppsActivity());
+    });
+    linked.applies = settings_facts::applies(Setting::Publish, settings_facts::agent);
+    linked.todo    = [this]() { return this->linked_waiting; };
+    linked.help    = "pulka/help/linked_apps";
     // The servers first: the kit's screen, their order and what each one offers included
-    return { servers_flow::line(), account, games, list_shared, shared, backup, without_server_screen::line(), console_exchange::line(), homebrew_sources::line(), game_info_screens::line(), home, parts, universe };
+    return { servers_flow::line(), account, games, list_shared, shared, backup, without_server_screen::line(), console_exchange::line(), homebrew_sources::line(), game_info_screens::line(), home, linked, parts, works_with_flow::line(), universe };
 }
 
 // What the lines say, from the SD card.
@@ -182,6 +209,10 @@ void ConnectionsTab::read()
 
     const auto lists = wish_sync_flow::offering();
     this->wishes = told(lists, std::ranges::any_of(lists, wish_sync_flow::again), lists.size() == 1 ? wish_sync_flow::state_text(lists.front()) : "");
+
+    const char* color = nullptr;
+    this->linked_apps    = LinkedAppsActivity::summary(&color);
+    this->linked_waiting = color && std::string_view(color) == AMBER;
 
     // The components with something to do, else those installed.
     std::vector<std::string> news, installed;

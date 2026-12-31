@@ -251,7 +251,8 @@ list(APPEND PULKA_SRC ${BOREALE_LINK}/bl_kv.c ${BOREALE_LINK}/bl_app.c ${BOREALE
                           ${BOREALE_LINK}/bl_cache.c ${BOREALE_LINK}/bl_prefs.c
                           ${BOREALE_LINK}/bl_relay.c ${BOREALE_LINK}/bl_relay_nx.c ${BOREALE_LINK}/bl_link_conf.c
                           ${BOREALE_LINK}/bl_log.c ${BOREALE_LINK}/bl_trace.c
-                          ${BOREALE_LINK}/bl_agent_conf.c ${BOREALE_LINK}/bl_hosver.c)
+                          ${BOREALE_LINK}/bl_agent_conf.c ${BOREALE_LINK}/bl_hosver.c
+                          ${BOREALE_LINK}/bl_grants.c)
 # The kaiHEN of a Switch 2 (util/kaihen): boreale-link's console reader, its libnx half on a console only.
 set(BOREALE_CONSOLE ${CMAKE_CURRENT_SOURCE_DIR}/library/boreale-link/modules/playguard/core)
 list(APPEND PULKA_SRC ${BOREALE_CONSOLE}/console_info_pure.c)
@@ -436,6 +437,8 @@ set(ASSEMBLE_RESOURCES
     # the menu boreale-site publishes, never a copy kept in this repository.
     COMMAND ${CMAKE_COMMAND} -E make_directory ${MERGED_RESOURCES}/boreale
     COMMAND ${CMAKE_COMMAND} -E copy ${CMAKE_CURRENT_SOURCE_DIR}/library/boreale-site/simulator/sites.json ${MERGED_RESOURCES}/boreale/sites.json
+    # What works with Pulka, ours and other authors' (action/works_with_flow), until the published list is read.
+    COMMAND ${CMAKE_COMMAND} -E copy ${CMAKE_CURRENT_SOURCE_DIR}/library/boreale-site/works-with.json ${MERGED_RESOURCES}/boreale/works-with.json
     COMMAND ${CMAKE_COMMAND} -E copy_directory ${PROJECT_RESOURCES}/i18n/en-US ${MERGED_RESOURCES}/i18n/en-GB
     # About shows the latest releases from it (util/changelog.cpp).
     COMMAND ${CMAKE_COMMAND} -E copy ${CMAKE_CURRENT_SOURCE_DIR}/CHANGELOG.md ${MERGED_RESOURCES}/CHANGELOG.md

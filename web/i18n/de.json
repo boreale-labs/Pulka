@@ -378,6 +378,18 @@
         "switch2": "Eine Switch 2 (der Server hat das Homebrew für beide)"
       }
     },
+    "pin": {
+      "label": "Kindersicherungs-PIN",
+      "hint": "none: keine PIN; refused: der Bildschirm wird abgebrochen. Wird abgefragt, wenn PlayGuard installiert ist.",
+      "options": {
+        "": "—",
+        "none": "none",
+        "refused": "refused"
+      }
+    },
+    "agent_old": {
+      "label": "Alter Agent"
+    },
     "comm": {
       "label": "Altersbeschränkungen: Kommunikation mit anderen Nutzern",
       "options": {

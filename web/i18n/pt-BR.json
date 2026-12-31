@@ -378,6 +378,18 @@
         "switch2": "Um Switch 2 (o servidor tem o homebrew para os dois)"
       }
     },
+    "pin": {
+      "label": "PIN dos pais",
+      "hint": "none: o console não tem PIN; refused: a tela é cancelada. Pedido com o PlayGuard instalado.",
+      "options": {
+        "": "—",
+        "none": "none",
+        "refused": "refused"
+      }
+    },
+    "agent_old": {
+      "label": "Agente antigo"
+    },
     "comm": {
       "label": "Controle dos pais: comunicação com outros usuários",
       "options": {

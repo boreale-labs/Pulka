@@ -155,6 +155,15 @@ void test_chosen()
 
 // A part left out of a backup is not an empty one: it says nothing about what
 // this console has.
+// Which part each file of a backup is, for a restore of some of them.
+void test_parts_of()
+{
+    CHECK(own_backup::parts_of("settings.json") == std::vector<std::string>({ own_backup::PART_SETTINGS }));
+    CHECK(own_backup::parts_of("wishlist.txt") == std::vector<std::string>({ own_backup::PART_WISHLIST }));
+    CHECK(own_backup::parts_of("not_interested.txt") == std::vector<std::string>({ own_backup::PART_PUT_AWAY }));
+    CHECK(own_backup::parts_of("later.json").empty());   // every restore takes it
+}
+
 void test_partial()
 {
     const std::string ids = "schema=1\n0100000000010000\n", settings = R"({"schema":1})";
@@ -182,6 +191,7 @@ int main()
     test_left_out();
     test_into();
     test_refused();
+    test_parts_of();
     test_partial();
     test_chosen();
     return CHECK_DONE("own_backup");

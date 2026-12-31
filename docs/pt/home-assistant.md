@@ -32,5 +32,5 @@ O agente que vem com uma compilação de desenvolvimento do Pulka pode ser feito
 ## Bom saber
 
 - O que o agente e o Pulka publicam vai só para o *seu* broker.
-- A palavra-passe do broker é guardada em `link.conf` no cartão SD em texto simples, como as definições dos outros homebrews. Use um utilizador que só possa aceder aos tópicos desta consola e TLS quando o broker o permitir.
+- A palavra-passe do broker é guardada em `link.conf` no cartão SD. O Pulka cifra-a para esta consola assim que todos os homebrews registados no cartão e o agente a consigam abrir (por agora, nunca na Switch 2); até lá fica em texto simples. Um homebrew de outro autor que leia o ficheiro por si já não obtém uma palavra-passe cifrada. Use um utilizador que só chegue aos tópicos desta consola, e TLS quando o broker o permitir.
 - O agente é instalado pelo Pulka ou pelo PlayGuard, aquele que usar primeiro; ambos gerem o mesmo.

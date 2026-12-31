@@ -693,6 +693,9 @@ class DemoTransport final : public lantern::Transport
         }
         if (constexpr std::string_view backups = "/api/lantern/v1/app-backups"; path.starts_with(backups)) {
             const Answer a = may_back_up ? backups_answer(r, path.substr(backups.size())) : problem(403, "forbidden");
+            // A backup read from the byte a Range asks for: what a restore of some parts takes.
+            if (const std::string range = header_of(r, "Range"); a.status == 200 && !a.body.starts_with("{") && range.starts_with("bytes="))
+                return slice(h, a.body, range);
             return answer(h, a.status, a.body, a.status >= 400 ? "application/problem+json" : a.body.starts_with("{") ? "application/json" : "application/octet-stream");
         }
         if (constexpr std::string_view saves = "/api/lantern/v1/saves"; path.starts_with(saves)) {
@@ -951,6 +954,24 @@ class DemoTransport final : public lantern::Transport
             else unknown += (unknown.empty() ? "" : ", ") + std::string("\"") + id + "\"";
         }
         return answer(h, 200, "{\"schema\": 1, \"titles\": [" + found + "], \"unknown\": [" + unknown + "]}", "application/json");
+    }
+
+    // The bytes of `body` a Range ("bytes=a-b") asks for.
+    static lantern::Result<void> slice(lantern::ResponseHandler& h, const std::string& body, const std::string& range)
+    {
+        const uint64_t size = body.size();
+        char*          dash = nullptr;
+        const uint64_t from = std::strtoull(range.c_str() + 6, &dash, 10);
+        uint64_t       to   = size ? size - 1 : 0;
+        if (dash && *dash == '-' && dash[1] != '\0') to = std::min<uint64_t>(std::strtoull(dash + 1, nullptr, 10), to);
+        if (from >= size || from > to) return answer(h, 416, "{\"status\": 416}", "application/problem+json");
+        const uint64_t n = to - from + 1;
+        if (!h.on_status(206) || !h.on_header("Content-Type", "application/octet-stream") || !h.on_header("Content-Length", std::to_string(n)) ||
+            !h.on_header("ETag", "\"demo\"") ||
+            !h.on_header("Content-Range", "bytes " + std::to_string(from) + "-" + std::to_string(to) + "/" + std::to_string(size)))
+            return {};
+        h.on_body(std::as_bytes(std::span(body.data() + from, (size_t)n)));
+        return {};
     }
 
     // A package, whole or from the byte a Range asks for; `wrong`: with other bytes than its own.

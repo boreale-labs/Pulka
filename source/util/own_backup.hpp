@@ -54,6 +54,10 @@ struct Contents
 // with none of them is Damaged. An entry this build does not know is passed over.
 backup_pack::Status read(const std::string& bytes, Contents* out);
 
+// The parts a file of a backup belongs to, for a restore of some of them; none
+// for an entry this build does not know, which every restore takes.
+std::vector<std::string> parts_of(const std::string& entry);
+
 // What a backup holds, for its screen: each entry's size in clear, and for the
 // two lists how many games. Empty when the backup is not read.
 struct Part
