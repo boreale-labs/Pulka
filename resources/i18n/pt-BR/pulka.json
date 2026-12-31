@@ -1096,6 +1096,11 @@
         "remove_failed": "Não foi possível remover o homebrew",
         "consent_body": "{} grava em locais que podem mudar a inicialização do console:",
         "consent_yes": "Instalar mesmo assim",
+        "firmware": {
+            "older": "{} precisa do firmware {} ou mais recente\n\nEste console tem o {}. Ele pode não abrir ou não funcionar direito.",
+            "says": "O servidor informa: {}",
+            "every_console": "Um servidor pode informar um único mínimo para todos os consoles que atende: ele pode ser rígido demais para o seu."
+        },
         "console": {
             "refused": "{} foi feito para o Switch 2\n\nEste console é um Switch 1, onde ele não funciona. Nada foi instalado.",
             "this_unknown": "{} foi feito para o Switch 2\n\nO Pulka não consegue saber se este console é um. Ele não funciona em um Switch 1.",

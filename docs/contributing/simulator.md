@@ -18,7 +18,7 @@ Part of the [contributor's guide](../../CONTRIBUTING.md).
 | `PULKA_SIM_DOCKED=1` | The console on its dock: *Text size › Automatic* draws the larger text |
 | `PULKA_SIM_EMUMMC=1` | Running on emuMMC |
 | `PULKA_SIM_FOCUS_LOG=1` | Not the console: each line or button that takes the focus logs its words (`focus: Preferences`), so `tools/desktop_smoke.py` reaches a line by its words (`go_to()`), not by counting presses |
-| `PULKA_SIM_FW=20.5.0` | Another firmware (default 23.0.1). Two games of the demo ask for a newer one than 20.5.0: *Sky Kingdom: Winds of Dawn* (a warning) and *Nightbloom Tactics* (refused) |
+| `PULKA_SIM_FW=20.5.0` | Another firmware (default 23.0.1). Under 22.0.0, the demo server's Switch 1 homebrew beside a Switch 2 one (`PULKA_SIM_PEER=switch2`) asks for a newer one and is warned about before its install. Two games of the demo ask for a newer one than 20.5.0: *Sky Kingdom: Winds of Dawn* (a warning) and *Nightbloom Tactics* (refused) |
 | `PULKA_SIM_FREE_MB=0` | The simulated console's free space for an install, in MiB (default 32768), and the SD card's as the screens show it (9.6 GB when unset). Its installs go to `pulka_data/sim_console/` (`source/sim/sim_install.cpp`), with the host tests' keys: it installs the packages `tests/install/packages.hpp` builds, not a console's |
 | `PULKA_SIM_LAUNCH_FAILS=1` | The console refuses to start a game (**Play** on its page); without it the journal says the game started, and nothing else happens |
 | `PULKA_SIM_GITHUB_LOGIN=ok` | The GitHub device flow of *GitHub account*: `ok` approves at once, `pending` never does, `denied` refuses, `expired` lets the code run out, `offline` fails |

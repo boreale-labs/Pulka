@@ -147,5 +147,24 @@ int main()
     CHECK(split_index(3, 3, 6, 12, 4) == 11);
     CHECK(library::split_cell(5, 0, 4).row == 1 && split_cell(5, 9, 4).row == 1);
 
+    // The firmware an entry needs and this console is under (SPEC.md 8.7): a
+    // warning's version, "" when it is met or cannot be told.
+    lantern::Homebrew needy = entry("org.example.needy", "Needy", "/files/needy.nro");
+    CHECK(firmware_needed(needy, "20.0.0").empty());   // no `requires`
+    needy.requires_.emplace();
+    needy.requires_->text = "A recent system";
+    CHECK(firmware_needed(needy, "20.0.0").empty());   // words only
+    needy.requires_->min.emplace();
+    needy.requires_->min->members.emplace_back("atmosphere", "\"1.9.0\"");
+    CHECK(firmware_needed(needy, "20.0.0").empty());   // another condition
+    needy.requires_->min->members.emplace_back("firmware", "\"21.0.0\"");
+    CHECK(firmware_needed(needy, "20.5.0") == "21.0.0");
+    CHECK(firmware_needed(needy, "21.0.0").empty() && firmware_needed(needy, "22.1.0").empty());
+    CHECK(firmware_needed(needy, "?").empty() && firmware_needed(needy, "").empty());
+    for (const char* odd : { "21", "\"latest\"", "{", "" }) {
+        needy.requires_->min->members.back().second = odd;
+        CHECK(firmware_needed(needy, "20.0.0").empty());
+    }
+
     return CHECK_DONE("homebrew map: files absolute and https, bad made counted, several servers' lists as one");
 }
