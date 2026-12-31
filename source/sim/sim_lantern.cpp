@@ -269,12 +269,27 @@ std::string handshake_with_backups(const std::string& text, bool may)
     return doc.dump();
 }
 
+// PULKA_SIM_SUSPENDED=reason: the person who runs the server says why and until
+// when, and leaves their messages open (SPEC.md § 5.11). Any other value: a
+// server of before, which says nothing of it.
+bool suspension_explained() { return std::string_view(sim_env("PULKA_SIM_SUSPENDED")) == "reason"; }
+
+std::string utc(std::time_t t);
+
+std::time_t console_now();
+
 // The handshake of an access that is suspended.
 std::string handshake_suspended(const std::string& text)
 {
     auto doc = nlohmann::json::parse(text, nullptr, false);
     if (!doc.is_object()) return text;
     doc["account"]["state"] = "frozen";
+    if (suspension_explained())
+        doc["account"]["suspension"] = { { "of", "account" },
+                                         { "reason", "Library closed while I sort it out. Write to me here." },
+                                         { "language", "en" },
+                                         // Five days after the screens' own clock, so their words do not change with the day.
+                                         { "until", utc(console_now() + 5 * 24 * 3600) } };
     return doc.dump();
 }
 
@@ -631,7 +646,8 @@ class DemoTransport final : public lantern::Transport
             return refused_until_agreed(h);
         std::string body;
         // PULKA_SIM_SUSPENDED: the person who runs it suspended this console's access (SPEC.md § 4.2).
-        if (sim_env("PULKA_SIM_SUSPENDED") && path.starts_with("/api/lantern/v1/") && !path.starts_with("/api/lantern/v1/pairing")) {
+        if (sim_env("PULKA_SIM_SUSPENDED") && path.starts_with("/api/lantern/v1/") && !path.starts_with("/api/lantern/v1/pairing")
+            && !(suspension_explained() && path.starts_with("/api/lantern/v1/messages"))) {
             const Answer a = problem(403, "account_frozen");
             return answer(h, a.status, a.body, "application/problem+json");
         }

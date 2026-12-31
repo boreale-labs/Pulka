@@ -85,8 +85,9 @@ ServerReply read_server(const lantern_kit::Server& server, Env& env, lantern::Cr
 {
     ServerReply r;
     Connected   c = connect(server, env, store);
-    r.got    = got_of(c);
-    r.detail = c.why;
+    r.got        = got_of(c);
+    r.detail     = c.why;
+    r.suspension = c.suspension;
     if (r.got != Got::OK) return r;
 
     const lantern::Handshake& hs = *c.client->server();
@@ -117,8 +118,9 @@ server_space::AccountReply read_account(const lantern_kit::Server& server, Env& 
 {
     server_space::AccountReply r;
     Connected                  c = connect(server, env, store);
-    r.got    = got_of(c);
-    r.detail = c.why;
+    r.got        = got_of(c);
+    r.detail     = c.why;
+    r.suspension = c.suspension;
     if (r.got != Got::OK) return r;
     server_space::Account& a = r.account;
 

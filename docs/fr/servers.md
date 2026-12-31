@@ -85,6 +85,8 @@ Le jeton et la clé sont gardés dans `sd:/config/boreale/lantern.json`, scellé
 
 La personne qui gère un serveur peut suspendre l'accès d'une console. Les écrans de Pulka qui parlent à ce serveur le disent alors, avec ce qui est fermé entre-temps et à qui s'adresser, sans proposer de nouvelle connexion, qui n'y changerait rien. Cela disparaît tout seul une fois l'accès rétabli. Le code de connexion affiché est gardé tant qu'il vaut : quitter l'écran puis le rouvrir montre le même.
 
+Quand elle a donné un motif et une date de fin, les écrans les disent aussi, et ses messages restent ouverts, à lire et à répondre, si le serveur les garde ouverts. La console garde sa clé d'appareil pour un serveur après la déconnexion et la représente à un nouvel appairage, pour que la suspension ne soit pas levée de cette façon.
+
 ## Sauvegardes chiffrées de Pulka
 
 Quand le serveur le propose et que la personne qui le gère l'a activé, **Sauvegardes chiffrées** (*Connexions*, ou la page du serveur) y garde une copie de Pulka : ses réglages, votre liste de souhaits et les jeux que vous ne voulez plus voir suggérés. Elle est chiffrée sur la console avant de partir : le serveur ne peut pas la lire. Jamais dedans : vos serveurs et leurs accès, une clé, ni les adresses que vous avez tapées (bases de titres, serveurs de temps).

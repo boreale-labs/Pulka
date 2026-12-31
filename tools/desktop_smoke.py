@@ -167,7 +167,7 @@ The "maintenance" scenario has a server that goes into maintenance once its cata
 in the Horizon look: the Catalogue still there and what it says, a package asked meanwhile, which waits and is installed by
 itself once it is over, and the focus back on the pill it left from.
 
-Usage: tools/desktop_smoke.py <out-dir> [loading|atlas|journal|nup|hiddentabs|sheet|peers|parental|console|signin|signin_catalogue|signin_declined|account|messages|server_backup|server_sharing|sent_games|wishes|server_charts|server_down|maintenance|waiting_line|line_mirrors|two_servers|server_lost|companion|mirrors|sources|camp|horizon|game_page|tips|firstlook|earlierlook|editions|save_restore]   (needs DISPLAY, xdotool, ImageMagick)
+Usage: tools/desktop_smoke.py <out-dir> [loading|atlas|journal|nup|hiddentabs|sheet|peers|parental|console|signin|signin_catalogue|signin_declined|account|messages|server_backup|server_sharing|sent_games|wishes|server_charts|server_down|maintenance|waiting_line|line_mirrors|two_servers|server_lost|companion|mirrors|sources|camp|horizon|game_page|tips|firstlook|earlierlook|editions|save_restore|suspended]   (needs DISPLAY, xdotool, ImageMagick)
 Environment knobs of the simulated backend (PULKA_SIM_*) are passed
 through; the console time is fixed (PULKA_SIM_NOW, TZ), the focus glow
 still (PULKA_SIM_STILL_FOCUS) and the header's version badge on one
@@ -215,6 +215,7 @@ SIGNIN = SCENARIO == "signin"
 SIGNIN_CATALOGUE = SCENARIO == "signin_catalogue"
 SIGNIN_DECLINED = SCENARIO == "signin_declined"
 ACCOUNT = SCENARIO == "account"
+SUSPENDED = SCENARIO == "suspended"
 MESSAGES = SCENARIO == "messages"
 SERVER_BACKUP = SCENARIO == "server_backup"
 SERVER_SHARING = SCENARIO == "server_sharing"
@@ -246,7 +247,7 @@ EARLIERLOOK = SCENARIO == "earlierlook"
 EDITIONS = SCENARIO == "editions"
 SAVE_RESTORE = SCENARIO == "save_restore"
 SWITCH2_AGENT = SCENARIO == "switch2_agent"
-if SCENARIO not in ("", "loading", "quit_reading", "quit_checking", "kept_games", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "parental", "console", "signin", "signin_catalogue", "signin_declined", "account", "messages", "server_backup", "server_sharing", "server_terms", "terms_download", "sent_games", "wishes", "releases", "server_charts", "server_down", "maintenance", "waiting_line", "line_mirrors", "two_servers", "server_lost", "two_at_once", "companion", "mirrors", "without_server", "nearby", "sources", "camp", "horizon", "game_page", "tips", "firstlook", "earlierlook", "editions", "switch2_agent", "save_restore"):
+if SCENARIO not in ("", "loading", "quit_reading", "quit_checking", "kept_games", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "parental", "console", "signin", "signin_catalogue", "signin_declined", "account", "messages", "server_backup", "server_sharing", "server_terms", "terms_download", "sent_games", "wishes", "releases", "server_charts", "server_down", "maintenance", "waiting_line", "line_mirrors", "two_servers", "server_lost", "two_at_once", "companion", "mirrors", "without_server", "nearby", "sources", "camp", "horizon", "game_page", "tips", "firstlook", "earlierlook", "editions", "switch2_agent", "save_restore", "suspended"):
     print("unknown scenario:", SCENARIO)
     sys.exit(2)
 os.makedirs(OUT, exist_ok=True)
@@ -467,6 +468,9 @@ if SIGNIN_CATALOGUE or SIGNIN_DECLINED:
 if ACCOUNT:
     env.setdefault("PULKA_SIM_SIGN_IN", "early")    # an access from before the account was asked for, then approvals
 if MESSAGES:
+    env.setdefault("PULKA_SIM_MESSAGES", "new")
+if SUSPENDED:
+    env.setdefault("PULKA_SIM_SUSPENDED", "reason")
     env.setdefault("PULKA_SIM_MESSAGES", "new")
 if SERVER_BACKUP:
     env.setdefault("PULKA_SIM_BACKUPS", "old")      # an access from before the backups were asked for, then approvals
@@ -927,6 +931,7 @@ JOURNAL_BUDGET = {
     "signin_declined": (250, 16000, None, None),
     "account": (250, 16000, None, None),
     "messages": (300, 20000, None, None),
+    "suspended": (300, 20000, None, None),
     "server_backup": (400, 28000, None, None),
     "server_sharing": (400, 28000, None, None),
     "sent_games": (400, 28000, None, None),
@@ -2644,6 +2649,32 @@ if SIGNIN_DECLINED:
 
 # The "account" scenario: signed in before Pulka asked for the account. The
 # bell offers to sign in again; nothing asks for it otherwise.
+# The "suspended" scenario: a server that says why and until when it suspended
+# this console (PULKA_SIM_SUSPENDED=reason): the Catalogue says so, the server's
+# page gives the reason and the date, and its messages stay open.
+if SUSPENDED:
+    time.sleep(3)                # Home reads the server, which says the access is suspended
+    key("Down", 2)               # the Catalogue
+    key("Right")
+    shot("01_catalogue")
+    key("Return")                # the server's sheet
+    time.sleep(1)
+    server_page()
+    time.sleep(1.5)
+    shot("02_server_page")
+    key("Escape")
+    time.sleep(1)
+    key("Return")
+    go_to("Messages", "Up", 5)
+    key("Return")
+    time.sleep(2)
+    shot("03_messages")
+    if not logged("message(s)", 5):
+        fail("the messages of a suspended access were not read")
+    key("Escape")
+    time.sleep(1)
+    finish()
+
 if ACCOUNT:
     servers_path = os.path.join(run_dir, "pulka_data", "sd", "config", "boreale", "servers.json")
 

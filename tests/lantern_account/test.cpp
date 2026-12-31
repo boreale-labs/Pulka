@@ -29,6 +29,7 @@ struct Script
     std::string messages = "0";  // features.messages
     int         days = 30;
     bool        down = false;
+    std::string suspension;   // the handshake's `account.suspension`, with its comma
     std::map<std::string, uint16_t> fails;   // the status of a route, by its end
 };
 
@@ -57,7 +58,7 @@ struct Net final : lantern::Transport
             return say(h, 200, R"({"schema":1,"uid":"u-1","name":"Living room shelf","base":"/api/lantern","versions":[1],"platforms":["switch"],
               "software":{"name":"ExampleShelf","version":"2.7.0"},
               "about":{"provider":"Camille","text":"The family's shelf.","website":{"url":"https://example.org","external":true},"account_url":"https://shelf.example.org/account"},
-              "account":{"name":"lea","state":")" + (mine ? s.state : "anonymous") + R"(","scopes":[)" + (mine ? s.scopes : "") + R"(],"rating_cap":{"age":12}},
+              "account":{"name":"lea","state":")" + (mine ? s.state : "anonymous") + R"(","scopes":[)" + (mine ? s.scopes : "") + R"(],"rating_cap":{"age":12})" + (mine ? s.suspension : "") + R"(},
               "limits":{"page_size":200,"message_size":600,"activity_days":)" + std::to_string(s.days) + R"(},
               "features":{"library":1,"pairing":1,"signatures":1,"account":)" + (mine && s.state == "active" ? s.account : "0") + ",\"messages\":" + (mine ? s.messages : "0") + "}}");
         }
@@ -130,6 +131,19 @@ void test_server()
     CHECK(r.server.account_url == "https://shelf.example.org/account" && r.server.logo.empty() && !r.server.key_checked);
     w.net.s.down = true;
     CHECK(read_server(w.server, w.env, w.store).got == Got::UNREACHABLE);
+}
+
+// A suspended access: why and until when reach the screens of the server and of the account.
+void test_suspended()
+{
+    World w;
+    w.net.s.state      = "frozen";
+    w.net.s.suspension = R"(,"suspension":{"of":"account","reason":"Closed for a while.","until":"2027-01-05T13:00:00Z"})";
+    const ServerReply server = read_server(w.server, w.env, w.store);
+    CHECK(server.got == Got::SUSPENDED && server.suspension.reason == "Closed for a while.");
+    CHECK(server.suspension.until == 1'799'154'000);
+    const server_space::AccountReply account = w.account();
+    CHECK(account.got == Got::SUSPENDED && account.suspension.reason == "Closed for a while.");
 }
 
 void test_account()
@@ -257,6 +271,7 @@ void test_messages_again()
 int main()
 {
     test_server();
+    test_suspended();
     test_account();
     test_without_the_games();
     test_limited();
