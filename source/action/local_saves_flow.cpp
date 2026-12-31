@@ -165,6 +165,10 @@ void back_up_owners(uint64_t title_id, const About& about, const std::vector<Cor
         if (out.error.empty()) out.error = "pulka/saves_local/write_failed"_i18n;
         return;
     }
+    // One writer of a game's folder at a time: the copy before an update may meet the copy of everything.
+    static std::mutex     writing;
+    const std::lock_guard writer(writing);
+    for (const std::string& name : paths::list_files(dir, ".part")) std::remove((dir + "/" + name).c_str());   // a copy cut off
     save_history::Index index = save_history::read(dir);
     if (index.newer && careful) return;
     if (!index.newer) {
