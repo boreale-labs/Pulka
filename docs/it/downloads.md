@@ -61,6 +61,10 @@ Un server può offrire un gioco come pacchetto **NUP**, il formato letto dai lau
 
 **Importa le copie di JKSV e Checkpoint** aggiunge alle copie di ogni gioco quelle lasciate da queste app sulla scheda SD, dove **Ripristina una copia salvata** le trova con il nome dell’app. I loro file vengono solo letti: nulla viene modificato o cancellato, e nessun salvataggio viene scritto. Il gioco e il profilo vengono da ciò che l’app ha scritto: la nota che JKSV mette nella copia, altrimenti il nome della cartella e una copia chiamata come la chiama JKSV; per Checkpoint, l’ID del gioco nella cartella e il soprannome dopo la data. Una copia di cui non si può sapere il gioco o il profilo, illeggibile o senza file resta fuori ed è indicata. Un secondo passaggio non aggiunge ciò che c’è già, e queste copie non contano fra le 10 né vengono cancellate.
 
+### Inviarle a un server
+
+**Invia a un server** (all’inizio disattivato) manda le copie a uno dei tuoi server, perché non stiano solo sulla scheda SD. Pulka prima chiede, nominando il server. Sono cifrate sulla console con una chiave ricavata dalla tua **frase di recupero**, la stessa dei [backup cifrati di Pulka](servers.md): il server non può leggerle, ma vede il gioco, la data, la dimensione e il nome della console. Da allora, dopo ogni copia parte la copia più recente di ogni gioco e utente che il server non ha, e i salvataggi vengono copiati a ogni apertura di Pulka. Un invio interrotto riprende da dov’era. **Sincronizza ora** copia e invia subito; **Frase di recupero** mostra di nuovo le parole. Servono un server che accetti salvataggi cifrati e il diritto ai salvataggi sul tuo account. Un account pieno non cancella nulla: Pulka lo dice, e tu elimini i vecchi salvataggi dalla pagina web del server. Non si scrive mai in un salvataggio della console. Tra i salvataggi di un gioco sul server, quelli inviati così sono segnati **Cifrato** e lì si possono solo eliminare.
+
 ## Impostazioni
 
 Sotto la coda, e in [`config.json`](../config.md):

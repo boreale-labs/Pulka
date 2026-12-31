@@ -61,6 +61,10 @@ Un servidor puede ofrecer un juego como paquete **NUP**, el formato que leen los
 
 **Importar copias de JKSV y Checkpoint** añade a las copias de cada juego las que estas aplicaciones dejaron en la tarjeta SD, donde **Restaurar una copia guardada** las encuentra, con el nombre de la aplicación. Sus archivos solo se leen: no se cambia ni se borra nada de ellos, y no se escribe ninguna partida. El juego y el perfil salen de lo que escribió la aplicación: la nota que JKSV pone en la copia o, si no la hay, el nombre de la carpeta y una copia nombrada como la nombra JKSV; para Checkpoint, el identificador del juego de la carpeta y el apodo tras la fecha. Una copia cuyo juego o perfil no se pueda saber, ilegible o sin archivos se deja fuera y se nombra. Una segunda pasada no añade lo que ya está, y estas copias no cuentan entre las 10 ni se borran.
 
+### Enviarlas a un servidor
+
+**Enviar a un servidor** (desactivado al principio) envía las copias a uno de tus servidores, para que no estén solo en la tarjeta SD. Pulka pregunta antes y nombra el servidor. Se cifran en la consola con una clave de tu **frase de recuperación**, la misma que la de las [copias cifradas de Pulka](servers.md): el servidor no puede leerlas, pero ve el juego, la fecha, el tamaño y el nombre de la consola. Desde entonces, después de cada copia sale la copia más reciente de cada juego y usuario que el servidor no tiene, y las partidas se copian cada vez que se abre Pulka. Un envío interrumpido sigue donde estaba. **Sincronizar ahora** copia y envía al momento; **Frase de recuperación** vuelve a mostrar las palabras. Se necesita un servidor que acepte partidas cifradas y el derecho a partidas en tu cuenta. Una cuenta llena no borra nada: Pulka lo avisa, y tú borras copias antiguas en la página web del servidor. Nunca se escribe en una partida de la consola. Entre las partidas de un juego en el servidor, las enviadas así aparecen como **Cifrada** y allí solo se pueden borrar.
+
 ## Ajustes
 
 Bajo la cola, y en [`config.json`](../config.md):

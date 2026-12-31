@@ -6,8 +6,10 @@
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #pragma once
 
+#include <atomic>
 #include <cstdint>
 #include <functional>
+#include <memory>
 #include <string>
 
 namespace local_saves_flow
@@ -44,7 +46,13 @@ void open_all(const std::function<void()>& after = {});
 // console is written. `after` once it ends.
 void import_other(const std::function<void()>& after = {});
 
-// Once a run, when the preference asks: the same, silent unless something was copied or failed.
+// Every game with a save, every user, copied without a dialog: the console's games read first, then a
+// worker; `cancel` stops before the next game, `done` on the UI thread. When another copy of every save
+// or an import runs, `done` is called at once with nothing made. From the UI thread.
+void copy_all(const std::shared_ptr<std::atomic<bool>>& cancel, const std::function<void(const Outcome&)>& done);
+
+// Once a run, when the preference asks or the saves go to a server: the same, silent unless something
+// was copied or failed, then sent (save_sync_flow).
 void at_start();
 
 // "Restore a saved copy" of the storage screen: the copies of the game on the SD card (back_up_game's),

@@ -223,7 +223,9 @@
         "request_open": "In attesa",
         "request_done": "Ora sul server",
         "request_declined": "Rifiutata",
-        "save_newer_game": "Questa copia è stata fatta con una versione del gioco più recente ({}) di quella installata ({}): il gioco potrebbe non riuscire a leggerla."
+        "save_newer_game": "Questa copia è stata fatta con una versione del gioco più recente ({}) di quella installata ({}): il gioco potrebbe non riuscire a leggerla.",
+        "save_encrypted": "Cifrato",
+        "save_encrypted_help": "Inviato cifrato dalla sincronizzazione: può essere eliminato, non ancora ripristinato da qui."
     },
     "check": {
         "action": "Verifica i file",
@@ -1464,6 +1466,12 @@
         },
         "linked_apps": {
             "what": "Homebrew di altri autori che inviano tramite il collegamento della console. Autorizzane uno, scegli cosa può fare o revoca il permesso."
+        },
+        "saves_sync": {
+            "what": "Le copie dei salvataggi vengono inviate, cifrate, al server scelto: all'apertura di Pulka e dopo ogni copia. Parte solo la copia più recente di ogni gioco e persona. Nulla viene scritto nel salvataggio di un gioco."
+        },
+        "saves_sync_now": {
+            "what": "Copia tutti i salvataggi sulla scheda SD, poi invia ciò che il server non ha ancora."
         }
     },
     "camp": {
@@ -1734,5 +1742,29 @@
     },
     "linked": {
         "refused": "Non confermato: non è stato modificato nulla"
+    },
+    "saves_sync": {
+        "action": "Invia a un server",
+        "now": "Sincronizza ora",
+        "phrase": "Frase di recupero",
+        "off": "No",
+        "no_server": "Accedi prima a un server, in Connessioni.",
+        "agree": "Inviare le copie dei salvataggi a {}?\n\nVengono cifrate su questa console con la tua frase di recupero: il server non può leggerle. Vede comunque il gioco, la data, la dimensione e il nome di questa console. Nessun salvataggio della console viene modificato.",
+        "agree_yes": "Invia",
+        "asking": "Richiesta al server…",
+        "on": "Le copie dei salvataggi ora vanno su {}",
+        "working": "Sincronizzazione dei salvataggi",
+        "running": "I salvataggi sono già in invio.",
+        "progress": "Invio {} di {}: {}",
+        "sent": "Salvataggi inviati al server: {}.",
+        "nothing": "Il server ha già i tuoi salvataggi più recenti.",
+        "too_big": "Troppo grandi per il server: {}.",
+        "refused": "Rifiutati dal server: {}.",
+        "full": "Il tuo spazio per i salvataggi sul server è pieno. Non è stato cancellato nulla: elimina i backup vecchi dalla pagina web del server.",
+        "no_right": "Questa console non ha il diritto ai salvataggi su questo server. Accedi di nuovo o chiedi a chi lo gestisce.",
+        "sign_in": "Accedi di nuovo",
+        "not_offered": "Questo server non può conservare salvataggi cifrati da sincronizzare. Il proprietario deve aggiornarlo.",
+        "no_key": "La chiave della frase di recupero non è disponibile su questa console.",
+        "failed_at": "non riuscito, {}"
     }
 }

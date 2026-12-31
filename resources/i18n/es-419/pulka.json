@@ -223,7 +223,9 @@
         "request_open": "En espera",
         "request_done": "Ya en el servidor",
         "request_declined": "Rechazada",
-        "save_newer_game": "Esta copia se hizo con una versión del juego más reciente ({}) que la instalada ({}): puede que el juego no pueda leerla."
+        "save_newer_game": "Esta copia se hizo con una versión del juego más reciente ({}) que la instalada ({}): puede que el juego no pueda leerla.",
+        "save_encrypted": "Cifrada",
+        "save_encrypted_help": "Enviada cifrada por la sincronización: se puede eliminar, pero todavía no restaurar desde aquí."
     },
     "check": {
         "action": "Verificar los archivos",
@@ -1464,6 +1466,12 @@
         },
         "linked_apps": {
             "what": "Homebrews de otros autores que envían por el enlace de la consola. Permite una app, elige qué puede hacer o quítale el permiso."
+        },
+        "saves_sync": {
+            "what": "Las copias de tus partidas se envían cifradas al servidor que elijas: al abrir Pulka y después de cada copia. Solo se envía la copia más reciente de cada juego y persona. No se escribe nada en la partida de un juego."
+        },
+        "saves_sync_now": {
+            "what": "Copia todas las partidas en la tarjeta SD y envía lo que el servidor aún no tiene."
         }
     },
     "camp": {
@@ -1734,5 +1742,29 @@
     },
     "linked": {
         "refused": "Sin confirmar: no se cambió nada"
+    },
+    "saves_sync": {
+        "action": "Enviar a un servidor",
+        "now": "Sincronizar ahora",
+        "phrase": "Frase de recuperación",
+        "off": "No",
+        "no_server": "Inicia sesión primero en un servidor, en Conexiones.",
+        "agree": "¿Enviar tus copias de partidas guardadas a {}?\n\nSe cifran en esta consola con tu frase de recuperación: el servidor no puede leerlas. Sí ve el juego, la fecha, el tamaño y el nombre de esta consola. No se modifica ninguna partida de la consola.",
+        "agree_yes": "Enviarlas",
+        "asking": "Consultando al servidor…",
+        "on": "Las copias de partidas van ahora a {}",
+        "working": "Sincronizando las partidas",
+        "running": "Las partidas ya se están enviando.",
+        "progress": "Enviando {} de {}: {}",
+        "sent": "Partidas enviadas al servidor: {}.",
+        "nothing": "El servidor ya tiene tus últimas partidas.",
+        "too_big": "Demasiado grandes para el servidor: {}.",
+        "refused": "Rechazadas por el servidor: {}.",
+        "full": "Tu espacio para partidas en el servidor está lleno. No se ha borrado nada: elimina copias antiguas en la página web del servidor.",
+        "no_right": "Esta consola no tiene permiso para partidas en este servidor. Vuelve a iniciar sesión o pregunta a quien lo gestiona.",
+        "sign_in": "Volver a iniciar sesión",
+        "not_offered": "Este servidor no puede guardar partidas cifradas para sincronizar. Su propietario tiene que actualizarlo.",
+        "no_key": "La clave de la frase de recuperación no está disponible en esta consola.",
+        "failed_at": "error, {}"
     }
 }

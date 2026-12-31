@@ -223,7 +223,9 @@
         "request_open": "In afwachting",
         "request_done": "Nu op de server",
         "request_declined": "Afgewezen",
-        "save_newer_game": "Deze back-up is gemaakt met een nieuwere versie van het spel ({}) dan de geïnstalleerde ({}): het spel kan hem misschien niet lezen."
+        "save_newer_game": "Deze back-up is gemaakt met een nieuwere versie van het spel ({}) dan de geïnstalleerde ({}): het spel kan hem misschien niet lezen.",
+        "save_encrypted": "Versleuteld",
+        "save_encrypted_help": "Versleuteld verstuurd door de synchronisatie: je kunt haar verwijderen, maar nog niet vanaf hier terugzetten."
     },
     "check": {
         "action": "Bestanden controleren",
@@ -1464,6 +1466,12 @@
         },
         "linked_apps": {
             "what": "Homebrew van andere makers die via de koppeling van de console verstuurt. Sta een app toe, kies wat die mag, of trek het weer in."
+        },
+        "saves_sync": {
+            "what": "De kopieën van je opslagbestanden gaan versleuteld naar de gekozen server: bij het openen van Pulka en na elke kopie. Alleen de nieuwste kopie per spel en persoon wordt verstuurd. Er wordt niets in de opslag van een spel geschreven."
+        },
+        "saves_sync_now": {
+            "what": "Kopieert alle opslagbestanden naar de SD-kaart en stuurt dan wat de server nog niet heeft."
         }
     },
     "camp": {
@@ -1734,5 +1742,29 @@
     },
     "linked": {
         "refused": "Niet bevestigd, er is niets gewijzigd"
+    },
+    "saves_sync": {
+        "action": "Naar een server sturen",
+        "now": "Nu synchroniseren",
+        "phrase": "Herstelzin",
+        "off": "Uit",
+        "no_server": "Meld je eerst aan bij een server, onder Verbindingen.",
+        "agree": "Kopieën van je opslagbestanden naar {} sturen?\n\nZe worden op deze console versleuteld met je herstelzin: de server kan ze niet lezen. Hij ziet wel het spel, de datum, de grootte en de naam van deze console. Geen opslag op de console wordt gewijzigd.",
+        "agree_yes": "Versturen",
+        "asking": "De server wordt gevraagd…",
+        "on": "Kopieën van opslagbestanden gaan nu naar {}",
+        "working": "Opslagbestanden synchroniseren",
+        "running": "De opslagbestanden worden al verstuurd.",
+        "progress": "Versturen {} van {}: {}",
+        "sent": "Naar de server gestuurde opslagbestanden: {}.",
+        "nothing": "De server heeft je nieuwste opslagbestanden al.",
+        "too_big": "Te groot voor de server: {}.",
+        "refused": "Geweigerd door de server: {}.",
+        "full": "Je ruimte voor opslagbestanden op de server is vol. Er is niets gewist: verwijder oude back-ups op de webpagina van de server.",
+        "no_right": "Deze console heeft op deze server geen recht op opslagbestanden. Meld je opnieuw aan of vraag het aan de beheerder.",
+        "sign_in": "Opnieuw aanmelden",
+        "not_offered": "Deze server kan geen versleutelde opslagbestanden bewaren om te synchroniseren. De eigenaar moet hem bijwerken.",
+        "no_key": "De sleutel van de herstelzin is niet beschikbaar op deze console.",
+        "failed_at": "mislukt, {}"
     }
 }

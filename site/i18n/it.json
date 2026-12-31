@@ -58,7 +58,7 @@
   "saves_old": "Non perdere nulla",
   "saves_old_text": "Prima di sostituire un salvataggio, Pulka tiene quello vecchio sulla scheda SD.",
   "saves_card": "Sulla scheda",
-  "saves_card_text": "Pulka conserva anche tutti i salvataggi sulla scheda SD, con la cronologia delle ultime 10 copie di ogni utente, solo quando qualcosa è cambiato. Può accogliere anche le copie fatte con JKSV e Checkpoint.",
+  "saves_card_text": "Pulka conserva anche tutti i salvataggi sulla scheda SD, con la cronologia delle ultime 10 copie di ogni utente, solo quando qualcosa è cambiato. Può accogliere anche le copie fatte con JKSV e Checkpoint. Può inviarle, cifrate, a uno dei tuoi server.",
   "stands_title": "A cosa giochiamo stasera?",
   "stands_text": "«{{app:tabs/home}}» ti propone un gioco e ti dice perché. Mostra anche i giochi più giocati sul tuo server, se il server li conta.",
   "safe_title": "Il tuo telefono apre la porta",

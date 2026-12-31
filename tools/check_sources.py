@@ -77,6 +77,7 @@ ACTION_SCREENS = {
     "source/action/account_flow.cpp": {"activity/server_account_activity.hpp",      # the kit's account screen
                                        "activity/server_info_activity.hpp"},        # and its server page
     "source/action/direct_flow.cpp": {"activity/direct_link_activity.hpp"},         # the kit's screen of two linked consoles
+    "source/action/save_sync_flow.cpp": {"activity/recovery_phrase_activity.hpp"},  # the kit's screen of the save key's phrase
 }
 
 for folder in LOWER:

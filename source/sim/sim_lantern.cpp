@@ -264,6 +264,10 @@ std::string handshake_with_backups(const std::string& text, bool may)
     doc["features"]["app_backups"] = may ? 1 : 0;
     doc["features"]["saves"]       = 1;
     doc["account"]["scopes"]       = rights(may, false, false);
+    // It takes the saves the console encrypts, and keeps their line (§ 9.6).
+    doc["features"]["encrypted_saves"] = 1;
+    doc["limits"].update({ { "save_lineage", true }, { "save_body", 8388608 }, { "save_size", 1073741824 }, { "saves_kept_per_title", 10 },
+                           { "saves_total_size", 2147483648u } });
     if (may) doc["limits"].update({ { "app_backup_size", 8388608 }, { "app_backups_kept", 10 }, { "app_backups_new", backups_mode() != "closed" } });
     if (messages_mode() == "rich") doc["limits"].update(rich::limits());
     return doc.dump();

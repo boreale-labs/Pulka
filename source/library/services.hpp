@@ -46,6 +46,7 @@ struct SaveBackup
     bool        latest = false;   // the newest of its game's
     uint64_t    game_version = 0;   // the game's version_code when it was saved, 0: not told
     std::string profile;            // the name of the console profile it belongs to ("" when not told)
+    bool        encrypted = false;  // sent encrypted by the sync (action/save_sync_flow): not put back from here
 };
 
 // Whether restoring `backup` would put a save made with a newer game version than the installed one
