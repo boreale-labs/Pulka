@@ -57,6 +57,8 @@
   "saves_back_text": "Volte a pôr uma cópia na consola quando quiser.",
   "saves_old": "Não perder nada",
   "saves_old_text": "Antes de substituir um save, o Pulka guarda o antigo no cartão SD.",
+  "saves_card": "No cartão",
+  "saves_card_text": "O Pulka também mantém todos os dados guardados no cartão SD, com o histórico das 10 últimas cópias de cada utilizador, só quando algo mudou.",
   "stands_title": "O que jogar esta noite?",
   "stands_text": "«{{app:tabs/home}}» sugere um jogo e diz porquê. Mostra também os jogos mais jogados no seu servidor, se ele os contar.",
   "safe_title": "O seu telemóvel abre a porta",

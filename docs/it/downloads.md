@@ -51,6 +51,10 @@ Un server può offrire un gioco come pacchetto **NUP**, il formato letto dai lau
 - Una versione più recente dello stesso gioco sostituisce i file precedenti solo quando è completa e verificata. **Rimuovi da Games** (nella pagina del gioco) elimina i file, mai i salvataggi del launcher.
 - L'elenco di ciò che è stato depositato è `sd:/config/pulka/placed.json`. Non viene installato nulla: il gioco non è nell'elenco della console.
 
+## Copie dei salvataggi
+
+*Preferenze › Download › Copie dei salvataggi* conserva i salvataggi dei tuoi giochi sulla scheda SD, in `sd:/config/pulka/saves/<title id>/`. **Copia ora tutti i salvataggi** copia il salvataggio di ogni gioco, per ogni utente della console; con **Copia i salvataggi all’apertura di Pulka** (inizialmente disattivata) succede a ogni avvio, e la copia prima di un aggiornamento (attiva) riguarda il gioco che sta per essere aggiornato. Un salvataggio invariato non viene ricopiato, restano le ultime 10 copie di ogni utente, e `history.json` accanto dice quando è stata fatta ciascuna, di chi è, la versione del gioco e un’impronta del contenuto. **Copie sulla scheda SD** le elenca per gioco con lo spazio occupato; da lì o dal menu del gioco si può ripristinarne una. La copia legge soltanto i salvataggi; i dati che un gioco scarica da sé (BCAT) restano fuori dalla copia completa.
+
 ## Impostazioni
 
 Sotto la coda, e in [`config.json`](../config.md):

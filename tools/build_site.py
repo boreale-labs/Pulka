@@ -684,7 +684,7 @@ def home_body(t, lang, to_root, assets):
         <div class="section-head"><h2>{t('saves_title')}</h2><p>{t('saves_text')}</p></div>
         {picture('saves')}
       </div>
-      {landscape.facts(((t(f"saves_{key}"), t(f"saves_{key}_text")) for key in ("keep", "back", "old")), phone="swipe")}
+      {landscape.facts(((t(f"saves_{key}"), t(f"saves_{key}_text")) for key in ("keep", "back", "old", "card")), phone="swipe")}
     </section>
 
     <section class="section split middle">

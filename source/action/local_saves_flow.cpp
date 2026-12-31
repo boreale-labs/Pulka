@@ -2,18 +2,31 @@
 #include "action/local_saves_flow.hpp"
 
 #include <algorithm>
+#include <atomic>
 #include <chrono>
 #include <cstdio>
+#include <map>
+#include <mutex>
+#include <set>
 #include <string>
+#include <sys/stat.h>
 #include <vector>
 
 #include <aurore.hpp>
 
+#include "action/installed_flow.hpp"
 #include "action/save_restore_flow.hpp"
+#include "app.hpp"
+#include "core/install.h"
+#include "core/platform.h"
 #include "core/saves.h"
+#include "core/sysinfo.h"
 #include "saves/archive.hpp"
+#include "saves/history.hpp"
 #include "saves/local_backups.hpp"
 #include "ui/ui.hpp"
+#include "util/config.hpp"
+#include "util/developer_mode.hpp"
 #include "util/klog.hpp"
 #include "util/paths.hpp"
 
@@ -24,7 +37,8 @@ namespace local_saves_flow
 
 namespace
 {
-constexpr int MAX_TITLES = 2048;
+constexpr int      MAX_TITLES = 2048;
+constexpr uint64_t ROOM_LEFT = 256ull * 1024 * 1024;   // what a copy leaves free on the card
 
 // The console's users, then the two saves that belong to no account (the shared one and the system's
 // downloads), the latter named for people.
@@ -42,19 +56,200 @@ int read_users(CoreSaveUser* users)
     return count;
 }
 
-bool has_save(const CoreSaveUser& user, uint64_t title_id)
+// The games `user` has a save of.
+std::set<uint64_t> games_of(const CoreSaveUser& user)
 {
     std::vector<u64> titles(MAX_TITLES);
     const int        n = core_save_titles(&user, titles.data(), MAX_TITLES);
     klog::verbose("saves", "a user has {} title(s) with a save", n);
-    return n > 0 && std::find(titles.begin(), titles.begin() + n, (u64)title_id) != titles.begin() + n;
+    return n > 0 ? std::set<uint64_t>(titles.begin(), titles.begin() + n) : std::set<uint64_t>();
 }
+
+const char* kind_of(const CoreSaveUser& user)
+{
+    const int shared = core_save_shared_kind(&user);
+    return shared == CORE_SAVE_DEVICE ? "device" : shared == CORE_SAVE_BCAT ? "bcat" : "account";
+}
+
+uint64_t size_of(const std::string& path)
+{
+    struct stat st;
+    return ::stat(path.c_str(), &st) == 0 ? (uint64_t)st.st_size : 0;
+}
+
+// Copies made before the history was kept, or cut off before it was written: entered from what they hold.
+void adopt(save_history::Index& index, const std::string& dir, const CoreSaveUser* users, int count)
+{
+    for (const local_backups::Copy& c : local_backups::copies(paths::list_files(dir, ".zip"))) {
+        if (c.before_restore || save_history::knows(index, c.name)) continue;
+        save_archive::Content content;
+        std::string           why;
+        if (!save_archive::content_of_zip(dir + "/" + c.name, &content, &why)) {
+            klog::warn("saves", "history: copy {} not entered: {}", c.name, why);
+            continue;
+        }
+        save_history::Entry e{ .file = c.name, .date = c.date, .time = c.time, .tag = c.tag, .kind = "account",
+                               .content_sha256 = content.sha256, .size = size_of(dir + "/" + c.name) };
+        for (int i = 0; i < count; i++) {
+            if (local_backups::user_tag(users[i].uid[0], users[i].uid[1]) != c.tag) continue;
+            e.kind = kind_of(users[i]);
+            if (!core_save_shared_kind(&users[i])) e.person = users[i].name;
+        }
+        save_history::add(index, e);
+        klog::debug("saves", "history: copy {} entered", c.name);
+    }
+}
+
+// The save of `user` for the game copied to `dir`, unless the newest copy of them holds the same.
+// The copy is read back before it counts.
+void copy_save(const CoreSaveUser& user, uint64_t title_id, const About& about, const std::string& dir, save_history::Index& index, Outcome& out)
+{
+    const std::string tag = local_backups::user_tag(user.uid[0], user.uid[1]);
+    const std::string date = ui::today_date(), time = ui::now_hms();
+    const std::string name = local_backups::file_name(date, time, tag);
+    const std::string part = dir + "/" + name + ".part", path = dir + "/" + name;
+    const auto        failed = [&](const std::string& why) {
+        klog::warn("saves", "backup of {:016X} failed: {}", title_id, why);
+        if (out.error.empty()) out.error = why;
+    };
+
+    char                  root[512];
+    std::string           why;
+    save_archive::Content live, kept;
+    {
+        const std::lock_guard mounted(save_restore_flow::mount_lock());
+        const Result          rc = core_save_mount(&user, title_id, false, root, sizeof root);
+        klog::debug("saves", "backup: mount rc 0x{:08X}", (unsigned)rc);
+        if (R_FAILED(rc)) return failed("pulka/services/save_mount_failed"_i18n);
+        bool ok = save_archive::content_of_dir(root, &live, &why);
+        if (ok && live.sha256 == save_history::latest(index, tag)) {
+            core_save_unmount();
+            out.unchanged++;
+            klog::debug("saves", "backup of {:016X}: nothing new", title_id);
+            return;
+        }
+        // The card keeps room for the rest of what writes to it.
+        u64 free = 0;
+        if (ok && R_SUCCEEDED(core_free_space(&free)) && free < live.bytes + ROOM_LEFT) {
+            ok = false;
+            why = "pulka/saves_local/no_room"_i18n;
+        }
+        ok = ok && save_archive::zip_dir(root, part, nullptr, &why);
+        core_save_unmount();
+        if (!ok) {
+            std::remove(part.c_str());
+            return failed(why);
+        }
+    }
+    // Written beside, read back, then put in place: a cut leaves no half copy under a name that counts.
+    if (!save_archive::content_of_zip(part, &kept, &why) || kept.sha256 != live.sha256 || std::rename(part.c_str(), path.c_str()) != 0) {
+        std::remove(part.c_str());
+        return failed("pulka/saves_local/write_failed"_i18n);
+    }
+    out.copies++;
+    save_history::add(index, { .file = name, .date = date, .time = time, .tag = tag, .kind = kind_of(user),
+                               .person = core_save_shared_kind(&user) ? std::string() : std::string(user.name),
+                               .version = about.version, .content_sha256 = kept.sha256, .size = size_of(path) });
+    klog::debug("saves", "backup: {} written", name);
+}
+
+// The saves of `owners` for one game, the history kept and the copies past the last few deleted.
+// `careful`: nothing at all beside a history a newer version wrote, as nobody is there to see it.
+void back_up_owners(uint64_t title_id, const About& about, const std::vector<CoreSaveUser>& owners, const CoreSaveUser* users, int count,
+                    bool careful, Outcome& out)
+{
+    const std::string dir = local_backups::dir_of(paths::data_dir(), title_id);
+    if (owners.empty()) return;
+    if (!paths::ensure_dir(paths::data_dir() + "/saves") || !paths::ensure_dir(dir)) {
+        klog::warn("saves", "backup: folder {} not created", dir);
+        if (out.error.empty()) out.error = "pulka/saves_local/write_failed"_i18n;
+        return;
+    }
+    save_history::Index index = save_history::read(dir);
+    if (index.newer && careful) return;
+    if (!index.newer) {
+        save_history::prune(index, paths::list_files(dir, ".zip"));
+        adopt(index, dir, users, count);
+    }
+    const size_t before = out.copies;
+    for (const CoreSaveUser& user : owners) {
+        if (ui::quitting()) break;
+        copy_save(user, title_id, about, dir, index, out);
+    }
+    if (index.newer) return;   // nor its copies counted out
+    // The oldest beyond the last few of each user go; only what this makes is ever counted.
+    if (out.copies > before)
+        for (const std::string& name : local_backups::expired(paths::list_files(dir, ".zip"))) {
+            std::remove((dir + "/" + name).c_str());
+            klog::verbose("saves", "backup: expired copy {} removed", name);
+        }
+    save_history::prune(index, paths::list_files(dir, ".zip"));
+    if (!save_history::write(dir, index, title_id, about.game) && out.error.empty()) out.error = "pulka/saves_local/write_failed"_i18n;
+}
+
+// Every game with a save, every user (not the data the system downloads again by itself).
+// `progress` before each game; false from `go_on` stops before the next.
+Outcome back_up_all(const std::map<uint64_t, About>& known, const std::function<void(size_t, size_t)>& progress, const std::atomic<bool>* cancel)
+{
+    Outcome      out;
+    CoreSaveUser users[CORE_SAVE_USERS_MAX];
+    const int    count = read_users(users);
+    if (count < 0) {
+        out.error = "pulka/saves_local/users_failed"_i18n;
+        return out;
+    }
+    std::map<uint64_t, std::vector<CoreSaveUser>> games;
+    for (int i = 0; i < count; i++) {
+        if (core_save_shared_kind(&users[i]) == CORE_SAVE_BCAT) continue;
+        for (const uint64_t id : games_of(users[i])) games[id].push_back(users[i]);
+    }
+    klog::info("saves", "copy of every save starts: {} game(s)", games.size());
+    const auto t0 = std::chrono::steady_clock::now();
+    size_t     done = 0;
+    for (const auto& [id, owners] : games) {
+        if (ui::quitting() || (cancel && *cancel)) break;
+        if (progress) progress(done, games.size());
+        const auto it = known.find(id);
+        back_up_owners(id, it == known.end() ? About{} : it->second, owners, users, count, true, out);
+        done++;
+    }
+    klog::info("saves", "copy of every save: {} of {} game(s), {} cop(ies), {} unchanged, {} ms, {}", done, games.size(), out.copies,
+               out.unchanged, std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count(),
+               out.error.empty() ? "no error" : "with an error");
+    return out;
+}
+
+std::map<uint64_t, About> about_of(const std::vector<installed_flow::Game>& games)
+{
+    std::map<uint64_t, About> out;
+    for (const installed_flow::Game& g : games)
+        if (g.game.base) out[g.game.id] = { g.name, library::running_version(g.game) };
+    return out;
+}
+
+// A game left open on the HOME menu (applet mode): its save is not read.
+bool game_open()
+{
+    SysInfo sys = {};
+    sysinfo_get(&sys);
+    return sys.applet_mode && platform_game_open(nullptr);
+}
+
+std::atomic<bool> s_all{ false };   // one copy of every save at a time
 }   // namespace
 
-Outcome back_up_game(uint64_t title_id)
+About about(uint64_t title_id)
 {
-    Outcome out;
-    const auto   t_start = std::chrono::steady_clock::now();
+    if (const auto games = installed_flow::games())
+        for (const installed_flow::Game& g : *games)
+            if (g.game.id == title_id && g.game.base) return { g.name, library::running_version(g.game) };
+    return {};
+}
+
+Outcome back_up_game(uint64_t title_id, const About& about)
+{
+    Outcome    out;
+    const auto t_start = std::chrono::steady_clock::now();
     klog::info("saves", "local backup of {:016X} starts", title_id);
     CoreSaveUser users[CORE_SAVE_USERS_MAX];
     const int    count = read_users(users);
@@ -63,56 +258,79 @@ Outcome back_up_game(uint64_t title_id)
         out.error = "pulka/saves_local/users_failed"_i18n;
         return out;
     }
-    const std::string dir = local_backups::dir_of(paths::data_dir(), title_id);
-    for (int i = 0; i < count; i++) {
-        if (!has_save(users[i], title_id)) {
-            klog::verbose("saves", "backup: user {} has no save for {:016X}", i, title_id);
-            continue;
-        }
-        if (!paths::ensure_dir(paths::data_dir() + "/saves") || !paths::ensure_dir(dir)) {
-            klog::warn("saves", "backup: folder {} not created", dir);
-            if (out.error.empty()) out.error = "pulka/saves_local/write_failed"_i18n;
-            continue;
-        }
-        const std::string name = local_backups::file_name(ui::today_date(), ui::now_hms(), local_backups::user_tag(users[i].uid[0], users[i].uid[1]));
-        const std::string part = dir + "/" + name + ".part", path = dir + "/" + name;
-        char              root[512];
-        std::string       why;
-        const Result      mounted = core_save_mount(&users[i], title_id, false, root, sizeof root);
-        bool              ok = R_SUCCEEDED(mounted);
-        klog::debug("saves", "backup: user {} mount rc 0x{:08X}", i, (unsigned)mounted);
-        if (!ok) why = "pulka/services/save_mount_failed"_i18n;
-        if (ok) {
-            ok = save_archive::zip_dir(root, part, nullptr, &why);
-            core_save_unmount();
-        }
-        // Written beside, then put in place: a cut leaves no half copy under a name that counts.
-        if (ok && std::rename(part.c_str(), path.c_str()) != 0) {
-            ok = false;
-            why = "pulka/saves_local/write_failed"_i18n;
-            klog::warn("saves", "backup: {} not put in place", name);
-        }
-        if (!ok) {
-            klog::warn("saves", "backup: user {} failed: {}", i, why);
-            std::remove(part.c_str());
-            if (out.error.empty()) out.error = why;
-            continue;
-        }
-        out.copies++;
-        klog::debug("saves", "backup: user {} written as {}", i, name);
-    }
-    // The oldest beyond the last few of each user go; only what this makes is ever counted.
-    size_t expired = 0;
-    for (const std::string& name : local_backups::expired(paths::list_files(dir, ".zip"))) {
-        std::remove((dir + "/" + name).c_str());
-        expired++;
-        klog::verbose("saves", "backup: expired copy {} removed", name);
-    }
-    klog::info("saves", "local backup of {:016X}: {} cop(ies) made, {} expired, {}", title_id, out.copies, expired,
+    std::vector<CoreSaveUser> owners;
+    for (int i = 0; i < count; i++)
+        if (games_of(users[i]).contains(title_id)) owners.push_back(users[i]);
+    back_up_owners(title_id, about, owners, users, count, false, out);
+    klog::info("saves", "local backup of {:016X}: {} cop(ies) made, {} unchanged, {}", title_id, out.copies, out.unchanged,
                out.error.empty() ? "no error" : "with an error");
     klog::debug("saves", "backup took {} ms",
                 std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t_start).count());
     return out;
+}
+
+void open_all(const std::function<void()>& after)
+{
+    if (ui::refuse_read_only()) {
+        klog::info("saves", "copy of every save refused: read-only mode");
+        return;
+    }
+    if (game_open()) {
+        klog::info("saves", "copy of every save refused: a game is open");
+        ui::info("pulka/saves_local/refused_game"_i18n);
+        return;
+    }
+    if (s_all.exchange(true)) {
+        ui::info("pulka/saves_local/all_running"_i18n);
+        return;
+    }
+    auto  cancel = std::make_shared<std::atomic<bool>>(false);
+    auto* line = new aurore::Label();
+    line->setHorizontalAlign(aurore::HorizontalAlign::CENTER);
+    line->setText(" ");
+    aurore::Dialog* dialog = ui::dialog("pulka/saves_local/all_working"_i18n, line);
+    ui::add_cancel(dialog, [cancel]() { *cancel = true; });
+    dialog->open();
+    const auto known = about_of(installed_flow::games() ? *installed_flow::games() : std::vector<installed_flow::Game>());
+    ui::in_background("copy every save", [known, cancel, dialog, line, after]() {
+        const Outcome o = back_up_all(known, [cancel, line](size_t done, size_t total) {
+            aurore::sync([cancel, line, done, total]() {
+                if (!*cancel) line->setText(aurore::getStr("pulka/saves_local/all_progress", done + 1, total));
+            });
+        }, cancel.get());
+        s_all = false;
+        aurore::sync([o, cancel, dialog, after]() {
+            if (!*cancel) dialog->close();
+            if (after) after();
+            const std::string made = aurore::getStr("pulka/saves_local/all_done", o.copies, o.unchanged);
+            if (!o.error.empty()) ui::error("pulka/saves_local/all_action"_i18n, made + "\n\n" + o.error);
+            else if (!*cancel) ui::info(made);
+        });
+    });
+}
+
+void at_start()
+{
+    static bool done = false;
+    if (done || !config::get().saves_at_start) return;
+    done = true;
+    if (app::read_only() || game_open()) {
+        klog::info("saves", "no copy as Pulka opens: read-only mode or a game open");
+        return;
+    }
+    // Once the console's games are read, for their names and versions.
+    installed_flow::read([](const std::shared_ptr<const std::vector<installed_flow::Game>>& games) {
+        if (s_all.exchange(true)) return;
+        const auto known = about_of(games ? *games : std::vector<installed_flow::Game>());
+        ui::in_background("copy saves at start", [known]() {
+            const Outcome o = back_up_all(known, {}, nullptr);
+            s_all = false;
+            aurore::sync([o]() {
+                if (o.copies > 0) ui::notify(aurore::getStr("pulka/saves_local/start_done", o.copies));
+                if (!o.error.empty()) ui::notify("pulka/saves_local/start_failed"_i18n);
+            });
+        });
+    });
 }
 
 namespace
@@ -198,14 +416,16 @@ void open(uint64_t title_id, const std::string& name)
         klog::info("saves", "local saves refused: read-only mode");
         return;
     }
-    ui::in_background("local saves", [title_id, name]() {
-        const Outcome o = back_up_game(title_id);
+    const About kept = about(title_id);
+    ui::in_background("local saves", [title_id, name, kept]() {
+        const Outcome o = back_up_game(title_id, kept);
         aurore::sync([o, name]() {
             if (!o.error.empty()) {
                 ui::error("pulka/saves_local/action"_i18n, aurore::getStr("pulka/saves_local/failed", name, o.error));
                 return;
             }
-            if (o.copies == 0) ui::info(aurore::getStr("pulka/saves_local/none", name));
+            if (o.copies == 0 && o.unchanged > 0) ui::info(aurore::getStr("pulka/saves_local/unchanged", name));
+            else if (o.copies == 0) ui::info(aurore::getStr("pulka/saves_local/none", name));
             else ui::info(aurore::getStr("pulka/saves_local/done", name));
         });
     });

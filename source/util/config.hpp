@@ -47,6 +47,7 @@ struct Config : kit_settings::Settings
     bool        compression = false;   // the storage screen offers to compress a game (action/compress_flow)
     int         compress_threads = 1;  // threads that compress a game (action/compress_flow), 1 to 4; no screen sets it yet
     bool        saves_before_update = true;   // an update's saves are copied to the SD card before it installs (action/download_flow)
+    bool        saves_at_start = false;       // every save is copied to the SD card as Pulka opens (action/local_saves_flow)
     int         connections = 4;       // a download's connections at once (install/split_stream), 1 to 8
     bool        download_tips = true;  // Downloads says in a line how to go faster (action/download_tips)
     int         screen_off_minutes = 0; // Downloads › Turn the screen off after (action/screen_flow), 0 (never) to 30

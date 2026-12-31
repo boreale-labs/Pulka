@@ -245,7 +245,7 @@
         "refused_switch2": "暫時無法在 Switch 2 上還原存檔：寫入尚未在該主機上獲得驗證。仍然可以備份存檔。",
         "refused_game": "有遊戲正在執行。請關閉後重試。",
         "action": "備份存檔",
-        "done": "{}：存檔已備份到 SD 卡（每位使用者保留最近 3 份）。",
+        "done": "{}：存檔已複製到 SD 卡（每個使用者保留最近 10 份）。",
         "none": "{} 在這台主機上沒有存檔。",
         "failed": "無法備份 {} 的存檔：{}",
         "users_failed": "無法讀取主機的使用者。",
@@ -255,7 +255,20 @@
         "restore_none": "SD 卡上還沒有 {} 的副本：請先備份存檔。",
         "restore_pick": "要還原哪個副本？",
         "user_device": "主機（共用存檔）",
-        "user_bcat": "系統下載（BCAT）"
+        "user_bcat": "系統下載（BCAT）",
+        "screen": "存檔副本",
+        "all_action": "立即複製所有存檔",
+        "all_working": "正在複製存檔…",
+        "all_progress": "第 {} 個遊戲，共 {} 個",
+        "all_done": "已複製存檔：{}。無需更新：{}。",
+        "all_running": "存檔已在複製中。",
+        "at_start": "開啟 Pulka 時複製存檔",
+        "start_done": "已複製到 SD 卡的存檔：{}",
+        "start_failed": "部分存檔無法複製到 SD 卡。「立即複製所有存檔」會說明原因。",
+        "history": "SD 卡上的副本",
+        "history_none": "SD 卡上還沒有複製過任何存檔。",
+        "unchanged": "{}：自上次複製以來沒有變化。",
+        "no_room": "SD 卡可用空間不足。"
     },
     "installed": {
         "summary": "此主機上",
@@ -1307,7 +1320,7 @@
         },
         "saves_before_update": {
             "what": "安裝更新前，會把主機上每位使用者的該遊戲存檔複製到 SD 卡。",
-            "limits": "每位使用者保留最近 3 份副本。"
+            "limits": "每個使用者保留最近 10 份副本。"
         },
         "sd_launcher": {
             "what": "NUP 套件不會被安裝，而是由你放在 SD 卡上的啟動器執行。開啟後，目錄會提供這些套件，Pulka 會把它們放到下方所示的資料夾。",
@@ -1403,6 +1416,13 @@
         },
         "library_order": {
             "what": "開啟遊戲庫時使用的排序。在遊戲庫中按 ZR 切換到下一個。"
+        },
+        "saves_all": {
+            "what": "將主機上所有使用者的全部遊戲存檔複製到 SD 卡。不會向存檔寫入任何內容。",
+            "limits": "沒有變化的存檔不會重複複製。每個使用者保留最近 10 份副本。系統下載的資料（BCAT）除外。"
+        },
+        "saves_at_start": {
+            "what": "每次啟動 Pulka 時，將自上次複製後有變化的存檔複製到 SD 卡。"
         }
     },
     "camp": {
