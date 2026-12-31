@@ -1067,6 +1067,7 @@
         "none": "없음"
     },
     "homebrew": {
+        "switch1_only": "Switch 1용으로만 등록됨",
         "reading": "홈브루를 읽는 중…",
         "failed": "홈브루를 읽을 수 없습니다: {}",
         "none_many": "여기에는 이 콘솔용 홈브루가 없습니다.",

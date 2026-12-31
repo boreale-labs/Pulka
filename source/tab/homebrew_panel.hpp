@@ -3,7 +3,9 @@
 // Bivouac, and those added), side by side as tiles in a box a tab gives it
 // (the Catalogue's "Homebrew" view): icon, name, then what stands out of it:
 // an update, that the console has it, whether it acts on the system, its grade or its
-// version, and where it is from when it is not Bivouac. The same project in
+// version, and where it is from when it is not Bivouac. On a Switch 2, a
+// server's listed for the Switch 1 alone come last, under their own heading.
+// The same project in
 // two places is two tiles. The ones a search or a category keeps; a line says
 // where the reading stands. A on a server's: its sheet, to install it, update
 // it, install it again or remove it (a path that needs consent is asked
@@ -95,6 +97,7 @@ class HomebrewPanel
         uint64_t         title_id = 0;                     // a Title's
         std::shared_ptr<const std::vector<uint8_t>> art;   // its icon
         int              state = 0;       // 0 new, 1 installed, 2 an update, 3 put there by hand
+        bool             apart = false;   // a server's, listed for the Switch 1 alone, on a Switch 2
         const open_source::Row* row = nullptr;   // in `source`
         // Whether there is something of it to install: the very file put there by hand is only to follow.
         bool offers() const;
@@ -150,6 +153,8 @@ class HomebrewPanel
     Data                   data;
     std::vector<Item>      items;    // those shown, in order
     std::vector<GameTile*> tiles;    // those built, the first of `items`
+    size_t                 split = 0;   // where those shown apart begin; items.size() when none is
+    aurore::Box*           last_row = nullptr;   // of the tiles built
     aurore::Box*           box = nullptr;
     int                    generation = 0;   // an icon on its way finds its tile gone
     int                    listener = 0;

@@ -23,6 +23,7 @@ struct HomebrewItem
     std::string       chunks_url;   // its chunk index (SPEC.md 22.1), absolute https://, or ""
     std::string       icon;   // https:// or ""
     uint64_t          size = 0;
+    bool              apart = false;   // on a Switch 2: listed for another console alone, shown apart (L-8.2-15)
 };
 
 struct HomebrewList
@@ -35,9 +36,11 @@ struct HomebrewList
 constexpr size_t MAX_HOMEBREW = 2000;
 
 // Adds `entries` to `list`; `origin` makes a relative file absolute and
-// `arch` ("" when the platform has none) picks the package.
+// `arch` ("" when the platform has none) picks the package, and `console`
+// ("switch1", "switch2", "" when it cannot be told) picks the one listed for
+// it (L-8.2-13): that one is then the entry's `package`.
 void add_homebrew(HomebrewList& list, std::span<const lantern::Homebrew> entries, const std::string& origin,
-                  const std::string& arch);
+                  const std::string& arch, const std::string& console = "");
 
 // The entries of `list` that are the same app as `index` under another id, as
 // a server lists its Switch 1 and Switch 2 versions: the same name and
@@ -47,7 +50,7 @@ constexpr size_t MAX_SAME_APP = 4;
 std::vector<size_t> same_app(const HomebrewList& list, size_t index);
 
 // The homebrew of several servers as one list: each id once, its highest build,
-// the earlier list's when two have it; and which list each entry is from, and
+// at the same build one that is not apart, then the earlier list's; and which list each entry is from, and
 // its place there.
 struct HomebrewOrigin
 {
@@ -63,6 +66,6 @@ HomebrewTogether together(const std::vector<const HomebrewList*>& lists);
 // Every page of the catalogue of `client` for `platform`, up to the bounds;
 // an empty string when it was read, else why not.
 std::string fetch_homebrew(lantern::Client& client, const std::string& platform, const std::string& origin,
-                           const std::string& arch, HomebrewList& out);
+                           const std::string& arch, const std::string& console, HomebrewList& out);
 
 }   // namespace lantern_app

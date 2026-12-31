@@ -1067,6 +1067,7 @@
         "none": "無"
     },
     "homebrew": {
+        "switch1_only": "僅供 Switch 1",
         "reading": "正在讀取自製軟體…",
         "failed": "無法讀取自製軟體:{}",
         "none_many": "這裡沒有適用於這台主機的自製軟體。",
