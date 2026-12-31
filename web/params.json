@@ -38,6 +38,7 @@
   {"name": "no_cfw", "group": "console", "type": "bool"},
   {"name": "kaihen", "group": "console", "type": "bool"},
   {"name": "kaihen_state", "group": "console", "type": "select", "options": ["", "old", "restart"]},
+  {"name": "hen", "group": "console", "type": "select", "options": ["", "stopped", "running", "old"]},
   {"name": "emummc", "group": "console", "type": "bool"},
   {"name": "blank", "group": "console", "type": "bool"},
   {"name": "region", "group": "console", "type": "select", "options": ["", "0", "1", "2", "3", "4", "5"]},

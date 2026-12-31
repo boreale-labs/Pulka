@@ -86,20 +86,26 @@ backup_pack::Status read(const std::string& bytes, Contents* out)
         klog::debug("backup", "own backup not read: status {}", (int)st);
         return st;
     }
-    const auto settings = pack.files.find(SETTINGS), wishlist = pack.files.find(WISHLIST), put_away = pack.files.find(PUT_AWAY);
-    if (settings == pack.files.end() || wishlist == pack.files.end() || put_away == pack.files.end()) return Status::Damaged;
+    const auto part = [&pack](const char* name) -> const std::string* {
+        const auto it = pack.files.find(name);
+        return it == pack.files.end() ? nullptr : &it->second;
+    };
+    const std::string *settings = part(SETTINGS), *wishlist = part(WISHLIST), *put_away = part(PUT_AWAY);
+    if (!settings && !wishlist && !put_away) return Status::Damaged;
     nlohmann::json j;
-    if (!json_util::parse(settings->second, &j) || !j.is_object()) return Status::Damaged;
-    if (json_util::newer_schema(j, SCHEMA) || library::ids_newer(wishlist->second) || library::ids_newer(put_away->second))
+    if (settings && (!json_util::parse(*settings, &j) || !j.is_object())) return Status::Damaged;
+    if ((settings && json_util::newer_schema(j, SCHEMA)) || (wishlist && library::ids_newer(*wishlist)) ||
+        (put_away && library::ids_newer(*put_away)))
         return Status::Newer;
     Contents c;
-    c.created  = pack.created;
-    c.version  = pack.version;
-    c.settings = settings->second;
-    c.wishlist = library::ids_of(wishlist->second, MAX_GAMES);
-    c.put_away = library::ids_of(put_away->second, MAX_GAMES);
-    klog::debug("backup", "own backup read: made {} by {}, {} game(s) wished for, {} put away", c.created, c.version, c.wishlist.size(),
-                c.put_away.size());
+    c.created = pack.created;
+    c.version = pack.version;
+    if (settings) c.settings = *settings;
+    if (wishlist) c.wishlist = library::ids_of(*wishlist, MAX_GAMES);
+    if (put_away) c.put_away = library::ids_of(*put_away, MAX_GAMES);
+    klog::debug("backup", "own backup read: made {} by {}, settings: {}, wished for: {}, put away: {}", c.created, c.version,
+                settings ? "yes" : "absent", c.wishlist ? std::to_string(c.wishlist->size()) : "absent",
+                c.put_away ? std::to_string(c.put_away->size()) : "absent");
     *out = std::move(c);
     return Status::Ok;
 }
@@ -110,9 +116,14 @@ std::vector<Part> parts(const std::string& bytes)
     if (read(bytes, &c) != backup_pack::Status::Ok) return {};
     backup_pack::Pack pack;
     if (backup_pack::read(bytes, APP, &pack) != backup_pack::Status::Ok) return {};
-    return { { SETTINGS, pack.files[SETTINGS].size(), 0 },
-             { WISHLIST, pack.files[WISHLIST].size(), c.wishlist.size() },
-             { PUT_AWAY, pack.files[PUT_AWAY].size(), c.put_away.size() } };
+    std::vector<Part> out;
+    const auto add = [&](const char* name, size_t games) {
+        if (const auto it = pack.files.find(name); it != pack.files.end()) out.push_back({ name, it->second.size(), games });
+    };
+    add(SETTINGS, 0);
+    add(WISHLIST, c.wishlist ? c.wishlist->size() : 0);
+    add(PUT_AWAY, c.put_away ? c.put_away->size() : 0);
+    return out;
 }
 
 std::string settings_from(const std::string& shared)

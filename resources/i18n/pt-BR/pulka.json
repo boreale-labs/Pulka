@@ -389,8 +389,7 @@
     },
     "cadran": {
         "about": {
-            "tagline": "Sua biblioteca de jogos no console · software livre (GPLv3)",
-            "version": "Versão {}"
+            "tagline": "Sua biblioteca de jogos no console · software livre (GPLv3)"
         }
     },
     "install": {
@@ -1045,10 +1044,6 @@
         "clear": "Sugerir todos de novo",
         "none": "Nenhum"
     },
-    "boreale": {
-        "open_manual": "Abra {} pelo menu de homebrew.",
-        "others": "Outros homebrews Boréale"
-    },
     "homebrew": {
         "reading": "Lendo o homebrew…",
         "failed": "Não foi possível ler o homebrew: {}",
@@ -1288,7 +1283,6 @@
         "broker": "Conexão com o broker",
         "home_assistant": "Home Assistant",
         "agent_running": "Iniciado",
-        "agent_from_playguard": "Inicie pelo PlayGuard",
         "fork_unknown": "fork desconhecido",
         "kaihen_old": "É preciso o kaiHEN {}",
         "kaihen_restart": "Reinicie o console",
@@ -1358,8 +1352,8 @@
             "what": "O estado do Pulka chega ao Home Assistant pelo agente Boréale, que ainda não está neste console. O Pulka traz uma cópia: esta linha abre a tela que o instala."
         },
         "link_agent_switch2": {
-            "what": "Em um Switch 2, o Pulka só chega ao Home Assistant depois que o PlayGuard iniciou o agente Boréale desde que o console foi ligado.",
-            "practice": "Em PlayGuard › Conexões, instale o agente uma vez e depois inicie-o sempre que ligar o console. Nada o inicia sozinho."
+            "what": "Em um Switch 2, o Pulka chega ao Home Assistant pelo agente Boréale, um plugin do kaiHEN que precisa estar em execução.",
+            "practice": "Instale-o aqui uma vez e inicie-o sempre que ligar o console: nada o inicia sozinho. O PlayGuard usa o mesmo."
         },
         "tabs": {
             "what": "Início e Preferências sempre ficam. Uma aba oculta mantém suas configurações, e uma notificação que a abre a mostra até a próxima inicialização."

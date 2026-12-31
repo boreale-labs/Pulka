@@ -389,8 +389,7 @@
     },
     "cadran": {
         "about": {
-            "tagline": "Ihre Spielebibliothek auf der Konsole · freie Software (GPLv3)",
-            "version": "Version {}"
+            "tagline": "Ihre Spielebibliothek auf der Konsole · freie Software (GPLv3)"
         }
     },
     "install": {
@@ -1045,10 +1044,6 @@
         "clear": "Alle wieder vorschlagen",
         "none": "Keine"
     },
-    "boreale": {
-        "open_manual": "Öffnen Sie {} über das Homebrew-Menü.",
-        "others": "Andere Boréale-Homebrews"
-    },
     "homebrew": {
         "reading": "Homebrew wird gelesen …",
         "failed": "Homebrew konnte nicht gelesen werden: {}",
@@ -1288,7 +1283,6 @@
         "broker": "Verbindung zum Broker",
         "home_assistant": "Home Assistant",
         "agent_running": "Gestartet",
-        "agent_from_playguard": "Über PlayGuard starten",
         "fork_unknown": "unbekannter Fork",
         "kaihen_old": "kaiHEN {} erforderlich",
         "kaihen_restart": "Konsole neu starten",
@@ -1358,8 +1352,8 @@
             "what": "Der Status von Pulka gelangt über den Boréale-Agent zu Home Assistant, der auf dieser Konsole noch fehlt. Pulka bringt eine Kopie mit: Diese Zeile öffnet die Seite, die ihn installiert."
         },
         "link_agent_switch2": {
-            "what": "Auf einer Switch 2 erreicht Pulka Home Assistant erst, nachdem PlayGuard den Boréale-Agenten seit dem Einschalten der Konsole gestartet hat.",
-            "practice": "Installiere den Agenten einmal unter PlayGuard › Verbindungen und starte ihn dort nach jedem Einschalten der Konsole. Von selbst startet er nicht."
+            "what": "Auf einer Switch 2 erreicht Pulka Home Assistant über den Boréale-Agenten, ein kaiHEN-Plugin, das laufen muss.",
+            "practice": "Installiere ihn hier einmal und starte ihn dann nach jedem Einschalten der Konsole: Er startet nicht von selbst. PlayGuard nutzt denselben."
         },
         "tabs": {
             "what": "Start und Optionen bleiben immer sichtbar. Ein ausgeblendeter Tab behält seine Einstellungen, und eine Benachrichtigung, die ihn öffnet, zeigt ihn bis zum nächsten Start."

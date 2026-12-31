@@ -3,10 +3,17 @@
 # romfs, as sysmodules/agent/: what the kit's Components screen installs from
 # (boreale-kit's util/sysmodule). An agent not prepared (the desktop and web
 # builds, a checkout without devkitPro) is left out: the screen then says so.
+# A Switch 2 build (SKIP_AGENT) has no sysmodule: it takes the agent's kaiHEN
+# plugin instead (`make switch2`: tools/carry_agent.py --switch2), as
+# sysmodules/agent-switch2/ (boreale-kit's util/kaihen_plugin).
 #   cmake -DAGENT=<its folder> -DDEST=… -P bundle_sysmodules.cmake
-# A Switch 2 build carries none: the agent is a sysmodule of the Switch's, built by `make agent` with libnx.
 if (SKIP_AGENT)
-    message(STATUS "romfs: no agent for a Switch 2")
+    set(plugin "${AGENT}-switch2")
+    if (EXISTS "${plugin}/boreale-link.nso" AND EXISTS "${plugin}/version.txt")
+        file(GLOB carried "${plugin}/*")
+        file(COPY ${carried} DESTINATION "${DEST}/agent-switch2")
+        message(STATUS "romfs: the agent's kaiHEN plugin")
+    endif ()
     return()
 endif ()
 if (EXISTS "${AGENT}/exefs.nsp" AND EXISTS "${AGENT}/version.txt")

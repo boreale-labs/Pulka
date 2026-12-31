@@ -27,7 +27,7 @@ bool applies(Setting s, const Facts& f)
         case Setting::Publish: return f.agent || f.switch2;
         case Setting::AgentClock: return f.agent && !f.switch2;
         case Setting::InstallAgent: return !f.agent && !f.switch2;
-        case Setting::PlayGuardAgent: return f.switch2;
+        case Setting::AgentPlugin: return f.switch2;
     }
     return true;
 }

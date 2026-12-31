@@ -57,29 +57,59 @@ ConsoleKaihen support()
     return s;
 }
 
-std::string read()
+struct Read
+{
+    std::string version, name;   // both "" on anything but a Switch 2
+};
+
+Read read_console()
 {
     char version[32] = "", fork[12] = "";
 #ifdef __SWITCH__
-    if (!console_kaihen_read(version, fork)) return "";
+    if (!console_kaihen_read(version, fork)) return {};
 #else
     // The simulated Switch 2 (PULKA_SIM_KAIHEN=1) has no card to read.
-    if (!sys_platform_get_is_switch2()) return "";
+    if (!sys_platform_get_is_switch2()) return {};
     std::snprintf(version, sizeof(version), "%s", simulated().release);
     std::snprintf(fork, sizeof(fork), "%s", console_kaihen_fork(false, version));
 #endif
     const std::string_view id = fork;
     const std::string      name = id == "sean" ? "Sean" : id == "unknown" ? "pulka/connections/fork_unknown"_i18n : std::string(id);
-    const std::string      out = *version ? std::format("kaiHEN ({}) {}", name, version) : std::format("kaiHEN ({})", name);
     klog::info("kaihen", "fork {}, release \"{}\"", id, version);
-    return out;
+    return { version, name };
+}
+
+const Read& console()
+{
+    static const Read r = read_console();
+    return r;
 }
 }   // namespace
 
 const std::string& text()
 {
-    static const std::string s = read();
+    static const std::string s = []() -> std::string {
+        const Read& r = console();
+        if (r.name.empty()) return "";
+        return r.version.empty() ? std::format("kaiHEN ({})", r.name) : std::format("kaiHEN ({}) {}", r.name, r.version);
+    }();
     return s;
+}
+
+agent_plugin_flow::Kaihen plugin_support()
+{
+    switch (support()) {
+    case ConsoleKaihen_Old: return agent_plugin_flow::Kaihen::Old;
+    case ConsoleKaihen_Restart: return agent_plugin_flow::Kaihen::Restart;
+    default: return agent_plugin_flow::Kaihen::Ok;
+    }
+}
+
+std::string release()
+{
+    const Read& r = console();
+    if (r.version.empty()) return "—";
+    return std::format("{} ({})", r.version, r.name);
 }
 
 std::string need()

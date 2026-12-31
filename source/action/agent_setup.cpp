@@ -5,6 +5,7 @@
 #include <string>
 
 #include "action/agent_manage_flow.hpp"
+#include "action/agent_plugin_flow.hpp"
 #include "action/component_flow.hpp"
 #include "action/link_flow.hpp"
 #include "action/ntp_pick_flow.hpp"
@@ -12,6 +13,7 @@
 #include "core/sim_env.h"
 #include "core/sys_platform.h"
 #include "kit_text.hpp"
+#include "util/kaihen.hpp"
 #include "util/klog.hpp"
 
 namespace agent_setup
@@ -62,9 +64,14 @@ void install()
     };
     // The texts are in the entries: given again with the main screen, which a
     // change of language opens anew.
-    // A Switch 2 has no sysmodule: its agent is a kaiHEN plugin that PlayGuard
-    // installs and starts, so Pulka offers neither the install nor its settings.
+    // A Switch 2 has no sysmodule: its agent is a kaiHEN plugin, on the kit's
+    // own screen (from Connections), so Components offers neither the install
+    // of the sysmodule nor its settings.
     if (sys_platform_get_is_switch2()) {
+        agent_plugin_flow::App plugin;
+        plugin.kaihen  = kaihen::plugin_support;
+        plugin.release = kaihen::release;
+        agent_plugin_flow::set_app(plugin);
         component_flow::set({ component_flow::probe_entry() });
         component_flow::set_more({});
     } else {

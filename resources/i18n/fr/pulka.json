@@ -389,8 +389,7 @@
     },
     "cadran": {
         "about": {
-            "tagline": "Votre ludothèque sur la console · logiciel libre (GPLv3)",
-            "version": "Version {}"
+            "tagline": "Votre ludothèque sur la console · logiciel libre (GPLv3)"
         }
     },
     "install": {
@@ -1045,10 +1044,6 @@
         "clear": "Les suggérer tous de nouveau",
         "none": "Aucun"
     },
-    "boreale": {
-        "open_manual": "Ouvrez {} depuis le menu des homebrews.",
-        "others": "Autres homebrews Boréale"
-    },
     "homebrew": {
         "reading": "Lecture des homebrews…",
         "failed": "Les homebrews n'ont pas pu être lus : {}",
@@ -1288,7 +1283,6 @@
         "broker": "Connexion au broker",
         "home_assistant": "Home Assistant",
         "agent_running": "Démarré",
-        "agent_from_playguard": "À démarrer depuis PlayGuard",
         "fork_unknown": "fork inconnu",
         "kaihen_old": "kaiHEN {} nécessaire",
         "kaihen_restart": "Redémarrez la console",
@@ -1358,8 +1352,8 @@
             "what": "L'état de Pulka arrive dans Home Assistant par l'agent Boréale, qui n'est pas encore sur cette console. Pulka en a une copie : cette ligne ouvre l'écran qui l'installe."
         },
         "link_agent_switch2": {
-            "what": "Sur une Switch 2, Pulka n'atteint Home Assistant qu'une fois l'agent Boréale démarré par PlayGuard depuis l'allumage de la console.",
-            "practice": "Dans PlayGuard › Connexions, installez l'agent une fois, puis démarrez-le à chaque allumage de la console. Rien ne le démarre tout seul."
+            "what": "Sur une Switch 2, Pulka atteint Home Assistant par l'agent Boréale, un plugin kaiHEN qui doit être en marche.",
+            "practice": "Installez-le ici une fois, puis démarrez-le à chaque allumage de la console : rien ne le démarre tout seul. PlayGuard utilise le même."
         },
         "tabs": {
             "what": "Accueil et Préférences restent toujours. Un onglet masqué garde ses réglages, et une notification qui en ouvre un l'affiche jusqu'au prochain démarrage."

@@ -114,6 +114,15 @@
     "kaihen": {
       "label": "kaiHEN 위의 Switch 2"
     },
+    "hen": {
+      "label": "에이전트 플러그인(kaiHEN)",
+      "options": {
+        "": "응답 없음",
+        "stopped": "중지됨",
+        "running": "실행 중",
+        "old": "kaiHEN이 오래되어 알 수 없음"
+      }
+    },
     "kaihen_state": {
       "label": "kaiHEN 버전",
       "options": {

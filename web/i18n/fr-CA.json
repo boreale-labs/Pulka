@@ -114,6 +114,15 @@
     "kaihen": {
       "label": "Switch 2 sous kaiHEN"
     },
+    "hen": {
+      "label": "Plugiciel de l'agent (kaiHEN)",
+      "options": {
+        "": "Pas de réponse",
+        "stopped": "Arrêté",
+        "running": "En marche",
+        "old": "kaiHEN trop ancien pour le dire"
+      }
+    },
     "kaihen_state": {
       "label": "Version de kaiHEN",
       "options": {

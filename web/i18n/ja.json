@@ -114,6 +114,15 @@
     "kaihen": {
       "label": "kaiHEN 上の Switch 2"
     },
+    "hen": {
+      "label": "エージェントのプラグイン（kaiHEN）",
+      "options": {
+        "": "応答なし",
+        "stopped": "停止中",
+        "running": "動作中",
+        "old": "kaiHEN が古く確認できない"
+      }
+    },
     "kaihen_state": {
       "label": "kaiHEN のバージョン",
       "options": {
