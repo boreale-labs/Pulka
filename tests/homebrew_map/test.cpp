@@ -3,6 +3,7 @@
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #include "check.h"
 #include "lantern_app/homebrew_map.hpp"
+#include "library/split_grid.hpp"
 
 using namespace lantern_app;
 
@@ -86,6 +87,65 @@ int main()
         CHECK(all.from[3].list == 1 && all.from[3].item == 1);
     }
     CHECK(together({}).list.items.empty());
+
+    // On a Switch 2 the package listed for it is taken, and one listed for
+    // another console alone is set apart (L-8.2-15); one that says nothing stays.
+    const auto one = [](const char* id, std::vector<const char*> consoles, std::vector<const char*> second = {}) {
+        lantern::Homebrew h = entry(id, id, "/files/first.nro");
+        for (const char* c : consoles) h.package.consoles.emplace_back(c);
+        if (!second.empty()) {
+            lantern::Package other;
+            other.format = "nro";
+            other.file = "/files/second.nro";
+            other.size = 8192;
+            for (const char* c : second) other.consoles.emplace_back(c);
+            h.console_packages.push_back(other);
+        }
+        return h;
+    };
+    const std::vector<lantern::Homebrew> consoles = {
+        one("org.example.old", { "switch1" }),
+        one("org.example.silent", {}),
+        one("org.example.both", { "switch1" }, { "switch2" }),
+        one("org.example.new", { "switch2" }),
+        one("org.example.halfsaid", {}, { "switch1" }),
+    };
+    HomebrewList two;
+    add_homebrew(two, consoles, "https://shelf.example.org", "", "switch2");
+    if (CHECK(two.items.size() == 5)) {
+        CHECK(two.items[0].apart && !two.items[1].apart && !two.items[2].apart && !two.items[3].apart && two.items[4].apart);
+        CHECK(two.items[2].url == "https://shelf.example.org/files/second.nro" && two.items[2].size == 8192);
+        const auto taken = lantern::pick_package(two.items[2].entry, "");   // what the install takes
+        CHECK(taken && std::string((*taken)->file) == "/files/second.nro");
+        CHECK(two.items[0].url == "https://shelf.example.org/files/first.nro");
+    }
+    // A Switch 1, or a console that cannot tell: nothing is set apart.
+    for (const char* mine : { "switch1", "" }) {
+        HomebrewList other;
+        add_homebrew(other, consoles, "https://shelf.example.org", "", mine);
+        if (CHECK(other.items.size() == 5)) {
+            CHECK(std::ranges::none_of(other.items, &HomebrewItem::apart));
+            CHECK(other.items[2].url == "https://shelf.example.org/files/first.nro");
+        }
+    }
+    // Two servers, the same build: the one that has it for this console.
+    HomebrewList only_one, for_two;
+    add_homebrew(only_one, std::vector<lantern::Homebrew>{ one("org.example.lamp", { "switch1" }) }, "https://a.example.org", "", "switch2");
+    add_homebrew(for_two, std::vector<lantern::Homebrew>{ one("org.example.lamp", { "switch2" }) }, "https://b.example.org", "", "switch2");
+    const HomebrewTogether best = together({ &only_one, &for_two });
+    CHECK(best.list.items.size() == 1 && !best.list.items[0].apart && best.from[0].list == 1);
+
+    // The tiles set apart start a row of their own: four a row, six before them.
+    using library::split_cell;
+    using library::split_index;
+    CHECK(split_cell(5, 6, 4).row == 1 && split_cell(5, 6, 4).column == 1);
+    CHECK(split_cell(6, 6, 4).row == 2 && split_cell(6, 6, 4).column == 0);
+    CHECK(split_cell(11, 6, 4).row == 3 && split_cell(11, 6, 4).column == 1);
+    CHECK(library::split_rows(12, 6, 4) == 4 && library::split_rows(8, 8, 4) == 2 && library::split_rows(5, 0, 4) == 2);
+    CHECK(split_index(1, 3, 6, 12, 4) == 5);    // a short row: its last
+    CHECK(split_index(2, 3, 6, 12, 4) == 9);
+    CHECK(split_index(3, 3, 6, 12, 4) == 11);
+    CHECK(library::split_cell(5, 0, 4).row == 1 && split_cell(5, 9, 4).row == 1);
 
     return CHECK_DONE("homebrew map: files absolute and https, bad made counted, several servers' lists as one");
 }

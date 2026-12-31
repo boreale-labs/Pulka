@@ -1061,6 +1061,7 @@
         "none": "Nenhum"
     },
     "homebrew": {
+        "switch1_only": "Listados apenas para Switch 1",
         "reading": "Lendo o homebrew…",
         "failed": "Não foi possível ler o homebrew: {}",
         "none_many": "Não há homebrew para este console aqui.",

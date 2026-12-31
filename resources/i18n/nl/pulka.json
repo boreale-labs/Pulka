@@ -1061,6 +1061,7 @@
         "none": "Geen"
     },
     "homebrew": {
+        "switch1_only": "Alleen voor Switch 1 aangeboden",
         "reading": "Homebrew wordt gelezen…",
         "failed": "De homebrew kon niet worden gelezen: {}",
         "none_many": "Er is hier geen homebrew voor deze console.",
