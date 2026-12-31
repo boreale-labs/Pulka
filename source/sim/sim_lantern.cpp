@@ -974,7 +974,7 @@ class DemoTransport final : public lantern::Transport
             !h.on_header("ETag", "\"demo\"") ||
             !h.on_header("Content-Range", "bytes " + std::to_string(from) + "-" + std::to_string(to) + "/" + std::to_string(size)))
             return {};
-        h.on_body(std::as_bytes(std::span(body.data() + from, (size_t)n)));
+        (void)h.on_body(std::as_bytes(std::span(body.data() + from, (size_t)n)));
         return {};
     }
 

@@ -210,9 +210,9 @@ void ConnectionsTab::read()
     const auto lists = wish_sync_flow::offering();
     this->wishes = told(lists, std::ranges::any_of(lists, wish_sync_flow::again), lists.size() == 1 ? wish_sync_flow::state_text(lists.front()) : "");
 
-    const char* color = nullptr;
-    this->linked_apps    = LinkedAppsActivity::summary(&color);
-    this->linked_waiting = color && std::string_view(color) == AMBER;
+    const char* tone     = nullptr;
+    this->linked_apps    = LinkedAppsActivity::summary(&tone);
+    this->linked_waiting = tone && std::string_view(tone) == AMBER;
 
     // The components with something to do, else those installed.
     std::vector<std::string> news, installed;
