@@ -99,11 +99,38 @@ void test_other_archives()
     fs::write(cut, locked);
     CHECK(!read_entries(cut, &e, &why) && why.find("encrypted") != std::string::npos);
 }
+// What a save holds (lantern SPEC.md § 9.6): the specification's own vectors
+// (lantern vectors/save-lineage.json), the same from the folder and its zip.
+void test_content()
+{
+    TempDir t("save_content");
+    const std::string src = t.path() + "/save", zip = t.path() + "/s.zip";
+    fs::make_dirs(src);
+    std::string why;
+    Content     dir, packed;
+    CHECK(content_of_dir(src, &dir, &why) && dir.bytes == 0);
+    CHECK(dir.sha256 == "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855");
+    CHECK(zip_dir(src, zip, nullptr, &why) && content_of_zip(zip, &packed, &why) && packed.sha256 == dir.sha256);
+    fs::make_dirs(src + "/slots");
+    fs::make_dirs(src + "/nothing");
+    fs::write(src + "/progress.dat", "chapter 4");
+    std::string slot;
+    for (int i = 0; i < 8; i++) slot += "Frostline ";
+    slot.resize(80);
+    fs::write(src + "/slots/1.sav", slot);
+    fs::write(src + "/slots/10.sav", "");
+    fs::write(src + "/Options.ini", "lang=fr\n");
+    CHECK(content_of_dir(src, &dir, &why) && dir.bytes == 9 + 80 + 8);
+    CHECK(dir.sha256 == "da7cb029e2b2b2bdd40e0babc6efca7328a67a6c06e1e14c45f9afdc821a34f3");
+    CHECK(zip_dir(src, zip, nullptr, &why) && content_of_zip(zip, &packed, &why));
+    CHECK(packed.sha256 == dir.sha256 && packed.bytes == dir.bytes);
+}
 }   // namespace
 
 int main()
 {
     test_round_trip();
     test_other_archives();
+    test_content();
     return CHECK_DONE("save archive: round trip, empty save, other archives, unsafe names, damage passed");
 }

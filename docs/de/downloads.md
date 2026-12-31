@@ -51,6 +51,10 @@ Ein Server kann ein Spiel als **NUP**-Paket anbieten, das Format, das die Launch
 - Eine neuere Version desselben Spiels ersetzt die älteren Dateien erst, wenn sie vollständig und geprüft ist. **Aus Games entfernen** (auf der Seite des Spiels) löscht die Dateien, nie die Spielstände des Launchers.
 - Die Liste des Abgelegten ist `sd:/config/pulka/placed.json`. Nichts wird installiert: das Spiel steht nicht in der Liste der Konsole.
 
+## Speicherkopien
+
+*Einstellungen › Downloads › Speicherkopien* bewahrt die Spielstände deiner Spiele auf der SD-Karte auf, in `sd:/config/pulka/saves/<title id>/`. **Alle Spielstände jetzt kopieren** kopiert den Spielstand jedes Spiels für jeden Benutzer der Konsole; mit **Spielstände beim Start von Pulka kopieren** (anfangs aus) geschieht das bei jedem Start, und das Kopieren vor einem Update (an) deckt das Spiel ab, das gerade aktualisiert wird. Ein unveränderter Spielstand wird nicht erneut kopiert, die letzten 10 Kopien jedes Benutzers bleiben, und `history.json` daneben nennt Zeitpunkt, Benutzer, Spielversion und einen Fingerabdruck des Inhalts. **Kopien auf der SD-Karte** listet sie nach Spiel mit ihrem Platzbedarf; von dort oder aus dem Menü des Spiels lässt sich eine Kopie zurückspielen. Beim Kopieren werden die Spielstände nur gelesen; vom Spiel selbst heruntergeladene Daten (BCAT) bleiben bei der Gesamtkopie außen vor.
+
 ## Einstellungen
 
 Unter der Warteschlange und in [`config.json`](../config.md):

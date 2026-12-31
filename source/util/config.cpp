@@ -286,6 +286,7 @@ static void load_shared()
     // does not stay in the file; remove this line once the release after this one ships.
     s_file.erase("keep_awake");
     read_bool(j, "saves_before_update", c.saves_before_update);
+    read_bool(j, "saves_at_start", c.saves_at_start);
     read_bool(j, "sd_launcher", c.sd_launcher);
     // Migration (2026-12-21): the boolean "nup_split" (true: in parts, the default) became the choice
     // "nup_split_mode" ("auto", "always", "never"). An old true is "auto" (it was the default, and auto still
@@ -403,6 +404,7 @@ bool snapshot(Snapshot& snap)
     j["controller_led"] = s_config.controller_led;
     j["haptics"] = s_config.haptics;
     j["saves_before_update"] = s_config.saves_before_update;
+    j["saves_at_start"] = s_config.saves_at_start;
     j["sd_launcher"] = s_config.sd_launcher;
     j["nup_split_mode"] = s_config.nup_split;
     j["deposit_dir"] = s_config.deposit_dir;

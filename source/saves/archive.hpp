@@ -57,6 +57,18 @@ bool unzip_to(const std::string& zip_path, const std::string& dir, const std::fu
 // missing, none more (folders that hold nothing are not compared).
 [[nodiscard]] bool matches(const std::string& zip_path, const std::string& dir, std::string* why);
 
+// What a save holds, the same on any console whatever the archive
+// (lantern SPEC.md § 9.6, `content_sha256`): for each file, in the order of
+// their paths' bytes, its path, a zero byte, its size in decimal, a zero
+// byte and its SHA-256. Folders count for nothing.
+struct Content
+{
+    std::string sha256;       // 64 lower-case hex digits
+    uint64_t    bytes = 0;    // the files', all told
+};
+[[nodiscard]] bool content_of_dir(const std::string& dir, Content* out, std::string* why);
+[[nodiscard]] bool content_of_zip(const std::string& zip_path, Content* out, std::string* why);
+
 // Everything under `dir` deleted, `dir` itself kept.
 [[nodiscard]] bool clear_dir(const std::string& dir, std::string* why);
 

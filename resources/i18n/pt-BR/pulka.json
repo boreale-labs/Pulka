@@ -246,7 +246,7 @@
         "refused_switch2": "Ainda não dá para restaurar dados salvos em um Switch 2: a escrita não foi comprovada nele. Copiá-los continua funcionando.",
         "refused_game": "Há um jogo aberto. Feche-o e tente novamente.",
         "action": "Copiar os saves",
-        "done": "{}: os saves foram copiados para o cartão SD (ficam as últimas 3 cópias de cada usuário).",
+        "done": "{}: os dados salvos foram copiados para o cartão SD (os 10 últimos de cada usuário são mantidos).",
         "none": "{} não tem save neste console.",
         "failed": "Não foi possível copiar os saves de {}: {}",
         "users_failed": "Não foi possível ler os usuários do console.",
@@ -256,7 +256,20 @@
         "restore_none": "{} ainda não tem nenhuma cópia no cartão SD: copie os saves primeiro.",
         "restore_pick": "Qual cópia restaurar?",
         "user_device": "Console (save compartilhado)",
-        "user_bcat": "Downloads do sistema (BCAT)"
+        "user_bcat": "Downloads do sistema (BCAT)",
+        "screen": "Cópias dos dados salvos",
+        "all_action": "Copiar agora todos os dados salvos",
+        "all_working": "Copiando os dados salvos…",
+        "all_progress": "Jogo {} de {}",
+        "all_done": "Copiados: {}. Já atualizados: {}.",
+        "all_running": "Os dados salvos já estão sendo copiados.",
+        "at_start": "Copiar os dados salvos ao abrir o Pulka",
+        "start_done": "Dados salvos copiados para o cartão SD: {}",
+        "start_failed": "Não foi possível copiar alguns dados salvos para o cartão SD. “Copiar agora todos os dados salvos” diz o motivo.",
+        "history": "Cópias no cartão SD",
+        "history_none": "Nenhum dado salvo foi copiado para o cartão SD ainda.",
+        "unchanged": "{}: nada mudou desde a última cópia.",
+        "no_room": "Não há espaço livre suficiente no cartão SD."
     },
     "installed": {
         "summary": "Neste console",
@@ -1050,6 +1063,7 @@
         "none": "Nenhum"
     },
     "homebrew": {
+        "switch1_only": "Listados apenas para Switch 1",
         "reading": "Lendo o homebrew…",
         "failed": "Não foi possível ler o homebrew: {}",
         "none_many": "Não há homebrew para este console aqui.",
@@ -1313,7 +1327,7 @@
         },
         "saves_before_update": {
             "what": "Antes de instalar uma atualização, os saves desse jogo são copiados para o cartão SD, para cada usuário do console.",
-            "limits": "São mantidas as 3 últimas cópias de cada usuário."
+            "limits": "As 10 últimas cópias de cada usuário são mantidas."
         },
         "sd_launcher": {
             "what": "Um pacote NUP não é instalado: um launcher que você colocou no cartão SD o executa. Com esta opção ativa, o Catálogo oferece esses pacotes e o Pulka os coloca na pasta indicada abaixo.",
@@ -1409,6 +1423,13 @@
         },
         "library_order": {
             "what": "A ordem em que a biblioteca abre. ZR passa para a próxima enquanto ela está na tela."
+        },
+        "saves_all": {
+            "what": "Os dados salvos de todos os jogos, de todos os usuários do console, são copiados para o cartão SD. Nada é gravado nos dados salvos.",
+            "limits": "Dados que não mudaram não são copiados de novo. As 10 últimas cópias de cada usuário são mantidas. Os downloads do sistema (BCAT) ficam de fora."
+        },
+        "saves_at_start": {
+            "what": "Toda vez que o Pulka abre, os dados salvos que mudaram desde a última cópia são copiados para o cartão SD."
         }
     },
     "camp": {

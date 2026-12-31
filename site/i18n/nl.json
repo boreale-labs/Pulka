@@ -57,6 +57,8 @@
   "saves_back_text": "Zet een kopie terug op de console wanneer je wilt.",
   "saves_old": "Niets kwijtraken",
   "saves_old_text": "Voordat Pulka een savegame vervangt, bewaart het de oude op de SD-kaart.",
+  "saves_card": "Op de kaart",
+  "saves_card_text": "Pulka bewaart ook alle opslaggegevens op de SD-kaart, met de laatste 10 kopieën van elke gebruiker, alleen als er iets veranderd is.",
   "stands_title": "Wat spelen we vanavond?",
   "stands_text": "‘{{app:tabs/home}}’ stelt een game voor en zegt waarom. En als je server meetelt, zie je ook welke games daar het meest worden gespeeld.",
   "safe_title": "Je telefoon opent de deur",

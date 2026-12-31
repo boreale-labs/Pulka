@@ -43,7 +43,7 @@ then sharing turned on in Connections, which says it is paused and why.
 
 The "console" scenario installs a homebrew the demo's server has in two versions, one for each console
 (PULKA_SIM_PEER=switch2): the Switch 2 one is refused on this Switch 1, nothing downloaded, then swapped for the
-right one; with PULKA_SIM_KAIHEN=1 the console is a Switch 2, warned about the other one.
+right one; with PULKA_SIM_KAIHEN=1 the console is a Switch 2, which lists the Switch 1 one apart and warns about it.
 
 The run fails when the app's freeze watch counted a freeze of the UI thread (250 ms or more locally,
 600 ms or more on a GitHub runner, the loading scene apart); the last lines of the log name where.
@@ -1439,6 +1439,45 @@ if SAVE_RESTORE:
     game_actions("Restore a saved copy")
     shot("05_pick_with_the_replaced_save")
     key("Escape")
+    time.sleep(0.8)
+
+    # Every save at once, from Preferences: a second time finds nothing new.
+    def copy_names():
+        return sorted(glob.glob(os.path.join(run_dir, "pulka_data", "saves", "*", "*.zip")))
+
+    key("Escape")                # the sheet of what can be done with the game
+    time.sleep(0.8)
+    key("Escape")                # the game's page
+    time.sleep(1)
+    key("minus")                 # Preferences, on its own screen
+    time.sleep(1)
+    open_screen("Downloads")
+    open_screen("Save copies")
+    shot("06_save_copies")
+    key("Return")                # Copy all saves now
+    if not logged("copy of every save: ", 30):
+        fail("the copy of every save did not end")
+    time.sleep(1)
+    shot("07_all_copied")
+    made = copy_names()
+    if len(made) <= len(copies):
+        fail(f"no other game's save was copied: {made}")
+    if not glob.glob(os.path.join(run_dir, "pulka_data", "saves", "*", "history.json")):
+        fail("no history was written")
+    key("Return")
+    time.sleep(0.8)
+    key("Return")
+    time.sleep(2)
+    shot("08_nothing_new")
+    if copy_names() != made:
+        fail("a save that had not changed was copied again")
+    key("Return")
+    time.sleep(0.8)
+    go_to("Copies on the SD card")
+    key("Return")
+    time.sleep(0.8)
+    shot("09_history")
+    key("Escape")
     finish()
 
 if EDITIONS:
@@ -2476,8 +2515,8 @@ if CONSOLE:
     time.sleep(2)
     homebrew_of("Demo shelf")    # Bivouac's own come beside a server's
     key("Down", 2)               # Lamplight for Switch 1, the one for Switch 2 beside it
-    if not switch2:
-        key("Right")
+    # A Switch 2 shows the Switch 1 one apart, under its own heading, below the other
+    key("Down" if switch2 else "Right")
     shot("01_two_versions")
     open_unsuited()
     shot("02_other_console")
@@ -2861,9 +2900,10 @@ if SERVER_BACKUP:
     key("Down")                  # Preferences
     key("Right")
     open_screen("Downloads")
+    open_screen("Save copies")
     go_to("Copy the saves before an update")
     key("Return")
-    key("Escape")
+    key("Escape", 2)             # Save copies, then Downloads
     key("Left")
     key("Up", 3)                 # the Catalogue
     key("Right")

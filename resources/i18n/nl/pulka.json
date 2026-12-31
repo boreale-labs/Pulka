@@ -246,7 +246,7 @@
         "refused_switch2": "Opslaggegevens kunnen nog niet worden teruggezet op een Switch 2: het schrijven is daar niet getest. Kopiëren werkt nog wel.",
         "refused_game": "Er is een spel geopend. Sluit het en probeer het opnieuw.",
         "action": "Back-up van de savegames maken",
-        "done": "{}: de savegames zijn op de SD-kaart gezet (de laatste 3 van elke gebruiker blijven bewaard).",
+        "done": "{}: de opslaggegevens zijn naar de SD-kaart gekopieerd (de laatste 10 van elke gebruiker worden bewaard).",
         "none": "{} heeft geen savegame op deze console.",
         "failed": "Er kon geen back-up van de savegames van {} worden gemaakt: {}",
         "users_failed": "De gebruikers van de console konden niet worden gelezen.",
@@ -256,7 +256,20 @@
         "restore_none": "{} heeft nog geen kopie op de SD-kaart: maak eerst een back-up van de savegames.",
         "restore_pick": "Welke kopie terugzetten?",
         "user_device": "Console (gedeelde savegame)",
-        "user_bcat": "Systeemdownloads (BCAT)"
+        "user_bcat": "Systeemdownloads (BCAT)",
+        "screen": "Kopieën van opslaggegevens",
+        "all_action": "Alle opslaggegevens nu kopiëren",
+        "all_working": "Opslaggegevens kopiëren…",
+        "all_progress": "Game {} van {}",
+        "all_done": "Gekopieerd: {}. Al bijgewerkt: {}.",
+        "all_running": "De opslaggegevens worden al gekopieerd.",
+        "at_start": "Opslaggegevens kopiëren bij het openen van Pulka",
+        "start_done": "Opslaggegevens naar de SD-kaart gekopieerd: {}",
+        "start_failed": "Sommige opslaggegevens konden niet naar de SD-kaart worden gekopieerd. ‘Alle opslaggegevens nu kopiëren’ zegt waarom.",
+        "history": "Kopieën op de SD-kaart",
+        "history_none": "Er zijn nog geen opslaggegevens naar de SD-kaart gekopieerd.",
+        "unchanged": "{}: niets is veranderd sinds de laatste kopie.",
+        "no_room": "Niet genoeg vrije ruimte op de SD-kaart."
     },
     "installed": {
         "summary": "Op deze console",
@@ -1050,6 +1063,7 @@
         "none": "Geen"
     },
     "homebrew": {
+        "switch1_only": "Alleen voor Switch 1 aangeboden",
         "reading": "Homebrew wordt gelezen…",
         "failed": "De homebrew kon niet worden gelezen: {}",
         "none_many": "Er is hier geen homebrew voor deze console.",
@@ -1313,7 +1327,7 @@
         },
         "saves_before_update": {
             "what": "Voordat een update wordt geïnstalleerd, worden de savegames van die game voor elke gebruiker van de console naar de SD-kaart gekopieerd.",
-            "limits": "De laatste 3 kopieën van elke gebruiker worden bewaard."
+            "limits": "De laatste 10 kopieën van elke gebruiker worden bewaard."
         },
         "sd_launcher": {
             "what": "Een NUP-pakket wordt niet geïnstalleerd: een launcher die je op de SD-kaart hebt gezet, start het. Staat dit aan, dan biedt de Catalogus deze pakketten aan en zet Pulka ze in de map hieronder.",
@@ -1409,6 +1423,13 @@
         },
         "library_order": {
             "what": "De volgorde waarin de bibliotheek opent. ZR kiest de volgende terwijl ze op het scherm staat."
+        },
+        "saves_all": {
+            "what": "De opslaggegevens van alle games, voor alle gebruikers van de console, worden naar de SD-kaart gekopieerd. Er wordt niets in de opslaggegevens geschreven.",
+            "limits": "Onveranderde opslaggegevens worden niet opnieuw gekopieerd. De laatste 10 kopieën van elke gebruiker worden bewaard. Systeemdownloads (BCAT) worden overgeslagen."
+        },
+        "saves_at_start": {
+            "what": "Bij elke start van Pulka worden de sinds de laatste kopie veranderde opslaggegevens naar de SD-kaart gekopieerd."
         }
     },
     "camp": {

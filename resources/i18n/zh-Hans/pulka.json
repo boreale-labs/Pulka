@@ -246,7 +246,7 @@
         "refused_switch2": "暂时无法在 Switch 2 上还原存档：写入尚未在该主机上得到验证。仍然可以备份存档。",
         "refused_game": "有游戏正在运行。请关闭后重试。",
         "action": "备份存档",
-        "done": "{}：存档已备份到 SD 卡（每位用户保留最近 3 份）。",
+        "done": "{}：存档已复制到 SD 卡（每个用户保留最近 10 份）。",
         "none": "{} 在这台主机上没有存档。",
         "failed": "无法备份 {} 的存档：{}",
         "users_failed": "无法读取主机的用户。",
@@ -256,7 +256,20 @@
         "restore_none": "SD 卡上还没有 {} 的副本：请先备份存档。",
         "restore_pick": "要恢复哪个副本？",
         "user_device": "主机（共享存档）",
-        "user_bcat": "系统下载（BCAT）"
+        "user_bcat": "系统下载（BCAT）",
+        "screen": "存档副本",
+        "all_action": "立即复制所有存档",
+        "all_working": "正在复制存档…",
+        "all_progress": "第 {} 个游戏，共 {} 个",
+        "all_done": "已复制存档：{}。无需更新：{}。",
+        "all_running": "存档已在复制中。",
+        "at_start": "打开 Pulka 时复制存档",
+        "start_done": "已复制到 SD 卡的存档：{}",
+        "start_failed": "部分存档无法复制到 SD 卡。“立即复制所有存档”会说明原因。",
+        "history": "SD 卡上的副本",
+        "history_none": "SD 卡上还没有复制过任何存档。",
+        "unchanged": "{}：自上次复制以来没有变化。",
+        "no_room": "SD 卡可用空间不足。"
     },
     "installed": {
         "summary": "此主机上",
@@ -1050,6 +1063,7 @@
         "none": "无"
     },
     "homebrew": {
+        "switch1_only": "仅面向 Switch 1",
         "reading": "正在读取自制软件…",
         "failed": "无法读取自制软件:{}",
         "none_many": "这里没有适用于这台主机的自制软件。",
@@ -1313,7 +1327,7 @@
         },
         "saves_before_update": {
             "what": "安装更新前，会把主机上每位用户的该游戏存档复制到 SD 卡。",
-            "limits": "每位用户保留最近 3 份副本。"
+            "limits": "每个用户保留最近 10 份副本。"
         },
         "sd_launcher": {
             "what": "NUP 包不会被安装，而是由你放在 SD 卡上的启动器运行。打开后，目录会提供这些包，Pulka 会把它们放到下方所示的文件夹。",
@@ -1409,6 +1423,13 @@
         },
         "library_order": {
             "what": "打开游戏库时使用的排序。在游戏库中按 ZR 切换到下一个。"
+        },
+        "saves_all": {
+            "what": "将主机上所有用户的全部游戏存档复制到 SD 卡。不会向存档写入任何内容。",
+            "limits": "没有变化的存档不会重复复制。每个用户保留最近 10 份副本。系统下载的数据（BCAT）除外。"
+        },
+        "saves_at_start": {
+            "what": "每次启动 Pulka 时，将自上次复制后有变化的存档复制到 SD 卡。"
         }
     },
     "camp": {

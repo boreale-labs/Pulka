@@ -57,6 +57,8 @@
   "saves_back_text": "Remettez une copie sur la console quand vous voulez.",
   "saves_old": "Ne rien perdre",
   "saves_old_text": "Avant de remplacer une sauvegarde, Pulka garde l'ancienne sur la carte SD.",
+  "saves_card": "Sur la carte",
+  "saves_card_text": "Pulka garde aussi toutes les sauvegardes sur la carte SD, avec l’historique des 10 dernières copies de chaque utilisateur, seulement quand quelque chose a changé.",
   "stands_title": "Que jouer ce soir?",
   "stands_text": "« {{app:tabs/home}} » propose un jeu et dit pourquoi. Il montre aussi les jeux les plus joués sur votre serveur, quand celui-ci les compte.",
   "safe_title": "Votre téléphone ouvre la porte",

@@ -33,7 +33,7 @@ int main()
     CHECK(!is_ours("2026-11-14_11-12-54_" + std::string(16, 'A') + ".zip"));   // upper case: not ours
     CHECK(!is_ours("2026-11-14T11-12-54_" + tag + ".zip"));
 
-    // The oldest beyond the last three of each user go; the others and what is not ours stay.
+    // The oldest beyond the last few of each user go; the others and what is not ours stay.
     const auto at = [&](const char* date, const char* time, const std::string& t) { return file_name(date, time, t); };
     std::vector<std::string> names = {
         at("2026-11-10", "09:00:00", tag), at("2026-11-11", "09:00:00", tag), at("2026-11-12", "09:00:00", tag),
@@ -59,5 +59,5 @@ int main()
     const std::string safe = safety_name("2026-11-14", "11:12:54", user_tag(1, 2));
     CHECK(safe == "before_restore_2026-11-14_11-12-54_" + user_tag(1, 2) + ".zip" && !is_ours(safe));
 
-    return CHECK_DONE("local backups: names, what is ours, the oldest beyond the last three of each user, the copies listed passed");
+    return CHECK_DONE("local backups: names, what is ours, the oldest beyond the last few of each user, the copies listed passed");
 }
