@@ -261,10 +261,14 @@
       "label": "Verschlüsselte Sicherungen auf dem Demo-Server",
       "options": {
         "": "Werden angenommen",
+        "slow": "Kommt langsam an",
         "old": "Von einer früheren Version angemeldet",
         "closed": "Keine neuen",
         "off": "Ausgeschaltet"
       }
+    },
+    "suspended": {
+      "label": "Zugang vom Server gesperrt"
     },
     "sharing": {
       "label": "Was der Demo-Server die Konsole zu teilen bittet",

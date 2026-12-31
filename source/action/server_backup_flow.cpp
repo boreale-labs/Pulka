@@ -85,6 +85,21 @@ Look look_now()
     return { l.language, l.text_size, l.density, config::get().hidden_tabs };
 }
 
+// What a backup holds, named for the screen. Any thread.
+std::vector<app_backup::Item> contents(const std::string& content)
+{
+    std::vector<app_backup::Item> out;
+    for (const own_backup::Part& part : own_backup::parts(content)) {
+        std::string name;
+        if (part.entry == own_backup::SETTINGS)
+            name = aurore::getStr("pulka/backup/settings");
+        else
+            name = aurore::getStr(part.entry == own_backup::WISHLIST ? "pulka/backup/wishlist" : "pulka/backup/put_away", part.games);
+        out.push_back({ name, part.size });
+    }
+    return out;
+}
+
 // On the UI thread: "" once all the backup has is in place; a part it does not
 // have is left as it is here. The settings first, the only part that can be
 // refused; the two lists are written with the rest of what Pulka saves.
@@ -128,6 +143,7 @@ app_backup_flow::App app_of(account_flow::Changed changed = nullptr)
     app.homebrew = HOMEBREW;
     app.what     = "pulka/backup/what"_i18n;
     app.make     = make;
+    app.contents = contents;
     auto before  = std::make_shared<Look>();
     app.restore  = [before](const std::string& content, std::string* why) {
         own_backup::Contents from;

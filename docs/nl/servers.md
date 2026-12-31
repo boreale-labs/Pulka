@@ -81,11 +81,17 @@ Het token en de sleutel worden bewaard in `sd:/config/boreale/lantern.json`, ver
 
 **Eerder aangemeld.** Bij het aanmelden vraagt Pulka de server om de catalogus, de cheats, de opgeslagen spellen, de verzoeken, het account en de berichten; de server geeft wat hij heeft en waarmee je instemt. Pulka vraagt ook of het er zijn eigen versleutelde back-ups mag bewaren (hieronder). Een toegang krijgt er later geen rechten bij. Een console die zich aanmeldde voordat Pulka om het account vroeg, blijft werken als voorheen, en de bel biedt **Opnieuw aanmelden** aan om het te zien; doe je dat niet, dan verandert er verder niets. Na het opnieuw aanmelden wordt de oude toegang op de server ingetrokken. Hetzelfde geldt voor de back-ups: een console die zich aanmeldde voordat Pulka erom vroeg, meldt zich één keer opnieuw aan.
 
+## Een opgeschorte toegang
+
+Wie een server beheert, kan de toegang van een console opschorten. De schermen van Pulka voor die server zeggen dat dan, met wat intussen gesloten is en bij wie je terecht kunt, en bieden geen nieuwe aanmelding aan, die niets zou veranderen. Het verdwijnt vanzelf zodra de opschorting is opgeheven. Een aanmeldcode op het scherm blijft bewaard zolang hij geldig is: verlaat je het scherm en open je het opnieuw, dan zie je dezelfde.
+
 ## Versleutelde back-ups van Pulka
 
 Als de server het aanbiedt en de beheerder het heeft aangezet, bewaart **Versleutelde back-ups** (*Verbindingen*, of de pagina van de server) er een kopie van Pulka: de instellingen, je verlanglijst en de games die je niet voorgesteld wilt krijgen. Die wordt op de console versleuteld voordat hij vertrekt: de server kan hem niet lezen. Nooit erin: je servers en hun toegang, een sleutel, of de adressen die je hebt ingevoerd (titeldatabases, tijdservers).
 
 De eerste keer vraagt Pulka je toestemming en toont het een **herstelzin** om op papier te schrijven; drie groepen ervan worden opnieuw gevraagd. Zonder die zin, en zonder een console die hem nog heeft, kan niemand deze back-ups openen. Het is dezelfde voor alle Boréale-homebrews van de console: heeft PlayGuard er al een, dan hoef je niets nieuws op te schrijven. Daarna vertrekt er hooguit één per dag, bij het starten van Pulka als er iets veranderd is, of meteen met *Nu een back-up maken*. Weigert de server er een, dan meldt de bel het.
+
+Het scherm toont de grootste back-up die de server aanneemt en hoeveel hij er per console bewaart. Terwijl er een wordt verzonden, toont het de stap, wat de console al heeft verlaten en wat de back-up bevat (de instellingen, de verlanglijst, de niet voorgestelde games, elk met hun grootte). Je kunt het scherm verlaten: het verzenden gaat door zolang Pulka open blijft, en er start geen tweede. Pulka sluiten stopt het. *Inhoud bekijken*, bij een bestaande back-up, toont hetzelfde voor die back-up.
 
 Er een terugzetten vervangt de instellingen van Pulka, de verlanglijst en de games die niet voorgesteld worden; de servers blijven zoals ze zijn. Een back-up die niet helemaal opent, of door een nieuwere Pulka is gemaakt, verandert niets. Op een andere console opent de herstelzin ze. *De back-ups stoppen* vraagt of die op de server blijven of gewist worden.
 

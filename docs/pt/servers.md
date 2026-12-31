@@ -81,11 +81,17 @@ O token e a chave ficam guardados em `sd:/config/boreale/lantern.json`, selados 
 
 **Sessão iniciada antes.** Ao iniciar sessão, o Pulka pede ao servidor o catálogo, os cheats, os dados guardados, os pedidos, a conta e as mensagens; o servidor concede o que tem e o que aceitar. O Pulka pede também para lá guardar as suas próprias cópias encriptadas (abaixo). Um acesso não ganha direitos depois. Uma consola que iniciou sessão antes de o Pulka pedir a conta continua a funcionar como antes, e o sino propõe **Iniciar sessão de novo** para a ver; se não o fizer, nada mais muda. Depois de iniciar sessão de novo, o acesso antigo é retirado do servidor. O mesmo vale para as cópias: uma consola que iniciou sessão antes de o Pulka as pedir volta a iniciá-la uma só vez.
 
+## Um acesso suspenso
+
+Quem gere um servidor pode suspender o acesso de uma consola. Os ecrãs do Pulka desse servidor dizem-no então, com o que fica fechado entretanto e a quem perguntar, e não propõem um novo início de sessão, que nada mudaria. Desaparece sozinho quando a suspensão é levantada. O código de início de sessão no ecrã mantém-se enquanto for válido: se sair do ecrã e o voltar a abrir, mostra o mesmo.
+
 ## Cópias encriptadas do Pulka
 
 Quando o servidor o oferece e quem o gere o ativou, **Cópias encriptadas** (*Ligações*, ou a página do servidor) guarda lá uma cópia do Pulka: as suas definições, a sua lista de desejos e os jogos que não quer ver sugeridos. É encriptada na consola antes de sair: o servidor não a consegue ler. Nunca inclui os seus servidores nem os respetivos acessos, nenhuma chave, nem os endereços que escreveu (bases de títulos, servidores de hora).
 
 Da primeira vez, o Pulka pede o seu acordo e mostra uma **frase de recuperação** para anotar em papel; três dos seus grupos são pedidos de novo. Sem ela, e sem uma consola que ainda a tenha, ninguém consegue abrir estas cópias. É a mesma para todos os homebrews Boréale da consola: se o PlayGuard já tiver uma, não há nada de novo para anotar. Depois sai no máximo uma por dia, ao iniciar o Pulka quando algo mudou, ou de imediato com *Fazer uma cópia agora*. O sino avisa se o servidor recusar uma.
+
+O ecrã indica a maior cópia que o servidor aceita e quantas guarda por consola. Enquanto uma está a ser enviada, mostra o passo, o que já saiu da consola e o que contém (as definições, a lista de desejos, os jogos a não sugerir, cada um com o seu tamanho). Pode sair do ecrã: o envio continua enquanto o Pulka estiver aberto, e não começa um segundo. Fechar o Pulka interrompe-o. *Ver o conteúdo*, numa cópia já existente, mostra a mesma lista para essa.
 
 Restaurar uma substitui as definições do Pulka, a lista de desejos e os jogos a não sugerir; os servidores ficam como estão. Uma cópia que não abre por inteiro, ou feita por um Pulka mais recente, não altera nada. Noutra consola, a frase de recuperação abre-as. *Parar as cópias* pergunta se quer manter ou apagar as do servidor.
 

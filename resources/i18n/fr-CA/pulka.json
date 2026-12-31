@@ -67,6 +67,7 @@
         "why_not_offered": "ce serveur ne le propose pas",
         "why_maintenance": "il est en maintenance",
         "why_terms_held": "Attend votre accord",
+        "why_suspended": "le serveur a suspendu l'accès de cette console",
         "why_terms_refused": "Plus utilisé : ce qu'il exige n'est pas accepté",
         "count_lan": "Jeux affichés : {} sur {} · sur ce réseau",
         "count_wan": "Jeux affichés : {} sur {} · par Internet",
@@ -335,6 +336,9 @@
     "backup": {
         "title": "Sauvegardes chiffrées",
         "what": "réglages, liste de souhaits et jeux à ne plus suggérer",
+        "settings": "Réglages",
+        "wishlist": "Liste de souhaits ({})",
+        "put_away": "Jeux à ne plus suggérer ({})",
         "newer": "Cette sauvegarde vient d'une version plus récente de Pulka. Mettez Pulka à jour pour la restaurer. Rien n'a été changé.",
         "newer_files": "Des fichiers de cette console viennent d'une version plus récente de Pulka. Mettez d'abord Pulka à jour.",
         "not_written": "La carte SD n'a pas pu être écrite. Rien n'a été changé."

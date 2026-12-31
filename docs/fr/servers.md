@@ -81,11 +81,17 @@ Le jeton et la clé sont gardés dans `sd:/config/boreale/lantern.json`, scellé
 
 **Connectée avant.** À la connexion, Pulka demande au serveur le catalogue, les cheats, les sauvegardes, les demandes, le compte et les messages ; le serveur accorde ce qu'il a et ce que vous acceptez. Pulka demande aussi le droit d'y garder ses propres sauvegardes chiffrées (ci-dessous). Un accès ne gagne aucun droit par la suite. Une console connectée avant que Pulka demande le compte marche comme avant, et la cloche propose **Se reconnecter** pour voir le compte ; si vous n'y touchez pas, rien d'autre ne change. Une fois la console reconnectée, son ancien accès est retiré du serveur. Il en va de même pour les sauvegardes : une console connectée avant que Pulka les demande se reconnecte une seule fois.
 
+## Un accès suspendu
+
+La personne qui gère un serveur peut suspendre l'accès d'une console. Les écrans de Pulka qui parlent à ce serveur le disent alors, avec ce qui est fermé entre-temps et à qui s'adresser, sans proposer de nouvelle connexion, qui n'y changerait rien. Cela disparaît tout seul une fois l'accès rétabli. Le code de connexion affiché est gardé tant qu'il vaut : quitter l'écran puis le rouvrir montre le même.
+
 ## Sauvegardes chiffrées de Pulka
 
 Quand le serveur le propose et que la personne qui le gère l'a activé, **Sauvegardes chiffrées** (*Connexions*, ou la page du serveur) y garde une copie de Pulka : ses réglages, votre liste de souhaits et les jeux que vous ne voulez plus voir suggérés. Elle est chiffrée sur la console avant de partir : le serveur ne peut pas la lire. Jamais dedans : vos serveurs et leurs accès, une clé, ni les adresses que vous avez tapées (bases de titres, serveurs de temps).
 
 La première fois, Pulka demande votre accord et affiche une **phrase de récupération** à noter sur papier ; trois de ses groupes sont redemandés. Sans elle, et sans une console qui la garde encore, personne ne peut ouvrir ces sauvegardes. C'est la même pour tous les homebrews Boréale de la console : si PlayGuard en a déjà une, il n'y a rien de nouveau à noter. Ensuite, une sauvegarde part par jour au plus, au démarrage de Pulka quand quelque chose a changé, ou tout de suite avec *Sauvegarder maintenant*. La cloche signale celle que le serveur refuse.
+
+L'écran donne la plus grosse sauvegarde que le serveur accepte et le nombre qu'il en garde par console. Pendant un envoi, il montre l'étape en cours, ce qui a quitté la console et ce que la sauvegarde contient (les réglages, la liste de souhaits, les jeux à ne plus suggérer, chacun avec sa taille). Vous pouvez quitter l'écran : l'envoi continue tant que Pulka reste ouverte, et aucun second n'est lancé. Fermer Pulka l'arrête. *Voir son contenu*, sur une sauvegarde déjà là, donne la même liste pour celle-ci.
 
 En restaurer une remplace les réglages de Pulka, la liste de souhaits et les jeux à ne plus suggérer ; les serveurs restent tels quels. Une sauvegarde qui ne s'ouvre pas en entier, ou faite par un Pulka plus récent, ne change rien. Sur une autre console, la phrase de récupération les ouvre. *Arrêter les sauvegardes* demande s'il faut garder ou effacer celles du serveur.
 
