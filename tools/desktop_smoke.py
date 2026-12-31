@@ -1484,7 +1484,41 @@ if SAVE_RESTORE:
     time.sleep(0.8)
     shot("09_history")
     key("Escape")
-    finish()
+
+    def cut_restore():
+        # A restore cut partway: its note on the card and a half-written save. The next start asks,
+        # and writes only once "put the save from before back" is picked.
+        global proc
+        game = os.path.dirname(copies[0])
+        user_hex = os.path.basename(os.path.dirname(os.path.dirname(live[0])))
+        note = os.path.join(game, "pending_" + os.path.basename(copies[0]).rsplit("_", 1)[1][:-4] + ".json")
+        with open(note, "w") as f:
+            json.dump({"schema": 1, "title_id": os.path.basename(game), "uid0": user_hex[:16], "uid1": user_hex[16:],
+                       "kept": os.path.basename(copies[0]), "target_sha256": "0" * 64, "game": "Tidewater Post",
+                       "date": "2026-01-02", "time": "03:04:05"}, f)
+        for p in live:
+            open(p, "wb").write(b"half writ")
+        time.sleep(1.1)          # this start's journal is another one
+        proc = subprocess.Popen(cmd, cwd=run_dir, env=env, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+        if not logged("restore(s) were cut", 40) or not logged("cut restore of ", 20):
+            fail("the restore that was cut was not seen at the next start")
+        time.sleep(3)
+        shot("10_cut_restore")
+        if any(open(p, "rb").read() != b"half writ" for p in live):
+            fail("a save was written before anything was picked")
+        if focused() != "Later":
+            fail(f"the question about the cut restore opens on {focused()!r}")
+        go_to("Put it back", "Up", 2)
+        key("Return")
+        if not logged("restore done, previous save kept", 15):
+            fail("the save from before was not put back")
+        shot("11_put_back")
+        if any(open(p, "rb").read() != before[p] for p in live) or os.path.exists(note):
+            fail("the save from before is not back, or its note stayed")
+        key("Return")
+        quit_app()
+
+    finish(cut_restore)
 
 if EDITIONS:
     switch2 = env.get("PULKA_SIM_KAIHEN") == "1"

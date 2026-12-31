@@ -423,7 +423,7 @@ void restore(const Loaded& l, const CoreSaveUser& user, const library::SaveBacku
             ok = paths::ensure_dir(paths::data_dir() + "/saves") && paths::ensure_dir(dir);
             if (!ok) why = aurore::getStr("pulka/services/save_keep_failed", dir);
             if (ok) {
-                const auto outcome = save_restore_flow::run(user, backup.title_id, zip, path, &why);
+                const auto outcome = save_restore_flow::run(user, backup.title_id, name, zip, path, &why);
                 ok = outcome == save_restore::Outcome::Done;
                 put_back = outcome == save_restore::Outcome::PutBack;
                 if (paths::exists_or_pending(path)) kept = path;

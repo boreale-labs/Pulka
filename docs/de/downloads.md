@@ -55,6 +55,8 @@ Ein Server kann ein Spiel als **NUP**-Paket anbieten, das Format, das die Launch
 
 *Einstellungen › Downloads › Speicherkopien* bewahrt die Spielstände deiner Spiele auf der SD-Karte auf, in `sd:/config/pulka/saves/<title id>/`. **Alle Spielstände jetzt kopieren** kopiert den Spielstand jedes Spiels für jeden Benutzer der Konsole; mit **Spielstände beim Start von Pulka kopieren** (anfangs aus) geschieht das bei jedem Start, und das Kopieren vor einem Update (an) deckt das Spiel ab, das gerade aktualisiert wird. Ein unveränderter Spielstand wird nicht erneut kopiert, die letzten 10 Kopien jedes Benutzers bleiben, und `history.json` daneben nennt Zeitpunkt, Benutzer, Spielversion und einen Fingerabdruck des Inhalts. **Kopien auf der SD-Karte** listet sie nach Spiel mit ihrem Platzbedarf; von dort oder aus dem Menü des Spiels lässt sich eine Kopie zurückspielen. Beim Kopieren werden die Spielstände nur gelesen; vom Spiel selbst heruntergeladene Daten (BCAT) bleiben bei der Gesamtkopie außen vor.
 
+**Eine Kopie zurückspielen.** Der vorhandene Spielstand wird zuerst auf die Karte kopiert und diese Kopie zurückgelesen; erst dann wird er ersetzt, und auch das Geschriebene wird zurückgelesen. Braucht die Kopie mehr Platz, wird der Spielstand vorher vergrößert. Fällt der Strom aus oder bricht Pulka mittendrin ab, sagt Pulka es beim nächsten Öffnen und bietet an, den Spielstand von vorher zurückzuspielen oder alles so zu lassen. Ohne deine Wahl wird nichts geschrieben.
+
 ## Einstellungen
 
 Unter der Warteschlange und in [`config.json`](../config.md):

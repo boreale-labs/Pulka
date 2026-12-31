@@ -246,6 +246,7 @@ void MainActivity::onContentAvailable()
     // something to get.
     this->insights_listener = insights::listen([this]() { this->update_insights(); });
     insights::start();
+    local_saves_flow::recover_at_start();   // a save restore that was cut: the copy made before it, offered back
     local_saves_flow::at_start();   // when Preferences asks: the saves copied to the SD card
     homebrew_flow::on_change([this]() { this->update_home_badge(); });
     homebrew_flow::preload();

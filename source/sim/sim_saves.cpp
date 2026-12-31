@@ -98,6 +98,17 @@ Result core_save_mount(const CoreSaveUser* user, u64 app_id, bool writable, char
     return 0;
 }
 
+// A folder has no size of its own nor a journal: unknown, so the steps are the default ones.
+Result core_save_space(const CoreSaveUser*, u64, u64*, u64*)
+{
+    return NXM_RC_INVALID_ARGUMENT;
+}
+
+Result core_save_extend(const CoreSaveUser*, u64, u64)
+{
+    return NXM_RC_INVALID_ARGUMENT;
+}
+
 Result core_save_commit(void)
 {
     return 0;

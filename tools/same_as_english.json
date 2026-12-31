@@ -12,6 +12,7 @@
   "filters/mode_versus": ["de", "es", "es-419", "fr", "fr-CA", "it", "nl", "pt", "pt-BR", "ru"],
   "filters/publisher": ["de"],
   "filters/row": ["nl"],
+  "saves_local/cut_later": ["nl"],
   "filters/studio": ["de", "fr", "fr-CA", "it", "nl"],
   "game/about_description": ["fr", "fr-CA"],
   "game/demo": ["de", "es", "es-419", "it", "nl", "pt", "pt-BR"],

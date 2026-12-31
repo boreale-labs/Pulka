@@ -5,6 +5,7 @@
 #include <atomic>
 #include <chrono>
 #include <cstdio>
+#include <format>
 #include <map>
 #include <mutex>
 #include <set>
@@ -24,6 +25,7 @@
 #include "saves/archive.hpp"
 #include "saves/history.hpp"
 #include "saves/local_backups.hpp"
+#include "saves/pending.hpp"
 #include "ui/ui.hpp"
 #include "util/config.hpp"
 #include "util/developer_mode.hpp"
@@ -178,6 +180,8 @@ void back_up_owners(uint64_t title_id, const About& about, const std::vector<Cor
     const size_t before = out.copies;
     for (const CoreSaveUser& user : owners) {
         if (ui::quitting()) break;
+        // A save a restore was cut in may be half written: no automatic copy of it.
+        if (careful && save_pending::has(paths::data_dir(), title_id, user.uid[0], user.uid[1])) continue;
         copy_save(user, title_id, about, dir, index, out);
     }
     if (index.newer) return;   // nor its copies counted out
@@ -339,17 +343,18 @@ void at_start()
 
 namespace
 {
-void restore_picked(uint64_t title_id, const std::string& name, const CoreSaveUser& user, const local_backups::Copy& copy)
+// The copy `file` of the game's folder put back into `user`'s save.
+void restore_picked(uint64_t title_id, const std::string& name, const CoreSaveUser& user, const std::string& file)
 {
     const std::string dir = local_backups::dir_of(paths::data_dir(), title_id);
-    const std::string zip = dir + "/" + copy.name;
+    const std::string zip = dir + "/" + file;
     const std::string kept = dir + "/" + local_backups::safety_name(ui::today_date(), ui::now_hms(),
                                                                     local_backups::user_tag(user.uid[0], user.uid[1]));
-    klog::info("saves", "restore of {:016X} from {} starts", title_id, copy.name);
+    klog::info("saves", "restore of {:016X} from {} starts", title_id, file);
     ui::in_background("local saves restore", [title_id, name, user, zip, kept]() {
         const auto  t_start = std::chrono::steady_clock::now();
         std::string why;
-        const auto  outcome = save_restore_flow::run(user, title_id, zip, kept, &why);
+        const auto  outcome = save_restore_flow::run(user, title_id, name, zip, kept, &why);
         const bool  ok = outcome == save_restore::Outcome::Done;
         const bool  put_back = outcome == save_restore::Outcome::PutBack;
         if (!ok) klog::error("saves", "restore of {:016X} failed: {}", title_id, why);
@@ -368,7 +373,58 @@ void restore_picked(uint64_t title_id, const std::string& name, const CoreSaveUs
         });
     });
 }
+
+// A restore that was cut, asked about: nothing is written unless the person picks it.
+void ask_about(const save_pending::Note& note, const CoreSaveUser& user)
+{
+    const std::string name = note.game.empty() ? std::format("{:016X}", note.title_id) : note.game;
+    aurore::Dialog* dialog = ui::dialog(aurore::getStr("pulka/saves_local/cut_title", name, user.name, ui::moment_text(note.date + " " + note.time)));
+    // "Later" first, where the focus opens: it changes nothing, as B does.
+    dialog->addButton("pulka/saves_local/cut_later"_i18n, []() { klog::info("saves", "cut restore: later"); });
+    dialog->addButton("pulka/saves_local/cut_leave"_i18n, [note]() {
+        klog::info("saves", "cut restore: left as it is");
+        save_pending::remove(paths::data_dir(), note);
+    });
+    dialog->addButton("pulka/saves_local/cut_put_back"_i18n, [note, name, user]() {
+        klog::info("saves", "cut restore: put back");
+        if (!save_restore_flow::refused()) restore_picked(note.title_id, name, user, note.kept);
+    });
+    dialog->open();
+}
 }   // namespace
+
+void recover_at_start()
+{
+    static bool done = false;
+    if (done) return;
+    done = true;
+    // Read-only mode: nothing could be put back, so it is asked another time; a game open: its save
+    // is not read.
+    if (app::read_only() || game_open()) return;
+    const std::vector<save_pending::Note> notes = save_pending::list(paths::data_dir());
+    if (notes.empty()) return;
+    klog::warn("saves", "{} restore(s) were cut", notes.size());
+    ui::in_background("cut restore", [notes]() {
+        CoreSaveUser users[CORE_SAVE_USERS_MAX];
+        const int    count = read_users(users);
+        for (const save_pending::Note& note : notes) {
+            for (int i = 0; i < count; i++) {
+                if (users[i].uid[0] != note.uid0 || users[i].uid[1] != note.uid1) continue;
+                const std::string kept = local_backups::dir_of(paths::data_dir(), note.title_id) + "/" + note.kept;
+                const save_restore::Left left = save_restore_flow::look(users[i], note.title_id, kept, note.target_sha);
+                klog::info("saves", "cut restore of {:016X}: state {}", note.title_id, (int)left);
+                if (left == save_restore::Left::Restored || left == save_restore::Left::AsBefore ||
+                    left == save_restore::Left::NoCopy) {
+                    save_pending::remove(paths::data_dir(), note);
+                    break;
+                }
+                // One at a time: the others at the next start.
+                aurore::sync([note, user = users[i]]() { ask_about(note, user); });
+                return;
+            }
+        }
+    });
+}
 
 void open_restore(uint64_t title_id, const std::string& name)
 {
@@ -409,7 +465,7 @@ void open_restore(uint64_t title_id, const std::string& name)
         klog::info("saves", "restore copy picked: {} of {}", i + 1, shown.size());
         if (save_restore_flow::refused()) return;
         ui::confirm_danger(aurore::getStr("pulka/services/save_restore_body", name, user.name, ui::moment_text(copy.date + " " + copy.time)),
-                           "pulka/services/save_restore"_i18n, [title_id, name, user, copy]() { restore_picked(title_id, name, user, copy); });
+                           "pulka/services/save_restore"_i18n, [title_id, name, user, copy]() { restore_picked(title_id, name, user, copy.name); });
     });
 }
 

@@ -49,6 +49,10 @@ int core_save_titles(const CoreSaveUser *user, u64 *out, int max);
 // `app_id`'s save of `user` mounted: its folder's path into `root`
 // ("pssave:/"). One at a time; `writable` false mounts it read-only.
 Result core_save_mount(const CoreSaveUser *user, u64 app_id, bool writable, char *root, size_t root_size);
+// How large `app_id`'s save of `user` is and how much its journal holds between two commits.
+Result core_save_space(const CoreSaveUser *user, u64 app_id, u64 *size, u64 *journal);
+// The save made `size` bytes large (never smaller), its journal as it is. Not while it is mounted.
+Result core_save_extend(const CoreSaveUser *user, u64 app_id, u64 size);
 // What was written to the mounted save kept (its journal emptied).
 Result core_save_commit(void);
 void   core_save_unmount(void);

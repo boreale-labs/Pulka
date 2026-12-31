@@ -446,6 +446,8 @@ save_archive_LIBS := -lz
 # A save replaced by an archive, over a journalled stand-in: cuts and failures.
 save_restore_SRC  := source/saves/restore.cpp source/saves/archive.cpp $(KIT)/util/sha256.cpp $(KIT)/util/zip_write.cpp $(KIT)/util/paths.cpp tests/save_restore/test.cpp
 save_restore_LIBS := -lz
+# The note that a restore is under way: left by a cut, never a newer one's.
+save_pending_SRC  := source/saves/pending.cpp source/saves/local_backups.cpp $(KIT)/util/paths.cpp tests/save_pending/test.cpp
 # The cheat files on the SD card: build ids, their paths, those installed.
 library_services_SRC := source/library/services.cpp $(KIT)/util/paths.cpp tests/library_services/test.cpp
 # What the demo server says, in every language of the app (the simulators' only).

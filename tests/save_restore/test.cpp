@@ -2,6 +2,7 @@
 // (what is not committed is lost, a commit takes so much at most): a failure
 // or a power cut in the middle of the writing, a copy that cannot be made.
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
+#include <cstdint>
 #include <filesystem>
 #include <string>
 
@@ -38,6 +39,38 @@ struct Console
             }
         }
         return n;
+    }
+
+    // The note on the card and the save's size: kept across a cut, as the card is.
+    bool     noted = false, no_mark = false, can_extend = true;
+    uint64_t size = 0, extended = 0;   // 0: the console does not say
+    std::string target;
+
+    save_restore::Save with_extras()
+    {
+        save_restore::Save out = save();
+        out.space = [this](uint64_t* s, uint64_t* j) {
+            *s = size;
+            *j = journal;
+            return size != 0;
+        };
+        out.extend = [this](uint64_t want) {
+            if (can_extend) extended = want;
+            return can_extend;
+        };
+        out.mark = [this](const std::string& sha) {
+            if (no_mark) return save_restore::Mark::Failed;
+            if (noted) return save_restore::Mark::Already;
+            noted = true;
+            target = sha;
+            return save_restore::Mark::Made;
+        };
+        out.unmark = [this]() {
+            if (!cut) noted = false;   // no power, nothing removed
+        };
+        out.no_room = "no room";
+        out.mark_failed = "not noted";
+        return out;
     }
 
     save_restore::Save save()
@@ -96,7 +129,7 @@ struct Stage
         fs::write(src + "/only_new.dat", "new");
         CHECK(save_archive::zip_dir(src, zip, nullptr, &why));
     }
-    Outcome run() { return save_restore::run(c.save(), zip, kept, "mount failed", &why); }
+    Outcome run() { return save_restore::run(c.with_extras(), zip, kept, "mount failed", &why); }
     bool    is_old() const
     {
         return fs::read(c.committed + "/slot/progress.bin") == old_bytes && stdfs::exists(c.committed + "/only_old.dat") &&
@@ -169,6 +202,87 @@ void test_power_cut()
     l.run();
     CHECK(!l.is_new() && l.kept_is_old());
 }
+void test_note()
+{
+    Stage s(SMALL);
+    CHECK(s.run() == Outcome::Done && !s.c.noted && !s.c.target.empty());
+    Stage f(LARGE);
+    f.c.fail_from = f.c.fail_to = 3;
+    CHECK(f.run() == Outcome::PutBack && !f.c.noted);
+    Stage b(LARGE);
+    b.c.fail_from = 3;
+    b.c.fail_to = 1000;
+    CHECK(b.run() == Outcome::Broken && b.c.noted);
+    Stage m(SMALL);
+    m.c.no_mark = true;
+    CHECK(m.run() == Outcome::Untouched && m.is_old() && m.c.commits == 0 && m.why == "not noted");
+    // One left by an earlier cut stays until a restore succeeds.
+    Stage a(LARGE);
+    a.c.noted = true;
+    a.c.fail_from = a.c.fail_to = 3;
+    CHECK(a.run() == Outcome::PutBack && a.c.noted);
+    a.c.fail_from = a.c.fail_to = 0;
+    CHECK(a.run() == Outcome::Done && !a.c.noted);
+}
+
+// The power goes before each commit in turn: at the next start the note says so, or the save is whole.
+void test_cut_at_every_step()
+{
+    for (int at = 1;; at++) {
+        Stage s(LARGE);
+        s.c.cut_at = at;
+        s.run();
+        if (!s.c.cut) break;   // past the last commit
+        CHECK(s.c.noted && s.kept_is_old());
+        s.c.cut = false;
+        s.c.cut_at = 0;
+        const save_restore::Left left = save_restore::look(s.c.save(), s.kept, s.c.target);
+        CHECK(left != save_restore::Left::NoCopy && left != save_restore::Left::Unreadable);
+        CHECK((left == save_restore::Left::AsBefore) == s.is_old());
+        CHECK((left == save_restore::Left::Restored) == s.is_new());
+        // Put back from the copy, over whatever the cut left.
+        CHECK(save_restore::run(s.c.with_extras(), s.kept, s.t.path() + "/again.zip", "mount failed", &s.why) == Outcome::Done);
+        CHECK(s.is_old() && !s.c.noted);
+    }
+}
+
+void test_look()
+{
+    Stage s(SMALL);
+    CHECK(s.run() == Outcome::Done);
+    CHECK(save_restore::look(s.c.save(), s.kept, s.c.target) == save_restore::Left::Restored);
+    CHECK(save_restore::look(s.c.save(), s.t.path() + "/gone.zip", s.c.target) == save_restore::Left::NoCopy);
+    fs::write(s.c.committed + "/slot/progress.bin", "played on");
+    CHECK(save_restore::look(s.c.save(), s.kept, s.c.target) == save_restore::Left::Changed);
+    s.c.cut = true;
+    CHECK(save_restore::look(s.c.save(), s.kept, s.c.target) == save_restore::Left::Unreadable);
+}
+
+void test_journal_and_room()
+{
+    CHECK(save_restore::step_for(0) == save_restore::STEP);
+    CHECK(save_restore::step_for(1024 * 1024) == 512 * 1024);
+    CHECK(save_restore::step_for(4096) == 32 * 1024);
+    Stage small(LARGE);   // a journal smaller than the default step
+    small.c.journal = 256 * 1024;
+    small.c.size = 64 * 1024 * 1024;
+    CHECK(small.run() == Outcome::Done && small.is_new() && small.c.extended == 0);
+    Stage wide(LARGE);    // a journal that takes it all: one commit, a cut leaves the old save
+    wide.c.journal = 16 * 1024 * 1024;
+    wide.c.size = 64 * 1024 * 1024;
+    CHECK(wide.run() == Outcome::Done && wide.c.commits == 1);
+    Stage grown(LARGE);
+    grown.c.size = 1024 * 1024;
+    CHECK(grown.run() == Outcome::Done && grown.c.extended >= LARGE && grown.c.extended % (1024 * 1024) == 0);
+    Stage full(LARGE);
+    full.c.size = 1024 * 1024;
+    full.c.can_extend = false;
+    CHECK(full.run() == Outcome::Untouched && full.is_old() && !full.c.noted && full.why == "no room");
+    Stage tight(SMALL);   // the estimate alone asks for more: written all the same
+    tight.c.size = 4096;
+    tight.c.can_extend = false;
+    CHECK(tight.run() == Outcome::Done);
+}
 }   // namespace
 
 int main()
@@ -177,5 +291,9 @@ int main()
     test_nothing_without_a_copy();
     test_failure_in_the_middle();
     test_power_cut();
+    test_note();
+    test_cut_at_every_step();
+    test_look();
+    test_journal_and_room();
     return CHECK_DONE("save restore: done, copy first, failure and power cut in the middle passed");
 }

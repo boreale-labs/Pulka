@@ -55,6 +55,8 @@ Een server kan een spel aanbieden als **NUP**-pakket, het formaat dat de launche
 
 *Voorkeuren › Downloads › Kopieën van opslaggegevens* bewaart de opslaggegevens van je games op de SD-kaart, in `sd:/config/pulka/saves/<title id>/`. **Alle opslaggegevens nu kopiëren** kopieert die van elke game, voor elke gebruiker van de console; met **Opslaggegevens kopiëren bij het openen van Pulka** (standaard uit) gebeurt dat bij elke start, en kopiëren vóór een update (aan) dekt de game die bijgewerkt gaat worden. Onveranderde opslaggegevens worden niet opnieuw gekopieerd, de laatste 10 kopieën van elke gebruiker blijven bewaard, en `history.json` ernaast zegt wanneer elke kopie is gemaakt, van wie ze is, de gameversie en een vingerafdruk van de inhoud. **Kopieën op de SD-kaart** toont ze per game met de ruimte die ze innemen; van daaruit of uit het menu van de game zet je een kopie terug. Kopiëren leest de opslaggegevens alleen; wat een game zelf downloadt (BCAT) blijft buiten de kopie van alles.
 
+**Een kopie terugzetten.** De huidige save wordt eerst naar de kaart gekopieerd en die kopie teruggelezen; pas dan wordt hij vervangen, en ook het geschrevene wordt teruggelezen. Heeft de kopie meer ruimte nodig, dan wordt de save eerst vergroot. Valt de stroom uit of stopt Pulka halverwege, dan zegt Pulka dat bij de volgende start en biedt het aan de save van daarvoor terug te zetten of alles zo te laten. Er wordt niets geschreven voordat je kiest.
+
 ## Instellingen
 
 Onder de wachtrij, en in [`config.json`](../config.md):

@@ -47,4 +47,9 @@ void at_start();
 // them first and put back if anything goes wrong.
 void open_restore(uint64_t title_id, const std::string& name);
 
+// A restore that was cut (saves/pending.hpp), found as Pulka opens: the save
+// before it is offered back. Removed without a word when the save turns out
+// whole.
+void recover_at_start();
+
 }   // namespace local_saves_flow
