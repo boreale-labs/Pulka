@@ -139,6 +139,27 @@ bool launcher_reads(LauncherId id, std::string_view folder)
     return false;
 }
 
+bool launcher_takes(LauncherId id, std::string_view format, bool split, bool folder_parts)
+{
+    const bool plain = format == "nup" || format == "nsp" || format == "xci";
+    switch (id) {
+    case LauncherId::Nx2Flow: return plain && !(split && folder_parts);
+    case LauncherId::NLauncher: return (plain || format == "nsz") && !(split && !folder_parts);
+    case LauncherId::Nx2BreRun: return plain || format == "nsz";
+    case LauncherId::SeedSwap: return plain || format == "nsz" || format == "xcz";
+    }
+    return false;
+}
+
+PartsChoice parts_choice(const std::vector<Launcher>& installed, std::string_view chosen)
+{
+    if (chosen == "nx2-flow") return { false, false };
+    if (chosen == "n-launcher") return { true, false };
+    const auto has = [&](LauncherId id) { return std::ranges::any_of(installed, [id](const Launcher& l) { return l.id == id; }); };
+    const bool flow = has(LauncherId::Nx2Flow), n = has(LauncherId::NLauncher);
+    return { n && !flow, n && flow };
+}
+
 std::string seedswap_folder(std::string_view folder)
 {
     std::string s(folder);

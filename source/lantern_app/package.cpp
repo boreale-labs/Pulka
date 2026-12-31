@@ -573,7 +573,7 @@ DeltaResult fetch_package_delta(Platform& platform, const lantern_kit::Server& s
 
 PlaceResult place_package(Platform& platform, const lantern_kit::Server& server, const PackageRequest& request,
                           const std::vector<PlaceFile>& plan, const std::string& sd_root, int connections, uint64_t piece,
-                          const std::atomic<bool>* stop, const std::function<void(uint64_t)>& progress)
+                          const std::atomic<bool>* stop, const std::function<void(uint64_t)>& progress, const std::set<std::string>& ours)
 {
     const auto once = [&]() {
         PlaceResult out;
@@ -590,7 +590,7 @@ PlaceResult place_package(Platform& platform, const lantern_kit::Server& server,
             }
             if (!found.mixes) drop_parts(plan, sd_root);
             const auto ranges = open_away_ranges(platform, server, request, std::move(link), connections, piece, stop, std::move(found.file));
-            out = place_nup(client, request, plan, sd_root, stop, progress, ranges.get(), watch);
+            out = place_nup(client, request, plan, sd_root, stop, progress, ranges.get(), watch, ours);
             out.from_mirrors = ranges->stats().from_mirrors;
             return out;
         }
@@ -605,7 +605,7 @@ PlaceResult place_package(Platform& platform, const lantern_kit::Server& server,
         auto             chunks = find_chunks(client, server, request);
         if (!chunks.mixes) drop_parts(plan, sd_root);
         const auto ranges = open_ranges(platform, server, request, std::move(link), connections, piece, stop, {}, std::move(chunks.file));
-        out = place_nup(client, request, plan, sd_root, stop, progress, ranges.get(), watch);
+        out = place_nup(client, request, plan, sd_root, stop, progress, ranges.get(), watch, ours);
         out.from_mirrors = ranges->stats().from_mirrors;
         return out;
     };

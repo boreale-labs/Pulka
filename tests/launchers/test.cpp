@@ -170,10 +170,28 @@ void card()
     CHECK(fs::read(ini) == big);
     CHECK(fs::content_of(ini + ".pulka.bak") == "<none>");
 }
+
+void readers()
+{
+    CHECK(launcher_takes(LauncherId::Nx2Flow, "nsp", true, false) && !launcher_takes(LauncherId::Nx2Flow, "nsp", true, true));
+    CHECK(!launcher_takes(LauncherId::Nx2Flow, "nsz", false, false) && !launcher_takes(LauncherId::Nx2BreRun, "xcz", false, false));
+    CHECK(launcher_takes(LauncherId::NLauncher, "nup", true, true) && !launcher_takes(LauncherId::NLauncher, "nup", true, false));
+    CHECK(launcher_takes(LauncherId::NLauncher, "nsz", false, false));
+    CHECK(launcher_takes(LauncherId::SeedSwap, "xcz", true, true) && launcher_takes(LauncherId::Nx2BreRun, "xci", true, false));
+
+    const auto                  all = known_launchers();
+    const std::vector<Launcher> flow{ all[1] }, n{ all[2] }, both{ all[1], all[2] };
+    CHECK(!parts_choice({}, "auto").folder && !parts_choice({}, "auto").ask);
+    CHECK(!parts_choice(flow, "auto").folder && parts_choice(n, "auto").folder);
+    CHECK(parts_choice(both, "auto").ask);
+    CHECK(parts_choice(both, "n-launcher").folder && !parts_choice(both, "n-launcher").ask);
+    CHECK(!parts_choice(n, "nx2-flow").folder);
+}
 }   // namespace
 
 int main()
 {
+    readers();
     folders();
     edits();
     covered();

@@ -120,6 +120,7 @@ void sanitize(Config& c)
     one_of(c.home_kinds, { "games", "homebrews", "both" }, "games");
     if (c.catalogue_servers.empty() || c.catalogue_servers.size() > MAX_SERVER_ID) c.catalogue_servers = "all";
     one_of(c.nup_split, { "auto", "always", "never" }, "auto");
+    one_of(c.parts_for, { "auto", "nx2-flow", "n-launcher" }, "auto");
     if (c.ntp_server.size() > MAX_HOST) c.ntp_server.clear();
     {
         std::vector<std::string> servers;
@@ -299,6 +300,7 @@ static void load_shared()
         c.nup_split = it->get<bool>() ? "auto" : "never";
     s_file.erase("nup_split");
     read_string(j, "nup_split_mode", c.nup_split);
+    read_string(j, "parts_for", c.parts_for);
     read_string(j, "deposit_dir", c.deposit_dir);
     read_bool(j, "compression", c.compression);
     read_bool(j, "share_files", c.share_files);
@@ -410,6 +412,7 @@ bool snapshot(Snapshot& snap)
     j["saves_at_start"] = s_config.saves_at_start;
     j["show_switch1_homebrew"] = s_config.show_switch1_homebrew;
     j["nup_split_mode"] = s_config.nup_split;
+    j["parts_for"] = s_config.parts_for;
     j["deposit_dir"] = s_config.deposit_dir;
     j["compression"] = s_config.compression;
     j["share_files"] = s_config.share_files;

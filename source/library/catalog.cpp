@@ -141,10 +141,24 @@ bool switch2_title(uint64_t title_id)
     return (title_id >> 56) == 0x04;
 }
 
+namespace
+{
+bool s_installs = true;
+}
+
+void set_console_installs(bool installs) { s_installs = installs; }
+
+bool console_installs() { return s_installs; }
+
+bool Item::placed() const
+{
+    return format == "nup" || (!s_installs && for_launcher);
+}
+
 // A `nup` is the Switch 2 launchers' format.
 bool Item::switch2_only() const
 {
-    return placed() || switch2_title(title_id);
+    return format == "nup" || switch2_title(title_id);
 }
 
 uint64_t first_edition_of(uint64_t game)

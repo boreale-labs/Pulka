@@ -39,6 +39,10 @@ struct ChunkList
     bool usable() const { return web_address(url) && size && sha256.size() == 64; }
 };
 
+// Said once at start: whether this console installs packages (true until told).
+void set_console_installs(bool installs);
+bool console_installs();
+
 struct Item
 {
     std::string name;   // shown: the server's, else the file name
@@ -57,8 +61,11 @@ struct Item
     bool        min_system_exact = false;   // the package states it itself: an older system cannot run it
     std::optional<ChunkList> chunks;   // the file's (nothing: the server does not list them)
 
-    // A `nup` is placed on the SD card for a launcher, never installed (SPEC.md Annex A.1).
-    bool placed() const { return format == "nup"; }
+    bool        for_launcher = false;   // may be placed for a launcher where nothing installs (L-A.1-7)
+
+    // Placed on the SD card for a launcher, never installed (SPEC.md Annex A.1):
+    // a `nup`, and, where nothing installs, a package marked `for_launcher`.
+    bool placed() const;
     // Made for a Switch 2 alone, as far as it can be told: a Switch 1 is not shown it (library/titles).
     bool switch2_only() const;
 };

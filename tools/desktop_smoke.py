@@ -30,7 +30,8 @@ opens, in the Catalogue ordered by the best known, the game the demo's Atlas say
 series row, its Details tab with the reviews' tiles; then the charts, from Home's row of them.
 
 The "nup" scenario is a Switch 2 (a Switch 1 is not shown NUP packages): it places a game the demo serves as one,
-the file goes to Games (no .part left, placed.json written) and the game's page says so.
+the file goes to Games (no .part left, placed.json written) and the game's page says so. A Switch game follows: with no
+launcher on the card it asks first, then places the NSP in Games too.
 
 The "peers" scenario installs the demo's homebrew that another console of the network has too (PULKA_SIM_PEER=new):
 the question with the fingerprint, refused (the file comes from the server), then the console pinned, listed in
@@ -4098,6 +4099,30 @@ if NUP:
     key("Return")
     time.sleep(3)
     shot("04_game_placed")
+    # A Switch game on a Switch 2 goes to the same folder; no launcher is on the card: asked before anything is downloaded.
+    key("Escape")                # the Catalogue
+    time.sleep(1)
+    key("Down")                  # another game, served as an NSP
+    key("Return")
+    time.sleep(3)
+    shot("05_switch_game_page")
+    key("Return")                # what the console does not have of it
+    time.sleep(2)
+    shot("06_no_launcher")
+    if not logged("no launcher on the card reads NSP", 5):
+        fail("nothing said that no launcher was found before the download")
+    key("Right")
+    key("Return")                # "Download anyway"
+    for _ in range(60):
+        done = os.listdir(games)
+        if any(f.endswith(".nsp") for f in done) and not any(f.endswith(".part") for f in done):
+            break
+        time.sleep(1)
+    time.sleep(4)
+    shot("07_switch_game_placed")
+    print("Games:", sorted(os.listdir(games)))
+    if not any(f.endswith("][v0].nsp") for f in os.listdir(games)):
+        fail("the Switch game was not placed in Games: " + repr(os.listdir(games)))
     finish()
 
 if SHEET:

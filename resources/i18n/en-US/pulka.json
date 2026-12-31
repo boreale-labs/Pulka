@@ -92,7 +92,7 @@
         "update_available": "Update available",
         "install_missing": "Install what is missing",
         "placed": "In Games",
-        "install_unavailable": "This console cannot install games. Only NUP packages, placed on the SD card for a launcher, can be downloaded.",
+        "install_unavailable": "This console cannot install games. Only what a launcher runs from the SD card can be downloaded: NUP packages, and Switch games that need nothing else.",
         "remove_placed": "Remove from Games",
         "remove_placed_body": "Delete the files of {} from the Games folder of the SD card? The launcher's own saves are not touched.",
         "remove_placed_yes": "Delete",
@@ -118,7 +118,11 @@
         "system_warn": "Download for a newer system?\n\nThis console has system {}. These were made for a newer one and may not start:\n{}",
         "system_line": "{} ({} or later)",
         "system_yes": "Download anyway",
-        "system_refused": "System too old\n\nThis console has system {}. These need a newer one and were not added:\n{}"
+        "system_refused": "System too old\n\nThis console has system {}. These need a newer one and were not added:\n{}",
+        "parts_for_title": "Which launcher will open this large file?",
+        "no_reader_body": "No launcher found on the SD card reads {}. The files are downloaded as they are, without conversion.",
+        "no_reader_yes": "Download anyway",
+        "place_room": "Your launcher may need as much free space again to prepare the game."
     },
     "pairing": {
         "not_paired": "Not signed in",
@@ -626,13 +630,13 @@
             "terms": "The server requires something you have not agreed to. The download goes on by itself once you agree, from where it stopped."
         },
         "saves_before_update": "Copy the saves before an update",
-        "nup_split": "Split large NUP packages in parts",
+        "nup_split": "Split large launcher files in parts",
         "nup_split_auto": "Automatic",
         "nup_split_auto_fat32": "Automatic (FAT32 card: in parts)",
         "nup_split_auto_exfat": "Automatic (exFAT card: one file)",
         "nup_split_always": "Always in parts",
         "nup_split_never": "Never (one file)",
-        "deposit": "Folder for NUP packages",
+        "deposit": "Folder for launcher games",
         "deposit_other": "Another folder…",
         "deposit_refused": "This folder cannot be used. Give a folder of the SD card, such as /Games/.",
         "space_hint": "About {} MB are missing. The games played least recently that would free enough: {}. Nothing is removed unless you do it, from Storage.",
@@ -654,7 +658,9 @@
             "without_line": "The rest comes from the mirrors of {}",
             "both": "{0} and {1} send it at the same time, so it comes sooner.",
             "both_line": "From {0} and {1} at once"
-        }
+        },
+        "parts_for": "Parts of large files for",
+        "parts_for_auto": "Automatic"
     },
     "titledb": {
         "row": "Names and icons",
@@ -1365,7 +1371,7 @@
             "limits": "The last 10 copies of each user are kept."
         },
         "deposit": {
-            "what": "Where the NUP packages go on the SD card. Choose the folder your launcher reads.",
+            "what": "Where the games a launcher runs go on the SD card. Choose the folder your launcher reads.",
             "limits": "The games placed earlier stay where they are."
         },
         "nup_split": {
@@ -1477,6 +1483,9 @@
         },
         "switch1_homebrew": {
             "what": "Homebrew listed for the Switch 1 alone is hidden on a Switch 2, unless it is already on the SD card. Turned on, it is shown after the others, and asked about before it is installed."
+        },
+        "parts_for": {
+            "what": "nx2-flow reads numbered parts, N Launcher a folder of parts. NX2 BreRun and SeedSwap read both. Automatic follows the launchers on the card, and asks when both are there."
         }
     },
     "camp": {

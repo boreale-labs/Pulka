@@ -158,6 +158,8 @@ std::string queue_to_json(const std::vector<Job>& jobs, const std::string& previ
         put(j, "internal", job.internal, true);
         put(j, "place", job.place, true);
         put(j, "place_split", job.place && !job.place_split, false);
+        put(j, "place_folder", job.place && job.place_folder, true);
+        if (job.place && job.place_format != "nup") j["place_format"] = job.place_format;
         j["done"] = job.done;
         j["total"] = job.total;
         json served = json::array();
@@ -236,6 +238,11 @@ std::vector<Job> queue_from_json(const std::string& text)
         job.internal = flag(j, "internal");
         job.place = flag(j, "place");
         job.place_split = !j.contains("place_split") || flag(j, "place_split");
+        job.place_folder = flag(j, "place_folder");
+        if (const auto f = j.find("place_format"); f != j.end() && f->is_string()) {
+            const std::string format = f->get<std::string>();
+            if (format == "nsp" || format == "nsz" || format == "xci" || format == "xcz") job.place_format = format;
+        }
         job.done = u64(j, "done");
         job.total = u64(j, "total");
         if (const auto served = j.find("served"); served != j.end() && served->is_array())

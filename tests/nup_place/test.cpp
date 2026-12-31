@@ -20,6 +20,10 @@ using namespace lantern_app;
 
 namespace
 {
+std::vector<PlaceFile> nup_plan(const std::string& title, const std::string& id, int64_t version, uint64_t size, bool split)
+{
+    return place_files({ .title = title, .app_id = id, .version_code = version, .size = size, .split = split });
+}
 constexpr uint64_t SIZE = 900'000;
 constexpr const char* URL = "https://shelf.example.org/files/frost.nup";
 
@@ -417,6 +421,84 @@ void test_deposit_folder()
     CHECK(launcher.size() == 1 && launcher[0].path == "/games/" + plain[0].path.substr(std::string("/Games/").size()));
     set_deposit(DEFAULT_DEPOSIT);
 }
+
+// A file of the same name that Pulka did not put there is never written over;
+// the very same package is kept as it is (a cut between renames ends here too).
+void test_never_over_another_file()
+{
+    {
+        World w(pseudo(SIZE, 20));
+        fs::write(w.abs(ONE[0].path), "the user's own");
+        const PlaceResult r = w.run(ONE);
+        CHECK(!r.ok && r.why.find("did not put it there") != std::string::npos);
+        CHECK(w.read(ONE[0].path) == "the user's own");
+        CHECK(w.server.ranges.empty() && !fs::exists(w.abs(ONE[0].path + ".part")));
+    }
+    {   // What placed.json lists is replaced.
+        World w(pseudo(SIZE, 21));
+        fs::write(w.abs(ONE[0].path), "an earlier copy");
+        std::string listed = ONE[0].path;
+        for (char& c : listed) c = (char)std::tolower((unsigned char)c);
+        CHECK(place_nup(*w.client, w.request, ONE, w.tmp.path(), nullptr, nullptr, nullptr, nullptr, { listed }).ok);
+        CHECK(w.read(ONE[0].path) == w.file);
+    }
+    {   // One part renamed, the others not: finished without a download.
+        World w(pseudo(SIZE, 22));
+        fs::write(w.abs(THREE[0].path), w.file.substr(0, 400'000));
+        fs::write(w.abs(THREE[1].path + ".part"), w.file.substr(400'000, 400'000));
+        fs::write(w.abs(THREE[2].path + ".part"), w.file.substr(800'000));
+        CHECK(w.run(THREE).ok);
+        CHECK(w.server.ranges.empty());
+        CHECK(w.read(THREE[0].path) + w.read(THREE[1].path) + w.read(THREE[2].path) == w.file);
+    }
+}
+
+// What the card holds is read back before it takes its name.
+void test_read_back()
+{
+    World       w(pseudo(SIZE, 23));
+    const auto  spoil = [&](uint64_t done) {
+        if (done == SIZE) fs::write(w.abs(ONE[0].path + ".part"), std::string(SIZE, 'x'));
+    };
+    const PlaceResult r = place_nup(*w.client, w.request, ONE, w.tmp.path(), nullptr, spoil);
+    CHECK(!r.ok && r.why.find("read back") != std::string::npos);
+    CHECK(!fs::exists(w.abs(ONE[0].path)) && !fs::exists(w.abs(ONE[0].path + ".part")));
+}
+
+// A Switch package for a launcher, its parts as a folder: written under
+// `<name>.part/`, renamed once checked, removed with its folder.
+void test_folder_parts()
+{
+    set_deposit(LAUNCHER_DEPOSIT);
+    const auto big = place_files({ .title = "Frostline Tales", .app_id = "0100ABCD00010800", .version_code = 65536,
+                                   .format = "nsp", .size = 6'442'450'944ull, .split = true, .folder_parts = true });
+    CHECK(big.size() == 2 && big[0].path == "/games/Frostline Tales [0100ABCD00010800][v65536].nsp/00" && big[1].path.ends_with(".nsp/01"));
+    CHECK(part_path(big[0]) == "/games/Frostline Tales [0100ABCD00010800][v65536].nsp.part/00");
+    const auto numbered = place_files({ .title = "Frostline Tales", .app_id = "0100ABCD00010000", .format = "xci",
+                                        .size = 6'442'450'944ull, .split = true });
+    CHECK(numbered.size() == 2 && numbered[0].path == "/games/Frostline Tales [0100ABCD00010000][v0].xci.001");
+
+    const std::vector<PlaceFile> plan = { { "/games/Frostline [0100ABCD00010000][v0].nsp/00", 500'000, true },
+                                          { "/games/Frostline [0100ABCD00010000][v0].nsp/01", 400'000, true } };
+    World w(pseudo(SIZE, 24));
+    fs::write(w.abs(part_path(plan[0])), w.file.substr(0, 100'000));   // taken up
+    CHECK(w.run(plan).ok);
+    CHECK(w.read(plan[0].path) + w.read(plan[1].path) == w.file);
+    CHECK(!fs::exists(w.abs("/games/Frostline [0100ABCD00010000][v0].nsp.part")));
+
+    // The user's own file in that folder: the folder is not ours any more.
+    World other(pseudo(SIZE, 25));
+    fs::write(other.abs(plan[0].path), "the user's own");
+    CHECK(!other.run(plan).ok);
+    CHECK(other.read(plan[0].path) == "the user's own");
+
+    const std::string book = w.tmp.path() + "/placed.json";
+    CHECK(commit_placed(book, w.tmp.path(), record(0, { plan[0].path, plan[1].path })).empty());
+    std::string why;
+    CHECK(remove_placed(book, w.tmp.path(), "0100ABCD00010000", &why).empty() && why.empty());
+    CHECK(!fs::exists(w.abs("/games/Frostline [0100ABCD00010000][v0].nsp")));
+    set_deposit(DEFAULT_DEPOSIT);
+}
 }   // namespace
 
 int main()
@@ -436,5 +518,8 @@ int main()
     test_commit_replaces_older_version_only_after();
     test_remove_stays_under_games();
     test_deposit_folder();
+    test_never_over_another_file();
+    test_read_back();
+    test_folder_parts();
     return CHECK_DONE("nup place: placement through .part files, parts, resume, the book passed");
 }
