@@ -170,8 +170,9 @@ K := source/kit
 # Aurore's Cadran (library/aurore): the kit's UI helpers, tested here.
 C := library/aurore/library/lib/cadran
 # A secret sealed for this console: AES and HMAC, and the console's key
-# (the desktop build's random one: sim/sim_device_key.cpp).
-SECRET_BOX := $(KIT)/util/secret_box.cpp $(KIT)/core/sealed_box.c $(KIT)/util/aes.cpp $(KIT)/sim/sim_device_key.cpp
+# (the desktop build's random one: sim/sim_device_key.cpp). The suites that
+# link secret_box.cpp get its C half from test_csrc.
+SECRET_BOX := $(KIT)/util/secret_box.cpp $(KIT)/util/aes.cpp $(KIT)/sim/sim_device_key.cpp
 # The Lantern SDK (library/lantern-sdk, a submodule), built once for the host
 # suites: its client library as a static archive, no curl or mbedtls adapter
 # (the suites script the transport). Built again when the submodule moves.
@@ -622,9 +623,11 @@ FORCE:
 .SECONDEXPANSION:
 # An optional <name>_CSRC (C files, with <name>_CFLAGS) is built by $(CC)
 # into <name>.<file>.o each and linked into a C++ suite; one that links
-# util/date.cpp gets CALENDAR_C (with CALENDAR_CFLAGS) when it names none.
+# util/date.cpp gets CALENDAR_C (with CALENDAR_CFLAGS) when it names none,
+# and one that links util/secret_box.cpp gets core/sealed_box.c.
 test_flags  = $(or $($1_FLAGS),$(if $(filter %.cpp,$($1_SRC)),$(TEST_CXXFLAGS)))
-test_csrc   = $(or $($1_CSRC),$(if $(filter $(KIT)/util/date.cpp,$($1_SRC)),$(CALENDAR_C)))
+test_csrc   = $(or $($1_CSRC),$(if $(filter $(KIT)/util/date.cpp,$($1_SRC)),$(CALENDAR_C))) \
+              $(if $(filter $(KIT)/util/secret_box.cpp,$($1_SRC)),$(KIT)/core/sealed_box.c)
 test_cflags = $(if $($1_CSRC),$($1_CFLAGS),$(CALENDAR_CFLAGS))
 test_cobj   = $(TESTOUT)/$1.$(basename $(notdir $2)).o
 test_cobjs  = $(foreach c,$(call test_csrc,$1),$(call test_cobj,$1,$c))
