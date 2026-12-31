@@ -241,6 +241,9 @@
         "st_corrupt": "beschadigd"
     },
     "saves_local": {
+        "before_restore": "vóór een herstel",
+        "refused_switch2": "Opslaggegevens kunnen nog niet worden teruggezet op een Switch 2: het schrijven is daar niet getest. Kopiëren werkt nog wel.",
+        "refused_game": "Er is een spel geopend. Sluit het en probeer het opnieuw.",
         "action": "Back-up van de savegames maken",
         "done": "{}: de savegames zijn op de SD-kaart gezet (de laatste 3 van elke gebruiker blijven bewaard).",
         "none": "{} heeft geen savegame op deze console.",

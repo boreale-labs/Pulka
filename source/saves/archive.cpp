@@ -12,6 +12,7 @@
 #include <dirent.h>
 #include <fcntl.h>
 #include <memory>
+#include <set>
 #include <sys/stat.h>
 #include <unistd.h>
 #include <zlib.h>
@@ -447,8 +448,63 @@ bool read_entries(const std::string& zip_path, std::vector<Entry>* out, std::str
     return true;
 }
 
+namespace
+{
+// The bytes of `en`, unpacked and handed to `sink` piece by piece, then checked
+// against its size and CRC-32. A sink answering false stops it, its own `why`.
+bool read_data(FILE* in, const Entry& en, const std::function<bool(const uint8_t*, size_t)>& sink, std::string* why)
+{
+    uint8_t lh[30];
+    if (std::fseek(in, (long)en.offset, SEEK_SET) != 0 || std::fread(lh, 1, 30, in) != 30 || get32(lh) != LOCAL_SIG)
+        return fail(why, "the archive is damaged");
+    const long data = (long)en.offset + 30 + get16(lh + 26) + get16(lh + 28);
+    if (std::fseek(in, data, SEEK_SET) != 0) return fail(why, "the archive is damaged");
+    std::vector<uint8_t> buf(CHUNK), plain(CHUNK);
+    uLong    crc = crc32(0, nullptr, 0);
+    uint64_t left = en.packed, got_all = 0;
+    z_stream z{};
+    std::unique_ptr<z_stream, int (*)(z_stream*)> held(nullptr, inflateEnd);
+    if (en.method == 8) {
+        if (inflateInit2(&z, -15) != Z_OK) return fail(why, "zlib cannot inflate");
+        held.reset(&z);
+    }
+    bool ended = en.method == 0;
+    while (left > 0 || (!ended && en.method == 8)) {
+        const size_t want = (size_t)std::min<uint64_t>(left, buf.size());
+        const size_t got = want ? std::fread(buf.data(), 1, want, in) : 0;
+        if (got != want) return fail(why, "the archive is cut short");
+        left -= got;
+        if (en.method == 0) {
+            got_all += got;
+            if (got_all > en.size) return fail(why, "the archive is damaged: " + en.name);
+            crc = crc32(crc, buf.data(), (uInt)got);
+            if (!sink(buf.data(), got)) return false;
+            continue;
+        }
+        z.next_in = buf.data();
+        z.avail_in = (uInt)got;
+        do {
+            z.next_out = plain.data();
+            z.avail_out = (uInt)plain.size();
+            const int rc = inflate(&z, Z_NO_FLUSH);
+            if (rc != Z_OK && rc != Z_STREAM_END && !(rc == Z_BUF_ERROR && z.avail_in == 0))
+                return fail(why, "the archive is damaged: " + en.name);
+            const size_t n = plain.size() - z.avail_out;
+            got_all += n;
+            if (got_all > en.size) return fail(why, "the archive is damaged: " + en.name);
+            crc = crc32(crc, plain.data(), (uInt)n);
+            if (n && !sink(plain.data(), n)) return false;
+            if (rc == Z_STREAM_END) ended = true;
+        } while (z.avail_out == 0 && !ended);
+        if (!ended && left == 0) return fail(why, "the archive is cut short: " + en.name);
+    }
+    if (got_all != en.size || (uint32_t)crc != en.crc) return fail(why, "the archive is damaged: " + en.name);
+    return true;
+}
+}   // namespace
+
 bool unzip_to(const std::string& zip_path, const std::string& dir, const std::function<bool(const std::string&)>& after_file,
-              const Progress& progress, std::string* why, const std::function<bool(const std::string&)>& wanted)
+              const Progress& progress, std::string* why, const std::function<bool(const std::string&)>& wanted, size_t step)
 {
     const auto t0 = std::chrono::steady_clock::now();
     klog::info("saves", "unzip: starting");
@@ -461,7 +517,6 @@ bool unzip_to(const std::string& zip_path, const std::string& dir, const std::fu
     size_t files = 0, done = 0;
     for (const Entry& en : entries)
         files += !en.folder;
-    std::vector<uint8_t> buf(CHUNK), plain(CHUNK);
     for (const Entry& en : entries) {
         const std::string path = root + en.name;
         if (en.folder) {
@@ -470,12 +525,6 @@ bool unzip_to(const std::string& zip_path, const std::string& dir, const std::fu
         }
         if (progress) progress(done, files, en.name);
         done++;
-        uint8_t lh[30];
-        if (std::fseek(in.get(), (long)en.offset, SEEK_SET) != 0 || std::fread(lh, 1, 30, in.get()) != 30 ||
-            get32(lh) != LOCAL_SIG)
-            return fail(why, "the archive is damaged");
-        const long data = (long)en.offset + 30 + get16(lh + 26) + get16(lh + 28);
-        if (std::fseek(in.get(), data, SEEK_SET) != 0) return fail(why, "the archive is damaged");
         if (en.name == EMPTY_MARK) {
             klog::debug("saves", "unzip: empty-save mark, nothing to write");
             continue;
@@ -486,51 +535,59 @@ bool unzip_to(const std::string& zip_path, const std::string& dir, const std::fu
         if (!inside(root, path)) return fail(why, "the archive would write outside the folder: " + en.name.substr(0, 64));
         File out(create(path));
         if (!out) return fail(why, "cannot write " + en.name);
-        uLong    crc = crc32(0, nullptr, 0);
-        uint64_t left = en.packed, written = 0;
-        z_stream z{};
-        std::unique_ptr<z_stream, int (*)(z_stream*)> held(nullptr, inflateEnd);
-        if (en.method == 8) {
-            if (inflateInit2(&z, -15) != Z_OK) return fail(why, "zlib cannot inflate");
-            held.reset(&z);
-        }
-        bool ended = en.method == 0;
-        while (left > 0 || (!ended && en.method == 8)) {
-            const size_t want = (size_t)std::min<uint64_t>(left, buf.size());
-            const size_t got = want ? std::fread(buf.data(), 1, want, in.get()) : 0;
-            if (got != want) return fail(why, "the archive is cut short");
-            left -= got;
-            if (en.method == 0) {
-                written += got;
-                if (written > en.size || std::fwrite(buf.data(), 1, got, out.get()) != got)
-                    return fail(why, "cannot write " + en.name);
-                crc = crc32(crc, buf.data(), (uInt)got);
-                continue;
+        size_t     since = 0;   // written since the file was last closed
+        const auto sink = [&](const uint8_t* data, size_t n) {
+            // A large file in steps: closed, handed to `after_file`, opened again at its end.
+            if (step && since >= step) {
+                if (std::fclose(out.release()) != 0) return fail(why, "cannot write " + en.name);
+                if (after_file && !after_file(en.name)) return fail(why, "stopped");
+                out.reset(std::fopen(path.c_str(), "ab"));
+                if (!out) return fail(why, "cannot write " + en.name);
+                since = 0;
             }
-            z.next_in = buf.data();
-            z.avail_in = (uInt)got;
-            do {
-                z.next_out = plain.data();
-                z.avail_out = (uInt)plain.size();
-                const int rc = inflate(&z, Z_NO_FLUSH);
-                if (rc != Z_OK && rc != Z_STREAM_END && !(rc == Z_BUF_ERROR && z.avail_in == 0))
-                    return fail(why, "the archive is damaged: " + en.name);
-                const size_t n = plain.size() - z.avail_out;
-                written += n;
-                if (written > en.size) return fail(why, "the archive is damaged: " + en.name);
-                if (n && std::fwrite(plain.data(), 1, n, out.get()) != n) return fail(why, "cannot write " + en.name);
-                crc = crc32(crc, plain.data(), (uInt)n);
-                if (rc == Z_STREAM_END) ended = true;
-            } while (z.avail_out == 0 && !ended);
-            if (!ended && left == 0) return fail(why, "the archive is cut short: " + en.name);
-        }
-        if (written != en.size || (uint32_t)crc != en.crc) return fail(why, "the archive is damaged: " + en.name);
+            since += n;
+            return std::fwrite(data, 1, n, out.get()) == n || fail(why, "cannot write " + en.name);
+        };
+        if (!read_data(in.get(), en, sink, why)) return false;
         if (std::fclose(out.release()) != 0) return fail(why, "cannot write " + en.name);
-        klog::verbose("saves", "unzip: {} written, {} bytes", en.name, written);
+        klog::verbose("saves", "unzip: {} written, {} bytes", en.name, en.size);
         if (after_file && !after_file(en.name)) return fail(why, "stopped");
     }
     if (progress) progress(files, files, "");
     klog::info("saves", "unzip: done, {} files in {} ms", files, (long long)std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count());
+    return true;
+}
+
+bool matches(const std::string& zip_path, const std::string& dir, std::string* why)
+{
+    std::vector<Entry> entries;
+    if (!read_entries(zip_path, &entries, why)) return false;
+    File in(std::fopen(zip_path.c_str(), "rb"));
+    if (!in) return fail(why, "cannot read " + zip_path);
+    std::vector<Found> found;
+    if (!walk(dir, "", &found, why)) return false;
+    std::set<std::string> there;
+    for (const Found& f : found)
+        if (!f.folder) there.insert(f.rel);
+    const std::string    root = dir.empty() || dir.back() == '/' ? dir : dir + "/";
+    size_t               files = 0;
+    std::vector<uint8_t> have(CHUNK);
+    for (const Entry& en : entries) {
+        if (en.folder || en.name == EMPTY_MARK) continue;
+        if (!there.count(en.name)) return fail(why, "read back: a file is missing: " + en.name);
+        File out(std::fopen((root + en.name).c_str(), "rb"));
+        if (!out) return fail(why, "read back: cannot read " + en.name);
+        const auto same = [&](const uint8_t* data, size_t n) {
+            have.resize(n);
+            return (std::fread(have.data(), 1, n, out.get()) == n && std::memcmp(have.data(), data, n) == 0) ||
+                   fail(why, "read back: a file differs: " + en.name);
+        };
+        if (!read_data(in.get(), en, same, why)) return false;
+        if (std::fgetc(out.get()) != EOF) return fail(why, "read back: a file differs: " + en.name);
+        files++;
+    }
+    if (files != there.size()) return fail(why, "read back: a file too many");
+    klog::debug("saves", "read back: {} file(s) match", files);
     return true;
 }
 

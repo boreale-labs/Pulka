@@ -241,6 +241,9 @@
         "st_corrupt": "danificado"
     },
     "saves_local": {
+        "before_restore": "antes de um restauro",
+        "refused_switch2": "Ainda não é possível repor dados guardados numa Switch 2: a escrita não está comprovada lá. Copiá-los continua a funcionar.",
+        "refused_game": "Há um jogo aberto. Feche-o e tente novamente.",
         "action": "Copiar os saves",
         "done": "{}: os saves foram copiados para o cartão SD (ficam as últimas 3 cópias de cada utilizador).",
         "none": "{} não tem save nesta consola.",

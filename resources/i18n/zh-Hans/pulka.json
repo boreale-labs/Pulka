@@ -241,6 +241,9 @@
         "st_corrupt": "已损坏"
     },
     "saves_local": {
+        "before_restore": "还原前",
+        "refused_switch2": "暂时无法在 Switch 2 上还原存档：写入尚未在该主机上得到验证。仍然可以备份存档。",
+        "refused_game": "有游戏正在运行。请关闭后重试。",
         "action": "备份存档",
         "done": "{}：存档已备份到 SD 卡（每位用户保留最近 3 份）。",
         "none": "{} 在这台主机上没有存档。",

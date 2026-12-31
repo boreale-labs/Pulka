@@ -241,6 +241,9 @@
         "st_corrupt": "damaged"
     },
     "saves_local": {
+        "before_restore": "before a restore",
+        "refused_switch2": "Saves can't be put back on a Switch 2 yet: writing one hasn't been proven there. Copying them still works.",
+        "refused_game": "A game is open. Close it, then try again.",
         "action": "Back up the saves",
         "done": "{}: the saves were backed up to the SD card (the last 3 of each user are kept).",
         "none": "{} has no save on this console.",

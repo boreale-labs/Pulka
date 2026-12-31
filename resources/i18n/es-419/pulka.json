@@ -241,6 +241,9 @@
         "st_corrupt": "dañado"
     },
     "saves_local": {
+        "before_restore": "antes de una restauración",
+        "refused_switch2": "Los datos guardados todavía no se pueden restaurar en una Switch 2: su escritura no está probada ahí. Copiarlos sigue funcionando.",
+        "refused_game": "Hay un juego abierto. Ciérralo y vuelve a intentarlo.",
         "action": "Hacer copia de las partidas",
         "done": "{}: las partidas se copiaron en la tarjeta SD (se guardan las 3 últimas de cada usuario).",
         "none": "{} no tiene partida en esta consola.",

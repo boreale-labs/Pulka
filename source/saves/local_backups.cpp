@@ -15,6 +15,7 @@ namespace
 {
 constexpr size_t STAMP = 19;   // "2026-11-14_11-12-54"
 constexpr size_t TAG = 16;
+constexpr const char* BEFORE = "before_restore_";
 
 bool digits(const std::string& s, size_t from, size_t n)
 {
@@ -78,23 +79,23 @@ std::vector<Copy> copies(const std::vector<std::string>& names)
     std::vector<Copy> out;
     for (const std::string& n : names) {
         Copy c;
-        if (!is_ours(n, &c.tag)) continue;
+        c.before_restore = n.starts_with(BEFORE);
+        const std::string rest = c.before_restore ? n.substr(std::string(BEFORE).size()) : n;
+        if (!is_ours(rest, &c.tag)) continue;
         c.name = n;
-        c.date = n.substr(0, 10);
-        c.time = n.substr(11, 8);
+        c.date = rest.substr(0, 10);
+        c.time = rest.substr(11, 8);
         std::replace(c.time.begin(), c.time.end(), '-', ':');
         out.push_back(std::move(c));
     }
-    std::sort(out.begin(), out.end(), [](const Copy& a, const Copy& b) { return a.name > b.name; });   // newest first
+    std::sort(out.begin(), out.end(), [](const Copy& a, const Copy& b) { return a.date + a.time + a.name > b.date + b.time + b.name; });   // newest first
     klog::debug("saves", "local backups: {} of {} names are ours", out.size(), names.size());
     return out;
 }
 
-std::string safety_name(const std::string& date, const std::string& time)
+std::string safety_name(const std::string& date, const std::string& time, const std::string& tag)
 {
-    std::string t = time;
-    std::replace(t.begin(), t.end(), ':', '-');
-    return "before_restore_" + date + "_" + t + ".zip";
+    return BEFORE + file_name(date, time, tag);
 }
 
 }   // namespace local_backups

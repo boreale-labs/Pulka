@@ -241,6 +241,9 @@
         "st_corrupt": "beschädigt"
     },
     "saves_local": {
+        "before_restore": "vor einer Wiederherstellung",
+        "refused_switch2": "Spielstände lassen sich auf einer Switch 2 noch nicht zurückspielen: Das Schreiben ist dort nicht erprobt. Kopieren geht weiterhin.",
+        "refused_game": "Ein Spiel ist geöffnet. Schließe es und versuche es erneut.",
         "action": "Spielstände sichern",
         "done": "{}: Die Spielstände wurden auf der SD-Karte gesichert (die letzten 3 jedes Benutzers bleiben erhalten).",
         "none": "{} hat auf dieser Konsole keinen Spielstand.",

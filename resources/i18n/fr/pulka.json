@@ -241,6 +241,9 @@
         "st_corrupt": "abîmé"
     },
     "saves_local": {
+        "before_restore": "avant une remise en place",
+        "refused_switch2": "Les sauvegardes ne peuvent pas encore être remises sur une Switch 2 : leur écriture n'y est pas éprouvée. Les copier reste possible.",
+        "refused_game": "Un jeu est ouvert. Fermez-le, puis réessayez.",
         "action": "Sauvegarder les parties",
         "done": "{} : les parties ont été copiées sur la carte SD (les 3 dernières de chaque joueur sont gardées).",
         "none": "{} n'a pas de sauvegarde sur cette console.",
