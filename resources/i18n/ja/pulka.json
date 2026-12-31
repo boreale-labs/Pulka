@@ -275,7 +275,20 @@
         "history": "SD カード上のコピー",
         "history_none": "SD カードにはまだセーブデータのコピーがありません。",
         "unchanged": "{}: 前回のコピーから変更はありません。",
-        "no_room": "SD カードの空き容量が足りません。"
+        "no_room": "SD カードの空き容量が足りません。",
+        "import_action": "JKSV と Checkpoint のコピーを取り込む",
+        "import_working": "コピーを取り込んでいます…",
+        "import_progress": "{} / {} 件",
+        "import_done": "取り込んだコピー：{}。取り込み済み：{}。",
+        "import_none": "SD カードに JKSV や Checkpoint のコピーはありません。",
+        "import_left": "取り込まなかったもの：{}",
+        "import_more": "ほか {} 件",
+        "why_unknown_game": "不明なゲーム",
+        "why_unknown_owner": "持ち主がわかりません",
+        "why_other_profile": "この本体にないユーザー",
+        "why_unreadable": "読み込めません",
+        "why_empty": "ファイルがありません",
+        "why_newer": "このゲームの履歴は新しいバージョンの Pulka が書いたものです"
     },
     "installed": {
         "summary": "この本体",
@@ -1441,6 +1454,10 @@
         },
         "saves_at_start": {
             "what": "Pulka を起動するたびに、前回のコピーから変更されたセーブデータを SD カードにコピーします。"
+        },
+        "saves_import": {
+            "what": "JKSV と Checkpoint が作ったセーブのコピーを各ゲームのコピーに加えます。「保存したコピーを復元」で選べます。セーブデータには何も書き込みません。",
+            "limits": "元のファイルはそのままです。ゲームやユーザーが特定できないコピーは取り込まず、名前を表示します。"
         }
     },
     "camp": {

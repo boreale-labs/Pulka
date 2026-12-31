@@ -57,6 +57,10 @@ Ein Server kann ein Spiel als **NUP**-Paket anbieten, das Format, das die Launch
 
 **Eine Kopie zurückspielen.** Der vorhandene Spielstand wird zuerst auf die Karte kopiert und diese Kopie zurückgelesen; erst dann wird er ersetzt, und auch das Geschriebene wird zurückgelesen. Braucht die Kopie mehr Platz, wird der Spielstand vorher vergrößert. Fällt der Strom aus oder bricht Pulka mittendrin ab, sagt Pulka es beim nächsten Öffnen und bietet an, den Spielstand von vorher zurückzuspielen oder alles so zu lassen. Ohne deine Wahl wird nichts geschrieben.
 
+### Von JKSV oder Checkpoint kommen
+
+**Kopien von JKSV und Checkpoint übernehmen** fügt die Kopien, die diese Apps auf der SD-Karte hinterlassen haben, zu den Kopien jedes Spiels hinzu, wo **Gesicherte Kopie wiederherstellen** sie mit dem Namen der App findet. Ihre Dateien werden nur gelesen: nichts davon wird geändert oder gelöscht, und kein Spielstand wird geschrieben. Spiel und Profil stammen aus dem, was die App geschrieben hat: die Notiz von JKSV in der Kopie, sonst der Ordnername und eine Kopie, die wie bei JKSV benannt ist; bei Checkpoint die Titel-ID des Ordners und der Spitzname nach dem Datum. Eine Kopie, deren Spiel oder Profil nicht feststeht, die unlesbar ist oder keine Datei enthält, wird ausgelassen und genannt. Ein zweiter Lauf fügt nichts hinzu, was schon da ist, und diese Kopien zählen nicht zu den 10 und werden nicht gelöscht.
+
 ## Einstellungen
 
 Unter der Warteschlange und in [`config.json`](../config.md):

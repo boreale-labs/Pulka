@@ -57,6 +57,10 @@ Un servidor puede ofrecer un juego como paquete **NUP**, el formato que leen los
 
 **Volver a poner una copia.** La partida actual se copia antes en la tarjeta y esa copia se vuelve a leer; solo entonces se sustituye, y lo escrito también se vuelve a leer. Si la copia necesita más sitio, la partida se amplía antes. Si la consola se queda sin corriente o Pulka se detiene a medias, Pulka lo dice al abrirse de nuevo y ofrece volver a poner la partida de antes o dejarlo todo como está. No se escribe nada hasta que elijas.
 
+### Si vienes de JKSV o Checkpoint
+
+**Importar copias de JKSV y Checkpoint** añade a las copias de cada juego las que estas aplicaciones dejaron en la tarjeta SD, donde **Restaurar una copia guardada** las encuentra, con el nombre de la aplicación. Sus archivos solo se leen: no se cambia ni se borra nada de ellos, y no se escribe ninguna partida. El juego y el perfil salen de lo que escribió la aplicación: la nota que JKSV pone en la copia o, si no la hay, el nombre de la carpeta y una copia nombrada como la nombra JKSV; para Checkpoint, el identificador del juego de la carpeta y el apodo tras la fecha. Una copia cuyo juego o perfil no se pueda saber, ilegible o sin archivos se deja fuera y se nombra. Una segunda pasada no añade lo que ya está, y estas copias no cuentan entre las 10 ni se borran.
+
 ## Ajustes
 
 Bajo la cola, y en [`config.json`](../config.md):

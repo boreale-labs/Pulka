@@ -57,6 +57,10 @@ Un server può offrire un gioco come pacchetto **NUP**, il formato letto dai lau
 
 **Rimettere una copia.** Il salvataggio attuale viene prima copiato sulla scheda e quella copia riletta; solo allora viene sostituito, e anche quanto scritto viene riletto. Se la copia richiede più spazio, il salvataggio viene prima ingrandito. Se la console resta senza corrente o Pulka si ferma a metà, Pulka lo dice alla riapertura e propone di rimettere il salvataggio di prima o di lasciare tutto com'è. Nulla viene scritto finché non scegli.
 
+### Se arrivi da JKSV o Checkpoint
+
+**Importa le copie di JKSV e Checkpoint** aggiunge alle copie di ogni gioco quelle lasciate da queste app sulla scheda SD, dove **Ripristina una copia salvata** le trova con il nome dell’app. I loro file vengono solo letti: nulla viene modificato o cancellato, e nessun salvataggio viene scritto. Il gioco e il profilo vengono da ciò che l’app ha scritto: la nota che JKSV mette nella copia, altrimenti il nome della cartella e una copia chiamata come la chiama JKSV; per Checkpoint, l’ID del gioco nella cartella e il soprannome dopo la data. Una copia di cui non si può sapere il gioco o il profilo, illeggibile o senza file resta fuori ed è indicata. Un secondo passaggio non aggiunge ciò che c’è già, e queste copie non contano fra le 10 né vengono cancellate.
+
 ## Impostazioni
 
 Sotto la coda, e in [`config.json`](../config.md):

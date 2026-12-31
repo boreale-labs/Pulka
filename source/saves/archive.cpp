@@ -266,12 +266,14 @@ bool make_dirs(const std::string& path)
 }
 }   // namespace
 
-bool zip_dir(const std::string& dir, const std::string& zip_path, const Progress& progress, std::string* why)
+bool zip_dir(const std::string& dir, const std::string& zip_path, const Progress& progress, std::string* why,
+             const std::function<bool(const std::string&)>& wanted)
 {
     const auto t0 = std::chrono::steady_clock::now();
     klog::info("saves", "zip: packing a save folder");
     std::vector<Found> found;
     if (!walk(dir, "", &found, why)) return false;
+    if (wanted) std::erase_if(found, [&](const Found& f) { return !f.folder && !wanted(f.rel); });
     klog::debug("saves", "zip: {} entries found in {} ms", found.size(), (long long)std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count());
     File out(create(zip_path));
     if (!out) return fail(why, "cannot create " + zip_path);

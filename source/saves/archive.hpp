@@ -26,8 +26,10 @@ constexpr const char* EMPTY_MARK = ".empty";
 // Where it is: the files done and their number, the one under way.
 using Progress = std::function<void(size_t done, size_t total, const std::string& name)>;
 
-// The zip of every file and folder under `dir`, written to `zip_path`.
-[[nodiscard]] bool zip_dir(const std::string& dir, const std::string& zip_path, const Progress& progress, std::string* why);
+// The zip of every file and folder under `dir`, written to `zip_path`. `wanted`, when given, says
+// which files (by their name in the archive) go in.
+[[nodiscard]] bool zip_dir(const std::string& dir, const std::string& zip_path, const Progress& progress, std::string* why,
+                           const std::function<bool(const std::string&)>& wanted = nullptr);
 
 struct Entry
 {

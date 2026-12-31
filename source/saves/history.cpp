@@ -75,8 +75,10 @@ void add(Index& index, const Entry& e)
     nlohmann::json& list = copies_of(index);
     for (auto it = list.begin(); it != list.end();)
         it = it->is_object() && text_of(*it, "file") == e.file ? list.erase(it) : it + 1;
-    list.push_back({ { "file", e.file }, { "date", e.date }, { "time", e.time }, { "user", e.tag }, { "kind", e.kind },
-                     { "person", e.person }, { "game_version", e.version }, { "content_sha256", e.content_sha256 }, { "size", e.size } });
+    nlohmann::json entry = { { "file", e.file }, { "date", e.date }, { "time", e.time }, { "user", e.tag }, { "kind", e.kind },
+                     { "person", e.person }, { "game_version", e.version }, { "content_sha256", e.content_sha256 }, { "size", e.size } };
+    if (!e.source.empty()) entry["source"] = e.source;
+    list.push_back(std::move(entry));
 }
 
 void prune(Index& index, const std::vector<std::string>& files)
@@ -85,6 +87,14 @@ void prune(Index& index, const std::vector<std::string>& files)
     nlohmann::json&             list = copies_of(index);
     for (auto it = list.begin(); it != list.end();)
         it = it->is_object() && !there.count(text_of(*it, "file")) ? list.erase(it) : it + 1;
+}
+
+bool holds(const Index& index, const std::string& tag, const std::string& content)
+{
+    const nlohmann::json* list = json_util::array_at(index.doc, COPIES);
+    return list && std::ranges::any_of(*list, [&](const nlohmann::json& c) {
+        return c.is_object() && text_of(c, "user") == tag && text_of(c, "content_sha256") == content;
+    });
 }
 
 bool knows(const Index& index, const std::string& file)

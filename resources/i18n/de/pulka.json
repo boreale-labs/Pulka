@@ -275,7 +275,20 @@
         "history": "Kopien auf der SD-Karte",
         "history_none": "Noch wurde kein Spielstand auf die SD-Karte kopiert.",
         "unchanged": "{}: Seit der letzten Kopie hat sich nichts geändert.",
-        "no_room": "Nicht genug freier Speicher auf der SD-Karte."
+        "no_room": "Nicht genug freier Speicher auf der SD-Karte.",
+        "import_action": "Kopien von JKSV und Checkpoint übernehmen",
+        "import_working": "Kopien werden übernommen…",
+        "import_progress": "Kopie {} von {}",
+        "import_done": "Übernommene Kopien: {}. Bereits vorhanden: {}.",
+        "import_none": "Auf der SD-Karte wurde keine Kopie von JKSV oder Checkpoint gefunden.",
+        "import_left": "Ausgelassen: {}",
+        "import_more": "und {} weitere",
+        "why_unknown_game": "unbekanntes Spiel",
+        "why_unknown_owner": "nichts sagt, wem der Spielstand gehört",
+        "why_other_profile": "ein Profil, das es auf dieser Konsole nicht gibt",
+        "why_unreadable": "unlesbar",
+        "why_empty": "enthält keine Datei",
+        "why_newer": "eine neuere Pulka-Version hat den Verlauf dieses Spiels geschrieben"
     },
     "installed": {
         "summary": "Auf dieser Konsole",
@@ -1441,6 +1454,10 @@
         },
         "saves_at_start": {
             "what": "Bei jedem Start von Pulka werden die seit der letzten Kopie geänderten Spielstände auf die SD-Karte kopiert."
+        },
+        "saves_import": {
+            "what": "Die von JKSV und Checkpoint erstellten Kopien kommen zu den Kopien jedes Spiels, wo „Gesicherte Kopie wiederherstellen“ sie findet. In die Spielstände wird nichts geschrieben.",
+            "limits": "Ihre Dateien bleiben unverändert. Eine Kopie, deren Spiel oder Profil nicht feststeht, wird ausgelassen und genannt."
         }
     },
     "camp": {
