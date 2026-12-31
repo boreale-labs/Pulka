@@ -147,6 +147,8 @@ a code always the same, which this script sends a camp to as a phone's browser w
 code refused, then the camp that is sent, its names nobody knows left out, nothing ticked; two installed, the one that may block the console
 asked once, by holding.
 
+The "save_restore" scenario backs up the save of a game, changes it and puts the copy back (the save replaced is kept and
+offered in turn); with PULKA_SIM_KAIHEN=1, a Switch 2, the restore is refused and the save left as it is.
 The "server_down" scenario has a server that never answers, in the Horizon look: a game of the console still has its page and
 what can be done with it, none of its lists opening on what deletes, and the Catalogue says in the app's language what is wrong.
 
@@ -161,7 +163,7 @@ The "maintenance" scenario has a server that goes into maintenance once its cata
 in the Horizon look: the Catalogue still there and what it says, a package asked meanwhile, which waits and is installed by
 itself once it is over, and the focus back on the pill it left from.
 
-Usage: tools/desktop_smoke.py <out-dir> [loading|atlas|journal|nup|hiddentabs|sheet|peers|parental|console|signin|signin_catalogue|signin_declined|account|messages|server_backup|server_sharing|sent_games|wishes|server_charts|server_down|maintenance|waiting_line|line_mirrors|two_servers|server_lost|companion|mirrors|sources|camp|horizon|game_page|tips|firstlook|earlierlook|editions]   (needs DISPLAY, xdotool, ImageMagick)
+Usage: tools/desktop_smoke.py <out-dir> [loading|atlas|journal|nup|hiddentabs|sheet|peers|parental|console|signin|signin_catalogue|signin_declined|account|messages|server_backup|server_sharing|sent_games|wishes|server_charts|server_down|maintenance|waiting_line|line_mirrors|two_servers|server_lost|companion|mirrors|sources|camp|horizon|game_page|tips|firstlook|earlierlook|editions|save_restore]   (needs DISPLAY, xdotool, ImageMagick)
 Environment knobs of the simulated backend (PULKA_SIM_*) are passed
 through; the console time is fixed (PULKA_SIM_NOW, TZ), the focus glow
 still (PULKA_SIM_STILL_FOCUS) and the header's version badge on one
@@ -237,8 +239,9 @@ CAMP = SCENARIO == "camp"
 FIRSTLOOK = SCENARIO == "firstlook"
 EARLIERLOOK = SCENARIO == "earlierlook"
 EDITIONS = SCENARIO == "editions"
+SAVE_RESTORE = SCENARIO == "save_restore"
 SWITCH2_AGENT = SCENARIO == "switch2_agent"
-if SCENARIO not in ("", "loading", "quit_reading", "quit_checking", "kept_games", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "parental", "console", "signin", "signin_catalogue", "signin_declined", "account", "messages", "server_backup", "server_sharing", "server_terms", "terms_download", "sent_games", "wishes", "server_charts", "server_down", "maintenance", "waiting_line", "line_mirrors", "two_servers", "server_lost", "two_at_once", "companion", "mirrors", "without_server", "nearby", "sources", "camp", "horizon", "game_page", "tips", "firstlook", "earlierlook", "editions", "switch2_agent"):
+if SCENARIO not in ("", "loading", "quit_reading", "quit_checking", "kept_games", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "parental", "console", "signin", "signin_catalogue", "signin_declined", "account", "messages", "server_backup", "server_sharing", "server_terms", "terms_download", "sent_games", "wishes", "server_charts", "server_down", "maintenance", "waiting_line", "line_mirrors", "two_servers", "server_lost", "two_at_once", "companion", "mirrors", "without_server", "nearby", "sources", "camp", "horizon", "game_page", "tips", "firstlook", "earlierlook", "editions", "switch2_agent", "save_restore"):
     print("unknown scenario:", SCENARIO)
     sys.exit(2)
 os.makedirs(OUT, exist_ok=True)
@@ -299,7 +302,7 @@ if TERMS_DOWNLOAD:
               open(os.path.join(run_dir, "pulka_data", "queue.json"), "w"))
 
 # The "horizon" scenario: the look with its places over a landscape.
-if HORIZON or GAME_PAGE or TIPS or SERVER_DOWN or MAINTENANCE or WAITING_LINE or LINE_MIRRORS or TWO_SERVERS or SERVER_LOST or TWO_AT_ONCE or COMPANION or MIRRORS or WITHOUT_SERVER or NEARBY or SENT_GAMES or WISHES or SOURCES or CAMP:
+if HORIZON or GAME_PAGE or TIPS or SERVER_DOWN or MAINTENANCE or WAITING_LINE or LINE_MIRRORS or TWO_SERVERS or SERVER_LOST or TWO_AT_ONCE or COMPANION or MIRRORS or WITHOUT_SERVER or NEARBY or SENT_GAMES or WISHES or SOURCES or CAMP or SAVE_RESTORE:
     open(os.path.join(run_dir, "pulka_data", "config.json"), "w").write(
         json.dumps({"schema": 1, "theme": os.environ.get("SMOKE_THEME", "dark"),
                     "look_extra": {"schema": 1, "values": {"kit/appearance": os.environ.get("SMOKE_LOOK", "horizon")}}}) + "\n")
@@ -933,6 +936,7 @@ JOURNAL_BUDGET = {
     "earlierlook": (200, 12000, None, None),
     "editions": (300, 20000, None, None),
     "switch2_agent": (300, 20000, None, None),
+    "save_restore": (250, 16000, None, None),
     "journal": (2200, 150000, 60, 2),
 }
 
@@ -1354,6 +1358,68 @@ if GAME_PAGE:
     shot("05_whole")
     if focused() != "Play":
         fail(f"the whole page opens on {focused()!r}, not on Play")
+    finish()
+
+if SAVE_RESTORE:
+    saves = os.path.join(run_dir, "pulka_data", "sim_console", "saves")
+    switch2 = env.get("PULKA_SIM_KAIHEN") == "1"
+
+    def played():
+        return {p: open(p, "rb").read() for p in sorted(glob.glob(os.path.join(saves, "*", "*", "progress.sav")))}
+
+    def game_actions(line):
+        key("Return")            # from the Library: the first game's page
+        time.sleep(1)
+        key("Right", 2)          # "…": what can be done with it
+        key("Return")
+        time.sleep(0.5)
+        go_to(line)
+        key("Return")
+        time.sleep(1.5)
+
+    time.sleep(2.5)
+    # A save for every game of the console: the first of the Library has none in the demo.
+    user = os.path.dirname(os.path.dirname(next(iter(played()))))
+    for meta in glob.glob(os.path.join(run_dir, "pulka_data", "sim_console", "meta", "*000-*.bin")):
+        os.makedirs(os.path.join(user, os.path.basename(meta)[:16]), exist_ok=True)
+        with open(os.path.join(user, os.path.basename(meta)[:16], "progress.sav"), "ab") as f:
+            f.write(b"a save")
+    key("r")                     # the games of the console
+    time.sleep(1.2)
+    before = played()
+    game_actions("Back up the saves")
+    shot("01_backed_up")
+    key("Return")
+    time.sleep(0.8)
+    copies = glob.glob(os.path.join(run_dir, "pulka_data", "saves", "*", "*.zip"))
+    if not copies:
+        fail("no copy of the game's save was made")
+    title = os.path.basename(os.path.dirname(copies[0])).lower()
+    live = [p for p in before if os.path.basename(os.path.dirname(p)) == title]
+    for p in live:
+        open(p, "wb").write(b"played on since")
+    game_actions("Restore a saved copy")
+    if switch2:
+        shot("02_refused_switch2")
+        if not logged("restore refused: Switch 2", 5) or any(open(p, "rb").read() != b"played on since" for p in live):
+            fail("a save was put back on a Switch 2")
+        key("Return")
+        finish()
+    shot("02_pick")
+    key("Return")                # the newest copy
+    asked("Put back on this console", "03_ask")
+    if not logged("restore done, previous save kept", 10):
+        fail("the restore did not end")
+    shot("04_restored")
+    if any(open(p, "rb").read() != before[p] for p in live):
+        fail("the save is not the copy's")
+    if not glob.glob(os.path.join(run_dir, "pulka_data", "saves", "*", "before_restore_*.zip")):
+        fail("the save replaced was not kept")
+    key("Return")
+    time.sleep(0.8)
+    game_actions("Restore a saved copy")
+    shot("05_pick_with_the_replaced_save")
+    key("Escape")
     finish()
 
 if EDITIONS:

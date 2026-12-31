@@ -241,6 +241,9 @@
         "st_corrupt": "danneggiato"
     },
     "saves_local": {
+        "before_restore": "prima di un ripristino",
+        "refused_switch2": "I salvataggi non si possono ancora ripristinare su una Switch 2: la scrittura non è stata provata lì. Copiarli funziona ancora.",
+        "refused_game": "C'è un gioco aperto. Chiudilo e riprova.",
         "action": "Copia i salvataggi",
         "done": "{}: i salvataggi sono stati copiati sulla scheda SD (si conservano le ultime 3 di ogni utente).",
         "none": "{} non ha salvataggi su questa console.",

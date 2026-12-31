@@ -1,5 +1,4 @@
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
-#include "util/critical_section.hpp"
 #include "action/local_saves_flow.hpp"
 
 #include <algorithm>
@@ -10,6 +9,7 @@
 
 #include <aurore.hpp>
 
+#include "action/save_restore_flow.hpp"
 #include "core/saves.h"
 #include "saves/archive.hpp"
 #include "saves/local_backups.hpp"
@@ -117,63 +117,19 @@ Outcome back_up_game(uint64_t title_id)
 
 namespace
 {
-// The save of `user` for the game replaced by `zip`: the entries read first (nothing is touched when
-// the archive is bad), the save as it is kept in `kept`, then emptied and the archive written in,
-// committed file by file; the kept one put back should that fail. `put_back` says it was.
-bool restore_copy(const CoreSaveUser& user, uint64_t title_id, const std::string& zip, const std::string& kept, bool* put_back,
-                  std::string* why)
-{
-    std::vector<save_archive::Entry> entries;
-    klog::debug("saves", "restore {:016X}: reading {}", title_id, zip);
-    if (!save_archive::read_entries(zip, &entries, why)) {
-        klog::warn("saves", "restore: archive not readable: {}", *why);
-        return false;
-    }
-    klog::debug("saves", "restore: {} entr(ies) in the archive", entries.size());
-    char root[512];
-    if (!R_SUCCEEDED(core_save_mount(&user, title_id, false, root, sizeof root))) {
-        klog::warn("saves", "restore: save not mounted to be kept");
-        *why = "pulka/services/save_mount_failed"_i18n;
-        return false;
-    }
-    const bool kept_ok = save_archive::zip_dir(root, kept, nullptr, why);
-    core_save_unmount();
-    if (!kept_ok) {
-        klog::warn("saves", "restore: current save not kept: {}", *why);
-        *why = aurore::getStr("pulka/services/save_keep_failed", *why);
-        return false;
-    }
-    if (!R_SUCCEEDED(core_save_mount(&user, title_id, true, root, sizeof root))) {
-        klog::warn("saves", "restore: save not mounted for writing");
-        *why = "pulka/services/save_mount_failed"_i18n;
-        return false;
-    }
-    const auto commit = [](const std::string&) { return R_SUCCEEDED(core_save_commit()); };
-    bool ok = save_archive::clear_dir(root, why) && R_SUCCEEDED(core_save_commit()) && save_archive::unzip_to(zip, root, commit, nullptr, why) &&
-              R_SUCCEEDED(core_save_commit());
-    if (!ok) {
-        klog::warn("saves", "restore: writing failed ({}), putting the kept save back", *why);
-        std::string again;
-        *put_back = save_archive::clear_dir(root, &again) && save_archive::unzip_to(kept, root, commit, nullptr, &again) &&
-                    R_SUCCEEDED(core_save_commit());
-        klog::info("saves", "restore: kept save put back {}", *put_back ? "ok" : "failed");
-    }
-    core_save_unmount();
-    return ok;
-}
-
 void restore_picked(uint64_t title_id, const std::string& name, const CoreSaveUser& user, const local_backups::Copy& copy)
 {
     const std::string dir = local_backups::dir_of(paths::data_dir(), title_id);
     const std::string zip = dir + "/" + copy.name;
-    const std::string kept = dir + "/" + local_backups::safety_name(ui::today_date(), ui::now_hms());
+    const std::string kept = dir + "/" + local_backups::safety_name(ui::today_date(), ui::now_hms(),
+                                                                    local_backups::user_tag(user.uid[0], user.uid[1]));
     klog::info("saves", "restore of {:016X} from {} starts", title_id, copy.name);
     ui::in_background("local saves restore", [title_id, name, user, zip, kept]() {
-        critical_section::Guard critical("local saves restore");   // HOME blocked and the exit held back while this writes
         const auto  t_start = std::chrono::steady_clock::now();
-        bool        put_back = false;
         std::string why;
-        const bool  ok = restore_copy(user, title_id, zip, kept, &put_back, &why);
+        const auto  outcome = save_restore_flow::run(user, title_id, zip, kept, &why);
+        const bool  ok = outcome == save_restore::Outcome::Done;
+        const bool  put_back = outcome == save_restore::Outcome::PutBack;
         if (!ok) klog::error("saves", "restore of {:016X} failed: {}", title_id, why);
         klog::debug("saves", "restore took {} ms",
                     std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t_start).count());
@@ -195,10 +151,7 @@ void restore_picked(uint64_t title_id, const std::string& name, const CoreSaveUs
 void open_restore(uint64_t title_id, const std::string& name)
 {
     klog::debug("saves", "restore menu asked for {:016X}", title_id);
-    if (ui::refuse_read_only()) {
-        klog::info("saves", "restore refused: read-only mode");
-        return;
-    }
+    if (save_restore_flow::refused()) return;
     CoreSaveUser users[CORE_SAVE_USERS_MAX];
     const int    count = read_users(users);
     if (count < 0) {
@@ -217,7 +170,8 @@ void open_restore(uint64_t title_id, const std::string& name)
             if (core_save_shared_kind(&users[i]) == CORE_SAVE_BCAT) break;   // the system's own data is never put back
             shown.push_back(c);
             owners.push_back(users[i]);
-            labels.push_back(ui::moment_text(c.date + " " + c.time) + "  ·  " + users[i].name);
+            labels.push_back(ui::moment_text(c.date + " " + c.time) + "  ·  " + users[i].name +
+                             (c.before_restore ? "  ·  " + "pulka/saves_local/before_restore"_i18n : std::string()));
             break;
         }
     }
@@ -231,6 +185,7 @@ void open_restore(uint64_t title_id, const std::string& name)
         const local_backups::Copy& copy = shown[(size_t)i];
         const CoreSaveUser         user = owners[(size_t)i];
         klog::info("saves", "restore copy picked: {} of {}", i + 1, shown.size());
+        if (save_restore_flow::refused()) return;
         ui::confirm_danger(aurore::getStr("pulka/services/save_restore_body", name, user.name, ui::moment_text(copy.date + " " + copy.time)),
                            "pulka/services/save_restore"_i18n, [title_id, name, user, copy]() { restore_picked(title_id, name, user, copy); });
     });

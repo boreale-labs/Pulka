@@ -20,6 +20,7 @@
 #include "action/server_sharing_flow.hpp"
 #include "action/titledb_flow.hpp"
 #include "core/saves.h"
+#include "action/save_restore_flow.hpp"
 #include "lantern_app/services.hpp"
 #include "lantern_kit/servers.hpp"
 #include "library/catalog.hpp"
@@ -28,6 +29,7 @@
 #include "library/services.hpp"
 #include "library/titles.hpp"
 #include "saves/archive.hpp"
+#include "saves/local_backups.hpp"
 #include "ui/ui.hpp"
 #include "util/klog.hpp"
 #include "util/number.hpp"
@@ -390,15 +392,11 @@ void back_up(const Loaded& l, const CoreSaveUser& user, uint64_t title_id, const
 }
 
 // The save on the console replaced by `backup`: the archive fetched and
-// checked; the save as it is kept on the SD card; the save emptied and the
-// archive written in, committed file by file; the save kept put back should
-// that fail.
+// checked, then written by save_restore_flow (the save in place kept first,
+// put back should anything fail).
 void restore(const Loaded& l, const CoreSaveUser& user, const library::SaveBackup& backup)
 {
-    if (ui::refuse_read_only()) {
-        klog::debug("saves", "restore: refused, read-only mode");
-        return;
-    }
+    if (save_restore_flow::refused()) return;
     const lantern_kit::Server link = l->server;
     const std::string   name = game_name(*l, backup.title_id, backup.title_name);
     klog::info("saves", "restore of {:016X} started ({} bytes)", backup.title_id, backup.size);
@@ -414,40 +412,19 @@ void restore(const Loaded& l, const CoreSaveUser& user, const library::SaveBacku
                   save_archive::read_entries(zip, &entries, &why);
         klog::debug("saves", "restore {:016X}: archive {} ({} entries) in {} ms{}", backup.title_id, ok ? "downloaded and read" : "failed",
                     entries.size(), ms_since(t0), ok ? "" : " (" + why + ")");
-        char root[512];
-        if (ok) {
-            // The save as it is, kept first: nothing is replaced without it.
-            const std::string dir = paths::data_dir() + "/saves/" + title_id::text(backup.title_id);
-            std::string stamp = ui::today_date() + "_" + ui::now_hms();
-            std::replace(stamp.begin(), stamp.end(), ':', '-');
-            kept = dir + "/" + stamp + ".zip";
-            ok = paths::ensure_dir(dir) && R_SUCCEEDED(core_save_mount(&user, backup.title_id, false, root, sizeof root));
-            if (!ok) why = "pulka/services/save_mount_failed"_i18n;
-            if (ok) {
-                ok = save_archive::zip_dir(root, kept, nullptr, &why);
-                core_save_unmount();
-            }
-            if (!ok) why = aurore::getStr("pulka/services/save_keep_failed", why);
-            klog::debug("saves", "restore {:016X}: current save kept at {}: {}", backup.title_id, kept, ok ? "ok" : "failed");
-        }
         bool put_back = false;
         if (ok) {
-            ok = R_SUCCEEDED(core_save_mount(&user, backup.title_id, true, root, sizeof root));
-            if (!ok) why = "pulka/services/save_mount_failed"_i18n;
+            const std::string dir = local_backups::dir_of(paths::data_dir(), backup.title_id);
+            const std::string path = dir + "/" + local_backups::safety_name(ui::today_date(), ui::now_hms(),
+                                                                          local_backups::user_tag(user.uid[0], user.uid[1]));
+            ok = paths::ensure_dir(paths::data_dir() + "/saves") && paths::ensure_dir(dir);
+            if (!ok) why = aurore::getStr("pulka/services/save_keep_failed", dir);
             if (ok) {
-                const auto commit = [](const std::string&) { return R_SUCCEEDED(core_save_commit()); };
-                ok = save_archive::clear_dir(root, &why) && R_SUCCEEDED(core_save_commit()) &&
-                     save_archive::unzip_to(zip, root, commit, nullptr, &why) && R_SUCCEEDED(core_save_commit());
-                klog::debug("saves", "restore {:016X}: write {}", backup.title_id, ok ? "ok" : "failed (" + why + ")");
-                if (!ok) {
-                    // The save as it was, back.
-                    std::string again;
-                    put_back = save_archive::clear_dir(root, &again) && save_archive::unzip_to(kept, root, commit, nullptr, &again) &&
-                               R_SUCCEEDED(core_save_commit());
-                    klog::warn("saves", "restore {:016X} failed, previous save {}", backup.title_id,
-                               put_back ? "put back" : "NOT put back");
-                }
-                core_save_unmount();
+                const auto outcome = save_restore_flow::run(user, backup.title_id, zip, path, &why);
+                ok = outcome == save_restore::Outcome::Done;
+                put_back = outcome == save_restore::Outcome::PutBack;
+                if (paths::exists_or_pending(path)) kept = path;
+                klog::debug("saves", "restore {:016X}: {}", backup.title_id, ok ? "ok" : "failed (" + why + ")");
             }
         }
         std::remove(zip.c_str());

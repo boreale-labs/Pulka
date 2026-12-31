@@ -7,6 +7,16 @@ using namespace local_backups;
 
 int main()
 {
+    // The save kept before a restore is listed, told apart, and never expired.
+    {
+        const std::string t = user_tag(5, 6);
+        const std::string before = safety_name("2026-11-15", "08:00:00", t);
+        CHECK(before == "before_restore_2026-11-15_08-00-00_" + t + ".zip" && !is_ours(before));
+        const auto list = copies({file_name("2026-11-14", "09:00:00", t), before, "before_restore_2026-11-15_08-00-00.zip"});
+        CHECK(list.size() == 2 && list[0].name == before && list[0].before_restore && list[0].tag == t && !list[1].before_restore);
+        CHECK(list[0].date == "2026-11-15" && list[0].time == "08:00:00");
+        CHECK(expired({before}, 0).empty());
+    }
     CHECK(dir_of("/sd/config/pulka", 0x0100000000010000ull) == "/sd/config/pulka/saves/0100000000010000");
     CHECK(user_tag(1, 2).size() == 16 && user_tag(1, 2) == user_tag(1, 2) && user_tag(1, 2) != user_tag(2, 1));
 
@@ -46,8 +56,8 @@ int main()
     const auto list = copies(same);
     CHECK(list.size() == 4 && list[0].time == "12:00:00" && list[3].time == "08:00:00" && list[0].date == "2026-11-14" && list[0].tag == tag);
     CHECK(copies(names).size() == 6 && copies({ "notes.txt", "before_restore_2026-11-14_11-12-54.zip" }).empty() && copies({}).empty());
-    const std::string safe = safety_name("2026-11-14", "11:12:54");
-    CHECK(safe == "before_restore_2026-11-14_11-12-54.zip" && !is_ours(safe));
+    const std::string safe = safety_name("2026-11-14", "11:12:54", user_tag(1, 2));
+    CHECK(safe == "before_restore_2026-11-14_11-12-54_" + user_tag(1, 2) + ".zip" && !is_ours(safe));
 
     return CHECK_DONE("local backups: names, what is ours, the oldest beyond the last three of each user, the copies listed passed");
 }
