@@ -259,5 +259,36 @@ int main()
         CHECK(title_request(longest).reason.size() == library::MAX_REASON);
     }
 
+    // Where nothing installs, a Switch package with no `requires` is placed for a launcher (L-A.1-7).
+    {
+        lantern::App a;
+        a.title_id = a.app_id = "0100ABCD00020000";
+        a.type = "base";
+        a.format = "nsz";
+        a.file = "/files/a.nsz";
+        lantern::App nup = a;
+        nup.format = "nup";
+        nup.file = "/files/a.nup";
+        const std::vector<lantern::App> both{ a, nup };
+        const auto mapped = [&](bool installs) {
+            library::set_console_installs(installs);
+            library::Catalog made;
+            lantern_app::AppIndex ids;
+            lantern_app::add_apps(made, ids, both, "https://shelf.example.org");
+            return made;
+        };
+        const library::Catalog on1 = mapped(true);
+        CHECK(on1.items.size() == 1 && !on1.items[0].placed());
+        const library::Catalog on2 = mapped(false);
+        CHECK(on2.items.size() == 1 && on2.items[0].format == "nsz" && on2.items[0].placed() && !on2.items[0].switch2_only());
+        a.requires_.emplace_back("something");
+        const std::vector<lantern::App> held{ a, nup };
+        library::Catalog made;
+        lantern_app::AppIndex ids;
+        lantern_app::add_apps(made, ids, held, "https://shelf.example.org");
+        CHECK(made.items.size() == 2 && !made.items[0].placed() && made.items[1].placed());
+        library::set_console_installs(true);
+    }
+
     return CHECK_DONE("lantern catalogue: kinds, absolute https addresses, sections by app id passed");
 }

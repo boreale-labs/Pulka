@@ -4,6 +4,7 @@
 #include "kit_text.hpp"
 
 #include <algorithm>
+#include <cctype>
 #include <chrono>
 #include <ctime>
 #include <format>
@@ -596,6 +597,72 @@ struct TooNew
 };
 TooNew s_too_new;
 
+bool for_launcher_package(const download::Job& j) { return j.place && j.place_format != "nup"; }
+
+// The queue, with what is placed for a launcher said once when some of it is added.
+size_t add_and_say_room(std::vector<download::Job> jobs)
+{
+    const bool   room = std::ranges::any_of(jobs, for_launcher_package);
+    const size_t added = download_flow::add(std::move(jobs));
+    if (added && room) ui::notify("pulka/library/place_room"_i18n);
+    return added;
+}
+
+void say_added(size_t added)
+{
+    if (added) ui::notify(aurore::getStr("pulka/downloads/added", added));
+    else ui::notify("pulka/downloads/already"_i18n);
+}
+
+// Adds `jobs` to the queue. What is placed for a launcher first gets the form
+// of its parts from the launchers on the card (L-A.1-4), and, before anything
+// is downloaded, the user is asked when two launchers read them differently,
+// or told that none of them reads a format (NSZ, XCZ...). `waits`: a question
+// is on the screen, nothing is queued yet.
+size_t queue_jobs(std::vector<download::Job> jobs, bool* waits)
+{
+    *waits = false;
+    if (std::ranges::none_of(jobs, [](const download::Job& j) { return j.place; })) return download_flow::add(std::move(jobs));
+    const std::vector<lantern_app::Launcher> found = lantern_app::installed_launchers(paths::sd_root());
+    const lantern_app::PartsChoice           choice = lantern_app::parts_choice(found, config::get().parts_for);
+    const auto in_parts = [](const download::Job& j) { return j.place && j.place_split && j.size >= lantern_app::FAT32_FILE_LIMIT; };
+    if (choice.ask && std::ranges::any_of(jobs, in_parts)) {
+        klog::info("library", "large package(s) for a launcher: nx2-flow and N Launcher are both there, asking");
+        *waits = true;
+        ui::pick("pulka/library/parts_for_title"_i18n, { "nx2-flow", "N Launcher" }, 0, [jobs = std::move(jobs)](int i) {
+            config::get().parts_for = i == 0 ? "nx2-flow" : "n-launcher";
+            klog::info("library", "parts made for {}", config::get().parts_for);
+            ui::save_config();
+            bool         again = false;
+            const size_t added = queue_jobs(jobs, &again);
+            if (!again) say_added(added);
+        });
+        return 0;
+    }
+    std::set<std::string> unread;
+    for (download::Job& j : jobs) {
+        if (!j.place) continue;
+        j.place_folder = in_parts(j) && choice.folder;
+        if (j.place_format == "nup") continue;
+        if (std::ranges::none_of(found, [&](const lantern_app::Launcher& l) {
+                return lantern_app::launcher_takes(l.id, j.place_format, in_parts(j), j.place_folder);
+            }))
+            unread.insert(j.place_format);
+    }
+    if (unread.empty()) return add_and_say_room(std::move(jobs));
+    std::string formats;
+    for (std::string f : unread) {
+        std::ranges::transform(f, f.begin(), [](unsigned char c) { return (char)std::toupper(c); });
+        formats += (formats.empty() ? "" : ", ") + f;
+    }
+    klog::info("library", "no launcher on the card reads {} ({} launcher(s) found): asking", formats, found.size());
+    *waits = true;
+    ui::confirm(aurore::getStr("pulka/library/no_reader_body", formats), "pulka/library/no_reader_yes"_i18n,
+                [jobs = std::move(jobs)]() { say_added(add_and_say_room(jobs)); },
+                []() { klog::info("library", "no launcher reads it: not downloaded"); });
+    return 0;
+}
+
 // The lines a dialog has room for, then how many are left.
 std::string few(const std::vector<std::string>& lines)
 {
@@ -614,10 +681,10 @@ void show_too_new()
     klog::info("library", "newer system asked for: {} to confirm, refused: {}", all.jobs.size(), !all.refused.empty());
     if (!all.jobs.empty())
         ui::confirm(aurore::getStr("pulka/library/system_warn", fw, few(all.warned)), "pulka/library/system_yes"_i18n, [jobs = std::move(all.jobs)]() {
-            const size_t added = download_flow::add(jobs);
+            bool         waits = false;
+            const size_t added = queue_jobs(jobs, &waits);
             klog::info("library", "newer system: confirmed, {} added to the queue", added);
-            if (added) ui::notify(aurore::getStr("pulka/downloads/added", added));
-            else ui::notify("pulka/downloads/already"_i18n);
+            if (!waits) say_added(added);
         }, []() { klog::info("library", "newer system: declined"); });
     if (!all.refused.empty()) ui::info(aurore::getStr("pulka/library/system_refused", fw, few(all.refused)));
 }
@@ -753,6 +820,7 @@ std::optional<OtherPackage> other_package(const download::Job& job, const std::f
         if (avoided(l->server.id) || l->away) continue;
         for (const library::Item& i : l->fetch.catalog.items) {
             if (i.title_id != job.title_id || !i.has_version || i.version != *job.version || i.placed() != job.place) continue;
+            if (job.place && i.format != job.place_format) continue;   // the file's name ends in its format
             if (i.sha256.empty() || !i.size || i.url.empty() || i.sha256 == job.sha256 || std::ranges::contains(job.packages, i.sha256)) continue;
             klog::info("library", "other package: job {}: the same version in another file, {} bytes", job.id, i.size);
             return OtherPackage{ { l->server.id, l->server.name, i.url, i.chunks }, i.sha256, i.size };
@@ -838,6 +906,7 @@ Queued install(const Loaded& from, const std::vector<size_t>& items, bool repair
         j.place = it.placed();
         // Decided now and kept in the job, so a resume finds the parts it wrote. The card is asked (once per
         // run) only for a package placed under "auto" that is large enough to matter.
+        if (j.place) j.place_format = it.format;
         const std::string& split = config::get().nup_split;
         j.place_split = j.place && j.size >= lantern_app::FAT32_FILE_LIMIT - 1 && split == "auto"
                           ? lantern_app::nup_split_wanted(split, lantern_app::sd_fs())
@@ -865,7 +934,9 @@ Queued install(const Loaded& from, const std::vector<size_t>& items, bool repair
         jobs.push_back(std::move(j));
     }
     const size_t queued = jobs.size();
-    out.added = download_flow::add(std::move(jobs));
+    bool waits = false;
+    out.added = queue_jobs(std::move(jobs), &waits);
+    if (waits) out.asked += queued;
     klog::info("library", "install: {} job(s) made, {} added to the queue, {} held for the system", queued, out.added, out.asked);
     return out;
 }
@@ -886,13 +957,22 @@ Installed placed()
 
 std::string remove_placed(uint64_t title_id)
 {
-    char id[17];
-    std::snprintf(id, sizeof id, "%016llX", (unsigned long long)title_id);
-    std::string why;
-    const auto  left = lantern_app::remove_placed(download_job::placed_book_file(), paths::sd_root(), id, &why);
-    klog::info("library", "placed game {} removed: {} file(s) left, {}", id, left.size(), why.empty() ? "ok" : why);
-    if (why.empty() && !left.empty()) why = "some files could not be removed";
-    return why;
+    // With its update and add-ons placed beside it; a Switch 2 Edition is one of its own.
+    std::vector<uint64_t> ids{ title_id };
+    if (!library::is_edition(title_id))
+        for (const auto& [other, version] : placed())
+            if (other != title_id && !library::is_edition(other) && library::base_of(other) == title_id) ids.push_back(other);
+    std::string first;
+    for (const uint64_t one : ids) {
+        char id[17];
+        std::snprintf(id, sizeof id, "%016llX", (unsigned long long)one);
+        std::string why;
+        const auto  left = lantern_app::remove_placed(download_job::placed_book_file(), paths::sd_root(), id, &why);
+        klog::info("library", "placed game {} removed: {} file(s) left, {}", id, left.size(), why.empty() ? "ok" : why);
+        if (why.empty() && !left.empty()) why = "some files could not be removed";
+        if (first.empty()) first = why;
+    }
+    return first;
 }
 
 namespace
@@ -980,9 +1060,10 @@ GameLines game_lines(const std::shared_ptr<const Loaded>& data, size_t index, co
     // Its line's end: its size, or that the console has it.
     auto line = [&](std::vector<Choice>& to, size_t i, const char* icon, const std::string& label) {
         const bool has = library::is_installed(items[i], *have);
-        // A `nup` is placed in Games, never installed.
-        const std::string end = !has ? size_text(items[i].size) : items[i].placed() ? "pulka/library/placed"_i18n : "pulka/library/installed"_i18n;
-        to.emplace_back(label, add({ i }), items[i].placed() ? "folder" : icon, end, "", has ? Choice::Tone::ON : Choice::Tone::PLAIN);
+        // What is placed goes to Games, never installed; one the console has installed says so.
+        const bool        in_games = items[i].placed() && !(has && library::is_installed(items[i], *installed()));
+        const std::string end = !has ? size_text(items[i].size) : in_games ? "pulka/library/placed"_i18n : "pulka/library/installed"_i18n;
+        to.emplace_back(label, add({ i }), in_games ? "folder" : icon, end, "", has ? Choice::Tone::ON : Choice::Tone::PLAIN);
         return has;
     };
 

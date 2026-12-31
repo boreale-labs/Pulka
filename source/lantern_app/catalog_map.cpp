@@ -2,6 +2,8 @@
 #include "lantern_app/catalog_map.hpp"
 
 #include <algorithm>
+
+#include <lantern/variants.hpp>
 #include <map>
 #include <set>
 
@@ -48,8 +50,10 @@ void add_apps(library::Catalog& catalog, AppIndex& index, std::span<const lanter
     // A game offered as an installable package and as a `nup`: the installable one wins
     // (SPEC.md Annex B.15, the fewest `requires`), the `nup` is not listed beside it.
     std::set<std::string> installable;
+    // Where nothing installs, only one a launcher may be given counts (L-A.1-7).
     for (const lantern::App& app : apps)
-        if (app.format != "nup") installable.insert(twin_key(app));
+        if (app.format != "nup" && (library::console_installs() || lantern::launcher_placeable(app, false)))
+            installable.insert(twin_key(app));
     std::vector<std::pair<std::string, std::string>> twins;   // the nups left out: their id and the package's key
     std::map<std::string, size_t>                    kept;    // the installable packages' items, by key
     for (const lantern::App& app : apps) {
@@ -77,6 +81,7 @@ void add_apps(library::Catalog& catalog, AppIndex& index, std::span<const lanter
         item.sha256      = std::string(lantern::to_hex(app.sha256).data(), 64);
         item.kind        = kind_of(std::string(app.type), item.title_id);
         item.format      = std::string(app.format);
+        item.for_launcher = lantern::launcher_placeable(app, false);
         item.version_name    = library::display_text(std::string(app.version_name), 32);
         item.installed_size  = app.installed_size.value_or(0);
         if (app.chunks) {
@@ -89,7 +94,7 @@ void add_apps(library::Catalog& catalog, AppIndex& index, std::span<const lanter
             item.min_system_exact = app.min_system->exact;
         }
         index[std::string(app.id)] = catalog.items.size();
-        if (app.format != "nup") kept.try_emplace(twin_key(app), catalog.items.size());
+        if (app.format != "nup" && installable.contains(twin_key(app))) kept.try_emplace(twin_key(app), catalog.items.size());
         catalog.items.push_back(std::move(item));
     }
     // A section that names the nup means the same game.

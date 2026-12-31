@@ -11,6 +11,7 @@
 #include <cstdint>
 #include <functional>
 #include <map>
+#include <set>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -53,12 +54,29 @@ struct PlaceFile
 {
     std::string path;
     uint64_t    size = 0;
+    bool        in_folder = false;   // a part `00`, `01`... of a folder that stands for the file
 };
 
-// Where `title`'s package of `size` bytes goes, and in which parts
-// (L-A.1-2, L-A.1-4: lantern::nup_files); `split` on a FAT32 card.
-std::vector<PlaceFile> nup_plan(const std::string& title, const std::string& app_id, int64_t version_code,
-                                uint64_t size, bool split);
+// Where a part is written until the whole is checked: `<path>.part`, or, for a
+// part of a folder, the same name in `<folder>.part/` (L-A.1-4).
+std::string part_path(const PlaceFile& file);
+
+// One package to place. `format`: "nup", or an `nsp`, `nsz`, `xci` or `xcz`
+// of the first Switch placed for a launcher (L-A.1-7); `split` on a FAT32 card;
+// `folder_parts`: the parts as a folder, for a launcher that reads no `.001`.
+struct Placement
+{
+    std::string title;   // the base game's, for its updates and add-ons too
+    std::string app_id;
+    int64_t     version_code = 0;
+    std::string format = "nup";
+    uint64_t    size = 0;
+    bool        split = false;
+    bool        folder_parts = false;
+};
+
+// Where the package goes, and in which parts (lantern::nup_files, launcher_files).
+std::vector<PlaceFile> place_files(const Placement& what);
 
 struct PlaceResult : PackageResult
 {
@@ -71,21 +89,24 @@ struct PlaceResult : PackageResult
 uint64_t resumable(const std::vector<PlaceFile>& plan, const std::string& sd_root);
 
 // Fetches `request` into the plan's `.part` files under `sd_root` (resuming
-// what they hold), checks the SHA-256 of the whole, then renames each part to
-// its final name. On a failed check the parts are deleted; on `stop` they
+// what they hold), checks the SHA-256 of the whole, as received and as read
+// back from the card, then renames them to their final names. A final name
+// that is taken and not in `ours` (what placed.json lists) is never written
+// over: it is kept when it already holds this very package, refused otherwise. On a failed check the parts are deleted; on `stop` they
 // are kept. `ranges`: the same package read over several connections
 // (range_source.hpp), asked first; what it does not bring, `client` asks for
 // in one request. `watch`: the client's, when it waits for its turn (IN_LINE).
 PlaceResult place_nup(lantern::Client& client, const PackageRequest& request, const std::vector<PlaceFile>& plan,
                       const std::string& sd_root, const std::atomic<bool>* stop,
                       const std::function<void(uint64_t)>& progress, install::Source* ranges = nullptr,
-                      const LineWatch* watch = nullptr);
+                      const LineWatch* watch = nullptr, const std::set<std::string>& ours = {});
 
 // The same over the server's own link (open_link), `connections` of them at
 // most, `piece` bytes a request (piece_for); false `ok` and `why` when there is none.
 PlaceResult place_package(lantern_kit::Platform& platform, const lantern_kit::Server& server, const PackageRequest& request,
                           const std::vector<PlaceFile>& plan, const std::string& sd_root, int connections, uint64_t piece,
-                          const std::atomic<bool>* stop, const std::function<void(uint64_t)>& progress);
+                          const std::atomic<bool>* stop, const std::function<void(uint64_t)>& progress,
+                          const std::set<std::string>& ours = {});
 
 // Deletes the plan's `.part` files (a placement given up).
 void drop_parts(const std::vector<PlaceFile>& plan, const std::string& sd_root);
@@ -118,6 +139,9 @@ class PlacedBook
     void                put(const PlacedRecord& record);
     void                erase(const std::string& app_id);
     const std::map<std::string, PlacedRecord>& all() const { return records; }
+
+    // Every file the book lists, in lower case (the card ignores the case).
+    std::set<std::string> files() const;
 
     // What the console tells /v1/apps/missing: app id -> version placed.
     std::map<std::string, int64_t> versions() const;

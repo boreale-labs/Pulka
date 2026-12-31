@@ -421,7 +421,9 @@ std::vector<lantern_app::PlaceFile> place_plan(const download::Job& job)
     char id[17];
     std::snprintf(id, sizeof id, "%016llX", (unsigned long long)job.title_id);
     const std::string title = job.game.empty() ? library::clean_name(job.name) : job.game;
-    return lantern_app::nup_plan(title, id, (int64_t)job.version.value_or(0), job.size, job.place_split);
+    return lantern_app::place_files({ .title = title, .app_id = id, .version_code = (int64_t)job.version.value_or(0),
+                                      .format = job.place_format, .size = job.size, .split = job.place_split,
+                                      .folder_parts = job.place_folder });
 }
 
 // On the worker thread.
@@ -441,7 +443,7 @@ Outcome run_place(const download::Job& job, const lantern_kit::Server& server, c
     const std::string                         root = paths::sd_root();
     // Room for what is still to write (a resume keeps what is there), with 64 MiB to spare.
     uint64_t have = 0;
-    for (const auto& p : plan) have += std::min(file_size(root + p.path + ".part"), p.size);
+    for (const auto& p : plan) have += std::min(file_size(root + lantern_app::part_path(p)), p.size);
     struct statvfs fs;
     if (::statvfs(root.c_str(), &fs) == 0) {
         const uint64_t room = (uint64_t)fs.f_bavail * fs.f_frsize, need = job.size - std::min(have, job.size);
@@ -453,6 +455,9 @@ Outcome run_place(const download::Job& job, const lantern_kit::Server& server, c
             return o;
         }
     }
+    // What placed.json lists is ours to write over; any other file of the same name is not.
+    lantern_app::PlacedBook listed;
+    const std::set<std::string> ours = listed.load(placed_book_file()) ? listed.files() : std::set<std::string>();
     auto last = std::chrono::steady_clock::now();
     const int                 connections = connections_here();
     const uint64_t            piece = piece_here(connections);
@@ -462,7 +467,7 @@ Outcome run_place(const download::Job& job, const lantern_kit::Server& server, c
     lantern_app::PlaceResult  got;
     const auto                on_card = [&]() {
         uint64_t n = 0;
-        for (const auto& p : plan) n += std::min(file_size(root + p.path + ".part"), p.size);
+        for (const auto& p : plan) n += std::min(file_size(root + lantern_app::part_path(p)), p.size);
         return n;
     };
     const auto fetched = download_sources::fetch_from_any(chooser, [&](const download::Place& place) -> download_sources::Fetched {
@@ -483,7 +488,7 @@ Outcome run_place(const download::Job& job, const lantern_kit::Server& server, c
                 last = t;
                 klog::verbose("place", "progress {} / {} byte(s)", n, job.size);
                 aurore::sync([hooks, n, total = job.size]() { hooks.progress(n, total); });
-            });
+            }, ours);
             mirrors += got.from_mirrors;
             return { .ok = got.ok, .stopped = got.stopped, .why = got.why };
         }, [hooks](const std::string& id, bool on) { aurore::sync([hooks, id, on]() { hooks.away(id, on); }); });

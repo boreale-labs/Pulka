@@ -92,7 +92,7 @@
         "update_available": "Update verfügbar",
         "install_missing": "Fehlendes installieren",
         "placed": "In Games",
-        "install_unavailable": "Diese Konsole kann keine Spiele installieren. Nur NUP-Pakete, die für einen Launcher auf der SD-Karte abgelegt werden, lassen sich laden.",
+        "install_unavailable": "Diese Konsole kann keine Spiele installieren. Laden lässt sich nur, was ein Launcher von der SD-Karte startet: NUP-Pakete und Switch-Spiele ohne weitere Voraussetzungen.",
         "remove_placed": "Aus Games entfernen",
         "remove_placed_body": "Die Dateien von {} aus dem Ordner Games der SD-Karte löschen? Die Spielstände des Launchers bleiben unberührt.",
         "remove_placed_yes": "Löschen",
@@ -118,7 +118,11 @@
         "system_warn": "Für ein neueres System herunterladen?\n\nDiese Konsole hat System {}. Das hier ist für ein neueres gemacht und startet vielleicht nicht:\n{}",
         "system_line": "{} ({} oder neuer)",
         "system_yes": "Trotzdem herunterladen",
-        "system_refused": "System zu alt\n\nDiese Konsole hat System {}. Das hier braucht ein neueres und wurde nicht hinzugefügt:\n{}"
+        "system_refused": "System zu alt\n\nDiese Konsole hat System {}. Das hier braucht ein neueres und wurde nicht hinzugefügt:\n{}",
+        "parts_for_title": "Welcher Launcher öffnet diese große Datei?",
+        "no_reader_body": "Kein Launcher auf der SD-Karte liest {}. Die Dateien werden unverändert geladen, ohne Umwandlung.",
+        "no_reader_yes": "Trotzdem laden",
+        "place_room": "Ihr Launcher braucht zum Vorbereiten des Spiels eventuell noch einmal so viel freien Platz."
     },
     "pairing": {
         "not_paired": "Nicht angemeldet",
@@ -626,13 +630,13 @@
             "terms": "Der Server verlangt etwas, dem du nicht zugestimmt hast. Der Download geht nach deiner Zustimmung von selbst dort weiter, wo er angehalten hat."
         },
         "saves_before_update": "Spielstände vor einem Update kopieren",
-        "nup_split": "Große NUP-Pakete in Teile aufteilen",
+        "nup_split": "Große Launcher-Dateien aufteilen",
         "nup_split_auto": "Automatisch",
         "nup_split_auto_fat32": "Automatisch (FAT32-Karte: in Teilen)",
         "nup_split_auto_exfat": "Automatisch (exFAT-Karte: eine Datei)",
         "nup_split_always": "Immer in Teilen",
         "nup_split_never": "Nie (eine Datei)",
-        "deposit": "Ordner für NUP-Pakete",
+        "deposit": "Ordner für Launcher-Spiele",
         "deposit_other": "Anderer Ordner…",
         "deposit_refused": "Dieser Ordner kann nicht verwendet werden. Gib einen Ordner der SD-Karte an, zum Beispiel /Games/.",
         "space_hint": "Es fehlen etwa {} MB. Die am längsten nicht gespielten Spiele, die genug Platz schaffen würden: {}. Nichts wird entfernt, außer Sie tun es selbst unter „Speicher“.",
@@ -654,7 +658,9 @@
             "without_line": "Der Rest kommt von den Spiegelservern von {}",
             "both": "{0} und {1} senden es gleichzeitig, so ist es schneller da.",
             "both_line": "Von {0} und {1} zugleich"
-        }
+        },
+        "parts_for": "Teile großer Dateien für",
+        "parts_for_auto": "Automatisch"
     },
     "titledb": {
         "row": "Namen und Symbole",
@@ -1365,7 +1371,7 @@
             "limits": "Die letzten 10 Kopien jedes Benutzers werden behalten."
         },
         "deposit": {
-            "what": "Wohin die NUP-Pakete auf der SD-Karte kommen. Wählen Sie den Ordner, den Ihr Launcher liest.",
+            "what": "Wohin die Spiele, die ein Launcher startet, auf der SD-Karte kommen. Wählen Sie den Ordner, den Ihr Launcher liest.",
             "limits": "Bereits abgelegte Spiele bleiben, wo sie sind."
         },
         "nup_split": {
@@ -1477,6 +1483,9 @@
         },
         "switch1_homebrew": {
             "what": "Auf einer Switch 2 wird Homebrew, das nur für die Switch 1 angeboten wird, ausgeblendet, sofern es nicht schon auf der SD-Karte ist. Eingeschaltet erscheint es nach den anderen, und vor der Installation wird nachgefragt."
+        },
+        "parts_for": {
+            "what": "nx2-flow liest nummerierte Teile, N Launcher einen Ordner mit Teilen. NX2 BreRun und SeedSwap lesen beides. Automatisch richtet sich nach den Launchern auf der Karte und fragt, wenn beide vorhanden sind."
         }
     },
     "camp": {

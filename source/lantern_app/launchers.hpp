@@ -42,6 +42,27 @@ std::vector<Launcher> installed_launchers(const std::string& sd_root);
 // its folder in its own menu; SeedSwap is a case of its own (below).
 bool launcher_reads(LauncherId id, std::string_view folder);
 
+// ---- what each reads -----------------------------------------------------
+
+// Whether the launcher reads a package of `format` ("nup", "nsp", "nsz",
+// "xci", "xcz"), and, when it is written in parts, that form of them: numbered
+// `.001` files, or a folder holding `00`, `01`... (read in their sources,
+// 2026-12-31; none tried on a console).
+bool launcher_takes(LauncherId id, std::string_view format, bool split, bool folder_parts);
+
+// The values of the preference that says whose parts to write.
+inline constexpr const char* PARTS_FOR[] = { "auto", "nx2-flow", "n-launcher" };
+
+struct PartsChoice
+{
+    bool folder = false;   // the parts as a folder (L-A.1-4)
+    bool ask = false;      // nx2-flow and N Launcher are both there and nothing was chosen
+};
+
+// nx2-flow reads numbered parts only, N Launcher a folder only; the others
+// read both. `chosen`: one of PARTS_FOR.
+PartsChoice parts_choice(const std::vector<Launcher>& installed, std::string_view chosen);
+
 // ---- SeedSwap: dump_dirs ------------------------------------------------
 
 // SeedSwap reads this many bytes of config.ini, no more, and a value of at most

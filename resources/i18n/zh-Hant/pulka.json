@@ -92,7 +92,7 @@
         "update_available": "有可用更新",
         "install_missing": "安裝缺少的內容",
         "placed": "已在 Games 中",
-        "install_unavailable": "此主機無法安裝遊戲。只能下載 NUP 套件，它會放到 SD 卡上供啟動器執行。",
+        "install_unavailable": "本主機無法安裝遊戲。只能下載啟動器可從 SD 卡執行的內容：NUP 套件，以及不需要其他條件的 Switch 遊戲。",
         "remove_placed": "從 Games 中移除",
         "remove_placed_body": "要從 SD 卡的 Games 資料夾中刪除 {} 的檔案嗎？啟動器自己的存檔不受影響。",
         "remove_placed_yes": "刪除",
@@ -118,7 +118,11 @@
         "system_warn": "要下載適用於更新系統的內容嗎？\n\n本機系統為 {}。以下內容適用於更新的系統，可能無法啟動：\n{}",
         "system_line": "{}（{} 或更高）",
         "system_yes": "仍然下載",
-        "system_refused": "系統版本過低\n\n本機系統為 {}。以下內容需要更新的系統，未加入：\n{}"
+        "system_refused": "系統版本過低\n\n本機系統為 {}。以下內容需要更新的系統，未加入：\n{}",
+        "parts_for_title": "用哪個啟動器開啟這個大型檔案？",
+        "no_reader_body": "SD 卡上沒有能讀取 {} 的啟動器。檔案會按原樣下載，不做轉換。",
+        "no_reader_yes": "仍要下載",
+        "place_room": "啟動器準備遊戲時，可能還需要同樣大小的可用空間。"
     },
     "pairing": {
         "not_paired": "未登入",
@@ -626,13 +630,13 @@
             "terms": "伺服器要求你尚未同意的內容。同意後，下載會從中斷處自動繼續。"
         },
         "saves_before_update": "更新前複製存檔",
-        "nup_split": "將較大的 NUP 套件分割成多個部分",
+        "nup_split": "將啟動器用的大型檔案分割",
         "nup_split_auto": "自動",
         "nup_split_auto_fat32": "自動（FAT32 卡：分段）",
         "nup_split_auto_exfat": "自動（exFAT 卡：單一檔案）",
         "nup_split_always": "一律分段",
         "nup_split_never": "不分段（單一檔案）",
-        "deposit": "NUP 套件資料夾",
+        "deposit": "啟動器遊戲資料夾",
         "deposit_other": "其他資料夾…",
         "deposit_refused": "無法使用此資料夾。請輸入 SD 卡上的資料夾，例如 /Games/。",
         "space_hint": "約缺少 {} MB。最久未玩且能騰出足夠空間的遊戲：{}。除非你自己在「儲存空間」中操作，否則不會移除任何內容。",
@@ -654,7 +658,9 @@
             "without_line": "其餘部分來自 {} 的鏡像",
             "both": "{0} 和 {1} 同時傳送，下載更快。",
             "both_line": "同時來自 {0} 和 {1}"
-        }
+        },
+        "parts_for": "大型檔案分割適用於",
+        "parts_for_auto": "自動"
     },
     "titledb": {
         "row": "名稱和圖示",
@@ -1365,7 +1371,7 @@
             "limits": "每個使用者保留最近 10 份副本。"
         },
         "deposit": {
-            "what": "NUP 套件在 SD 卡上的存放位置。請選擇你的啟動器讀取的資料夾。",
+            "what": "啟動器執行的遊戲存放在 SD 卡的位置。請選擇你的啟動器讀取的資料夾。",
             "limits": "之前放入的遊戲會留在原處。"
         },
         "nup_split": {
@@ -1477,6 +1483,9 @@
         },
         "switch1_homebrew": {
             "what": "在 Switch 2 上，僅針對 Switch 1 提供的自製軟體會被隱藏，已在 SD 卡上的除外。開啟後，它們會排在其他軟體之後顯示，安裝前會先詢問。"
+        },
+        "parts_for": {
+            "what": "nx2-flow 讀取編號分割檔，N Launcher 讀取分割資料夾。NX2 BreRun 和 SeedSwap 兩者都能讀取。自動模式依卡上的啟動器決定，兩者都有時會詢問。"
         }
     },
     "camp": {

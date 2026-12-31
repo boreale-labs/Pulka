@@ -92,7 +92,7 @@
         "update_available": "Por atualizar",
         "install_missing": "Instalar o que falta",
         "placed": "Em Games",
-        "install_unavailable": "Esta consola não pode instalar jogos. Só se descarregam os pacotes NUP, colocados no cartão SD para um launcher.",
+        "install_unavailable": "Esta consola não consegue instalar jogos. Só se transfere o que um launcher executa a partir do cartão SD: pacotes NUP e jogos Switch que não exigem mais nada.",
         "remove_placed": "Remover de Games",
         "remove_placed_body": "Eliminar os ficheiros de {} da pasta Games do cartão SD? Os saves do launcher não são afetados.",
         "remove_placed_yes": "Eliminar",
@@ -118,7 +118,11 @@
         "system_warn": "Transferir para um sistema mais recente?\n\nEsta consola tem o sistema {}. Isto foi feito para um mais recente e pode não arrancar:\n{}",
         "system_line": "{} ({} ou posterior)",
         "system_yes": "Transferir mesmo assim",
-        "system_refused": "Sistema demasiado antigo\n\nEsta consola tem o sistema {}. Isto precisa de um mais recente e não foi adicionado:\n{}"
+        "system_refused": "Sistema demasiado antigo\n\nEsta consola tem o sistema {}. Isto precisa de um mais recente e não foi adicionado:\n{}",
+        "parts_for_title": "Que launcher vai abrir este ficheiro grande?",
+        "no_reader_body": "Nenhum launcher no cartão SD lê {}. Os ficheiros são transferidos tal como estão, sem conversão.",
+        "no_reader_yes": "Transferir mesmo assim",
+        "place_room": "O seu launcher pode precisar de outro tanto de espaço livre para preparar o jogo."
     },
     "pairing": {
         "not_paired": "Sessão não iniciada",
@@ -626,13 +630,13 @@
             "terms": "O servidor exige algo que ainda não aceitou. Assim que aceitar, a transferência continua sozinha de onde parou."
         },
         "saves_before_update": "Copiar os saves antes de uma atualização",
-        "nup_split": "Dividir os pacotes NUP grandes em partes",
+        "nup_split": "Dividir em partes os ficheiros grandes para launchers",
         "nup_split_auto": "Automático",
         "nup_split_auto_fat32": "Automático (cartão FAT32: em partes)",
         "nup_split_auto_exfat": "Automático (cartão exFAT: um só ficheiro)",
         "nup_split_always": "Sempre em partes",
         "nup_split_never": "Nunca (um só ficheiro)",
-        "deposit": "Pasta dos pacotes NUP",
+        "deposit": "Pasta dos jogos para launcher",
         "deposit_other": "Outra pasta…",
         "deposit_refused": "Esta pasta não pode ser usada. Indique uma pasta do cartão SD, por exemplo /Games/.",
         "space_hint": "Faltam cerca de {} MB. Os jogos que não joga há mais tempo e que libertariam espaço suficiente: {}. Nada é removido se não for por si, em Armazenamento.",
@@ -654,7 +658,9 @@
             "without_line": "O resto vem dos espelhos de {}",
             "both": "{0} e {1} enviam-no ao mesmo tempo: chega mais depressa.",
             "both_line": "De {0} e {1} ao mesmo tempo"
-        }
+        },
+        "parts_for": "Partes dos ficheiros grandes para",
+        "parts_for_auto": "Automático"
     },
     "titledb": {
         "row": "Nomes e ícones",
@@ -1365,7 +1371,7 @@
             "limits": "São mantidas as 10 últimas cópias de cada utilizador."
         },
         "deposit": {
-            "what": "Onde ficam os pacotes NUP no cartão SD. Escolha a pasta que o seu launcher lê.",
+            "what": "Para onde vão, no cartão SD, os jogos que um launcher executa. Escolha a pasta que o seu launcher lê.",
             "limits": "Os jogos já colocados ficam onde estão."
         },
         "nup_split": {
@@ -1477,6 +1483,9 @@
         },
         "switch1_homebrew": {
             "what": "Numa Switch 2, o homebrew disponibilizado apenas para a Switch 1 fica oculto, a não ser que já esteja no cartão SD. Ativado, aparece depois dos outros e é pedida confirmação antes de o instalar."
+        },
+        "parts_for": {
+            "what": "O nx2-flow lê partes numeradas e o N Launcher uma pasta de partes. O NX2 BreRun e o SeedSwap leem as duas. Em automático seguem-se os launchers do cartão e pergunta-se quando estão os dois."
         }
     },
     "camp": {

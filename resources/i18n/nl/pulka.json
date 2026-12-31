@@ -92,7 +92,7 @@
         "update_available": "Update beschikbaar",
         "install_missing": "Installeer wat ontbreekt",
         "placed": "In Games",
-        "install_unavailable": "Deze console kan geen games installeren. Alleen NUP-pakketten, die voor een launcher op de SD-kaart worden gezet, kunnen worden gedownload.",
+        "install_unavailable": "Deze console kan geen games installeren. Alleen wat een launcher vanaf de SD-kaart start, is te downloaden: NUP-pakketten en Switch-games die verder niets nodig hebben.",
         "remove_placed": "Uit Games verwijderen",
         "remove_placed_body": "De bestanden van {} uit de map Games op de SD-kaart wissen? De savegames van de launcher blijven ongemoeid.",
         "remove_placed_yes": "Wissen",
@@ -118,7 +118,11 @@
         "system_warn": "Downloaden voor een nieuwer systeem?\n\nDeze console heeft systeem {}. Dit is voor een nieuwer systeem gemaakt en start misschien niet:\n{}",
         "system_line": "{} ({} of nieuwer)",
         "system_yes": "Toch downloaden",
-        "system_refused": "Systeem te oud\n\nDeze console heeft systeem {}. Dit heeft een nieuwer systeem nodig en is niet toegevoegd:\n{}"
+        "system_refused": "Systeem te oud\n\nDeze console heeft systeem {}. Dit heeft een nieuwer systeem nodig en is niet toegevoegd:\n{}",
+        "parts_for_title": "Welke launcher opent dit grote bestand?",
+        "no_reader_body": "Geen launcher op de SD-kaart leest {}. De bestanden worden ongewijzigd gedownload, zonder omzetting.",
+        "no_reader_yes": "Toch downloaden",
+        "place_room": "Je launcher heeft mogelijk nog eens zoveel vrije ruimte nodig om de game voor te bereiden."
     },
     "pairing": {
         "not_paired": "Niet ingelogd",
@@ -626,13 +630,13 @@
             "terms": "De server vereist iets waar je niet mee akkoord bent gegaan. Zodra je akkoord gaat, gaat de download vanzelf verder waar hij stopte."
         },
         "saves_before_update": "Savegames kopiëren vóór een update",
-        "nup_split": "Grote NUP-pakketten in delen splitsen",
+        "nup_split": "Grote launcher-bestanden opdelen",
         "nup_split_auto": "Automatisch",
         "nup_split_auto_fat32": "Automatisch (FAT32-kaart: in delen)",
         "nup_split_auto_exfat": "Automatisch (exFAT-kaart: één bestand)",
         "nup_split_always": "Altijd in delen",
         "nup_split_never": "Nooit (één bestand)",
-        "deposit": "Map voor NUP-pakketten",
+        "deposit": "Map voor launcher-games",
         "deposit_other": "Andere map…",
         "deposit_refused": "Deze map kan niet worden gebruikt. Geef een map op de SD-kaart op, bijvoorbeeld /Games/.",
         "space_hint": "Er ontbreekt ongeveer {} MB. De langst niet gespeelde games die genoeg ruimte zouden vrijmaken: {}. Er wordt niets verwijderd, tenzij je het zelf doet via Opslag.",
@@ -654,7 +658,9 @@
             "without_line": "De rest komt van de mirrors van {}",
             "both": "{0} en {1} sturen het tegelijk, zo is het er sneller.",
             "both_line": "Van {0} en {1} tegelijk"
-        }
+        },
+        "parts_for": "Delen van grote bestanden voor",
+        "parts_for_auto": "Automatisch"
     },
     "titledb": {
         "row": "Namen en pictogrammen",
@@ -1365,7 +1371,7 @@
             "limits": "De laatste 10 kopieën van elke gebruiker worden bewaard."
         },
         "deposit": {
-            "what": "Waar de NUP-pakketten op de SD-kaart komen. Kies de map die je launcher leest.",
+            "what": "Waar de games die een launcher start op de SD-kaart komen. Kies de map die je launcher leest.",
             "limits": "Games die er al staan, blijven waar ze zijn."
         },
         "nup_split": {
@@ -1477,6 +1483,9 @@
         },
         "switch1_homebrew": {
             "what": "Op een Switch 2 is homebrew die alleen voor de Switch 1 wordt aangeboden verborgen, tenzij die al op de SD-kaart staat. Staat dit aan, dan verschijnt die na de rest en wordt er vóór het installeren om bevestiging gevraagd."
+        },
+        "parts_for": {
+            "what": "nx2-flow leest genummerde delen, N Launcher een map met delen. NX2 BreRun en SeedSwap lezen beide. Automatisch volgt de launchers op de kaart en vraagt het als beide er zijn."
         }
     },
     "camp": {

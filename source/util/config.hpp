@@ -54,6 +54,7 @@ struct Config : kit_settings::Settings
     bool        show_switch1_homebrew = false;   // on a Switch 2: the homebrew listed for a Switch 1 alone is shown too (tab/homebrew_panel)
     std::string deposit_dir;   // "" = the console's default (/Games/, or /games/ where the app cannot install); else the SD-card folder a `nup` is placed in (Preferences › Downloads, lantern_app/nup_place): "/Games/", a launcher's own, from the card's root, between slashes
     std::string nup_split = "auto";    // a `nup` over 4 GiB - 1 in parts: "auto" (parts unless the card is exFAT: lantern_app/sd_fs), "always" or "never"
+    std::string parts_for = "auto";    // whose parts a large package for a launcher gets: "auto" (the launchers on the card; asked when nx2-flow and N Launcher are both there), "nx2-flow" or "n-launcher"
     int         give_games = 0;        // the games installed here given to the consoles nearby while their server is away (action/give_flow): 0 no, 1 to this account's consoles, 2 to all of the server's
     bool        take_nearby = false;   // a game taken from a console nearby when its server does not answer (action/download_sources); off until turned on
     bool        direct_link = false;   // two consoles linked by radio, with no router (action/direct_flow, Lantern § 19.8); off until turned on

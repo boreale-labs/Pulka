@@ -13,6 +13,7 @@
 #include "activity/prefs_screens.hpp"
 #include "core/capabilities.h"
 #include "install/split_stream.hpp"
+#include "lantern_app/launchers.hpp"
 #include "lantern_app/nup_place.hpp"
 #include "lantern_app/sd_fs.hpp"
 #include "activity/save_screens.hpp"
@@ -205,6 +206,33 @@ Line nup_split()
     return line;
 }
 
+std::string parts_for_label(const std::string& value)
+{
+    if (value == "nx2-flow") return "nx2-flow";
+    if (value == "n-launcher") return "N Launcher";
+    return "pulka/downloads/parts_for_auto"_i18n;
+}
+
+// Whose parts a large package gets: nx2-flow reads numbered files, N Launcher a folder (lantern_app/launchers).
+Line parts_for()
+{
+    Line line = settings_lines::value("pf_parts_for", "list", "pulka/downloads/parts_for"_i18n, []() { return parts_for_label(config::get().parts_for); }, [](After after) {
+        const std::string        now = config::get().parts_for;
+        std::vector<std::string> labels;
+        for (const char* value : lantern_app::PARTS_FOR) labels.push_back(parts_for_label(value));
+        const auto at = std::ranges::find(lantern_app::PARTS_FOR, now);
+        ui::pick("pulka/downloads/parts_for"_i18n, labels, at == std::end(lantern_app::PARTS_FOR) ? 0 : (int)(at - std::begin(lantern_app::PARTS_FOR)), [after = std::move(after), now](int i) {
+            klog::info("prefs", "parts_for: {} -> {}", now, lantern_app::PARTS_FOR[i]);
+            config::get().parts_for = lantern_app::PARTS_FOR[i];
+            ui::save_config();
+            after();
+        });
+    });
+    line.help    = "pulka/help/parts_for";
+    line.applies = settings_facts::applies(Setting::NupPlace, settings_facts::downloads);
+    return line;
+}
+
 Lines lines()
 {
     // The copies of the saves on the SD card, and when they are made (action/local_saves_flow).
@@ -214,7 +242,7 @@ Lines lines()
     // Off until turned on: the storage screen's game menu then offers to compress a game (action/compress_flow).
     Line compression = toggle("pf_compression", "chip", "pulka/compress/pref"_i18n, "pulka/help/compression", &config::Config::compression);
     compression.applies = settings_facts::applies(Setting::Compression, settings_facts::downloads);
-    return { connections(), prefetch(), tips, screen_off(), saves, compression, nup_folder(), nup_split() };
+    return { connections(), prefetch(), tips, screen_off(), saves, compression, nup_folder(), nup_split(), parts_for() };
 }
 }   // namespace
 

@@ -92,7 +92,7 @@
         "update_available": "Para atualizar",
         "install_missing": "Instalar o que falta",
         "placed": "Em Games",
-        "install_unavailable": "Este console não pode instalar jogos. Só dá para baixar os pacotes NUP, colocados no cartão SD para um launcher.",
+        "install_unavailable": "Este console não consegue instalar jogos. Só dá para baixar o que um launcher executa do cartão SD: pacotes NUP e jogos de Switch que não exigem mais nada.",
         "remove_placed": "Remover de Games",
         "remove_placed_body": "Excluir os arquivos de {} da pasta Games do cartão SD? Os saves do launcher não são afetados.",
         "remove_placed_yes": "Excluir",
@@ -118,7 +118,11 @@
         "system_warn": "Baixar para um sistema mais novo?\n\nEste console tem o sistema {}. Isto foi feito para um mais novo e pode não iniciar:\n{}",
         "system_line": "{} ({} ou posterior)",
         "system_yes": "Baixar mesmo assim",
-        "system_refused": "Sistema antigo demais\n\nEste console tem o sistema {}. Isto precisa de um mais novo e não foi adicionado:\n{}"
+        "system_refused": "Sistema antigo demais\n\nEste console tem o sistema {}. Isto precisa de um mais novo e não foi adicionado:\n{}",
+        "parts_for_title": "Qual launcher vai abrir este arquivo grande?",
+        "no_reader_body": "Nenhum launcher no cartão SD lê {}. Os arquivos são baixados como estão, sem conversão.",
+        "no_reader_yes": "Baixar mesmo assim",
+        "place_room": "Seu launcher pode precisar de mais o mesmo tanto de espaço livre para preparar o jogo."
     },
     "pairing": {
         "not_paired": "Não conectado",
@@ -626,13 +630,13 @@
             "terms": "O servidor exige algo que você não aceitou. Assim que aceitar, o download continua sozinho de onde parou."
         },
         "saves_before_update": "Copiar os saves antes de uma atualização",
-        "nup_split": "Dividir pacotes NUP grandes em partes",
+        "nup_split": "Dividir arquivos grandes para launchers",
         "nup_split_auto": "Automático",
         "nup_split_auto_fat32": "Automático (cartão FAT32: em partes)",
         "nup_split_auto_exfat": "Automático (cartão exFAT: um único arquivo)",
         "nup_split_always": "Sempre em partes",
         "nup_split_never": "Nunca (um único arquivo)",
-        "deposit": "Pasta dos pacotes NUP",
+        "deposit": "Pasta dos jogos para launcher",
         "deposit_other": "Outra pasta…",
         "deposit_refused": "Essa pasta não pode ser usada. Informe uma pasta do cartão SD, por exemplo /Games/.",
         "space_hint": "Faltam cerca de {} MB. Os jogos que você não joga há mais tempo e que liberariam espaço suficiente: {}. Nada é removido a menos que você faça isso, em Armazenamento.",
@@ -654,7 +658,9 @@
             "without_line": "O restante vem dos espelhos de {}",
             "both": "{0} e {1} enviam ao mesmo tempo: chega mais rápido.",
             "both_line": "De {0} e {1} ao mesmo tempo"
-        }
+        },
+        "parts_for": "Partes de arquivos grandes para",
+        "parts_for_auto": "Automático"
     },
     "titledb": {
         "row": "Nomes e ícones",
@@ -1365,7 +1371,7 @@
             "limits": "As 10 últimas cópias de cada usuário são mantidas."
         },
         "deposit": {
-            "what": "Onde ficam os pacotes NUP no cartão SD. Escolha a pasta que o seu launcher lê.",
+            "what": "Para onde vão, no cartão SD, os jogos que um launcher executa. Escolha a pasta que seu launcher lê.",
             "limits": "Os jogos já colocados ficam onde estão."
         },
         "nup_split": {
@@ -1477,6 +1483,9 @@
         },
         "switch1_homebrew": {
             "what": "Em um Switch 2, o homebrew oferecido apenas para o Switch 1 fica oculto, a menos que já esteja no cartão SD. Ativado, ele aparece depois dos outros e é pedida uma confirmação antes de instalar."
+        },
+        "parts_for": {
+            "what": "O nx2-flow lê partes numeradas e o N Launcher uma pasta de partes. O NX2 BreRun e o SeedSwap leem as duas. No automático, seguem-se os launchers do cartão, com uma pergunta quando os dois estão lá."
         }
     },
     "camp": {

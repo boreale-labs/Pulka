@@ -4,8 +4,10 @@
 
 #include <algorithm>
 #include <array>
+#include <cctype>
 #include <chrono>
 #include <cstdio>
+#include <dirent.h>
 #include <set>
 #include <sys/stat.h>
 #include <unistd.h>
@@ -52,6 +54,29 @@ std::string parent_of(const std::string& path)
 
 std::string s_deposit = DEFAULT_DEPOSIT;
 
+std::string lower(std::string s)
+{
+    for (char& c : s) c = (char)std::tolower((unsigned char)c);
+    return s;
+}
+
+std::string leaf_of(const std::string& path)
+{
+    return path.substr(path.find_last_of('/') + 1);
+}
+
+bool is_dir(const std::string& path)
+{
+    struct stat st;
+    return ::stat(path.c_str(), &st) == 0 && S_ISDIR(st.st_mode);
+}
+
+// A part of a parts folder: `00`, `01`...
+bool part_leaf(const std::string& leaf)
+{
+    return leaf.size() >= 2 && std::ranges::all_of(leaf, [](unsigned char c) { return std::isdigit(c) != 0; });
+}
+
 // A path the placement may write or delete: under the deposit folder (or the
 // default ones, /Games/ and /games/, where an earlier setting may have placed files), no `..`, no
 // control character. What placed.json says is read from a card anyone can edit.
@@ -93,7 +118,7 @@ class PartSink final : public lantern::DownloadSink
         while (!bytes.empty()) {
             if (cur >= parts.size()) return lantern::fail(lantern::Category::integrity, "the server sent more than the package's size");
             if (!file) {
-                const std::string path = absolute(sd, parts[cur].path) + PART;
+                const std::string path = absolute(sd, part_path(parts[cur]));
                 file = open_private(path, pos > 0);
                 if (!file) {
                     klog::warn("place", "part {} cannot be opened for writing (errno {})", cur + 1, errno);
@@ -152,20 +177,22 @@ class PartSink final : public lantern::DownloadSink
     FILE*                       file = nullptr;
 };
 
-// The SHA-256 state after the first `have` bytes of the plan's parts.
-bool hash_prefix(const std::vector<PlaceFile>& plan, const std::string& root, uint64_t have, lantern::Sha256::State* out)
+// The SHA-256 state after the first `have` bytes of the plan's files, each
+// read at `where` says.
+bool hash_prefix(const std::vector<PlaceFile>& plan, const std::function<std::string(const PlaceFile&)>& where,
+                 uint64_t have, lantern::Sha256::State* out, const std::atomic<bool>* stop = nullptr)
 {
     lantern::Sha256                   sha;
     std::array<std::byte, 64 * 1024> buf;
     uint64_t                          left = have;
     for (const PlaceFile& p : plan) {
         if (left == 0) break;
-        FILE* f = std::fopen((absolute(root, p.path) + PART).c_str(), "rb");
+        FILE* f = std::fopen(where(p).c_str(), "rb");
         if (!f) return false;
         uint64_t in_part = std::min(left, p.size);
         left -= in_part;
         while (in_part > 0) {
-            const size_t n = std::fread(buf.data(), 1, (size_t)std::min<uint64_t>(in_part, buf.size()), f);
+            const size_t n = stop && stop->load() ? 0 : std::fread(buf.data(), 1, (size_t)std::min<uint64_t>(in_part, buf.size()), f);
             if (n == 0) {
                 std::fclose(f);
                 return false;
@@ -177,6 +204,103 @@ bool hash_prefix(const std::vector<PlaceFile>& plan, const std::string& root, ui
     }
     *out = sha.state();
     return left == 0;
+}
+
+bool matches(const lantern::Sha256::State& state, const lantern::Digest& digest)
+{
+    lantern::Sha256 sha(state);
+    return sha.finish() == digest;
+}
+
+// A folder whose every entry is a file of `ours` (an empty one is too).
+bool folder_is_ours(const std::string& sd_root, const std::string& folder, const std::set<std::string>& ours)
+{
+    DIR* dir = ::opendir(absolute(sd_root, folder).c_str());
+    if (!dir) return false;
+    bool all = true;
+    while (const dirent* e = ::readdir(dir)) {
+        const std::string name = e->d_name;
+        if (name != "." && name != ".." && !ours.contains(lower(folder + "/" + name))) all = false;
+    }
+    ::closedir(dir);
+    return all;
+}
+
+// The names the plan ends at: its files, or the folder of its parts.
+std::vector<std::string> final_names(const std::vector<PlaceFile>& plan)
+{
+    std::vector<std::string> out;
+    if (plan.front().in_folder) return { parent_of(plan.front().path) };
+    for (const PlaceFile& p : plan) out.push_back(p.path);
+    return out;
+}
+
+// Whether one of the plan's names holds something Pulka did not put there.
+bool taken(const std::vector<PlaceFile>& plan, const std::string& sd_root, const std::set<std::string>& ours)
+{
+    for (const std::string& name : final_names(plan)) {
+        const std::string at = absolute(sd_root, name);
+        if (!exists(at)) continue;
+        if (is_dir(at) ? !folder_is_ours(sd_root, name, ours) : !ours.contains(lower(name))) return true;
+    }
+    return false;
+}
+
+// Makes a name of ours free for what comes: a folder of parts where a file
+// goes, or the folder an earlier placement left under the same name.
+bool clear_folder(const std::string& at)
+{
+    DIR* dir = ::opendir(at.c_str());
+    if (!dir) return false;
+    std::vector<std::string> inside;
+    while (const dirent* e = ::readdir(dir))
+        if (const std::string name = e->d_name; name != "." && name != "..") inside.push_back(at + "/" + name);
+    ::closedir(dir);
+    for (const std::string& f : inside) std::remove(f.c_str());
+    return ::rmdir(at.c_str()) == 0;
+}
+
+// The package is on the card already, under its final names (or some of them,
+// after a cut between two renames): kept when its bytes are these.
+bool already_there(const std::vector<PlaceFile>& plan, const std::string& sd_root, const lantern::Digest& digest, uint64_t size,
+                   const std::atomic<bool>* stop)
+{
+    const auto where = [&](const PlaceFile& p) {
+        const std::string final_path = absolute(sd_root, p.path);
+        return exists(final_path) ? final_path : absolute(sd_root, part_path(p));
+    };
+    for (const PlaceFile& p : plan)
+        if (size_of(where(p)) != p.size) return false;
+    lantern::Sha256::State state;
+    return hash_prefix(plan, where, size, &state, stop) && matches(state, digest);
+}
+
+// Gives the checked parts their final names.
+bool name_parts(const std::vector<PlaceFile>& plan, const std::string& sd_root, std::string* why)
+{
+    if (plan.front().in_folder) {
+        const std::string folder = parent_of(plan.front().path);
+        const std::string to = absolute(sd_root, folder), from = absolute(sd_root, parent_of(part_path(plan.front())));
+        if (!exists(from)) return true;
+        const bool cleared = !exists(to) || (is_dir(to) ? clear_folder(to) : std::remove(to.c_str()) == 0);
+        if (!cleared || std::rename(from.c_str(), to.c_str()) != 0) {
+            *why = "could not write " + folder;
+            return false;
+        }
+        klog::verbose("place", "placed {}", folder);
+        return true;
+    }
+    for (const PlaceFile& p : plan) {
+        const std::string final_path = absolute(sd_root, p.path), part = absolute(sd_root, part_path(p));
+        if (!exists(part)) continue;
+        std::string e;
+        if ((is_dir(final_path) && !clear_folder(final_path)) || !paths::replace_file(final_path, part, "", &e)) {
+            *why = "could not write " + p.path + (e.empty() ? "" : ": " + e);
+            return false;
+        }
+        klog::verbose("place", "placed {}", p.path);
+    }
+    return true;
 }
 
 // The package from `state` on, as `ranges` brings it. An error of the sink's,
@@ -248,27 +372,45 @@ void set_deposit(std::string_view folder)
 
 const std::string& deposit() { return s_deposit; }
 
-std::vector<PlaceFile> nup_plan(const std::string& title, const std::string& app_id, int64_t version_code, uint64_t size,
-                                bool split)
+std::string part_path(const PlaceFile& file)
+{
+    if (!file.in_folder) return file.path + PART;
+    return parent_of(file.path) + PART + "/" + leaf_of(file.path);
+}
+
+std::vector<PlaceFile> place_files(const Placement& what)
 {
     std::vector<PlaceFile> out;
-    const auto             files = lantern::nup_files(title, app_id, version_code, size, split);
-    for (const auto& f : files) {
-        std::string path(f.path);
-        // The library names its files under /Games/; the setting moves them to another folder of the card.
-        if (s_deposit != DEFAULT_DEPOSIT && path.starts_with(DEFAULT_DEPOSIT)) path = s_deposit + path.substr(DEFAULT_DEPOSIT.size());
-        out.push_back({ std::move(path), (uint64_t)f.size });
-    }
-    klog::verbose("place", "plan: {} file(s) under {}", out.size(), s_deposit);
+    const auto             form = what.folder_parts ? lantern::PartsForm::folder : lantern::PartsForm::numbered;
+    const auto             add = [&](const auto& files, bool nup) {
+        for (const auto& f : files) {
+            std::string path(f.path);
+            // The library names a nup's files under /Games/; the setting moves them to another folder of the card.
+            if (nup && s_deposit != DEFAULT_DEPOSIT && path.starts_with(DEFAULT_DEPOSIT)) path = s_deposit + path.substr(DEFAULT_DEPOSIT.size());
+            out.push_back({ std::move(path), (uint64_t)f.size, false });
+        }
+    };
+    if (what.format == "nup")
+        add(lantern::nup_files(what.title, what.app_id, what.version_code, what.size, what.split, form), true);
+    else
+        add(lantern::launcher_files({ .folder = s_deposit, .title = what.title, .app_id = what.app_id,
+                                      .version_code = what.version_code, .format = what.format, .size = what.size,
+                                      .fat32 = what.split, .form = form }),
+            false);
+    if (what.folder_parts && out.size() > 1)
+        for (PlaceFile& f : out) f.in_folder = true;
+    klog::debug("place", "plan: {} {} file(s) under {}{}", out.size(), what.format, s_deposit,
+                out.size() > 1 ? (what.folder_parts ? ", parts in a folder" : ", numbered parts") : "");
     return out;
 }
 
 void drop_parts(const std::vector<PlaceFile>& plan, const std::string& sd_root)
 {
     for (const PlaceFile& p : plan) {
-        const std::string part = absolute(sd_root, p.path) + PART;
+        const std::string part = absolute(sd_root, part_path(p));
         if (std::remove(part.c_str()) == 0) klog::debug("place", "part deleted: {}", p.path);
     }
+    if (!plan.empty() && plan.front().in_folder) ::rmdir(absolute(sd_root, parent_of(part_path(plan.front()))).c_str());
 }
 
 uint64_t resumable(const std::vector<PlaceFile>& plan, const std::string& sd_root)
@@ -277,7 +419,7 @@ uint64_t resumable(const std::vector<PlaceFile>& plan, const std::string& sd_roo
     bool     short_seen = false;
     bool     fits = true;
     for (const PlaceFile& p : plan) {
-        const std::string part = absolute(sd_root, p.path) + PART;
+        const std::string part = absolute(sd_root, part_path(p));
         const bool        there = exists(part);
         const uint64_t    n = size_of(part);
         if (!there) {
@@ -301,7 +443,8 @@ uint64_t resumable(const std::vector<PlaceFile>& plan, const std::string& sd_roo
 
 PlaceResult place_nup(lantern::Client& client, const PackageRequest& request, const std::vector<PlaceFile>& plan,
                       const std::string& sd_root, const std::atomic<bool>* stop,
-                      const std::function<void(uint64_t)>& progress, install::Source* ranges, const LineWatch* watch)
+                      const std::function<void(uint64_t)>& progress, install::Source* ranges, const LineWatch* watch,
+                      const std::set<std::string>& ours)
 {
     PlaceResult out;
     const auto  t0 = std::chrono::steady_clock::now();
@@ -324,7 +467,24 @@ PlaceResult place_nup(lantern::Client& client, const PackageRequest& request, co
             klog::warn("place", "refused a path outside {}", s_deposit);
             return out;
         }
-    if (!paths::ensure_dir(absolute(sd_root, parent_of(plan.front().path)))) {
+    if (taken(plan, sd_root, ours)) {
+        if (!already_there(plan, sd_root, *digest, request.size, stop) || !name_parts(plan, sd_root, &out.why)) {
+            if (stop && stop->load()) {
+                out.stopped = true;
+                return out;
+            }
+            out.why = "a file of this name is already in the folder and Pulka did not put it there: move or rename it, then try again";
+            klog::warn("place", "{}", out.why);
+            return out;
+        }
+        drop_parts(plan, sd_root);
+        klog::info("place", "the card holds this very package already: kept");
+        if (progress) progress(request.size);
+        out.ok = true;
+        out.files = plan;
+        return out;
+    }
+    if (!paths::ensure_dir(absolute(sd_root, parent_of(part_path(plan.front()))))) {
         out.why = "the deposit folder could not be made on the SD card";
         klog::warn("place", "{}", out.why);
         return out;
@@ -333,7 +493,8 @@ PlaceResult place_nup(lantern::Client& client, const PackageRequest& request, co
     // What an earlier try left: taken up when it is a prefix of this package.
     lantern::DownloadState state;
     uint64_t               have = resumable(plan, sd_root);
-    if (have > 0 && !hash_prefix(plan, sd_root, have, &state.hash)) {
+    const auto parts = [&](const PlaceFile& p) { return absolute(sd_root, part_path(p)); };
+    if (have > 0 && !hash_prefix(plan, parts, have, &state.hash)) {
         klog::warn("place", "resume: the parts could not be read back, started over");
         drop_parts(plan, sd_root);
         have = 0;
@@ -376,23 +537,37 @@ PlaceResult place_nup(lantern::Client& client, const PackageRequest& request, co
         }
         return out;
     }
-    // The whole file matched: each part is the size planned, then renamed.
+    // The whole file matched: each part is the size planned, read back from
+    // the card and checked again, then renamed.
     for (const PlaceFile& p : plan)
-        if (size_of(absolute(sd_root, p.path) + PART) != p.size) {
+        if (size_of(parts(p)) != p.size) {
             out.why = "the file is not the size the server announced";
             klog::warn("place", "{}: {}", out.why, p.path);
             drop_parts(plan, sd_root);
             return out;
         }
-    for (const PlaceFile& p : plan) {
-        const std::string final_path = absolute(sd_root, p.path);
-        std::string       e;
-        if (!paths::replace_file(final_path, final_path + PART, "", &e)) {
-            out.why = "could not write " + p.path + (e.empty() ? "" : ": " + e);
-            klog::warn("place", "{}", out.why);
+    lantern::Sha256::State back;
+    if (!hash_prefix(plan, parts, request.size, &back, stop) || !matches(back, *digest)) {
+        if (stop && stop->load()) {
+            out.stopped = true;
+            klog::info("place", "stopped while reading back: the parts are kept");
             return out;
         }
-        klog::verbose("place", "placed {}", p.path);
+        out.why = "what was read back from the SD card is not what was downloaded";
+        klog::warn("place", "{}: the parts are deleted", out.why);
+        drop_parts(plan, sd_root);
+        return out;
+    }
+    klog::debug("place", "read back from the card: SHA-256 matches");
+    // Looked at again: the download may have taken hours.
+    if (taken(plan, sd_root, ours)) {
+        out.why = "a file of this name is already in the folder and Pulka did not put it there: move or rename it, then try again";
+        klog::warn("place", "{}", out.why);
+        return out;
+    }
+    if (!name_parts(plan, sd_root, &out.why)) {
+        klog::warn("place", "{}", out.why);
+        return out;
     }
     out.ok = true;
     out.files = plan;
@@ -503,6 +678,14 @@ void PlacedBook::erase(const std::string& app_id)
     records.erase(app_id);
 }
 
+std::set<std::string> PlacedBook::files() const
+{
+    std::set<std::string> out;
+    for (const auto& [id, r] : records)
+        for (const std::string& f : r.files) out.insert(lower(f));
+    return out;
+}
+
 std::map<std::string, int64_t> PlacedBook::versions() const
 {
     std::map<std::string, int64_t> out;
@@ -531,6 +714,8 @@ std::vector<std::string> delete_files(const std::vector<std::string>& files, con
             klog::debug("place", "deleted {}", f);
         }
         std::remove((abs + PART).c_str());
+        // The folder of a file's parts goes with its last one (rmdir leaves one that is not empty).
+        if (part_leaf(leaf_of(f))) ::rmdir(parent_of(abs).c_str());
     }
     return left;
 }
