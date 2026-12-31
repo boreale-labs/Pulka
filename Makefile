@@ -272,7 +272,7 @@ homebrew_cycle_LIBS  := $(LANTERN_LIB) -lz
 $(TESTOUT)/homebrew_cycle: $(LANTERN_LIB)
 
 # A source of homebrew in Bivouac's open format: its files read, one beside another, where a file may go.
-open_source_SRC  := source/homebrew/open_source.cpp source/library/catalog.cpp source/library/facts.cpp source/saves/archive.cpp $(KIT)/util/paths.cpp $(KIT)/util/zip_write.cpp tests/open_source/test.cpp
+open_source_SRC  := source/homebrew/open_source.cpp source/library/catalog.cpp source/library/facts.cpp source/saves/archive.cpp $(KIT)/util/sha256.cpp $(KIT)/util/paths.cpp $(KIT)/util/zip_write.cpp tests/open_source/test.cpp
 open_source_LIBS := -lz
 
 # The sources of homebrew the user reads (sources.json), and what of theirs is already on the SD card.
@@ -414,6 +414,7 @@ verify_title_SRC := $(INSTALL_FORMATS) source/install/recompress_meta.cpp source
 library_repair_SRC := source/library/catalog.cpp source/library/repair_plan.cpp tests/library_repair/test.cpp
 # A game's local save copies: their names and which to delete.
 local_backups_SRC := source/saves/local_backups.cpp tests/local_backups/test.cpp
+save_history_SRC   := source/saves/history.cpp source/saves/local_backups.cpp $(KIT)/util/paths.cpp tests/save_history/test.cpp
 # What Pulka says of the entries of the notification bell: order, tab, which can be ignored.
 NOTICE_RULES := $(KIT)/util/date.cpp $(KIT)/action/notice_logic.cpp source/action/notice_rules.cpp
 notice_rules_SRC := $(NOTICE_RULES) tests/notice_rules/test.cpp
@@ -440,10 +441,10 @@ library_charts_SRC := source/library/charts.cpp source/library/catalog.cpp sourc
 # When each game was first seen on a server; the wishlist's ids.
 library_seen_SRC := source/library/seen.cpp tests/library_seen/test.cpp
 # A game's save as a zip archive, and back.
-save_archive_SRC  := source/saves/archive.cpp $(KIT)/util/zip_write.cpp $(KIT)/util/paths.cpp tests/save_archive/test.cpp
+save_archive_SRC  := source/saves/archive.cpp $(KIT)/util/sha256.cpp $(KIT)/util/zip_write.cpp $(KIT)/util/paths.cpp tests/save_archive/test.cpp
 save_archive_LIBS := -lz
 # A save replaced by an archive, over a journalled stand-in: cuts and failures.
-save_restore_SRC  := source/saves/restore.cpp source/saves/archive.cpp $(KIT)/util/zip_write.cpp $(KIT)/util/paths.cpp tests/save_restore/test.cpp
+save_restore_SRC  := source/saves/restore.cpp source/saves/archive.cpp $(KIT)/util/sha256.cpp $(KIT)/util/zip_write.cpp $(KIT)/util/paths.cpp tests/save_restore/test.cpp
 save_restore_LIBS := -lz
 # The cheat files on the SD card: build ids, their paths, those installed.
 library_services_SRC := source/library/services.cpp $(KIT)/util/paths.cpp tests/library_services/test.cpp
@@ -706,7 +707,7 @@ install_package_FUZZ_LIBS := -lzstd
 install_bktr_FUZZ       := $(filter-out tests/%,$(bktr_SRC)) tests/fuzz/install_bktr/fuzz.cpp
 install_ivfc_FUZZ       := $(filter-out tests/%,$(ivfc_SRC)) tests/fuzz/install_ivfc/fuzz.cpp
 install_recompress_FUZZ := $(filter-out tests/%,$(recompress_SRC)) tests/fuzz/install_recompress/fuzz.cpp
-save_archive_FUZZ      := source/saves/archive.cpp tests/fuzz/save_archive/fuzz.cpp
+save_archive_FUZZ      := source/saves/archive.cpp $(KIT)/util/sha256.cpp tests/fuzz/save_archive/fuzz.cpp
 save_archive_FUZZ_LIBS := -lz
 camp_FUZZ              := $(filter-out tests/%,$(camp_SRC)) tests/fuzz/camp/fuzz.cpp
 camp_FUZZ_LIBS         := -lz

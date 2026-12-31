@@ -57,6 +57,8 @@
   "saves_back_text": "随时把备份放回主机。",
   "saves_old": "不会丢失",
   "saves_old_text": "替换存档之前，Pulka 会先把旧存档保留在 SD 卡上。",
+  "saves_card": "保存在卡上",
+  "saves_card_text": "Pulka 还将所有存档保存在 SD 卡上，仅在有变化时记录，每个用户保留最近 10 份。",
   "stands_title": "今晚玩什么？",
   "stands_text": "“{{app:tabs/home}}”会推荐一款游戏，并告诉你理由。如果你的服务器会统计，它还会显示那里玩得最多的游戏。",
   "safe_title": "用手机打开这扇门",

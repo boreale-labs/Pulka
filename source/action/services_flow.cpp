@@ -9,6 +9,7 @@
 #include <format>
 #include <aurore.hpp>
 #include <cstdio>
+#include <mutex>
 #include <map>
 #include <set>
 #include <utility>
@@ -354,12 +355,14 @@ void back_up(const Loaded& l, const CoreSaveUser& user, uint64_t title_id, const
         const std::string zip = paths::cache_dir() + "/save_upload.zip";
         paths::ensure_dir(paths::cache_dir());
         char root[512];
+        std::unique_lock mounted(save_restore_flow::mount_lock());
         bool ok = R_SUCCEEDED(core_save_mount(&user, title_id, false, root, sizeof root));
         if (!ok) why = "pulka/services/save_mount_failed"_i18n;
         klog::debug("saves", "backup {:016X}: save mount {}", title_id, ok ? "ok" : "failed");
         if (ok) {
             ok = save_archive::zip_dir(root, zip, nullptr, &why);
             core_save_unmount();
+            mounted.unlock();
             klog::debug("saves", "backup {:016X}: zipped {} in {} ms{}", title_id, ok ? "ok" : "failed", ms_since(t0),
                         ok ? "" : " (" + why + ")");
         }

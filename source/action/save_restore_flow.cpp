@@ -36,8 +36,15 @@ bool refused()
     return false;
 }
 
+std::mutex& mount_lock()
+{
+    static std::mutex lock;
+    return lock;
+}
+
 save_restore::Outcome run(const CoreSaveUser& user, uint64_t title_id, const std::string& zip, const std::string& kept, std::string* why)
 {
+    const std::lock_guard   mounted(mount_lock());
     critical_section::Guard critical("save restore");
     const save_restore::Save save{
         [&user, title_id](bool writable, std::string* root) {

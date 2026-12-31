@@ -51,6 +51,10 @@ Um servidor pode oferecer um jogo como pacote **NUP**, o formato que os launcher
 - Uma versão mais recente do mesmo jogo só substitui os ficheiros antigos depois de estar completa e verificada. **Remover de Games** (na página do jogo) apaga os ficheiros, nunca os jogos guardados do launcher.
 - A lista do que foi depositado é `sd:/config/pulka/placed.json`. Nada é instalado: o jogo não está na lista da consola.
 
+## Cópias dos dados guardados
+
+*Preferências › Transferências › Cópias dos dados guardados* mantém os dados guardados dos teus jogos no cartão SD, em `sd:/config/pulka/saves/<title id>/`. **Copiar agora todos os dados guardados** copia os de cada jogo, de cada utilizador da consola; com **Copiar os dados guardados ao abrir o Pulka** (desligado de início) isso acontece em cada arranque, e a cópia antes de uma atualização (ligada) abrange o jogo que vai ser atualizado. Dados que não mudaram não são copiados de novo, ficam as 10 últimas cópias de cada utilizador, e `history.json` ao lado diz quando cada uma foi feita, de quem é, a versão do jogo e uma impressão digital do conteúdo. **Cópias no cartão SD** lista-as por jogo com o espaço que ocupam; dali ou do menu do jogo pode repor-se uma cópia. Copiar apenas lê os dados; o que um jogo transfere sozinho (BCAT) fica fora da cópia geral.
+
 ## Definições
 
 Sob a fila, e em [`config.json`](../config.md):

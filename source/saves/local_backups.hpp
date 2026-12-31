@@ -14,7 +14,7 @@
 namespace local_backups
 {
 
-constexpr size_t KEEP = 3;   // the copies kept of each user's save of a game
+constexpr size_t KEEP = 10;   // the copies kept of each user's save of a game
 
 // data_dir()/saves/<TITLE ID>: where a game's copies are.
 std::string dir_of(const std::string& data_dir, uint64_t title_id);

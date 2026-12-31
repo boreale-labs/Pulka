@@ -201,7 +201,10 @@ void load(const lantern_kit::Server& server, const std::function<void(std::share
     }
     s_loading = true;
     klog::info("homebrew", "catalogue read starts");
-    ui::in_background("homebrew", [server, done]() {
+    // Which of an entry's packages is taken, and what is shown apart.
+    const homebrew::Console on = homebrew_console::here();
+    const std::string       console = on == homebrew::Console::Switch2 ? "switch2" : on == homebrew::Console::Switch1 ? "switch1" : "";
+    ui::in_background("homebrew", [server, done, console]() {
         const auto t_start = std::chrono::steady_clock::now();
         lantern_kit::Platform platform;
         auto                  data = std::make_shared<Loaded>();
@@ -215,7 +218,7 @@ void load(const lantern_kit::Server& server, const std::function<void(std::share
             // The server's grant key, for serving its files to peers (SPEC.md 19.4).
             const std::string server_uid = c.uid, grant_key = c.grant_key;
             aurore::sync([server_uid, grant_key]() { if (!grant_key.empty()) peer_flow::note_server(server_uid, grant_key); });
-            why = lantern_app::fetch_homebrew(*c.client, platform.env().platform, c.endpoint, "", data->list);
+            why = lantern_app::fetch_homebrew(*c.client, platform.env().platform, c.endpoint, "", console, data->list);
         }
         klog::debug("homebrew", "catalogue fetched in {} ms: {} item(s), {}",
                     std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t_start).count(),

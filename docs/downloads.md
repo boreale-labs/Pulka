@@ -87,6 +87,10 @@ A server can offer a game as a **NUP** package, the format the Switch 2 launcher
 - A newer version of the same game replaces the older files only once it is complete and checked. **Remove from Games** (on the game's page) deletes the files, never the launcher's saves.
 - The list of what was placed is `sd:/config/pulka/placed.json`. Nothing is installed: the game is not in the console's own list.
 
+## Save copies
+
+*Preferences › Downloads › Save copies* keeps your games' saves on the SD card, in `sd:/config/pulka/saves/<title id>/`. **Copy all saves now** copies every game's save, for every user of the console; with **Copy the saves when Pulka opens** (off by default) it happens at each start, and **Copy the saves before an update** (on) covers the game about to be updated. A save that has not changed is not copied again, the last 10 copies of each user are kept, and `history.json` beside them says when each was made, whose it is, the game's version and a fingerprint of its contents. **Copies on the SD card** lists them by game with the room they take; a copy is put back from there or from the game's own menu. Copying only reads the saves; the data a game downloaded by itself (BCAT) is left out of the copy of everything.
+
 ## Settings
 
 Under the queue, and in [`config.json`](config.md):

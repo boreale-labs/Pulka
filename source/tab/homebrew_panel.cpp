@@ -18,6 +18,7 @@
 #include "action/server_sharing_flow.hpp"
 #include "action/source_install.hpp"
 #include "activity/homebrew_activity.hpp"
+#include "library/split_grid.hpp"
 #include "library/server_reason.hpp"
 #include "ui/ui.hpp"
 #include "util/klog.hpp"
@@ -238,9 +239,14 @@ std::vector<HomebrewPanel::Item> HomebrewPanel::gather() const
             item.size = one.size;
             if (this->what.source.empty() && (this->what.sources || this->what.servers.size() > 1)) item.place = homebrew_flow::server_of(*this->data, i).name;
             item.state = standing == homebrew_flow::Standing::Update ? 2 : standing == homebrew_flow::Standing::Installed ? 1 : 0;
+            item.apart = one.apart;
             out.push_back(std::move(item));
         }
-    if (!this->what.sources) return out;
+    // Without the sources the servers' own order stands
+    if (!this->what.sources) {
+        std::ranges::stable_partition(out, [](const Item& item) { return !item.apart; });
+        return out;
+    }
     for (const source_flow::Data& from : source_flow::read()) {
         if (!this->what.source.empty() && from->address != this->what.source) continue;
         for (const open_source::Row& row : from->rows) {
@@ -307,6 +313,8 @@ std::vector<HomebrewPanel::Item> HomebrewPanel::gather() const
         }
         return lower_before(a.name, b.name);
     });
+    // Whatever the order, those for the Switch 1 alone after the others
+    std::ranges::stable_partition(out, [](const Item& item) { return !item.apart; });
     return out;
 }
 
@@ -365,7 +373,8 @@ void HomebrewPanel::rebuild()
     ui::set_text(this->status, on_pill ? "" : said);
     ui::set_visible(this->status, !on_pill);
     std::string  key = (on_pill ? said : "") + std::to_string(now.size()) + "\n";
-    for (const Item& item : now) key += item.key + "|" + std::to_string(item.state) + "|" + (item.row ? item.row->rev : item.version) + "\n";
+    for (const Item& item : now)
+        key += item.key + "|" + std::to_string(item.state) + (item.apart ? "a|" : "|") + (item.row ? item.row->rev : item.version) + "\n";
     if (key == this->built_key && this->box) {
         // The same ones: only read again, their tiles stay
         this->items = std::move(now);
@@ -384,6 +393,8 @@ void HomebrewPanel::rebuild()
     const std::string was = focused >= 0 && (size_t)focused < this->items.size() ? this->items[(size_t)focused].key : "";
     this->built_key = key;
     this->items = std::move(now);
+    this->split = this->items.size() - (size_t)std::ranges::count(this->items, true, &Item::apart);
+    this->last_row = nullptr;
 
     // New tiles in a new box, the focus moved, then the old one removed.
     const Sight sight(this->host);
@@ -456,23 +467,30 @@ void HomebrewPanel::add_tiles()
 {
     const size_t per_row = (size_t)(this->columns ? this->columns : GameTile::columns());
     const size_t until = std::min(this->items.size(), this->tiles.size() + PAGE / per_row * per_row);
-    aurore::Box* row = nullptr;
     while (this->tiles.size() < until) {
-        if (this->tiles.size() % per_row == 0) {
-            row = new aurore::Box(aurore::Axis::ROW);
-            if (this->columns) row->setMarginLeft(-GameTile::SMALL_LEFT);
-            this->box->addView(row);
+        if (this->tiles.size() == this->split) {
+            aurore::Label* heading = cadran::kit::label("pulka/homebrew/switch1_only"_i18n, 19, "cadran/text2");
+            heading->setMarginTop(this->split ? 10 : 0);
+            heading->setMarginBottom(12);
+            if (!this->columns) heading->setMarginLeft((GameTile::WIDTH - GameTile::COVER) / 2);   // where the covers begin
+            this->box->addView(heading);
         }
-        row->addView(this->make_tile(this->tiles.size()));
+        if (library::split_cell(this->tiles.size(), this->split, per_row).column == 0) {
+            this->last_row = new aurore::Box(aurore::Axis::ROW);
+            if (this->columns) this->last_row->setMarginLeft(-GameTile::SMALL_LEFT);
+            this->box->addView(this->last_row);
+        }
+        this->last_row->addView(this->make_tile(this->tiles.size()));
     }
 }
 
 void HomebrewPanel::keep_column()
 {
     const size_t per_row = (size_t)(this->columns ? this->columns : GameTile::columns());
-    for (const size_t row : { this->current / per_row - 1, this->current / per_row + 1 }) {
-        if (row >= (this->tiles.size() + per_row - 1) / per_row) continue;
-        aurore::View* tile = this->tiles[std::min(row * per_row + this->current % per_row, this->tiles.size() - 1)];
+    const library::Cell at = library::split_cell(this->current, this->split, per_row);
+    for (const size_t row : { at.row - 1, at.row + 1 }) {   // above the first wraps past the last
+        if (row >= library::split_rows(this->tiles.size(), this->split, per_row)) continue;
+        aurore::View* tile = this->tiles[library::split_index(row, at.column, this->split, this->tiles.size(), per_row)];
         tile->getParent()->setLastFocusedView(tile);
     }
 }

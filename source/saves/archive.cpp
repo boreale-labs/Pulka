@@ -18,6 +18,7 @@
 #include <zlib.h>
 
 #include "util/klog.hpp"
+#include "util/sha256.hpp"
 
 namespace save_archive
 {
@@ -588,6 +589,82 @@ bool matches(const std::string& zip_path, const std::string& dir, std::string* w
     }
     if (files != there.size()) return fail(why, "read back: a file too many");
     klog::debug("saves", "read back: {} file(s) match", files);
+    return true;
+}
+
+namespace
+{
+std::string content_digest(std::vector<std::pair<std::string, std::array<uint8_t, 32>>>& files, const std::vector<uint64_t>& sizes)
+{
+    // Sorted by path, each with its size (kept beside by the index it had).
+    std::vector<size_t> order(files.size());
+    for (size_t i = 0; i < order.size(); i++) order[i] = i;
+    std::sort(order.begin(), order.end(), [&](size_t a, size_t b) { return files[a].first < files[b].first; });
+    Sha256 all;
+    for (size_t i : order) {
+        std::string line = files[i].first;
+        line += '\0';
+        line += std::to_string(sizes[i]);
+        line += '\0';
+        all.update(line);
+        all.update(std::span<const uint8_t>(files[i].second));
+    }
+    return all.hex();
+}
+}   // namespace
+
+bool content_of_dir(const std::string& dir, Content* out, std::string* why)
+{
+    std::vector<Found> found;
+    if (!walk(dir, "", &found, why)) return false;
+    std::vector<std::pair<std::string, std::array<uint8_t, 32>>> files;
+    std::vector<uint64_t>                                        sizes;
+    std::vector<uint8_t>                                         buf(CHUNK);
+    uint64_t                                                     total = 0;
+    for (const Found& f : found) {
+        if (f.folder) continue;
+        File in(std::fopen(f.path.c_str(), "rb"));
+        if (!in) return fail(why, "cannot read " + f.path);
+        Sha256   sha;
+        uint64_t size = 0;
+        for (size_t n; (n = std::fread(buf.data(), 1, buf.size(), in.get())) > 0; size += n)
+            sha.update(std::span<const uint8_t>(buf.data(), n));
+        if (std::ferror(in.get())) return fail(why, "cannot read " + f.path);
+        files.emplace_back(f.rel, sha.digest());
+        sizes.push_back(size);
+        total += size;
+    }
+    out->sha256 = content_digest(files, sizes);
+    out->bytes = total;
+    klog::verbose("saves", "content of a folder: {} file(s), {} byte(s)", files.size(), total);
+    return true;
+}
+
+bool content_of_zip(const std::string& zip_path, Content* out, std::string* why)
+{
+    std::vector<Entry> entries;
+    if (!read_entries(zip_path, &entries, why)) return false;
+    File in(std::fopen(zip_path.c_str(), "rb"));
+    if (!in) return fail(why, "cannot read " + zip_path);
+    std::vector<std::pair<std::string, std::array<uint8_t, 32>>> files;
+    std::vector<uint64_t>                                        sizes;
+    uint64_t                                                     total = 0;
+    for (const Entry& en : entries) {
+        // The mark of an empty save is no file of it.
+        if (en.folder || (entries.size() == 1 && en.name == EMPTY_MARK && !en.size)) continue;
+        Sha256     sha;
+        const auto add = [&sha](const uint8_t* data, size_t n) {
+            sha.update(std::span<const uint8_t>(data, n));
+            return true;
+        };
+        if (!read_data(in.get(), en, add, why)) return false;
+        files.emplace_back(en.name, sha.digest());
+        sizes.push_back(en.size);
+        total += en.size;
+    }
+    out->sha256 = content_digest(files, sizes);
+    out->bytes = total;
+    klog::verbose("saves", "content of an archive: {} file(s), {} byte(s)", files.size(), total);
     return true;
 }
 

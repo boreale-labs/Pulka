@@ -1,10 +1,13 @@
-// local_saves_flow — a game's saves copied to the SD card (saves/local_backups): the save of every
-// user of the console that has one, as a zip, the last few of each user kept. Made by hand from the
-// storage screen, and by itself before an update installs (download_flow).
+// local_saves_flow — the games' saves copied to the SD card (saves/local_backups), with a history
+// of what each copy holds (saves/history): the save of every user of the console that has one, as a
+// zip, only when it holds something new, the last few of each user kept. Made by hand from the
+// storage screen (a game) or Preferences (every game), by itself before an update installs
+// (download_flow) and, when asked, as Pulka opens. Copies are only ever read from the console.
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #pragma once
 
 #include <cstdint>
+#include <functional>
 #include <string>
 
 namespace local_saves_flow
@@ -12,16 +15,32 @@ namespace local_saves_flow
 
 struct Outcome
 {
-    size_t      copies = 0;   // the zips made
-    std::string error;        // the first thing that failed ("" when none)
+    size_t      copies = 0;      // the zips made
+    size_t      unchanged = 0;   // saves already kept as they are
+    std::string error;           // the first thing that failed ("" when none)
 };
+
+// What the history says of a game beside its saves. From the UI thread (installed_flow).
+struct About
+{
+    std::string game;            // "" when the console does not name it
+    uint32_t    version = 0;
+};
+About about(uint64_t title_id);
 
 // The copies of game `title_id` (its base game's id), then the old ones deleted. Reads the saves and
 // writes the SD card: on a worker thread. A user with no save of the game has no copy; none is not an error.
-Outcome back_up_game(uint64_t title_id);
+Outcome back_up_game(uint64_t title_id, const About& about);
 
 // "Back up the saves" of the storage screen: back_up_game on a worker, then what it made.
 void open(uint64_t title_id, const std::string& name);
+
+// "Copy all saves now" of Preferences: every game with a save, every user, on a worker, with a
+// dialog that says how far it got and may stop it. `after` once it ends.
+void open_all(const std::function<void()>& after = {});
+
+// Once a run, when the preference asks: the same, silent unless something was copied or failed.
+void at_start();
 
 // "Restore a saved copy" of the storage screen: the copies of the game on the SD card (back_up_game's),
 // the newest first; the one picked replaces the save of its user, the save it replaces kept beside
