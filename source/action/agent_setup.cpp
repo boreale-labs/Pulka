@@ -68,7 +68,10 @@ void install()
     // own screen (from Connections), so Components offers neither the install
     // of the sysmodule nor its settings.
     if (sys_platform_get_is_switch2()) {
-        agent_plugin_flow::set_app({ .kaihen = kaihen::plugin_support, .release = kaihen::release });
+        agent_plugin_flow::App plugin;
+        plugin.kaihen  = kaihen::plugin_support;
+        plugin.release = kaihen::release;
+        agent_plugin_flow::set_app(plugin);
         component_flow::set({ component_flow::probe_entry() });
         component_flow::set_more({});
     } else {
