@@ -126,6 +126,33 @@ void test_refused()
           c.put_away->empty());
 }
 
+// Only what the person ticked goes in, and an empty list says nothing.
+void test_chosen()
+{
+    using std::string;
+    const std::vector<string> all = { own_backup::PART_SETTINGS, own_backup::PART_WISHLIST, own_backup::PART_PUT_AWAY };
+    std::vector<string> parts = { own_backup::PART_WISHLIST };
+    own_backup::Contents c;
+    // Settings left out: they need not even be read.
+    CHECK(own_backup::read(own_backup::make(at(23), "1", { "nope", { A }, { C } }, nullptr, &parts), &c) == Status::Ok);
+    CHECK(c.settings.empty() && c.wishlist && c.wishlist->size() == 1 && !c.put_away);
+    CHECK(parts == std::vector<string>({ own_backup::PART_WISHLIST }));
+    parts = all;
+    std::string print, fewer;
+    CHECK(own_backup::read(own_backup::make(at(23), "1", { CONFIG, {}, { C } }, &print, &parts), &c) == Status::Ok);
+    CHECK(!c.settings.empty() && !c.wishlist && c.put_away && c.put_away->size() == 1);
+    CHECK(parts == std::vector<string>({ own_backup::PART_SETTINGS, own_backup::PART_PUT_AWAY }));
+    parts = { own_backup::PART_SETTINGS };
+    CHECK(!own_backup::make(at(23), "1", { CONFIG, {}, { C } }, &fewer, &parts).empty() && fewer != print);
+    // Nothing but empty lists: they go in, a backup holds something.
+    parts = { own_backup::PART_WISHLIST, own_backup::PART_PUT_AWAY };
+    c = {};
+    CHECK(own_backup::read(own_backup::make(at(23), "1", { "nope", {}, {} }, nullptr, &parts), &c) == Status::Ok);
+    CHECK(c.wishlist && c.wishlist->empty() && c.put_away && c.put_away->empty() && parts.size() == 2);
+    parts = { "later" };
+    CHECK(own_backup::make(at(23), "1", { CONFIG, { A }, {} }, nullptr, &parts).empty());
+}
+
 // A part left out of a backup is not an empty one: it says nothing about what
 // this console has.
 void test_partial()
@@ -156,5 +183,6 @@ int main()
     test_into();
     test_refused();
     test_partial();
+    test_chosen();
     return CHECK_DONE("own_backup");
 }

@@ -371,6 +371,9 @@
         "settings": "設定",
         "wishlist": "ほしいものリスト（{}）",
         "put_away": "提案しないゲーム（{}）",
+        "part_settings": "設定",
+        "part_wishlist": "ほしいものリスト",
+        "part_put_away": "提案しないゲーム",
         "newer": "新しいバージョンのPulkaで作られたバックアップです。復元するにはPulkaを更新してください。何も変更していません。",
         "newer_files": "この本体に、より新しいバージョンのPulkaのファイルがあります。先にPulkaを更新してください。",
         "not_written": "SDカードに書き込めませんでした。何も変更していません。"

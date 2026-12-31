@@ -1,6 +1,7 @@
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #include "util/own_backup.hpp"
 
+#include <algorithm>
 #include <format>
 #include <map>
 #include <utility>
@@ -57,24 +58,42 @@ std::string print_of(const std::map<std::string, std::string>& files)
 }
 }   // namespace
 
-std::string make(const std::tm& now, const std::string& version, const Held& held, std::string* print)
+std::string make(const std::tm& now, const std::string& version, const Held& held, std::string* print, std::vector<std::string>* parts)
 {
     backup_pack::Pack pack;
     pack.app     = APP;
     pack.version = version;
     pack.created = std::format("{:04}-{:02}-{:02} {:02}:{:02}", now.tm_year + 1900, now.tm_mon + 1, now.tm_mday, now.tm_hour, now.tm_min);
-    const std::string settings = settings_from(held.shared);
-    if (settings.empty()) {
-        klog::warn("backup", "own backup not made: config.json is not read");
+    const auto wanted = [parts](const char* id) { return !parts || std::ranges::contains(*parts, id); };
+    // What goes in, by id.
+    std::vector<std::string> in;
+    if (wanted(PART_SETTINGS)) {
+        const std::string settings = settings_from(held.shared);
+        if (settings.empty()) {
+            klog::warn("backup", "own backup not made: config.json is not read");
+            return "";
+        }
+        pack.files[SETTINGS] = settings;
+        in.emplace_back(PART_SETTINGS);
+    }
+    const bool wishlist = wanted(PART_WISHLIST), put_away = wanted(PART_PUT_AWAY);
+    // An empty list says nothing, unless the backup would hold nothing at all.
+    const bool something = !in.empty() || (wishlist && !held.wishlist.empty()) || (put_away && !held.put_away.empty());
+    const auto list      = [&](bool asked, const char* id, const char* entry, const std::vector<uint64_t>& games) {
+        if (!asked || (games.empty() && something)) return;
+        pack.files[entry] = library::ids_text(games);
+        in.emplace_back(id);
+    };
+    list(wishlist, PART_WISHLIST, WISHLIST, held.wishlist);
+    list(put_away, PART_PUT_AWAY, PUT_AWAY, held.put_away);
+    if (in.empty()) {
+        klog::warn("backup", "own backup not made: no part asked for is one of Pulka's");
         return "";
     }
-    pack.files[SETTINGS] = settings;
-    pack.files[WISHLIST] = library::ids_text(held.wishlist);
-    pack.files[PUT_AWAY] = library::ids_text(held.put_away);
+    if (parts) *parts = std::move(in);
     if (print) *print = print_of(pack.files);
     const std::string bytes = backup_pack::write(now, pack);
-    klog::debug("backup", "own backup made: {} game(s) wished for, {} put away, {} byte(s)", held.wishlist.size(), held.put_away.size(),
-                bytes.size());
+    klog::debug("backup", "own backup made: {} of its parts, {} byte(s)", pack.files.size(), bytes.size());
     return bytes;
 }
 

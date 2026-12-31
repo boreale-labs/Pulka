@@ -371,6 +371,9 @@
         "settings": "Instellingen",
         "wishlist": "Verlanglijst ({})",
         "put_away": "Niet voorgestelde games ({})",
+        "part_settings": "instellingen",
+        "part_wishlist": "verlanglijst",
+        "part_put_away": "niet voorgestelde games",
         "newer": "Deze back-up komt van een nieuwere versie van Pulka. Werk Pulka bij om hem terug te zetten. Er is niets veranderd.",
         "newer_files": "Bestanden op deze console komen van een nieuwere versie van Pulka. Werk eerst Pulka bij.",
         "not_written": "De SD-kaart kon niet worden beschreven. Er is niets veranderd."

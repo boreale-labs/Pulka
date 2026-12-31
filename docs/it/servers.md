@@ -95,6 +95,8 @@ La prima volta Pulka chiede il tuo consenso e mostra una **frase di recupero** d
 
 La schermata indica il backup più grande che il server accetta e quanti ne conserva per console. Mentre uno viene inviato, mostra la fase, ciò che ha già lasciato la console e ciò che contiene (le impostazioni, la lista dei desideri, i giochi da non suggerire, ciascuno con la sua dimensione). Puoi lasciare la schermata: l'invio continua finché Pulka resta aperto, e non ne parte un secondo. Chiudere Pulka lo interrompe. *Vedi il contenuto*, su un backup già presente, elenca le stesse cose per quello.
 
+*Cosa contengono i miei backup*, in quella schermata, sceglie cosa vi entra: le impostazioni, la lista dei desideri, i giochi da non suggerire (all'inizio tutti e tre, almeno uno). Un elenco vuoto viene lasciato fuori. Se una parte scelta non si legge, non parte nessun backup e la campanella lo dice, così quelli incompleti non scacciano mai quelli completi. Il ripristino cambia solo ciò che il backup contiene; il resto rimane sulla console com'è. Un server può chiedere di sapere quali tipi di dati contiene un backup, con la versione di Pulka, mai il loro contenuto: lo sa solo se accetti, e un server che lo richiede non prende nuovi backup senza.
+
 Ripristinarne uno sostituisce le impostazioni di Pulka, la lista dei desideri e i giochi da non suggerire; i server restano come sono. Un backup che non si apre per intero, o fatto da un Pulka più recente, non cambia nulla. Su un'altra console li apre la frase di recupero. *Interrompi i backup* chiede se tenere o cancellare quelli sul server.
 
 ## Condivisione con il server

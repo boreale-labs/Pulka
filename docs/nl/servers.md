@@ -95,6 +95,8 @@ De eerste keer vraagt Pulka je toestemming en toont het een **herstelzin** om op
 
 Het scherm toont de grootste back-up die de server aanneemt en hoeveel hij er per console bewaart. Terwijl er een wordt verzonden, toont het de stap, wat de console al heeft verlaten en wat de back-up bevat (de instellingen, de verlanglijst, de niet voorgestelde games, elk met hun grootte). Je kunt het scherm verlaten: het verzenden gaat door zolang Pulka open blijft, en er start geen tweede. Pulka sluiten stopt het. *Inhoud bekijken*, bij een bestaande back-up, toont hetzelfde voor die back-up.
 
+*Wat mijn back-ups bevatten*, op dat scherm, kiest wat erin gaat: de instellingen, de verlanglijst, de niet voorgestelde games (in het begin alle drie, minstens één). Een lege lijst blijft erbuiten. Kan een gekozen onderdeel niet gelezen worden, dan wordt er geen back-up verstuurd en meldt de bel dat, zodat onvolledige nooit volledige verdringen. Terugzetten verandert alleen wat de back-up bevat; de rest blijft op de console zoals het is. Een server kan vragen welke soorten gegevens een back-up bevat, met de versie van Pulka, nooit de inhoud: dat hoort hij alleen als je ja zegt, en een server die het eist, neemt zonder dat geen nieuwe back-up aan.
+
 Er een terugzetten vervangt de instellingen van Pulka, de verlanglijst en de games die niet voorgesteld worden; de servers blijven zoals ze zijn. Een back-up die niet helemaal opent, of door een nieuwere Pulka is gemaakt, verandert niets. Op een andere console opent de herstelzin ze. *De back-ups stoppen* vraagt of die op de server blijven of gewist worden.
 
 ## Delen met de server

@@ -371,6 +371,9 @@
         "settings": "Einstellungen",
         "wishlist": "Wunschliste ({})",
         "put_away": "Nicht vorzuschlagende Spiele ({})",
+        "part_settings": "Einstellungen",
+        "part_wishlist": "Wunschliste",
+        "part_put_away": "nicht vorzuschlagende Spiele",
         "newer": "Diese Sicherung stammt von einer neueren Version von Pulka. Aktualisieren Sie Pulka, um sie wiederherzustellen. Nichts wurde geändert.",
         "newer_files": "Dateien auf dieser Konsole stammen von einer neueren Version von Pulka. Aktualisieren Sie zuerst Pulka.",
         "not_written": "Die SD-Karte konnte nicht beschrieben werden. Nichts wurde geändert."

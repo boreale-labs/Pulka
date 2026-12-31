@@ -95,6 +95,8 @@ Na primeira vez, o Pulka pede o seu acordo e mostra uma **frase de recuperação
 
 A tela informa o maior backup que o servidor aceita e quantos ele guarda por console. Enquanto um está sendo enviado, ela mostra a etapa, o que já saiu do console e o que ele contém (as configurações, a lista de desejos, os jogos para não sugerir, cada um com o seu tamanho). Você pode sair da tela: o envio continua enquanto o Pulka estiver aberto, e um segundo não começa. Fechar o Pulka interrompe o envio. *Ver o conteúdo*, em um backup já existente, mostra a mesma lista para ele.
 
+*O que meus backups contêm*, nessa tela, escolhe o que entra: as configurações, a lista de desejos, os jogos para não sugerir (os três no começo, ao menos um). Uma lista vazia fica de fora. Quando uma parte escolhida não pode ser lida, nenhum backup é enviado e o sino avisa, para que os incompletos nunca tomem o lugar dos completos. Restaurar muda só o que o backup contém; o resto continua no console como está. Um servidor pode pedir para saber que tipos de dados um backup contém, com a versão do Pulka, nunca o conteúdo: ele só fica sabendo se você aceitar, e um servidor que exige isso não recebe backups novos sem isso.
+
 Restaurar um substitui as configurações do Pulka, a lista de desejos e os jogos para não sugerir; os servidores ficam como estão. Um backup que não abre por inteiro, ou feito por um Pulka mais recente, não muda nada. Em outro console, a frase de recuperação abre os backups. *Parar os backups* pergunta se você quer manter ou apagar os do servidor.
 
 ## Compartilhamento com o servidor

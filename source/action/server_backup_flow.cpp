@@ -3,6 +3,7 @@
 #include "action/server_backup_flow.hpp"
 
 #include <aurore.hpp>
+#include <algorithm>
 #include <aurore/cadran/ui/live_prefs.hpp>
 #include <ctime>
 #include <memory>
@@ -39,36 +40,50 @@ namespace
 // Part of what each backup is encrypted with: never changed.
 constexpr const char* HOMEBREW = "dev.boreale.pulka";
 
-// Off the UI thread.
+// Off the UI thread. Only what the person wants in it is read, and a part of
+// it that cannot be read stops the backup: ten short ones would drop the whole ones.
 bool make(app_backup_flow::Made* made, std::string* why)
 {
     keep_awake::Guard awake("server backup");
     struct Now
     {
-        bool             read = false;
+        bool             read = true, newer = false;
         own_backup::Held held;
     };
-    const auto now = ui::from_ui<std::shared_ptr<Now>>([]() {
-        auto             n = std::make_shared<Now>();
-        config::Snapshot files;
-        // A list or settings of a newer Pulka were not read: a backup would hold nothing in their place.
-        n->read = config::snapshot(files) && !wishlist::newer() && !not_interested::newer();
-        n->held = { files.shared, wishlist::games(), not_interested::games() };
+    const auto now = ui::from_ui<std::shared_ptr<Now>>([parts = made->parts]() {
+        auto       n      = std::make_shared<Now>();
+        const auto wanted = [&parts](const char* id) { return std::ranges::contains(parts, id); };
+        if (wanted(own_backup::PART_SETTINGS)) {
+            config::Snapshot files;
+            n->newer       = !config::snapshot(files);
+            n->held.shared = files.shared;
+        }
+        // A list of a newer Pulka, or one the card did not give: nothing goes in its place.
+        if (wanted(own_backup::PART_WISHLIST)) {
+            n->newer         = n->newer || wishlist::newer();
+            n->read          = n->read && !wishlist::unread();
+            n->held.wishlist = wishlist::games();
+        }
+        if (wanted(own_backup::PART_PUT_AWAY)) {
+            n->newer         = n->newer || not_interested::newer();
+            n->read          = n->read && !not_interested::unread();
+            n->held.put_away = not_interested::games();
+        }
         return n;
     });
     if (!now) {
         *why = "Pulka is closing";
         return false;
     }
-    if (!(*now)->read) {
-        *why = aurore::getStr("pulka/backup/newer_files");
+    if (!(*now)->read || (*now)->newer) {
+        *why = (*now)->newer ? "pulka/backup/newer_files"_i18n : kit_text::str("backup/not_read");
         klog::warn("backup", "own backup not made: a file here is a newer Pulka's, or not readable");
         return false;
     }
     const std::time_t t = std::time(nullptr);
     std::tm           at{};
     localtime_r(&t, &at);
-    made->content = own_backup::make(at, app::version(), (*now)->held, &made->print);
+    made->content = own_backup::make(at, app::version(), (*now)->held, &made->print, &made->parts);
     return !made->content.empty();
 }
 
@@ -105,10 +120,12 @@ std::vector<app_backup::Item> contents(const std::string& content)
 // refused; the two lists are written with the rest of what Pulka saves.
 std::string put_back(const own_backup::Contents& from)
 {
-    config::Snapshot files;
-    if (!config::snapshot(files) || wishlist::newer() || not_interested::newer()) return "pulka/backup/newer_files"_i18n;
+    // Only what the backup has is written, and only that stops it.
+    if ((from.wishlist && wishlist::newer()) || (from.put_away && not_interested::newer())) return "pulka/backup/newer_files"_i18n;
     size_t changes = 0;
     if (!from.settings.empty()) {
+        config::Snapshot files;
+        if (!config::snapshot(files)) return "pulka/backup/newer_files"_i18n;
         files.shared = own_backup::settings_into(files.shared, from.settings, &changes);
         if (files.shared.empty()) return kit_text::str("backup/damaged");
         if (!config::write(files)) return "pulka/backup/not_written"_i18n;
@@ -144,6 +161,11 @@ app_backup_flow::App app_of(account_flow::Changed changed)
     app.homebrew = HOMEBREW;
     app.what     = "pulka/backup/what"_i18n;
     app.make     = make;
+    app.parts    = {
+        { own_backup::PART_SETTINGS, "pulka/backup/part_settings"_i18n, "settings" },
+        { own_backup::PART_WISHLIST, "pulka/backup/part_wishlist"_i18n, "heart" },
+        { own_backup::PART_PUT_AWAY, "pulka/backup/part_put_away"_i18n, "eye" },
+    };
     app.contents = contents;
     auto before  = std::make_shared<Look>();
     app.restore  = [before](const std::string& content, std::string* why) {

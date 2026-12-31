@@ -3064,9 +3064,44 @@ if SERVER_BACKUP:
     shot("12_restored")
     if data("wishlist.txt") != wished or not json.loads(data("config.json"))["saves_before_update"]:
         fail(f"the backup did not come back: {data('wishlist.txt')!r}")
+    # The settings left out: the next backup holds the wishlist alone (the demo puts no game away), and restoring it
+    # leaves the settings here as they are.
+    key("Down")                  # What my backups hold
+    key("Return")
+    time.sleep(1.5)
+    key("Left")                  # the boxes
+    key("Up", 3)                 # the settings
+    key("Return")
+    time.sleep(0.6)
+    shot("12b_parts")
+    key("Right")
+    key("Return")                # Save
+    time.sleep(2)
+    key("Up", 3)                 # Back up now
+    shot("12b2_saved")
+    key("Return")
+    time.sleep(5)
+    shot("12c_without_settings")
+    if len(kept()) != 2:
+        fail(f"the backup without the settings was not sent: {kept()}")
+    if json.loads(data("backups.json")).get("left_out") != ["settings"]:
+        fail(f"the choice was not kept: {data('backups.json')}")
+    key("Down", 3)
+    key("Left")
+    key("Down")                  # the one just sent, under the first: both are of the demo's same minute
+    key("Return")
+    time.sleep(1)
+    key("Return")                # Restore this backup
+    time.sleep(1)
+    key("Right")
+    key("Return")
+    time.sleep(3)
+    shot("12d_part_restored")
+    if "restored: 0 setting(s) changed, lists put back: yes wished for, no put away" not in "\n".join(log_lines()) + journal_text():
+        fail("the backup without the settings was not put back as such")
     # As the next starts find them, put back once this run is over.
     signed = data("backups.json")
-    key("Down", 2)               # Stop the backups
+    key("Down", 3)               # Stop the backups
     key("Return")
     time.sleep(1)
     shot("13_stop")
@@ -3075,8 +3110,8 @@ if SERVER_BACKUP:
     shot("14_stopped")
     if json.loads(data("backups.json")).get("server"):
         fail("the backups are still agreed to after Stop")
-    if len(kept()) != 1:
-        fail("Stop erased the backup it was to keep")
+    if len(kept()) != 2:
+        fail("Stop erased the backups it was to keep")
 
     def next_starts():
         """The backup of the day: sent at the next start once a day has gone by and something changed, then
@@ -3099,11 +3134,11 @@ if SERVER_BACKUP:
                 os.killpg(p.pid, signal.SIGTERM)
                 p.wait()
 
-        start("open", "15_next_day", lambda: len(kept()) == 2)
-        if len(kept()) != 2:
+        start("open", "15_next_day", lambda: len(kept()) == 3)
+        if len(kept()) != 3:
             fail("no backup of the day at the next start")
         start("closed", "16_closed", lambda: "of the day: closed" in journal_text())
-        if len(kept()) != 2:
+        if len(kept()) != 3:
             fail("a server that takes no new backup got one")
         if "of the day: closed" not in journal_text():
             fail("the backup the server refused is not in the journal")
