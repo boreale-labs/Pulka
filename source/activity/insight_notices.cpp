@@ -122,7 +122,7 @@ void publish_releases(const insights::Snapshot& s)
             }
             out.insert(id);
             notices::set(id, notices::Level::Info, aurore::getStr("pulka/notices/out", w->name),
-                         aurore::getStr("pulka/notices/out_on", game_parts::release_period({ .day = day })), label, open, std::to_string(day));
+                         aurore::getStr("pulka/notices/out_on", game_parts::release_period({ .day = day, .url = {} })), label, open, std::to_string(day));
         }
     }
     for (const std::string& id : s_out)
