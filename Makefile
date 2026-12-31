@@ -184,7 +184,7 @@ $(LANTERN_LIB): $(wildcard library/lantern-sdk/cpp/CMakeLists.txt library/lanter
 	cmake -S library/lantern-sdk/cpp -B $(LANTERN_HOST) -DCMAKE_BUILD_TYPE=Release -DLANTERN_BUILD_TESTS=OFF -DLANTERN_BUILD_EXAMPLES=OFF -DLANTERN_INSTALL=OFF -DLANTERN_CURL=OFF -DLANTERN_MBEDTLS=OFF > $(LANTERN_HOST).log 2>&1 || { cat $(LANTERN_HOST).log; exit 1; }
 	cmake --build $(LANTERN_HOST) --target lantern -j$(JOBS) > $(LANTERN_HOST).log 2>&1 || { tail -n 30 $(LANTERN_HOST).log; exit 1; }
 # The kit's connection to a server (lantern_kit/, its suites are the kit's), under Pulka's own reading of it.
-LANTERN_SESSION := $(KIT)/util/clear_link.cpp library/boreale-link/source/bl_address.c $(KIT)/lantern_kit/session.cpp $(KIT)/lantern_kit/backup_offer.cpp $(KIT)/lantern_kit/server.cpp $(C)/util/safe_text.cpp \
+LANTERN_SESSION := $(KIT)/util/clear_link.cpp $(KIT)/lantern_kit/session.cpp $(KIT)/lantern_kit/backup_offer.cpp $(KIT)/lantern_kit/server.cpp $(C)/util/safe_text.cpp \
                    $(KIT)/lantern_kit/maintenance.cpp $(KIT)/util/maintenance.cpp $(KIT)/util/date.cpp \
                    $(KIT)/lantern_kit/line.cpp $(KIT)/util/waiting_line.cpp
 # Lantern's apps and sections as the neutral catalogue.
@@ -371,13 +371,13 @@ $(TESTOUT)/lantern_given: $(LANTERN_LIB)
 LIBRARY_FORMATS := source/library/catalog.cpp
 library_SRC := $(LIBRARY_FORMATS) tests/library/test.cpp
 # What an earlier Pulka left on the SD card (servers, sealed credentials), read by the kit: still signed in.
-old_servers_SRC   := $(KIT)/util/clear_link.cpp library/boreale-link/source/bl_address.c source/library/old_servers.cpp $(KIT)/lantern_kit/shared_servers.cpp $(KIT)/lantern_kit/servers.cpp $(KIT)/lantern_kit/server.cpp $(KIT)/lantern_kit/credential_store.cpp \
+old_servers_SRC   := $(KIT)/util/clear_link.cpp source/library/old_servers.cpp $(KIT)/lantern_kit/shared_servers.cpp $(KIT)/lantern_kit/servers.cpp $(KIT)/lantern_kit/server.cpp $(KIT)/lantern_kit/credential_store.cpp \
                      $(SECRET_BOX) $(KIT)/util/sha256.cpp $(KIT)/util/paths.cpp $(C)/util/safe_text.cpp tests/old_servers/test.cpp
 old_servers_FLAGS := $(TEST_CXXFLAGS) $(LANTERN_INC)
 old_servers_LIBS  := $(LANTERN_LIB)
 $(TESTOUT)/old_servers: $(LANTERN_LIB)
 # What to read again after the servers list changed under Pulka (the kit's screen of them).
-server_changes_SRC := $(KIT)/util/clear_link.cpp library/boreale-link/source/bl_address.c source/library/server_changes.cpp $(KIT)/lantern_kit/servers.cpp $(KIT)/lantern_kit/server.cpp $(KIT)/util/paths.cpp $(C)/util/safe_text.cpp tests/server_changes/test.cpp
+server_changes_SRC := $(KIT)/util/clear_link.cpp source/library/server_changes.cpp $(KIT)/lantern_kit/servers.cpp $(KIT)/lantern_kit/server.cpp $(KIT)/util/paths.cpp $(C)/util/safe_text.cpp tests/server_changes/test.cpp
 server_changes_FLAGS := $(TEST_CXXFLAGS) $(LANTERN_INC)
 server_changes_LIBS  := $(LANTERN_LIB)
 $(TESTOUT)/server_changes: $(LANTERN_LIB)
@@ -392,7 +392,7 @@ library_facts_SRC := source/library/facts.cpp tests/library_facts/test.cpp
 # Which source says what of a game, in which order.
 info_order_SRC := source/library/info_order.cpp source/library/about.cpp source/library/catalog.cpp $(KIT)/util/paths.cpp tests/info_order/test.cpp
 # The user's servers out of a report and a journal shared, through the kit's own way out.
-report_privacy_SRC := $(KIT)/util/clear_link.cpp library/boreale-link/source/bl_address.c source/action/report_privacy_logic.cpp $(KIT)/lantern_kit/servers.cpp $(KIT)/lantern_kit/server.cpp $(KIT)/util/outgoing.cpp \
+report_privacy_SRC := $(KIT)/util/clear_link.cpp source/action/report_privacy_logic.cpp $(KIT)/lantern_kit/servers.cpp $(KIT)/lantern_kit/server.cpp $(KIT)/util/outgoing.cpp \
                       $(KIT)/util/privacy.cpp $(KIT)/util/log_upload.cpp $(KIT)/util/log_files.cpp $(KIT)/util/paths.cpp tests/report_privacy/test.cpp
 report_privacy_CSRC := library/boreale-link/source/bl_kv.c library/boreale-link/source/bl_link_conf.c
 report_privacy_CFLAGS := -std=gnu11 -Ilibrary/boreale-link/source
@@ -648,7 +648,10 @@ test_flags  = $(or $($1_FLAGS),$(if $(filter %.cpp,$($1_SRC)),$(TEST_CXXFLAGS)))
 # util/secret_box.cpp opens through core/sealed_box.c: a suite that links it gets that C file too.
 SEALED_C    := $(KIT)/core/sealed_box.c
 sealed_c     = $(if $(filter $(KIT)/util/secret_box.cpp,$($1_SRC)),$(SEALED_C))
-test_csrc   = $(or $($1_CSRC),$(if $(filter $(KIT)/util/date.cpp,$($1_SRC)),$(CALENDAR_C))) $(call sealed_c,$1)
+# util/clear_link.cpp reads addresses with boreale-link's bl_address.c, built the same way.
+ADDRESS_C   := library/boreale-link/source/bl_address.c
+address_c    = $(if $(filter $(KIT)/util/clear_link.cpp,$($1_SRC)),$(ADDRESS_C))
+test_csrc   = $(or $($1_CSRC),$(if $(filter $(KIT)/util/date.cpp,$($1_SRC)),$(CALENDAR_C))) $(call sealed_c,$1) $(call address_c,$1)
 test_cflags = $(if $($1_CSRC),$($1_CFLAGS),$(CALENDAR_CFLAGS))
 test_cobj   = $(TESTOUT)/$1.$(basename $(notdir $2)).o
 test_cobjs  = $(foreach c,$(call test_csrc,$1),$(call test_cobj,$1,$c))
