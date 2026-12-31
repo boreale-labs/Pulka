@@ -11,6 +11,8 @@
   {"name": "tour", "page": true, "group": "app", "type": "bool"},
   {"name": "no_demo", "group": "library", "type": "bool"},
   {"name": "no_atlas", "group": "library", "type": "bool"},
+  {"name": "atlas_ms", "group": "library", "type": "number", "panel": false},
+  {"name": "atlas_down", "group": "library", "type": "bool", "panel": false},
   {"name": "no_shipped_atlas", "group": "library", "type": "bool"},
   {"name": "signed", "live": true, "group": "library", "type": "bool"},
   {"name": "sign_in", "group": "library", "type": "select", "options": ["", "ok", "pending", "denied", "expired", "closed", "early"]},

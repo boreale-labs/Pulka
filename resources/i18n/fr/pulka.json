@@ -337,6 +337,10 @@
         "not_written": "La carte SD n'a pas pu être écrite. Rien n'a été changé."
     },
     "notices": {
+        "atlas_updated": "Données d'Atlas mises à jour",
+        "atlas_updated_detail": "Dernière version : {}",
+        "atlas_failed": "Données d'Atlas non mises à jour",
+        "atlas_failed_detail": "Pulka garde celles qu'il avait.",
         "newer_files": "Fichiers d'un Pulka plus récent",
         "newer_files_detail": "Laissés tels quels, sans être lus : {}. Mettez Pulka à jour pour les retrouver.",
         "see": "Voir",
@@ -667,6 +671,10 @@
         "atlas_pictures": "Images d'Atlas (via wsrv.nl)",
         "atlas_status": "Données d'Atlas utilisées",
         "atlas_updating": "Mise à jour…",
+        "atlas_updating_percent": "Mise à jour… {} %",
+        "atlas_updating_mb": "Mise à jour… {} Mo",
+        "atlas_failed": "Échec de la mise à jour",
+        "atlas_file_failed": "non mis à jour",
         "atlas_refresh": "Relire maintenant",
         "atlas_unread": "non lu",
         "atlas_about": "Pulka relit les fichiers d'Atlas une fois par jour. Le jour où chacun a été fait est ci-dessous ; un fichier sans jour n'a pas encore été lu (ceux-là ne viennent que d'Atlas, et pas du tout avec les données d'Atlas coupées)."

@@ -37,6 +37,8 @@ Part of the [contributor's guide](../../CONTRIBUTING.md).
 | `PULKA_SIM_NO_GAME=1` | No game open (applet mode with nothing behind it) |
 | `PULKA_SIM_NO_SHIPPED_ATLAS=1` | The Atlas files shipped with Pulka (`popular.json`, `games.json`) are not read, so the demo's (older: made the demo's day) are the ones kept; the desktop smoke test's `atlas` scenario sets it |
 | `PULKA_SIM_NO_ATLAS=1` | Nothing fetched from Atlas (`popular_flow`): Home shows the files at hand (the demo's, written by `tools/web_demo.cpp`), not the ones of the day; the desktop smoke test sets it |
+| `PULKA_SIM_ATLAS_MS=<ms>` | Each of the demo's Atlas files takes that long to come, its bytes told as they do (`sim/sim_demo_http.cpp`), so that *Atlas data in use* shows how far the fetch is |
+| `PULKA_SIM_ATLAS_DOWN=1` | Atlas answers its index and none of its files, so the fetch fails (`sim/sim_demo_http.cpp`) |
 | `PULKA_SIM_NO_DEMO=1` | A first start without the demo (below): no library server, no game on the console, a console as new (its services' answers stay the demo's) |
 | `PULKA_SIM_NO_PLAY=1` | No play time on the console (`sim/sim_play.cpp`; unset, each game's play time, starts and last play are made up from its title id) |
 | `PULKA_SIM_PLAY_MS=<ms>` | Each game's play time takes that long to read (`sim/sim_play.cpp`), as the installed games do on a console that has many: about half a second a game. The `quit_reading` scenario of `tools/desktop_smoke.py` quits during that read |

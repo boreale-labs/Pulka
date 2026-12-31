@@ -106,6 +106,14 @@ bool unchanged(const std::string& name, const std::string& path)
     return true;
 }
 
+uint64_t size(const std::string& name)
+{
+    const std::lock_guard<std::mutex> g(s_lock);
+    const auto                        index = today();
+    const library::IndexEntry*        entry = index ? index->find(name) : nullptr;
+    return entry ? entry->bytes : 0;
+}
+
 long age(const std::string& path)
 {
     const long fetched = mtime_age(path);
