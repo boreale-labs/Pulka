@@ -114,6 +114,15 @@
     "kaihen": {
       "label": "Switch 2 mit kaiHEN"
     },
+    "hen": {
+      "label": "Agent-Plugin (kaiHEN)",
+      "options": {
+        "": "Keine Antwort",
+        "stopped": "Gestoppt",
+        "running": "Läuft",
+        "old": "kaiHEN zu alt, um es zu sagen"
+      }
+    },
     "kaihen_state": {
       "label": "kaiHEN-Version",
       "options": {

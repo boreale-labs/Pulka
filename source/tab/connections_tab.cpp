@@ -5,6 +5,7 @@
 #include <string_view>
 #include <utility>
 
+#include "action/agent_plugin_flow.hpp"
 #include "action/account_flow.hpp"
 #include "action/component_flow.hpp"
 #include "bl_relay_nx.h"
@@ -82,19 +83,15 @@ Lines home_assistant()
     publish.help    = "pulka/help/link_publish";
     const Line broker = settings_lines::opens("pf_link_conf", "globe", "pulka/connections/broker"_i18n, broker_text,
                                               []() { aurore::Application::pushActivity(new LinkConfActivity()); });
-    // A Switch 2: the agent is PlayGuard's to start, once each time the console is powered on.
-    Line playguard = settings_lines::opens("ha_playguard", "server", kit_text::str("agent/title"), []() {
+    // A Switch 2: the agent is a kaiHEN plugin, started once each time the console is powered on.
+    Line plugin = settings_lines::opens("ha_plugin", "server", kit_text::str("agent/title"), []() {
         if (const std::string need = kaihen::need(); !need.empty()) return need;
-        return bl_relay_available() ? "pulka/connections/agent_running"_i18n : "pulka/connections/agent_from_playguard"_i18n;
-    }, []() {
-        const std::string advice = kaihen::advice();
-        ui::info((advice.empty() ? "" : advice + "\n\n") + "pulka/help/link_agent_switch2/what"_i18n + "\n\n"
-                 + "pulka/help/link_agent_switch2/practice"_i18n + "\n\n" + kaihen::text());
-    });
-    playguard.applies = settings_facts::applies(Setting::PlayGuardAgent, settings_facts::agent);
-    playguard.todo    = []() { return !kaihen::need().empty() || !bl_relay_available(); };
-    playguard.help    = "pulka/help/link_agent_switch2";
-    return { agent, playguard, publish, broker };
+        return bl_relay_available() ? "pulka/connections/agent_running"_i18n : agent_plugin_flow::summary();
+    }, []() { agent_plugin_flow::open(); });
+    plugin.applies = settings_facts::applies(Setting::AgentPlugin, settings_facts::agent);
+    plugin.todo    = []() { return !kaihen::need().empty() || !bl_relay_available(); };
+    plugin.help    = "pulka/help/link_agent_switch2";
+    return { agent, plugin, publish, broker };
 }
 
 void open_homebrew(const App& app)

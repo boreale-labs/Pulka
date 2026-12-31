@@ -19,7 +19,7 @@ struct Facts
     bool compression = true;    // and rebuild what is installed
     bool launcher    = true;    // a launcher for NUP packages is said to be there
     bool agent       = true;    // the Boréale agent is on the SD card
-    bool switch2     = false;   // a Switch 2: the agent there is a kaiHEN plugin PlayGuard installs and starts
+    bool switch2     = false;   // a Switch 2: the agent there is a kaiHEN plugin, installed and started from an app
     bool atlas       = true;    // Atlas' data is read
     bool sources     = true;    // the title database has a source, or a pack already
     bool sharing     = true;    // this console gives its homebrew files to the others
@@ -45,7 +45,7 @@ enum class Setting
     Publish,          // Pulka's state, which the agent carries
     InstallAgent,     // in its place without one
     AgentClock,       // the time server the agent measures the clock against
-    PlayGuardAgent,   // a Switch 2: where the agent comes from, and whether it runs
+    AgentPlugin,      // a Switch 2: the agent's kaiHEN plugin, and whether it runs
 };
 
 // Whether the setting has any effect now.

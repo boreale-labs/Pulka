@@ -1276,7 +1276,6 @@
         "broker": "ブローカーへの接続",
         "home_assistant": "Home Assistant",
         "agent_running": "起動済み",
-        "agent_from_playguard": "PlayGuard から起動",
         "fork_unknown": "不明なフォーク",
         "kaihen_old": "kaiHEN {} が必要",
         "kaihen_restart": "本体を再起動してください",
@@ -1346,8 +1345,8 @@
             "what": "Pulkaの状態はBoréaleエージェントを通じてHome Assistantに届きますが、この本体にはまだ入っていません。Pulkaに同梱されているので、この項目からインストール画面を開けます。"
         },
         "link_agent_switch2": {
-            "what": "Switch 2 では、本体の電源を入れたあとに PlayGuard が Boréale エージェントを起動した場合にのみ、Pulka の情報が Home Assistant に届きます。",
-            "practice": "PlayGuard の「接続」でエージェントを一度インストールし、本体の電源を入れるたびに起動してください。自動では起動しません。"
+            "what": "Switch 2 では、Pulka は Boréale エージェント（kaiHEN プラグイン）を通じて Home Assistant に接続します。エージェントが動作している必要があります。",
+            "practice": "ここで一度インストールし、本体の電源を入れるたびに開始してください。自動では開始されません。PlayGuard も同じものを使います。"
         },
         "tabs": {
             "what": "「ホーム」と「オプション」は常に表示されます。非表示のタブも設定は保持され、通知から開いた場合は次回の起動まで表示されます。"

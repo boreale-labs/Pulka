@@ -76,10 +76,12 @@ all: agent
 	@cp $(BUILD)/$(TARGET).nacp $(TARGET).nacp
 
 # A Switch 2 (libounce, a libnx fork, drawn with drako3d): the same code, built with ounce-devkit's toolchain
-# (docs/contributing/build.md). It compiles only: no agent (a sysmodule the Switch 2 cannot run), no installer,
+# (docs/contributing/build.md). The agent goes in as a kaiHEN plugin (tools/carry_agent.py --switch2), not as a
+# sysmodule; it compiles only: no installer,
 # and the build has never run on a console. The result is pulka-switch2.nro.
 SWITCH2_BUILD := build-switch2
 switch2:
+	@MAKE="$(MAKE)" python3 tools/carry_agent.py --switch2 $(CARRIED)-switch2
 	@. "$$DEVKITPRO/switch2vars.sh" && aarch64-none-elf-cmake -B $(SWITCH2_BUILD) -S . -DAURORE_PLATFORM=SWITCH2 \
 	    -DAURORE_GRAPHICS=DEKO3D $(CMAKE_ARGS) && cmake --build $(SWITCH2_BUILD) --target $(TARGET).nro -j $(JOBS)
 	@cp $(SWITCH2_BUILD)/$(TARGET).nro $(TARGET)-switch2.nro
@@ -169,7 +171,7 @@ K := source/kit
 C := library/aurore/library/lib/cadran
 # A secret sealed for this console: AES and HMAC, and the console's key
 # (the desktop build's random one: sim/sim_device_key.cpp).
-SECRET_BOX := $(KIT)/util/secret_box.cpp $(KIT)/util/aes.cpp $(KIT)/sim/sim_device_key.cpp
+SECRET_BOX := $(KIT)/util/secret_box.cpp $(KIT)/core/sealed_box.c $(KIT)/util/aes.cpp $(KIT)/sim/sim_device_key.cpp
 # The Lantern SDK (library/lantern-sdk, a submodule), built once for the host
 # suites: its client library as a static archive, no curl or mbedtls adapter
 # (the suites script the transport). Built again when the submodule moves.

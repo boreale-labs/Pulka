@@ -1276,7 +1276,6 @@
         "broker": "Connection to the broker",
         "home_assistant": "Home Assistant",
         "agent_running": "Started",
-        "agent_from_playguard": "Start it from PlayGuard",
         "fork_unknown": "unknown fork",
         "kaihen_old": "kaiHEN {} required",
         "kaihen_restart": "Restart the console",
@@ -1346,8 +1345,8 @@
             "what": "Pulka's state reaches Home Assistant through the Boréale agent, which is not on this console yet. Pulka carries a copy: this line opens the screen that installs it."
         },
         "link_agent_switch2": {
-            "what": "On a Switch 2, Pulka reaches Home Assistant only after PlayGuard has started the Boréale agent since the console was powered on.",
-            "practice": "In PlayGuard › Connections, install the agent once, then start it each time the console is powered on. Nothing starts it by itself."
+            "what": "On a Switch 2, Pulka reaches Home Assistant through the Boréale agent, a kaiHEN plugin that has to be running.",
+            "practice": "Install it here once, then start it each time the console is powered on: nothing starts it by itself. PlayGuard uses the same one."
         },
         "tabs": {
             "what": "Home and Preferences always stay. A hidden tab keeps its settings, and a notification that opens one shows it until the next start."
