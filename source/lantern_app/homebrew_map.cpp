@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <cctype>
 #include <map>
+#include <optional>
 
 #include "lantern_kit/session.hpp"
 #include "library/catalog.hpp"
@@ -31,10 +32,23 @@ bool same_text(const std::string& a, const std::string& b)
 {
     return std::ranges::equal(a, b, [](char x, char y) { return std::tolower((unsigned char)x) == std::tolower((unsigned char)y); });
 }
+
+// A Switch 2, and no package of the entry is listed for it while one is listed for a console.
+bool for_another(const lantern::Homebrew& e, const std::string& console)
+{
+    if (console != "switch2") return false;
+    bool named = false;
+    for (const lantern::Package* p : lantern::packages_of(e)) {
+        const auto consoles = lantern::consoles_of(*p);
+        if (std::ranges::any_of(consoles, [&console](const auto& c) { return std::string_view(c) == console; })) return false;
+        named |= !consoles.empty();
+    }
+    return named;
+}
 }   // namespace
 
 void add_homebrew(HomebrewList& list, std::span<const lantern::Homebrew> entries, const std::string& origin,
-                  const std::string& arch)
+                  const std::string& arch, const std::string& console)
 {
     const size_t before = list.items.size();
     for (const lantern::Homebrew& e : entries) {
@@ -43,7 +57,19 @@ void add_homebrew(HomebrewList& list, std::span<const lantern::Homebrew> entries
             klog::warn("homebrew", "list truncated at {} entries", MAX_HOMEBREW);
             return;
         }
-        const auto package = lantern::pick_package(e, arch);
+        // The one listed for this console among `console_packages` is taken in the entry's place, so that what reads
+        // the entry's package later (console check, install, peers) reads that one.
+        std::optional<lantern::Homebrew> swapped;
+        if (!console.empty()) {
+            const lantern::Package& mine = lantern::pick_for_console(e, console);
+            if (&mine != &e.package) {
+                swapped = e;
+                swapped->package = mine;
+                swapped->packages.clear();
+            }
+        }
+        const lantern::Homebrew& used = swapped ? *swapped : e;
+        const auto               package = lantern::pick_package(used, arch);
         const std::string url = package ? https_or_empty(origin, (*package)->file) : std::string();
         if (url.empty() || e.id.empty() || (e.port && !lantern::check_port(e))) {
             klog::verbose("homebrew", "entry skipped: url={} id={} port={}", !url.empty(), !e.id.empty(),
@@ -52,7 +78,8 @@ void add_homebrew(HomebrewList& list, std::span<const lantern::Homebrew> entries
             continue;
         }
         HomebrewItem item;
-        item.entry       = e;
+        item.entry       = used;
+        item.apart       = for_another(e, console);
         item.url         = url;
         if ((*package)->chunks) item.chunks_url = https_or_empty(origin, (*package)->chunks->url);
         item.size        = (*package)->size;
@@ -94,7 +121,8 @@ HomebrewTogether together(const std::vector<const HomebrewList*>& lists)
             if (fresh) {
                 out.list.items.push_back(item);
                 out.from.push_back({ l, i });
-            } else if (item.entry.build > out.list.items[known->second].entry.build) {
+            } else if (const HomebrewItem& kept = out.list.items[known->second];
+                       item.entry.build > kept.entry.build || (item.entry.build == kept.entry.build && kept.apart && !item.apart)) {
                 out.list.items[known->second] = item;
                 out.from[known->second] = { l, i };
             }
@@ -105,7 +133,7 @@ HomebrewTogether together(const std::vector<const HomebrewList*>& lists)
 }
 
 std::string fetch_homebrew(lantern::Client& client, const std::string& platform, const std::string& origin,
-                           const std::string& arch, HomebrewList& out)
+                           const std::string& arch, const std::string& console, HomebrewList& out)
 {
     klog::debug("homebrew", "fetch: list for {}, arch {}", platform, arch);
     lantern::HomebrewQuery query;
@@ -125,7 +153,7 @@ std::string fetch_homebrew(lantern::Client& client, const std::string& platform,
             klog::warn("homebrew", "fetch: the server lists its homebrew in a newer version");
             return "the server lists its homebrew in a newer version than this one reads";
         }
-        add_homebrew(out, (*r)->items, origin, arch);
+        add_homebrew(out, (*r)->items, origin, arch, console);
         klog::verbose("homebrew", "fetch: page {} -> {} entries", page, (*r)->items.size());
         cursor.assign((*r)->next);
         if (cursor.empty() || out.truncated) {

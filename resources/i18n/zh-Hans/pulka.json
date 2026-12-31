@@ -1044,6 +1044,7 @@
         "none": "无"
     },
     "homebrew": {
+        "switch1_only": "仅面向 Switch 1",
         "reading": "正在读取自制软件…",
         "failed": "无法读取自制软件:{}",
         "none_many": "这里没有适用于这台主机的自制软件。",
