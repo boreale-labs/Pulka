@@ -378,6 +378,18 @@
         "switch2": "A Switch 2 (the server has the homebrew for both)"
       }
     },
+    "pin": {
+      "label": "Parental PIN",
+      "hint": "none: the console has no PIN; refused: its screen is cancelled. Asked with PlayGuard installed.",
+      "options": {
+        "": "—",
+        "none": "none",
+        "refused": "refused"
+      }
+    },
+    "agent_old": {
+      "label": "Old agent"
+    },
     "comm": {
       "label": "Parental controls: communicating with others",
       "options": {

@@ -1464,6 +1464,9 @@
             "what": "De kopieën die JKSV en Checkpoint maakten komen bij de kopieën van elk spel, waar ‘Een bewaarde kopie terugzetten’ ze vindt. Er wordt niets in de opslag geschreven.",
             "limits": "Hun bestanden blijven zoals ze zijn. Een kopie waarvan het spel of het profiel niet vaststaat, wordt overgeslagen en genoemd."
         },
+        "linked_apps": {
+            "what": "Homebrew van andere makers die via de koppeling van de console verstuurt. Sta een app toe, kies wat die mag, of trek het weer in."
+        },
         "saves_sync": {
             "what": "De kopieën van je opslagbestanden gaan versleuteld naar de gekozen server: bij het openen van Pulka en na elke kopie. Alleen de nieuwste kopie per spel en persoon wordt verstuurd. Er wordt niets in de opslag van een spel geschreven."
         },
@@ -1736,6 +1739,9 @@
         "receiving": "Nog {} download(s)",
         "receiving_at": "Nog {} download(s) · {} %",
         "received": "Alles is binnen. Je kunt de verbinding sluiten."
+    },
+    "linked": {
+        "refused": "Niet bevestigd, er is niets gewijzigd"
     },
     "saves_sync": {
         "action": "Naar een server sturen",

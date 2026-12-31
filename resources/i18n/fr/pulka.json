@@ -1464,6 +1464,9 @@
             "what": "Les copies de parties faites par JKSV et Checkpoint sont ajoutées aux copies de chaque jeu, là où « Restaurer une copie » les trouve. Rien n’est écrit dans les sauvegardes.",
             "limits": "Leurs fichiers ne changent pas. Une copie dont le jeu ou le profil ne peut pas être établi est laissée de côté, et nommée."
         },
+        "linked_apps": {
+            "what": "Les homebrews d'autres auteurs qui passent par la liaison de la console. Autorisez-en un, choisissez ce qu'il peut faire, ou retirez-le."
+        },
         "saves_sync": {
             "what": "Les copies de vos sauvegardes sont envoyées, chiffrées, au serveur choisi : à l'ouverture de Pulka et après chaque copie. Seule la dernière copie de chaque jeu et de chaque personne part. Rien n'est écrit dans la sauvegarde d'un jeu."
         },
@@ -1736,6 +1739,9 @@
         "receiving": "{} téléchargement(s) à recevoir",
         "receiving_at": "{} téléchargement(s) à recevoir · {} %",
         "received": "Tout est là. Vous pouvez fermer la liaison."
+    },
+    "linked": {
+        "refused": "Non confirmé : rien n'a été changé"
     },
     "saves_sync": {
         "action": "Envoyer à un serveur",

@@ -1464,6 +1464,9 @@
             "what": "Die von JKSV und Checkpoint erstellten Kopien kommen zu den Kopien jedes Spiels, wo „Gesicherte Kopie wiederherstellen“ sie findet. In die Spielstände wird nichts geschrieben.",
             "limits": "Ihre Dateien bleiben unverändert. Eine Kopie, deren Spiel oder Profil nicht feststeht, wird ausgelassen und genannt."
         },
+        "linked_apps": {
+            "what": "Homebrews anderer Autoren, die über die Verbindung der Konsole senden. Erlaube eine App, lege fest, was sie darf, oder widerrufe es."
+        },
         "saves_sync": {
             "what": "Die Kopien Ihrer Spielstände werden verschlüsselt an den gewählten Server gesendet: beim Öffnen von Pulka und nach jeder Kopie. Gesendet wird nur die neueste Kopie je Spiel und Person. In den Spielstand eines Spiels wird nichts geschrieben."
         },
@@ -1736,6 +1739,9 @@
         "receiving": "Noch {} Download(s)",
         "receiving_at": "Noch {} Download(s) · {} %",
         "received": "Alles ist da. Du kannst die Verbindung trennen."
+    },
+    "linked": {
+        "refused": "Nicht bestätigt, also wurde nichts geändert"
     },
     "saves_sync": {
         "action": "An einen Server senden",

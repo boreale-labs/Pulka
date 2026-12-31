@@ -35,5 +35,5 @@ The agent that comes with a development build of Pulka may be made from a commit
 ## Good to know
 
 - What the agent and Pulka publish goes only to *your* broker.
-- The broker's password is kept in `link.conf` on the SD card as plain text, like the other homebrews' settings. Use a user that can only reach this console's topics, and TLS when the broker allows it.
+- The broker's password is kept in `link.conf` on the SD card. Pulka seals it for this console once every homebrew listed on the card and the agent can open it (never on a Switch 2 for now); until then it stays in plain text. Another author's homebrew that reads the file itself no longer gets a sealed password. Use a user that can only reach this console's topics, and TLS when the broker allows it.
 - The agent is installed by Pulka or by PlayGuard, whichever you use first; both manage the same one.

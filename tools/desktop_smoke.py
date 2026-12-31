@@ -126,6 +126,9 @@ PULKA_SIM_CUT), in the Horizon look: the second one's games shown meanwhile, the
 The "two_at_once" scenario has two servers that list the pieces of the same big package (PULKA_SIM_SERVERS=together), in the
 Horizon look: each gives a part of it at the same time, the line and the menu that say so while it runs, then who gave what.
 
+The "linked" scenario has PlayGuard on the console, another author's app already allowed and one asking, in the Boréale look:
+Connections, the linked apps, the page of each, then the apps and companions that go with Pulka.
+
 The "companion" scenario has a server that names another one of the same person (PULKA_SIM_SERVERS=companion), in the Horizon look:
 the bell's line, the question, a no kept in Connections, then a yes from there, the server added without anything typed, and a
 package that goes on from it when the first server goes away (PULKA_SIM_CUT).
@@ -167,7 +170,7 @@ The "maintenance" scenario has a server that goes into maintenance once its cata
 in the Horizon look: the Catalogue still there and what it says, a package asked meanwhile, which waits and is installed by
 itself once it is over, and the focus back on the pill it left from.
 
-Usage: tools/desktop_smoke.py <out-dir> [loading|atlas|journal|nup|hiddentabs|sheet|peers|parental|console|signin|signin_catalogue|signin_declined|account|messages|server_backup|server_sharing|sent_games|wishes|server_charts|server_down|maintenance|waiting_line|line_mirrors|two_servers|server_lost|companion|mirrors|sources|camp|horizon|game_page|tips|firstlook|earlierlook|editions|save_restore|save_sync|suspended]   (needs DISPLAY, xdotool, ImageMagick)
+Usage: tools/desktop_smoke.py <out-dir> [loading|atlas|journal|nup|hiddentabs|sheet|peers|parental|console|signin|signin_catalogue|signin_declined|account|messages|server_backup|server_sharing|sent_games|wishes|server_charts|server_down|maintenance|waiting_line|line_mirrors|two_servers|server_lost|companion|mirrors|sources|camp|horizon|game_page|tips|firstlook|earlierlook|editions|save_restore|save_sync|suspended|linked]   (needs DISPLAY, xdotool, ImageMagick)
 Environment knobs of the simulated backend (PULKA_SIM_*) are passed
 through; the console time is fixed (PULKA_SIM_NOW, TZ), the focus glow
 still (PULKA_SIM_STILL_FOCUS) and the header's version badge on one
@@ -209,6 +212,7 @@ JOURNAL = SCENARIO == "journal"
 NUP = SCENARIO == "nup"
 HIDDENTABS = SCENARIO == "hiddentabs"
 PEERS = SCENARIO == "peers"
+LINKED = SCENARIO == "linked"
 PARENTAL = SCENARIO == "parental"
 CONSOLE = SCENARIO == "console"
 SIGNIN = SCENARIO == "signin"
@@ -248,7 +252,7 @@ EDITIONS = SCENARIO == "editions"
 SAVE_RESTORE = SCENARIO == "save_restore"
 SAVE_SYNC = SCENARIO == "save_sync"
 SWITCH2_AGENT = SCENARIO == "switch2_agent"
-if SCENARIO not in ("", "loading", "quit_reading", "quit_checking", "kept_games", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "parental", "console", "signin", "signin_catalogue", "signin_declined", "account", "messages", "server_backup", "server_sharing", "server_terms", "terms_download", "sent_games", "wishes", "releases", "server_charts", "server_down", "maintenance", "waiting_line", "line_mirrors", "two_servers", "server_lost", "two_at_once", "companion", "mirrors", "without_server", "nearby", "sources", "camp", "horizon", "game_page", "tips", "firstlook", "earlierlook", "editions", "switch2_agent", "save_restore", "save_sync", "suspended"):
+if SCENARIO not in ("", "loading", "quit_reading", "quit_checking", "kept_games", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "parental", "console", "signin", "signin_catalogue", "signin_declined", "account", "messages", "server_backup", "server_sharing", "server_terms", "terms_download", "sent_games", "wishes", "releases", "server_charts", "server_down", "maintenance", "waiting_line", "line_mirrors", "two_servers", "server_lost", "two_at_once", "companion", "mirrors", "without_server", "nearby", "sources", "camp", "horizon", "game_page", "tips", "firstlook", "earlierlook", "editions", "switch2_agent", "save_restore", "save_sync", "suspended", "linked"):
     print("unknown scenario:", SCENARIO)
     sys.exit(2)
 os.makedirs(OUT, exist_ok=True)
@@ -548,6 +552,23 @@ if SWITCH2_AGENT:
     open(os.path.join(plugin, "toolbox.json"), "w").write('{"name": "Boreale Link", "auto_start": false}')
     open(os.path.join(plugin, "version.txt"), "w").write(
         "version=1.0.0\ncommit=abcdef0\nsha256=" + hashlib.sha256(b"PLUGIN").hexdigest() + "\nsource=boreale-link\nchannel=main\n")
+
+# The "linked" scenario: PlayGuard on the console (its code asked before a change), another author's app
+# already allowed with what it did through the agent, and one asking.
+if LINKED:
+    shared = os.path.join(other_sd, "config", "boreale")
+    os.makedirs(os.path.join(shared, "apps"), exist_ok=True)
+    open(os.path.join(shared, "apps", "playguard.conf"), "w").write("schema=1\nname=PlayGuard\nversion=1.5.0\n")
+    open(os.path.join(shared, "relay-requests.json"), "w").write(
+        '{"schema":1,"requests":[{"module":"lightmeter","name":"Light Meter","version":"0.2.0","identity":"hbl","first":1791470000}]}')
+    open(os.path.join(shared, "relay-grants.json"), "w").write(
+        '{"schema":1,"apps":{"sketchpad":{"name":"Sketch Pad","allowed":true,"publish":true,"orders":true,"programs":["hbl"]}}}')
+    open(os.path.join(shared, "relay-activity.json"), "w").write(
+        '{"schema":1,"since":1791000000,"apps":[{"module":"sketchpad","last":1791471600}]}')
+    open(os.path.join(shared, "agent.log"), "w").write(
+        "14:58:00.000 I relay app=sketchpad opened: version 0.5.0, identity hbl, protocol 1\n"
+        "14:59:00.000 I relay app=sketchpad publish state, retained, 16 B: {\"drawing\":true}\n"
+        "15:02:00.000 I relay app=sketchpad closed: 4 published, 0 order(s)\n")
 
 log = open(os.path.join(OUT, "app.log"), "w")
 
@@ -934,6 +955,7 @@ def quit_app():
 JOURNAL_BUDGET = {
     "": (400, 20500, None, None),   # its walk through the menus of settings (the sources of information among them) and the Library's, three times, and a game's details to their end: a line each focus (PULKA_SIM_FOCUS_LOG)
     "loading": (50, 3000, None, None),
+    "linked": (220, 14000, None, None),
     "quit_reading": (80, 5000, None, None),
     "quit_checking": (200, 13000, None, None),
     "kept_games": (120, 8000, None, None),
@@ -2041,6 +2063,41 @@ if TWO_AT_ONCE:
     time.sleep(0.8)
     shot("04_who_gave_what")
     key("Escape")
+    finish()
+
+if LINKED:
+    time.sleep(4)
+    key("Down", 4)               # Connections
+    key("Right")
+    time.sleep(1)
+    go_to("Linked apps")
+    shot("01_connections")
+    key("Return")
+    time.sleep(1)
+    shot("02_linked_apps")
+    go_to("Light Meter")
+    key("Return")
+    time.sleep(1)
+    shot("03_asking")
+    go_to("Allow")
+    key("Return")                # PlayGuard's code first: entered at once in the simulator
+    time.sleep(1.5)
+    go_to("Allow", "Right", 3)    # then the question itself
+    key("Return")
+    time.sleep(1.5)
+    grants = read_json(os.path.join(other_sd, "config", "boreale", "relay-grants.json"))
+    if not grants["apps"].get("lightmeter", {}).get("allowed") or not logged("PlayGuard's code: entered", 3):
+        fail(f"allowing an app behind PlayGuard's code: {grants}")
+    key("Escape")
+    go_to("Sketch Pad")
+    key("Return")
+    time.sleep(1)
+    shot("04_allowed")
+    key("Escape", 2)
+    time.sleep(1)
+    open_screen("Apps and companions")
+    time.sleep(1.5)
+    shot("05_works_with")
     finish()
 
 if COMPANION:

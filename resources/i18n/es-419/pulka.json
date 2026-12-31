@@ -1464,6 +1464,9 @@
             "what": "Las copias de partidas hechas por JKSV y Checkpoint se añaden a las copias de cada juego, donde «Restaurar una copia guardada» las encuentra. No se escribe nada en las partidas.",
             "limits": "Sus archivos no cambian. Una copia cuyo juego o perfil no se pueda saber se deja fuera y se nombra."
         },
+        "linked_apps": {
+            "what": "Homebrews de otros autores que envían por el enlace de la consola. Permite una app, elige qué puede hacer o quítale el permiso."
+        },
         "saves_sync": {
             "what": "Las copias de tus partidas se envían cifradas al servidor que elijas: al abrir Pulka y después de cada copia. Solo se envía la copia más reciente de cada juego y persona. No se escribe nada en la partida de un juego."
         },
@@ -1736,6 +1739,9 @@
         "receiving": "Faltan {} descarga(s)",
         "receiving_at": "Faltan {} descarga(s) · {} %",
         "received": "Ya está todo. Puedes cerrar el enlace."
+    },
+    "linked": {
+        "refused": "Sin confirmar: no se cambió nada"
     },
     "saves_sync": {
         "action": "Enviar a un servidor",

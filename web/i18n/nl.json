@@ -378,6 +378,18 @@
         "switch2": "Een Switch 2 (de server heeft de homebrew voor beide)"
       }
     },
+    "pin": {
+      "label": "Pincode ouderlijk toezicht",
+      "hint": "none: geen pincode; refused: het scherm wordt geannuleerd. Gevraagd als PlayGuard is geïnstalleerd.",
+      "options": {
+        "": "—",
+        "none": "none",
+        "refused": "refused"
+      }
+    },
+    "agent_old": {
+      "label": "Oude agent"
+    },
     "comm": {
       "label": "Ouderlijk toezicht: communicatie met anderen",
       "options": {

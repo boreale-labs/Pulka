@@ -22,7 +22,7 @@ void write()
     ui::write_later("Boréale registry", [version, nro, publish, file]() {
         std::string before;
         paths::read_file(file, before);
-        const std::string text = shared_bell_logic::app_text(version, nro, before, publish);
+        const std::string text = shared_bell_logic::app_text(version, nro, before, publish, true);   // Pulka opens a sealed link.conf
         if (text.empty()) {
             klog::verbose("registry", "{} unchanged ({} bytes)", file, before.size());
             return;
