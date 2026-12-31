@@ -58,7 +58,7 @@
   "saves_old": "Não perder nada",
   "saves_old_text": "Antes de substituir um save, o Pulka guarda o antigo no cartão SD.",
   "saves_card": "No cartão",
-  "saves_card_text": "O Pulka também mantém todos os dados salvos no cartão SD, com o histórico das 10 últimas cópias de cada usuário, só quando algo mudou.",
+  "saves_card_text": "O Pulka também mantém todos os dados salvos no cartão SD, com o histórico das 10 últimas cópias de cada usuário, só quando algo mudou. Também pode receber as cópias feitas com o JKSV e o Checkpoint.",
   "stands_title": "O que jogar hoje à noite?",
   "stands_text": "“{{app:tabs/home}}” sugere um jogo e diz por quê. Também mostra os jogos mais jogados no seu servidor, se ele os contar.",
   "safe_title": "Seu celular abre a porta",

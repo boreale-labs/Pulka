@@ -41,9 +41,14 @@ struct Copy
     std::string time;   // "11:12:54"
     std::string tag;    // the user's (user_tag)
     bool        before_restore = false;
+    std::string from{};   // "jksv" or "checkpoint" for a copy taken from that app (saves/foreign)
 };
 
-// Our copies and the saves kept before a restore among `names`, the newest
+// "from_jksv_2026-11-14_11-12-54_<tag>.zip" ("-2", "-3"… after the tag from `n` 2 up): a copy taken
+// from another app. Not ours (is_ours), so never counted nor deleted by the count.
+std::string imported_name(const std::string& from, const std::string& date, const std::string& time, const std::string& tag, int n = 1);
+
+// Our copies, those taken from another app and the saves kept before a restore among `names`, the newest
 // first; the rest is left out.
 std::vector<Copy> copies(const std::vector<std::string>& names);
 

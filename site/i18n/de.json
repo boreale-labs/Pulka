@@ -58,7 +58,7 @@
   "saves_old": "Nichts verlieren",
   "saves_old_text": "Bevor Pulka einen Spielstand ersetzt, bleibt der alte auf der SD-Karte.",
   "saves_card": "Auf der Karte",
-  "saves_card_text": "Pulka bewahrt auch alle Spielstände auf der SD-Karte auf, mit den letzten 10 Kopien jedes Benutzers und nur, wenn sich etwas geändert hat.",
+  "saves_card_text": "Pulka bewahrt auch alle Spielstände auf der SD-Karte auf, mit den letzten 10 Kopien jedes Benutzers und nur, wenn sich etwas geändert hat. Auch die Kopien von JKSV und Checkpoint lassen sich übernehmen.",
   "stands_title": "Was spielen wir heute Abend?",
   "stands_text": "„{{app:tabs/home}}“ schlägt ein Spiel vor und sagt, warum. Und wenn Ihr Server mitzählt, sehen Sie auch die dort meistgespielten Spiele.",
   "safe_title": "Ihr Handy öffnet die Tür",

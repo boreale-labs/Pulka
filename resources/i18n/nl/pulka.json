@@ -275,7 +275,20 @@
         "history": "Kopieën op de SD-kaart",
         "history_none": "Er zijn nog geen opslaggegevens naar de SD-kaart gekopieerd.",
         "unchanged": "{}: niets is veranderd sinds de laatste kopie.",
-        "no_room": "Niet genoeg vrije ruimte op de SD-kaart."
+        "no_room": "Niet genoeg vrije ruimte op de SD-kaart.",
+        "import_action": "Kopieën van JKSV en Checkpoint overnemen",
+        "import_working": "Kopieën overnemen…",
+        "import_progress": "Kopie {} van {}",
+        "import_done": "Kopieën overgenomen: {}. Al aanwezig: {}.",
+        "import_none": "Geen kopie van JKSV of Checkpoint gevonden op de SD-kaart.",
+        "import_left": "Niet overgenomen: {}",
+        "import_more": "en nog {}",
+        "why_unknown_game": "onbekend spel",
+        "why_unknown_owner": "niets zegt van wie de opslag is",
+        "why_other_profile": "een profiel dat niet op deze console staat",
+        "why_unreadable": "onleesbaar",
+        "why_empty": "bevat geen bestand",
+        "why_newer": "een nieuwere versie van Pulka heeft de geschiedenis van dit spel geschreven"
     },
     "installed": {
         "summary": "Op deze console",
@@ -1441,6 +1454,10 @@
         },
         "saves_at_start": {
             "what": "Bij elke start van Pulka worden de sinds de laatste kopie veranderde opslaggegevens naar de SD-kaart gekopieerd."
+        },
+        "saves_import": {
+            "what": "De kopieën die JKSV en Checkpoint maakten komen bij de kopieën van elk spel, waar ‘Een bewaarde kopie terugzetten’ ze vindt. Er wordt niets in de opslag geschreven.",
+            "limits": "Hun bestanden blijven zoals ze zijn. Een kopie waarvan het spel of het profiel niet vaststaat, wordt overgeslagen en genoemd."
         }
     },
     "camp": {

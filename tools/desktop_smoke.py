@@ -1485,6 +1485,50 @@ if SAVE_RESTORE:
     shot("09_history")
     key("Escape")
 
+    # What JKSV and Checkpoint left on the card: taken into the history, theirs left as they are, and
+    # the one that names nobody said.
+    game = os.path.basename(os.path.dirname(copies[0]))
+    nickname = "Player"
+    if os.path.exists(os.path.join(saves, "users.txt")):
+        with open(os.path.join(saves, "users.txt")) as f:
+            nickname = f.readline().strip()[33:]
+    theirs = {}
+    for rel in (f"JKSV/{game}/{nickname} - 2026-01-05_10-00-00/progress.sav",
+                f"JKSV/{game}/before the last level/progress.sav",
+                f"switch/Checkpoint/saves/0x{game} Game/20260107-090000 {nickname}/progress.sav"):
+        path = os.path.join(run_dir, "pulka_data", "sd", rel)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        theirs[path] = rel.encode()
+        with open(path, "wb") as f:
+            f.write(theirs[path])
+    time.sleep(0.8)
+    go_to("Import JKSV and Checkpoint copies")
+    key("Return")
+    if not logged("import: 2 imported, 0 already there, 1 left out", 30):
+        fail("the copies of JKSV and Checkpoint were not imported")
+    time.sleep(1)
+    shot("09b_imported")
+    if any(open(p, "rb").read() != b for p, b in theirs.items()):
+        fail("a file of JKSV or Checkpoint was changed")
+    key("Return")
+    time.sleep(0.8)
+    go_to("Copies on the SD card", "Up")
+    key("Return")
+    time.sleep(0.8)
+    # The games are listed by name: down to the one theirs went to.
+    names = []
+    for index in glob.glob(os.path.join(run_dir, "pulka_data", "saves", "*", "history.json")):
+        with open(index) as f:
+            names.append((json.load(f).get("game", ""), os.path.basename(os.path.dirname(index))))
+    at = [title for _, title in sorted(names)].index(game)
+    if at:
+        key("Down", at)
+    key("Return")
+    time.sleep(0.8)
+    shot("09c_their_copies")
+    key("Escape")
+    time.sleep(0.8)
+
     def cut_restore():
         # A restore cut partway: its note on the card and a half-written save. The next start asks,
         # and writes only once "put the save from before back" is picked.

@@ -23,6 +23,7 @@
 #include "core/saves.h"
 #include "core/sysinfo.h"
 #include "saves/archive.hpp"
+#include "saves/foreign.hpp"
 #include "saves/history.hpp"
 #include "saves/local_backups.hpp"
 #include "saves/pending.hpp"
@@ -91,7 +92,7 @@ void adopt(save_history::Index& index, const std::string& dir, const CoreSaveUse
             continue;
         }
         save_history::Entry e{ .file = c.name, .date = c.date, .time = c.time, .tag = c.tag, .kind = "account",
-                               .content_sha256 = content.sha256, .size = size_of(dir + "/" + c.name) };
+                               .content_sha256 = content.sha256, .size = size_of(dir + "/" + c.name), .source = c.from };
         for (int i = 0; i < count; i++) {
             if (local_backups::user_tag(users[i].uid[0], users[i].uid[1]) != c.tag) continue;
             e.kind = kind_of(users[i]);
@@ -155,6 +156,10 @@ void copy_save(const CoreSaveUser& user, uint64_t title_id, const About& about, 
     klog::debug("saves", "backup: {} written", name);
 }
 
+// One writer of a game's folder at a time: the copy before an update may meet the copy of
+// everything, or the copies taken from other apps.
+std::mutex s_writing;
+
 // The saves of `owners` for one game, the history kept and the copies past the last few deleted.
 // `careful`: nothing at all beside a history a newer version wrote, as nobody is there to see it.
 void back_up_owners(uint64_t title_id, const About& about, const std::vector<CoreSaveUser>& owners, const CoreSaveUser* users, int count,
@@ -167,9 +172,7 @@ void back_up_owners(uint64_t title_id, const About& about, const std::vector<Cor
         if (out.error.empty()) out.error = "pulka/saves_local/write_failed"_i18n;
         return;
     }
-    // One writer of a game's folder at a time: the copy before an update may meet the copy of everything.
-    static std::mutex     writing;
-    const std::lock_guard writer(writing);
+    const std::lock_guard writer(s_writing);
     for (const std::string& name : paths::list_files(dir, ".part")) std::remove((dir + "/" + name).c_str());   // a copy cut off
     save_history::Index index = save_history::read(dir);
     if (index.newer && careful) return;
@@ -243,7 +246,37 @@ bool game_open()
     return sys.applet_mode && platform_game_open(nullptr);
 }
 
-std::atomic<bool> s_all{ false };   // one copy of every save at a time
+std::atomic<bool> s_all{ false };   // one copy of every save, or one import, at a time
+
+const char* why_key(save_foreign::Why why)
+{
+    using save_foreign::Why;
+    switch (why) {
+        case Why::UnknownGame: return "pulka/saves_local/why_unknown_game";
+        case Why::UnknownOwner: return "pulka/saves_local/why_unknown_owner";
+        case Why::OtherProfile: return "pulka/saves_local/why_other_profile";
+        case Why::Unreadable: return "pulka/saves_local/why_unreadable";
+        case Why::Empty: return "pulka/saves_local/why_empty";
+        case Why::NoRoom: return "pulka/saves_local/no_room";
+        case Why::NewerHistory: return "pulka/saves_local/why_newer";
+        case Why::NotWritten: break;
+    }
+    return "pulka/saves_local/write_failed";
+}
+
+// What an import made, and the first copies it left out with why (all are in the log).
+std::string import_text(const save_foreign::Report& r)
+{
+    constexpr size_t SHOWN = 4;
+    if (r.imported == 0 && r.already == 0 && r.skipped.empty()) return "pulka/saves_local/import_none"_i18n;
+    std::string text = aurore::getStr("pulka/saves_local/import_done", r.imported, r.already);
+    if (r.skipped.empty()) return text;
+    text += "\n\n" + aurore::getStr("pulka/saves_local/import_left", r.skipped.size());
+    for (size_t i = 0; i < r.skipped.size() && i < SHOWN; i++)
+        text += "\n" + r.skipped[i].path + ": " + aurore::getStr(why_key(r.skipped[i].why));
+    if (r.skipped.size() > SHOWN) text += "\n" + aurore::getStr("pulka/saves_local/import_more", r.skipped.size() - SHOWN);
+    return text;
+}
 }   // namespace
 
 About about(uint64_t title_id)
@@ -315,6 +348,67 @@ void open_all(const std::function<void()>& after)
             else if (!*cancel) ui::info(made);
         });
     });
+}
+
+void import_other(const std::function<void()>& after)
+{
+    if (ui::refuse_read_only()) {
+        klog::info("saves", "import refused: read-only mode");
+        return;
+    }
+    CoreSaveUser users[CORE_SAVE_USERS_MAX];
+    const int    count = read_users(users);
+    if (count < 0) {
+        ui::error("pulka/saves_local/import_action"_i18n, "pulka/saves_local/users_failed"_i18n);
+        return;
+    }
+    if (s_all.exchange(true)) {
+        ui::info("pulka/saves_local/all_running"_i18n);
+        return;
+    }
+    save_foreign::Env env{ .sd = paths::sd_root(), .data = paths::data_dir(), .users = {}, .games = {} };
+    for (int i = 0; i < count; i++) {
+        const int shared = core_save_shared_kind(&users[i]);
+        if (shared == CORE_SAVE_BCAT) continue;
+        env.users.push_back({ users[i].uid[0], users[i].uid[1], users[i].name, shared == CORE_SAVE_DEVICE });
+    }
+
+    auto  cancel = std::make_shared<std::atomic<bool>>(false);
+    auto* line = new aurore::Label();
+    line->setHorizontalAlign(aurore::HorizontalAlign::CENTER);
+    line->setText(" ");
+    aurore::Dialog* dialog = ui::dialog("pulka/saves_local/import_working"_i18n, line);
+    ui::add_cancel(dialog, [cancel]() { *cancel = true; });
+    dialog->open();
+    env.writing = &s_writing;
+    env.room = [](uint64_t bytes) {
+        u64 free = 0;
+        return !R_SUCCEEDED(core_free_space(&free)) || free >= bytes + ROOM_LEFT;
+    };
+    env.stop = [cancel]() { return *cancel || ui::quitting(); };
+    env.progress = [cancel, line](size_t done, size_t total) {
+        aurore::sync([cancel, line, done, total]() {
+            if (!*cancel) line->setText(aurore::getStr("pulka/saves_local/import_progress", done + 1, total));
+        });
+    };
+    // With the console's games read: a JKSV folder is often known only by its game's name.
+    const auto start = [env, cancel, dialog, after](const std::shared_ptr<const std::vector<installed_flow::Game>>& games) {
+        save_foreign::Env all = env;
+        if (games)
+            for (const installed_flow::Game& g : *games)
+                if (g.game.base) all.games[g.game.id] = g.name;
+        ui::in_background("import saves", [all, cancel, dialog, after]() {
+            const save_foreign::Report report = save_foreign::run(all);
+            s_all = false;
+            aurore::sync([report, cancel, dialog, after]() {
+                if (!*cancel) dialog->close();
+                if (after) after();
+                ui::info(import_text(report));
+            });
+        });
+    };
+    if (const auto games = installed_flow::games()) start(games);
+    else installed_flow::read(start);
 }
 
 void at_start()
@@ -449,7 +543,8 @@ void open_restore(uint64_t title_id, const std::string& name)
             shown.push_back(c);
             owners.push_back(users[i]);
             labels.push_back(ui::moment_text(c.date + " " + c.time) + "  ·  " + users[i].name +
-                             (c.before_restore ? "  ·  " + "pulka/saves_local/before_restore"_i18n : std::string()));
+                             (c.before_restore ? "  ·  " + "pulka/saves_local/before_restore"_i18n : std::string()) +
+                             (c.from == "jksv" ? "  ·  JKSV" : c.from == "checkpoint" ? "  ·  Checkpoint" : ""));
             break;
         }
     }

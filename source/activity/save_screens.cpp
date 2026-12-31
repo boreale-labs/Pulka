@@ -67,13 +67,16 @@ Lines lines()
     Line all = settings_lines::value("pf_saves_all", "save", "pulka/saves_local/all_action"_i18n, {},
                                      [](std::function<void()> after) { local_saves_flow::open_all(after); });
     all.help = "pulka/help/saves_all";
+    Line other = settings_lines::value("pf_saves_import", "download", "pulka/saves_local/import_action"_i18n, {},
+                                       [](std::function<void()> after) { local_saves_flow::import_other(after); });
+    other.help = "pulka/help/saves_import";
     Line history = settings_lines::value("pf_saves_history", "history", "pulka/saves_local/history"_i18n, room_taken,
                                          [](std::function<void()>) { pick_game(); });
     return { all,
              toggle("pf_saves_at_start", "bolt", "pulka/saves_local/at_start"_i18n, "pulka/help/saves_at_start", &config::Config::saves_at_start),
              toggle("pf_saves_before_update", "download", "pulka/downloads/saves_before_update"_i18n, "pulka/help/saves_before_update",
                     &config::Config::saves_before_update),
-             history };
+             history, other };
 }
 }   // namespace
 

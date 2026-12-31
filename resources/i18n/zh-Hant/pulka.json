@@ -275,7 +275,20 @@
         "history": "SD 卡上的副本",
         "history_none": "SD 卡上還沒有複製過任何存檔。",
         "unchanged": "{}：自上次複製以來沒有變化。",
-        "no_room": "SD 卡可用空間不足。"
+        "no_room": "SD 卡可用空間不足。",
+        "import_action": "匯入 JKSV 和 Checkpoint 的副本",
+        "import_working": "正在匯入副本…",
+        "import_progress": "副本 {} / {}",
+        "import_done": "已匯入副本：{}。已存在：{}。",
+        "import_none": "SD 卡上找不到 JKSV 或 Checkpoint 的副本。",
+        "import_left": "未匯入：{}",
+        "import_more": "另有 {} 項",
+        "why_unknown_game": "未知遊戲",
+        "why_unknown_owner": "無法得知存檔屬於誰",
+        "why_other_profile": "本機上沒有的使用者",
+        "why_unreadable": "無法讀取",
+        "why_empty": "不含任何檔案",
+        "why_newer": "此遊戲的歷史紀錄由較新版本的 Pulka 寫入"
     },
     "installed": {
         "summary": "此主機上",
@@ -1441,6 +1454,10 @@
         },
         "saves_at_start": {
             "what": "每次啟動 Pulka 時，將自上次複製後有變化的存檔複製到 SD 卡。"
+        },
+        "saves_import": {
+            "what": "JKSV 和 Checkpoint 製作的存檔副本會加入各遊戲的副本中，可在「還原已儲存的副本」裡找到。不會向存檔寫入任何內容。",
+            "limits": "它們的檔案保持原樣。無法確定遊戲或使用者的副本會略過並列出名稱。"
         }
     },
     "camp": {
