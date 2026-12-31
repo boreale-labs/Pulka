@@ -46,6 +46,16 @@ struct Contents
 // with none of them is Damaged. An entry this build does not know is passed over.
 backup_pack::Status read(const std::string& bytes, Contents* out);
 
+// What a backup holds, for its screen: each entry's size in clear, and for the
+// two lists how many games. Empty when the backup is not read.
+struct Part
+{
+    std::string entry;       // SETTINGS, WISHLIST, PUT_AWAY
+    uint64_t    size = 0;
+    size_t      games = 0;   // of a list
+};
+std::vector<Part> parts(const std::string& bytes);
+
 // The settings a backup carries, out of config.json; "" when it is not read.
 std::string settings_from(const std::string& shared);
 // config.json with the settings of `kept` in it, the rest untouched; "" when

@@ -184,8 +184,8 @@ constexpr const char*      OLD_TOKEN = "demo-old-token";       // from before th
 constexpr const char*      UNSENT_TOKEN = "demo-unsent-token"; // from before the games sent to a console were
 constexpr const char*      UNWISHED_TOKEN = "demo-unwished-token"; // from before the account's wish list was
 
-// PULKA_SIM_BACKUPS: "" the demo takes Pulka's encrypted backups; "closed" no
-// new ones; "off" it does not offer them; "old" the console starts with an
+// PULKA_SIM_BACKUPS: "" the demo takes Pulka's encrypted backups; "slow" it
+// takes several seconds to receive one; "closed" no new ones; "off" it does not offer them; "old" the console starts with an
 // access from before they were asked for.
 std::string backups_mode()
 {
@@ -266,6 +266,15 @@ std::string handshake_with_backups(const std::string& text, bool may)
     doc["account"]["scopes"]       = rights(may, false, false);
     if (may) doc["limits"].update({ { "app_backup_size", 8388608 }, { "app_backups_kept", 10 }, { "app_backups_new", backups_mode() != "closed" } });
     if (messages_mode() == "rich") doc["limits"].update(rich::limits());
+    return doc.dump();
+}
+
+// The handshake of an access that is suspended.
+std::string handshake_suspended(const std::string& text)
+{
+    auto doc = nlohmann::json::parse(text, nullptr, false);
+    if (!doc.is_object()) return text;
+    doc["account"]["state"] = "frozen";
     return doc.dump();
 }
 
@@ -523,7 +532,14 @@ Answer backups_answer(const lantern::Request& r, const std::string& rest)
         const std::string how = header_of(r, "Lantern-Save-Encryption");
         const size_t      key = how.find("key_id=");
         std::string       bytes((size_t)r.source_size, '\0');
-        if (!r.source || !r.source->read(0, std::as_writable_bytes(std::span(bytes)))) return problem(400, "bad_request");
+        // "slow": half of it read, then a wait, so that the screen shows it on its way.
+        const size_t first = backups_mode() == "slow" ? bytes.size() / 2 : bytes.size();
+        const auto   part = std::as_writable_bytes(std::span(bytes));
+        if (!r.source || !r.source->read(0, part.first(first))) return problem(400, "bad_request");
+        if (first < bytes.size()) {
+            std::this_thread::sleep_for(std::chrono::seconds(8));
+            if (!r.source->read(first, part.subspan(first))) return problem(400, "bad_request");
+        }
         if (key == std::string::npos) return problem(422, "not_encrypted");
         int next = 1;
         for (const Backup& k : all) next = std::max(next, std::atoi(k.id.c_str() + 2) + 1);
@@ -614,6 +630,11 @@ class DemoTransport final : public lantern::Transport
             !path.starts_with("/api/lantern/v1/telemetry") && !path.starts_with("/api/lantern/v1/pairing") && telemetry::holds())
             return refused_until_agreed(h);
         std::string body;
+        // PULKA_SIM_SUSPENDED: the person who runs it suspended this console's access (SPEC.md § 4.2).
+        if (sim_env("PULKA_SIM_SUSPENDED") && path.starts_with("/api/lantern/v1/") && !path.starts_with("/api/lantern/v1/pairing")) {
+            const Answer a = problem(403, "account_frozen");
+            return answer(h, a.status, a.body, "application/problem+json");
+        }
         if (header_of(r, "Authorization").ends_with(CLOSED_TOKEN) || header_of(r, "Authorization").ends_with(second::TOKEN))
             return answer(h, 401, "{\"status\": 401, \"code\": \"unauthorized\"}", "application/problem+json");
         if (path != "/.well-known/lantern" && maintenance::closed(maintenance::Which::First)) return in_maintenance(h, maintenance::Which::First);
@@ -694,6 +715,7 @@ class DemoTransport final : public lantern::Transport
             if (!peer_mode().empty() || mirrors::there()) body = mirrors::handshake(handshake_with_peers(body));
             body = handshake_welcoming(body);
             body = early ? handshake_without_account(body) : handshake_with_backups(body, may_back_up);
+            if (sim_env("PULKA_SIM_SUSPENDED") && header_of(r, "Authorization").contains(' ')) body = handshake_suspended(body);
             body = pickups::handshake(body, !early && !unsent);
             body = wishes::handshake(body, !early && !unwished);
             if (telemetry::offered()) body = telemetry::handshake(body);

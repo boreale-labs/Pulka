@@ -261,10 +261,14 @@
       "label": "Sauvegardes chiffrées sur le serveur de démo",
       "options": {
         "": "Acceptées",
+        "slow": "Lentes à arriver",
         "old": "Connectée par une version d'avant",
         "closed": "Pas de nouvelles",
         "off": "Désactivées"
       }
+    },
+    "suspended": {
+      "label": "Accès suspendu par le serveur"
     },
     "sharing": {
       "label": "Ce que le serveur de démo demande à la console de partager",

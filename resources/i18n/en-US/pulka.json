@@ -67,6 +67,7 @@
         "why_not_offered": "this server does not offer it",
         "why_maintenance": "it is in maintenance",
         "why_terms_held": "Waiting for your agreement",
+        "why_suspended": "the server suspended this console's access",
         "why_terms_refused": "No longer used: what it requires is not agreed to",
         "count_lan": "Games shown: {} of {} · on this network",
         "count_wan": "Games shown: {} of {} · over the Internet",
@@ -335,6 +336,9 @@
     "backup": {
         "title": "Encrypted backups",
         "what": "settings, wishlist and games not to suggest",
+        "settings": "Settings",
+        "wishlist": "Wishlist ({})",
+        "put_away": "Games not to suggest ({})",
         "newer": "A newer version of Pulka made this backup. Update Pulka to restore it. Nothing was changed.",
         "newer_files": "Files on this console come from a newer version of Pulka. Update Pulka first.",
         "not_written": "The SD card could not be written. Nothing was changed."

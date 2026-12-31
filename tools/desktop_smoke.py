@@ -2862,6 +2862,16 @@ if SERVER_BACKUP:
     key("Return")
     time.sleep(1)
     shot("10_the_backup")
+    key("Down")                  # See what it holds
+    key("Return")
+    time.sleep(1.5)
+    shot("10b_holds")
+    key("Return")                # OK: the screen is made again, the focus on its first action
+    time.sleep(0.6)
+    key("Down", 3)
+    key("Left")                  # the backup again
+    key("Return")
+    time.sleep(1)
     key("Return")                # Restore this backup
     time.sleep(1)
     shot("11_restore_ask")

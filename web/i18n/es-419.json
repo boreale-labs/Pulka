@@ -261,10 +261,14 @@
       "label": "Respaldos cifrados en el servidor de demostración",
       "options": {
         "": "Aceptados",
+        "slow": "Tardan en llegar",
         "old": "Sesión iniciada por una versión anterior",
         "closed": "Ninguno nuevo",
         "off": "Desactivados"
       }
+    },
+    "suspended": {
+      "label": "Acceso suspendido por el servidor"
     },
     "sharing": {
       "label": "Lo que el servidor de demostración le pide compartir a la consola",
