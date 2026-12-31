@@ -400,8 +400,7 @@
         "atlas_new_like": "Como {}",
         "trend": "{} está en boca de todos",
         "trend_detail": "Leído un {}% más de lo habitual en Wikipedia",
-        "trend_series": "De la saga {0} · leído un {1}% más de lo habitual en Wikipedia",
-        "day": "{0} de {1}"
+        "trend_series": "De la saga {0} · leído un {1}% más de lo habitual en Wikipedia"
     },
     "cadran": {
         "about": {
@@ -1002,6 +1001,9 @@
         "full": "La lista de deseos está llena (500 juegos)"
     },
     "wishes": {
+        "due": "Llega: {}",
+        "month": "{0} {1}",
+        "quarter": "T{0} {1}",
         "title": "La lista de deseos de tu cuenta",
         "account": "Tu cuenta en {}",
         "on": "Compartida",

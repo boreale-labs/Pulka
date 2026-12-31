@@ -30,7 +30,7 @@ BASE = "https://cdn.jsdelivr.net/gh/boreale-labs/Atlas@data/"
 FILES = [
     "platforms/switch/popular.json", "platforms/switch/games.json", "platforms/switch/similar.json",
     "platforms/switch/editions.json", "platforms/switch/upcoming.json", "platforms/switch/reach.json",
-    "platforms/switch/also.json", "changes.json",
+    "platforms/switch/also.json", "platforms/switch/dates.json", "changes.json",
 ]
 
 

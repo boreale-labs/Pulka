@@ -2,6 +2,7 @@
 #include "activity/wishes_activity.hpp"
 
 #include <algorithm>
+#include <ctime>
 #include <format>
 #include <utility>
 
@@ -10,6 +11,7 @@
 #include <aurore/cadran/ui/cadran_modal.hpp>
 #include <aurore/cadran/ui/guarded.hpp>
 
+#include "action/dev_build_flow.hpp"
 #include "action/game_page.hpp"
 #include "action/library_flow.hpp"
 #include "action/library_icons.hpp"
@@ -20,6 +22,7 @@
 #include "ui/ui.hpp"
 #include "util/klog.hpp"
 #include "util/perf.hpp"
+#include "view/game_parts.hpp"
 #include "view/game_tile.hpp"
 
 using namespace aurore::literals;
@@ -30,10 +33,27 @@ namespace
 constexpr size_t COLUMNS = 6;
 constexpr size_t PAGE    = 4 * COLUMNS;   // covers built at a time
 
-void take_off(const insights::Wished& game)
+void take_off(uint64_t id, const std::string& name)
 {
-    klog::info("wishes", "{:016X} taken off, from the list", game.id);
-    if (!ui::refuse_read_only()) wishlist::toggle(game.id, game.name);
+    klog::info("wishes", "{:016X} taken off, from the list", id);
+    if (!ui::refuse_read_only()) wishlist::toggle(id, name);
+}
+
+// Today as YYYYMMDD, by the console's clock.
+uint32_t today()
+{
+    const std::time_t t = (std::time_t)dev_build_flow::now();
+    std::tm           local{};
+    localtime_r(&t, &local);
+    return (uint32_t)((local.tm_year + 1900) * 10000 + (local.tm_mon + 1) * 100 + local.tm_mday);
+}
+
+// Its release still ahead: a day after today, or a period with no day yet.
+std::optional<library::Release> ahead(uint64_t id)
+{
+    auto release = game_parts::release_of(id);
+    if (!release || (release->day ? release->day <= today() : release->precision == library::Precision::None)) return std::nullopt;
+    return release;
 }
 
 void open_game(const insights::Wished& game)
@@ -41,11 +61,33 @@ void open_game(const insights::Wished& game)
     klog::info("wishes", "A: {:016X}, on a server {}, on the console {}", game.id, game.found.data != nullptr, game.installed);
     if (game.installed) return game_page::open_console(game.id);
     if (game.found.data) return game_page::open(game.found.data, game.found.index);
-    // On no server yet: its name, what is waited for, and the way to take it off
-    safe_sheet::open(game.name, { ui::Choice("pulka/wishlist/remove"_i18n, [game]() { take_off(game); }, "trash", "", "", ui::Choice::Tone::DANGER) },
-                     "pulka/home/wish_waiting_long"_i18n);
+    wished::open_waiting(game.id, game.name);
 }
 }   // namespace
+
+namespace wished
+{
+void open_waiting(uint64_t id, const std::string& name)
+{
+    const auto        release = game_parts::release_of(id);
+    std::string       about = "pulka/home/wish_waiting_long"_i18n;
+    if (const auto to_come = ahead(id))
+        about = aurore::getStr("pulka/wishes/due", game_parts::release_period(*to_come)) + "\n" + about;
+    else if (release && release->day)
+        about = aurore::getStr("pulka/notices/out_on", game_parts::release_period(*release)) + "\n" + about;
+    std::vector<ui::Choice> choices;
+    if (release && !release->url.empty())
+        choices.emplace_back("pulka/game/eshop"_i18n, [name, url = release->url]() { game_parts::show_link(name, url); }, "globe");
+    choices.emplace_back("pulka/wishlist/remove"_i18n, [id, name]() { take_off(id, name); }, "trash", "", "", ui::Choice::Tone::DANGER);
+    safe_sheet::open(name, std::move(choices), about);
+}
+
+std::string waiting_line(uint64_t id)
+{
+    const auto to_come = ahead(id);
+    return to_come ? game_parts::release_period(*to_come, true) : "pulka/home/wish_waiting"_i18n;
+}
+}   // namespace wished
 
 WishesActivity::~WishesActivity()
 {
@@ -89,7 +131,8 @@ void WishesActivity::refresh()
     std::vector<insights::Wished> games_now = insights::now()->wished;
     std::erase_if(games_now, [](const insights::Wished& w) { return !wishlist::has(w.id); });
     std::string now;
-    for (const insights::Wished& w : games_now) now += std::format("{:x}.{}{}.{},", w.id, w.found.data != nullptr, w.installed, w.name);
+    for (const insights::Wished& w : games_now)
+        now += std::format("{:x}.{}{}.{}.{},", w.id, w.found.data != nullptr, w.installed, w.name, wished::waiting_line(w.id));
     for (const lantern_kit::Server& s : wish_sync_flow::offering())
         now += s.id + s.name + std::format("{}{}", wish_sync_flow::again(s), wish_sync_flow::to_answer(s)) + wish_sync_flow::state_text(s);
     if (this->content && now == this->key) return;
@@ -210,7 +253,7 @@ GameTile* WishesActivity::make_tile(const insights::Wished& game)
     tile->setId(std::format("wi_{:016x}", game.id));
     tile->set_name(game.name);
     tile->set_detail(game.installed ? "pulka/library/installed"_i18n
-                     : game.found.data ? library_flow::server_of(*game.found.data, game.found.index).server.name : "pulka/home/wish_waiting"_i18n);
+                     : game.found.data ? library_flow::server_of(*game.found.data, game.found.index).server.name : wished::waiting_line(game.id));
     tile->set_detail_color(!game.installed && game.found.data ? "cadran/teal" : "cadran/text3");
     if (game.installed) tile->set_badge("check", "cadran/teal");
     tile->registerClickAction([game](aurore::View*) {
@@ -218,7 +261,7 @@ GameTile* WishesActivity::make_tile(const insights::Wished& game)
         return true;
     });
     tile->registerAction("pulka/wishes/remove_short"_i18n, aurore::BUTTON_X, [game](aurore::View*) {
-        aurore::sync([game]() { take_off(game); });   // it takes the cover away
+        aurore::sync([game]() { take_off(game.id, game.name); });   // it takes the cover away
         return true;
     });
     this->tiles.push_back(tile);

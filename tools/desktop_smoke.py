@@ -108,6 +108,10 @@ The "wishes" scenario starts with a wishlist of the account on the server (PULKA
 answer, one list agreed to from the bell, the whole list, a game removed here and gone there, one added there and shown here,
 the list deleted from the server; then a start signed in from before Pulka could share it.
 
+The "releases" scenario gives the three games of the demo's wishlist that no server has, and Atlas' dates.json as an example
+(written in the cache): one to come on a day, one announced for a year, one out since it was wished for. Home's list,
+the whole list, the sheet of the first with its eShop page as a code, and the bell's line for the one that is out.
+
 The "server_charts" scenario has a server that ranks its games (PULKA_SIM_RANKINGS=1): Home's row on its most played, its
 four charts above Atlas' ones, each with its own, a game's page with its places, a section of the Catalogue in the server's
 order; the light theme; then a server that asks to count games and has no list yet, which says why.
@@ -218,6 +222,7 @@ SERVER_TERMS = SCENARIO == "server_terms"
 TERMS_DOWNLOAD = SCENARIO == "terms_download"
 SENT_GAMES = SCENARIO == "sent_games"
 WISHES = SCENARIO == "wishes"
+RELEASES = SCENARIO == "releases"
 SERVER_CHARTS = SCENARIO == "server_charts"
 SHEET = SCENARIO == "sheet"
 HORIZON = SCENARIO == "horizon"
@@ -241,7 +246,7 @@ EARLIERLOOK = SCENARIO == "earlierlook"
 EDITIONS = SCENARIO == "editions"
 SAVE_RESTORE = SCENARIO == "save_restore"
 SWITCH2_AGENT = SCENARIO == "switch2_agent"
-if SCENARIO not in ("", "loading", "quit_reading", "quit_checking", "kept_games", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "parental", "console", "signin", "signin_catalogue", "signin_declined", "account", "messages", "server_backup", "server_sharing", "server_terms", "terms_download", "sent_games", "wishes", "server_charts", "server_down", "maintenance", "waiting_line", "line_mirrors", "two_servers", "server_lost", "two_at_once", "companion", "mirrors", "without_server", "nearby", "sources", "camp", "horizon", "game_page", "tips", "firstlook", "earlierlook", "editions", "switch2_agent", "save_restore"):
+if SCENARIO not in ("", "loading", "quit_reading", "quit_checking", "kept_games", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "parental", "console", "signin", "signin_catalogue", "signin_declined", "account", "messages", "server_backup", "server_sharing", "server_terms", "terms_download", "sent_games", "wishes", "releases", "server_charts", "server_down", "maintenance", "waiting_line", "line_mirrors", "two_servers", "server_lost", "two_at_once", "companion", "mirrors", "without_server", "nearby", "sources", "camp", "horizon", "game_page", "tips", "firstlook", "earlierlook", "editions", "switch2_agent", "save_restore"):
     print("unknown scenario:", SCENARIO)
     sys.exit(2)
 os.makedirs(OUT, exist_ok=True)
@@ -302,10 +307,23 @@ if TERMS_DOWNLOAD:
               open(os.path.join(run_dir, "pulka_data", "queue.json"), "w"))
 
 # The "horizon" scenario: the look with its places over a landscape.
-if HORIZON or GAME_PAGE or TIPS or SERVER_DOWN or MAINTENANCE or WAITING_LINE or LINE_MIRRORS or TWO_SERVERS or SERVER_LOST or TWO_AT_ONCE or COMPANION or MIRRORS or WITHOUT_SERVER or NEARBY or SENT_GAMES or WISHES or SOURCES or CAMP or SAVE_RESTORE:
+if HORIZON or GAME_PAGE or TIPS or SERVER_DOWN or MAINTENANCE or WAITING_LINE or LINE_MIRRORS or TWO_SERVERS or SERVER_LOST or TWO_AT_ONCE or COMPANION or MIRRORS or WITHOUT_SERVER or NEARBY or SENT_GAMES or WISHES or RELEASES or SOURCES or CAMP or SAVE_RESTORE:
     open(os.path.join(run_dir, "pulka_data", "config.json"), "w").write(
         json.dumps({"schema": 1, "theme": os.environ.get("SMOKE_THEME", "dark"),
                     "look_extra": {"schema": 1, "values": {"kit/appearance": os.environ.get("SMOKE_LOOK", "horizon")}}}) + "\n")
+
+# The "releases" scenario: the dates of the demo's wishes, what was told of them, and Atlas' dates.json, as if fetched before.
+if RELEASES:
+    data = os.path.join(run_dir, "pulka_data")
+    os.makedirs(os.path.join(data, "cache"), exist_ok=True)
+    COMING, VAGUE, OUT_NOW = "0100DE0000190000", "0100DE00001B0000", "0100DE00001C0000"   # the demo's own wishes
+    json.dump({"schema": 1, "games": {g: {"since": 20260920} for g in (COMING, VAGUE, OUT_NOW)}},
+              open(os.path.join(data, "releases.json"), "w"))
+    json.dump({"schema": 1, "platform": "switch", "generated": "2026-10-05", "source": "made up for the demo", "games": {
+        COMING: {"name": "Sky Kingdom: Echoes Below", "eshop": {"US": [20261112, "70010000000001"]}},
+        VAGUE: {"name": "Moonlit Meadows", "expected": [20270101, "year"]},
+        OUT_NOW: {"name": "Crystal Depths", "eshop": {"US": [20261005, "70010000000002"]}},
+    }}, open(os.path.join(data, "cache", "dates.json"), "w"))
 
 # The "editions" scenario: a Switch 2 by default (PULKA_SIM_KAIHEN=0 for a Switch 1), with a launcher declared so
 # that a `nup` can be placed.
@@ -914,6 +932,7 @@ JOURNAL_BUDGET = {
     "server_sharing": (400, 28000, None, None),
     "sent_games": (400, 28000, None, None),
     "wishes": (300, 20000, None, None),
+    "releases": (300, 20000, None, None),
     "server_charts": (300, 20000, None, None),
     "server_down": (200, 14000, None, None),
     "maintenance": (420, 30000, None, None),
@@ -3211,6 +3230,35 @@ if WISHES:
             fail("an access without the right read the account's list")
 
     finish(next_starts)
+
+# The "releases" scenario: what a wished game's release looks like, from Home to the bell.
+if RELEASES:
+    time.sleep(3)                # the catalogue read
+    for _ in range(6):           # down to the wishlist
+        key("Down")
+        if logged("shore: list 'wished'", 1.5):
+            break
+    time.sleep(1)
+    shot("01_home_list")
+    key("Right", 8)              # the last tile: the whole list
+    key("Return")
+    time.sleep(1.5)
+    shot("02_list")
+    key("Right")
+    key("Return")                # the second: to come on a day
+    time.sleep(1)
+    shot("03_sheet")
+    key("Return")                # its eShop page
+    time.sleep(1)
+    shot("04_eshop")
+    key("Escape")
+    time.sleep(0.5)
+    key("Escape")                # back on Home
+    time.sleep(1)
+    key("y")                     # the bell
+    time.sleep(1)
+    shot("05_bell")
+    finish()
 
 # The "server_terms" scenario: a server whose owner requires part of what the console may share. Paired before that, the
 # console is held: it says so and shows what is asked, and its messages stay there and lead to it. Refused, the server is

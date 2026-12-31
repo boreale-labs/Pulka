@@ -1,5 +1,5 @@
-// library/changes: Atlas' changes.json read for the Switch (the games out
-// today, the games new, the trends moved; the sales skipped), the schema
+// library/changes: Atlas' changes.json read for the Switch (the games new,
+// the trends moved; the day's releases and the sales skipped), the schema
 // rule (absent or another: none; unknown fields skipped), bad
 // entries skipped.
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
@@ -13,7 +13,7 @@ using namespace library;
 
 namespace
 {
-constexpr uint64_t OUT = 0x0100000000010000, SALE = 0x0100000000020000;
+constexpr uint64_t OUT = 0x0100000000010000;
 
 void test_read()
 {
@@ -27,15 +27,12 @@ void test_read()
                              "XX":{"started":["0100000000010000"]},
                              "US":"odd"}}}})"));
     CHECK(book.generated() == "2026-11-02" && book.day_number() == 20261102);
-    CHECK(book.out_today(OUT) && !book.out_today(SALE));
-    // An update's id, no id, no string: skipped.
-    CHECK(!book.out_today(0x0100000000010800));
     // New and trends, in the file's order.
     CHECK(book.new_games().size() == 1 && book.new_games()[0] == 0x0100000000040000);
     CHECK(book.trends().size() == 1 && book.trends()[0].first == OUT && book.trends()[0].second.before == 10 &&
           book.trends()[0].second.now == 210);
-    // The sales: not read.
-    CHECK(book.size() == 3);
+    // The sales and the day's releases: not read.
+    CHECK(book.size() == 2);
 }
 
 void test_new_and_trends()
@@ -64,11 +61,11 @@ void test_schema()
 {
     ChangeBook book;
     // A newer schema is no file: the book is left empty.
-    CHECK(book.from_json(R"({"schema":1,"generated":"2026-11-02","platforms":{"switch":{"out_today":["0100000000010000"]}}})"));
-    CHECK(!book.from_json(R"({"schema":2,"generated":"2026-11-03","platforms":{"switch":{"out_today":["0100000000010000"]}}})"));
-    CHECK(book.size() == 0 && book.generated().empty() && !book.out_today(OUT));
+    CHECK(book.from_json(R"({"schema":1,"generated":"2026-11-02","platforms":{"switch":{"new":["0100000000010000"]}}})"));
+    CHECK(!book.from_json(R"({"schema":2,"generated":"2026-11-03","platforms":{"switch":{"new":["0100000000010000"]}}})"));
+    CHECK(book.size() == 0 && book.generated().empty());
     // No schema: not Atlas' schema 1 either.
-    CHECK(!book.from_json(R"({"generated":"2026-11-02","platforms":{"switch":{"out_today":["0100000000010000"]}}})"));
+    CHECK(!book.from_json(R"({"generated":"2026-11-02","platforms":{"switch":{"new":["0100000000010000"]}}})"));
     CHECK(book.size() == 0);
     // No day, not JSON, not an object.
     CHECK(!book.from_json(R"({"schema":1,"platforms":{}})"));
@@ -88,7 +85,7 @@ void test_limits()
         list += std::string(i > 1 ? "," : "") + id;
     }
     ChangeBook book;
-    CHECK(book.from_json(R"({"schema":1,"generated":"2026-11-02","platforms":{"switch":{"out_today":[)" + list + "]}}}"));
+    CHECK(book.from_json(R"({"schema":1,"generated":"2026-11-02","platforms":{"switch":{"new":[)" + list + "]}}}"));
     CHECK(book.size() == ChangeBook::MAX_IDS);
 }
 }   // namespace

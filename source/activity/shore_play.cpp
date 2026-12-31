@@ -142,7 +142,7 @@ std::vector<ShorePlay::List> ShorePlay::read() const
     std::vector<Item> wished;
     for (const insights::Wished& w : snap->wished) {
         if (w.installed || wished.size() >= MOST) continue;
-        wished.push_back({ w.id, w.name, w.found.data ? library_flow::server_of(*w.found.data, w.found.index).server.name : "pulka/home/wish_waiting"_i18n, w.found,
+        wished.push_back({ w.id, w.name, w.found.data ? library_flow::server_of(*w.found.data, w.found.index).server.name : wished::waiting_line(w.id), w.found,
                            nullptr, false, 0 });
     }
     add(WISHED, "pulka/home/wishlist"_i18n, std::move(wished));

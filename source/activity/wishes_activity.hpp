@@ -17,6 +17,15 @@
 
 class GameTile;
 
+namespace wished
+{
+// A wished game no server has yet: when it comes out, its eShop page as a
+// code for a phone, and the way to take it off the list.
+void open_waiting(uint64_t id, const std::string& name);
+// A cover's one line for it: the day or period to come, else that no server has it.
+std::string waiting_line(uint64_t id);
+}   // namespace wished
+
 class WishesActivity : public aurore::Activity
 {
   public:
