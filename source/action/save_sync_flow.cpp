@@ -279,7 +279,9 @@ void send_now(const std::function<void()>& after)
                     if (!*cancel) line->setText(aurore::getStr("pulka/saves_sync/progress", at + 1, of, game));
                 });
             };
-            const SyncReport report = *cancel ? SyncReport{ .got = SyncGot::STOPPED } : run(server, hooks);
+            SyncReport report;
+            if (*cancel) report.got = SyncGot::STOPPED;
+            else report = run(server, hooks);
             s_sending = false;
             aurore::sync([report, copies, cancel, dialog, after]() {
                 if (!*cancel) dialog->close();
