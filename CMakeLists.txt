@@ -236,7 +236,8 @@ else ()
                               ${BOREALE_KIT}/core/led.c
                               ${BOREALE_KIT}/core/nacp.c
                               ${BOREALE_KIT}/core/sys_platform.c
-                              ${BOREALE_KIT}/core/capabilities.c)
+                              ${BOREALE_KIT}/core/capabilities.c
+                              ${BOREALE_KIT}/core/sealed_box.c)
 endif ()
 
 # What the Boréale homebrews share (boreale-labs/boreale-link, a submodule in

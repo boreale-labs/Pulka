@@ -21,6 +21,7 @@
 #include "ui/ui.hpp"
 #include "util/config.hpp"
 #include "util/klog.hpp"
+#include "view/download_progress.hpp"
 
 using namespace aurore::literals;
 using settings_lines::Line;
@@ -93,10 +94,18 @@ std::string sources_text()
                                  : aurore::getStr("pulka/titledb/sources_count", sources.size());
 }
 
-// The day Atlas' newest popular.json was made, or that a fetch is going on.
+// The day Atlas' newest popular.json was made, how far the fetch going on is, or that the last one failed.
 std::string atlas_text()
 {
-    if (popular_flow::fetching()) return "pulka/titledb/atlas_updating"_i18n;
+    if (popular_flow::fetching()) {
+        const popular_flow::Progress at = popular_flow::progress();
+        if (at.percent >= 0) return aurore::getStr("pulka/titledb/atlas_updating_percent", at.percent);
+        // No size to measure against: what has come in, once it is a tenth of a megabyte.
+        if (at.bytes >= 1024 * 1024 / 10)
+            return aurore::getStr("pulka/titledb/atlas_updating_mb", DownloadProgress::mb_text(at.bytes));
+        return "pulka/titledb/atlas_updating"_i18n;
+    }
+    if (!popular_flow::failed().empty()) return "pulka/titledb/atlas_failed"_i18n;
     const std::string day = popular_flow::status().front().second;
     return day.empty() ? "pulka/titledb/atlas_unread"_i18n : day;
 }
@@ -198,7 +207,10 @@ void database_sheet(const After& after)
 void atlas_sheet(const After& after)
 {
     std::string about = "pulka/titledb/atlas_about"_i18n + "\n";
-    for (const auto& [file, day] : popular_flow::status()) about += "\n" + file + ": " + (day.empty() ? "pulka/titledb/atlas_unread"_i18n : day);
+    for (const auto& [file, day] : popular_flow::status()) {
+        about += "\n" + file + ": " + (day.empty() ? "pulka/titledb/atlas_unread"_i18n : day);
+        if (std::ranges::contains(popular_flow::failed(), file)) about += " · " + "pulka/titledb/atlas_file_failed"_i18n;
+    }
     std::vector<ui::Choice> lines;
     if (config::get().popular_online && !popular_flow::fetching())
         lines.emplace_back("pulka/titledb/atlas_refresh"_i18n, [after]() {
@@ -367,8 +379,11 @@ Lines lines()
     const Line info = settings_lines::opens("pf_info_sources", "globe", "pulka/titledb/info_sources"_i18n, sources_summary, []() {
         LiveSettings::open({ .id = "cn_info_sources", .title = "pulka/titledb/info_sources"_i18n, .lines = source_lines() },
                            [](std::function<void()> refresh) {
-                               const int atlas = popular_flow::listen(refresh);
-                               return [atlas]() { popular_flow::unlisten(atlas); };
+                               const int atlas = popular_flow::listen(refresh), fetch = popular_flow::listen_status(refresh);
+                               return [atlas, fetch]() {
+                                   popular_flow::unlisten(atlas);
+                                   popular_flow::unlisten_status(fetch);
+                               };
                            });
     });
     return { database, sources, info,

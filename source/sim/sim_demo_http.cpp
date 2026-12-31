@@ -272,6 +272,19 @@ http::Result<uint64_t> resource_size(const std::string& url, const http::Headers
     return size;
 }
 
+// One of Atlas' files at PULKA_SIM_ATLAS_MS a file, its bytes told as they come, so that the fetch is seen going.
+static bool slow_atlas(const std::string& url, const std::function<void(uint64_t, uint64_t)>& progress, size_t size)
+{
+    const long long ms = sim_env_int("PULKA_SIM_ATLAS_MS", 0, 0, 60000);
+    if (ms <= 0 || !url.starts_with(INSIGHTS_BASE)) return false;
+    constexpr int STEPS = 20;
+    for (int i = 1; i <= STEPS; i++) {
+        std::this_thread::sleep_for(std::chrono::milliseconds(ms / STEPS));
+        if (progress) progress((uint64_t)size * i / STEPS, 0);
+    }
+    return true;
+}
+
 bool request(const std::string& url, const http::Headers&, const std::string&, http::Response* response, std::string* error,
              size_t max_bytes, long)
 {
@@ -290,7 +303,13 @@ bool call(const std::string& url, const http::Call& c, const http::Headers&, con
     response->cookies.clear();
     response->location.clear();
     if (!c.method.empty() && c.method != "GET" && c.method != "OPTIONS") return sim_net::offline(error);
-    if (c.to_path.empty()) return whole(path, &response->body, error, max_bytes, &response->status, paced);
+    if (c.to_path.empty()) {
+        // PULKA_SIM_ATLAS_DOWN: the index comes, none of its files.
+        if (url.starts_with(INSIGHTS_BASE) && sim_env_flag("PULKA_SIM_ATLAS_DOWN")) return sim_net::offline(error);
+        const bool ok = whole(path, &response->body, error, max_bytes, &response->status, paced);
+        if (ok) slow_atlas(url, c.progress, response->body.size());
+        return ok;
+    }
     const bool ok = save(url, c.to_path, error, max_bytes, c.progress, 0, c.cancel);
     response->status = ok ? 200 : 404;
     return ok;
