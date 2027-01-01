@@ -3839,8 +3839,11 @@ if SERVER_SHARING:
 
     def there():
         """What the server has: {} when it was told nothing."""
-        path = os.path.join(shelf_dir, "telemetry.json")
-        return json.load(open(path, encoding="utf-8")) if os.path.exists(path) else {}
+        try:
+            with open(os.path.join(shelf_dir, "telemetry.json"), encoding="utf-8") as f:
+                return json.load(f)
+        except FileNotFoundError:   # nothing yet, or being replaced: atomic_write() leaves no file for a moment
+            return {}
 
     def wait_there(what, test, most=20):
         end = time.time() + most
