@@ -99,14 +99,27 @@ uint64_t resumable(const std::vector<PlaceFile>& plan, const std::string& sd_roo
 PlaceResult place_nup(lantern::Client& client, const PackageRequest& request, const std::vector<PlaceFile>& plan,
                       const std::string& sd_root, const std::atomic<bool>* stop,
                       const std::function<void(uint64_t)>& progress, install::Source* ranges = nullptr,
-                      const LineWatch* watch = nullptr, const std::set<std::string>& ours = {});
+                      const LineWatch* watch = nullptr, const std::set<std::string>& ours = {}, bool staged = false);
 
 // The same over the server's own link (open_link), `connections` of them at
 // most, `piece` bytes a request (piece_for); false `ok` and `why` when there is none.
 PlaceResult place_package(lantern_kit::Platform& platform, const lantern_kit::Server& server, const PackageRequest& request,
                           const std::vector<PlaceFile>& plan, const std::string& sd_root, int connections, uint64_t piece,
                           const std::atomic<bool>* stop, const std::function<void(uint64_t)>& progress,
-                          const std::set<std::string>& ours = {});
+                          const std::set<std::string>& ours = {}, bool staged = false);
+
+// With `staged`, place_nup and place_package stop once the whole is checked:
+// the file stays in its `.part` files, which no launcher lists, for what
+// makes something else of it (convert_place.hpp).
+
+// What place_nup refuses to write or delete: a path outside the deposit folder (and the default ones), or with `..`.
+bool safe_path(const std::string& path);
+
+// Whether one of the plan's final names holds something not in `ours` (placed.json's files, in lower case).
+bool taken(const std::vector<PlaceFile>& plan, const std::string& sd_root, const std::set<std::string>& ours);
+
+// Gives the checked `.part` files of the plan their final names.
+bool name_parts(const std::vector<PlaceFile>& plan, const std::string& sd_root, std::string* why);
 
 // Deletes the plan's `.part` files (a placement given up).
 void drop_parts(const std::vector<PlaceFile>& plan, const std::string& sd_root);

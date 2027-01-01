@@ -1,6 +1,7 @@
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #include "util/critical_section.hpp"
 #include "action/download_flow.hpp"
+#include "lantern_app/convert_place.hpp"
 #include "action/install_flow.hpp"
 
 #include <algorithm>
@@ -1005,6 +1006,16 @@ void run(download::Job& job)
                 }
                 changed();
             };
+            hooks.converting = [id = copy.id](uint64_t done, uint64_t total) {
+                if (s_running != id) return;
+                s_last_byte = now_seconds();
+                s_later = 0;
+                s_live.converting = true;
+                s_live.done = done;
+                s_live.total = total;
+                s_rate.reset();
+                changed();
+            };
             o = download_job::run_place(copy, *server, ctl, hooks);
         } else if (server) {
             // On the UI thread, from the worker: how far, and what to keep.
@@ -1285,6 +1296,7 @@ void undo_stopped(const download::Job& job)
         // A `nup` given up: the parts it began are of no use.
         klog::info("download", "undoing a placed job: its .part files are deleted");
         lantern_app::drop_parts(download_job::place_plan(job), paths::sd_root());
+        if (job.place_convert) lantern_app::drop_converted(download_job::converted_placement(job), paths::sd_root());
         return;
     }
     if (!job.journal) return;

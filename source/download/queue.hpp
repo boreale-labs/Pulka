@@ -64,6 +64,8 @@ struct Job
     bool        place = false;              // placed on the SD card for a launcher, never installed (lantern_app/nup_place)
     std::string place_format = "nup";       // ... its format: "nup", or a Switch package where nothing installs
     bool        place_folder = false;       // ... its parts as a folder, for a launcher that reads no `.001`
+    bool        place_convert = false;      // ... an `nsz` or `xcz` made over into its `nsp` or `xci` once fetched (lantern_app/convert_place)
+    uint64_t    unpacked_size = 0;          // ... what the result takes, as the catalogue says (0: it does not)
     bool        place_split = true;         // ... in parts of 4 GiB - 1 over that size (decided when the job was made, so a resume finds its parts)
     uint64_t    done = 0, total = 0;        // the install's bytes, as last known
     std::optional<install::Journal> journal;

@@ -51,7 +51,7 @@
    "score": 20, "trend": 0, "critics": 68, "steam": [2300, 700], "art": "snow",
    "intro": {"en": "Down the mountain, as fast as you dare.", "fr": "Descendez la montagne, aussi vite que vous l'osez."},
    "description": {"en": "Snowboard, sled or ski down thirty runs of fresh snow.\nTricks fill your boost; a fall costs you the podium.", "fr": "Snowboard, luge ou ski sur trente pistes de neige fraîche.\nLes figures remplissent le turbo ; une chute coûte le podium."}},
-  {"name": "Paper Kingdoms", "days": -12, "hues": [0.00, 0.08], "updates": 0, "dlcs": 0,
+  {"name": "Paper Kingdoms", "days": -12, "hues": [0.00, 0.08], "updates": 0, "dlcs": 0, "compressed": true,
    "series": "", "studio": "Inkwell", "genres": ["strategy"], "categories": ["Strategy", "Simulation"], "players": 4,
    "score": 28, "trend": 40, "critics": 77, "steam": [4100, 600], "igdb": [81, 150], "art": "paper",
    "intro": {"en": "Fold a realm. Unfold a war.", "fr": "Pliez un royaume. Dépliez une guerre."},

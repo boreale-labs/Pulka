@@ -77,25 +77,6 @@ bool part_leaf(const std::string& leaf)
     return leaf.size() >= 2 && std::ranges::all_of(leaf, [](unsigned char c) { return std::isdigit(c) != 0; });
 }
 
-// A path the placement may write or delete: under the deposit folder (or the
-// default ones, /Games/ and /games/, where an earlier setting may have placed files), no `..`, no
-// control character. What placed.json says is read from a card anyone can edit.
-bool safe_path(const std::string& path)
-{
-    if (!(path.starts_with(s_deposit) || path.starts_with(DEFAULT_DEPOSIT) || path.starts_with(LAUNCHER_DEPOSIT)) || path.size() > 1024)
-        return false;
-    for (const unsigned char c : path)
-        if (c < 0x20 || c == 0x7f) return false;
-    size_t at = 0;
-    while (at <= path.size()) {
-        size_t end = path.find('/', at);
-        if (end == std::string::npos) end = path.size();
-        if (path.compare(at, end - at, "..") == 0) return false;
-        at = end + 1;
-    }
-    return true;
-}
-
 // Writes the plan's parts one after the other, `.part` files, from byte `at`
 // of the whole.
 class PartSink final : public lantern::DownloadSink
@@ -212,6 +193,28 @@ bool matches(const lantern::Sha256::State& state, const lantern::Digest& digest)
     return sha.finish() == digest;
 }
 
+// The package from `state` on, as `ranges` brings it. An error of the sink's,
+// or bytes that are not what the server listed: what the network did not bring
+// is left to ask for otherwise.
+lantern::Result<void> write_ranges(install::Source& ranges, lantern::DownloadState& state, PartSink& sink, bool& wrong)
+{
+    lantern::Sha256       sha(state.hash);
+    lantern::Result<void> written;
+    const auto            got = ranges.stream(state.received, ranges.size() - state.received, [&](const uint8_t* data, size_t n) {
+        const std::span<const std::byte> bytes = std::as_bytes(std::span(data, n));
+        written = sink.write(bytes);
+        if (!written) return false;
+        sha.update(bytes);
+        state.received += n;
+        return true;
+    });
+    state.hash = sha.state();
+    wrong = !got && got.error() == install::Source::WRONG_BYTES;
+    if (wrong) return lantern::fail(lantern::Category::integrity, "a chunk that does not match");
+    if (!got && written)
+        klog::warn("place", "several connections ended at {} of {} bytes: {}", state.received, ranges.size(), got.error());
+    return written;
+}
 // A folder whose every entry is a file of `ours` (an empty one is too).
 bool folder_is_ours(const std::string& sd_root, const std::string& folder, const std::set<std::string>& ours)
 {
@@ -233,17 +236,6 @@ std::vector<std::string> final_names(const std::vector<PlaceFile>& plan)
     if (plan.front().in_folder) return { parent_of(plan.front().path) };
     for (const PlaceFile& p : plan) out.push_back(p.path);
     return out;
-}
-
-// Whether one of the plan's names holds something Pulka did not put there.
-bool taken(const std::vector<PlaceFile>& plan, const std::string& sd_root, const std::set<std::string>& ours)
-{
-    for (const std::string& name : final_names(plan)) {
-        const std::string at = absolute(sd_root, name);
-        if (!exists(at)) continue;
-        if (is_dir(at) ? !folder_is_ours(sd_root, name, ours) : !ours.contains(lower(name))) return true;
-    }
-    return false;
 }
 
 // Makes a name of ours free for what comes: a folder of parts where a file
@@ -275,6 +267,38 @@ bool already_there(const std::vector<PlaceFile>& plan, const std::string& sd_roo
     return hash_prefix(plan, where, size, &state, stop) && matches(state, digest);
 }
 
+}   // namespace
+
+// A path the placement may write or delete: under the deposit folder (or the
+// default ones, /Games/ and /games/, where an earlier setting may have placed files), no `..`, no
+// control character. What placed.json says is read from a card anyone can edit.
+bool safe_path(const std::string& path)
+{
+    if (!(path.starts_with(s_deposit) || path.starts_with(DEFAULT_DEPOSIT) || path.starts_with(LAUNCHER_DEPOSIT)) || path.size() > 1024)
+        return false;
+    for (const unsigned char c : path)
+        if (c < 0x20 || c == 0x7f) return false;
+    size_t at = 0;
+    while (at <= path.size()) {
+        size_t end = path.find('/', at);
+        if (end == std::string::npos) end = path.size();
+        if (path.compare(at, end - at, "..") == 0) return false;
+        at = end + 1;
+    }
+    return true;
+}
+
+// Whether one of the plan's names holds something Pulka did not put there.
+bool taken(const std::vector<PlaceFile>& plan, const std::string& sd_root, const std::set<std::string>& ours)
+{
+    for (const std::string& name : final_names(plan)) {
+        const std::string at = absolute(sd_root, name);
+        if (!exists(at)) continue;
+        if (is_dir(at) ? !folder_is_ours(sd_root, name, ours) : !ours.contains(lower(name))) return true;
+    }
+    return false;
+}
+
 // Gives the checked parts their final names.
 bool name_parts(const std::vector<PlaceFile>& plan, const std::string& sd_root, std::string* why)
 {
@@ -302,30 +326,6 @@ bool name_parts(const std::vector<PlaceFile>& plan, const std::string& sd_root, 
     }
     return true;
 }
-
-// The package from `state` on, as `ranges` brings it. An error of the sink's,
-// or bytes that are not what the server listed: what the network did not bring
-// is left to ask for otherwise.
-lantern::Result<void> write_ranges(install::Source& ranges, lantern::DownloadState& state, PartSink& sink, bool& wrong)
-{
-    lantern::Sha256       sha(state.hash);
-    lantern::Result<void> written;
-    const auto            got = ranges.stream(state.received, ranges.size() - state.received, [&](const uint8_t* data, size_t n) {
-        const std::span<const std::byte> bytes = std::as_bytes(std::span(data, n));
-        written = sink.write(bytes);
-        if (!written) return false;
-        sha.update(bytes);
-        state.received += n;
-        return true;
-    });
-    state.hash = sha.state();
-    wrong = !got && got.error() == install::Source::WRONG_BYTES;
-    if (wrong) return lantern::fail(lantern::Category::integrity, "a chunk that does not match");
-    if (!got && written)
-        klog::warn("place", "several connections ended at {} of {} bytes: {}", state.received, ranges.size(), got.error());
-    return written;
-}
-}   // namespace
 
 std::string normalize_deposit(std::string_view folder)
 {
@@ -444,7 +444,7 @@ uint64_t resumable(const std::vector<PlaceFile>& plan, const std::string& sd_roo
 PlaceResult place_nup(lantern::Client& client, const PackageRequest& request, const std::vector<PlaceFile>& plan,
                       const std::string& sd_root, const std::atomic<bool>* stop,
                       const std::function<void(uint64_t)>& progress, install::Source* ranges, const LineWatch* watch,
-                      const std::set<std::string>& ours)
+                      const std::set<std::string>& ours, bool staged)
 {
     PlaceResult out;
     const auto  t0 = std::chrono::steady_clock::now();
@@ -467,7 +467,7 @@ PlaceResult place_nup(lantern::Client& client, const PackageRequest& request, co
             klog::warn("place", "refused a path outside {}", s_deposit);
             return out;
         }
-    if (taken(plan, sd_root, ours)) {
+    if (!staged && taken(plan, sd_root, ours)) {
         if (!already_there(plan, sd_root, *digest, request.size, stop) || !name_parts(plan, sd_root, &out.why)) {
             if (stop && stop->load()) {
                 out.stopped = true;
@@ -504,6 +504,14 @@ PlaceResult place_nup(lantern::Client& client, const PackageRequest& request, co
     klog::debug("place", "{} of {} bytes already on the card", have, request.size);
 
     const lantern::DownloadTarget target{ request.url, request.size, *digest };
+    // A staged file already whole and checked by an earlier try (what was made of it was cut): nothing to ask for.
+    if (staged && have == request.size && matches(state.hash, *digest)) {
+        klog::info("place", "the file is on the card whole and matches: kept");
+        if (progress) progress(request.size);
+        out.ok = true;
+        out.files = plan;
+        return out;
+    }
     PartSink                      sink(plan, sd_root, stop, progress, have);
     lantern::Result<void>         done;
     bool                          wrong = false;
@@ -559,6 +567,12 @@ PlaceResult place_nup(lantern::Client& client, const PackageRequest& request, co
         return out;
     }
     klog::debug("place", "read back from the card: SHA-256 matches");
+    if (staged) {
+        out.ok = true;
+        out.files = plan;
+        klog::info("place", "fetched and checked in {} ms, kept as parts", took());
+        return out;
+    }
     // Looked at again: the download may have taken hours.
     if (taken(plan, sd_root, ours)) {
         out.why = "a file of this name is already in the folder and Pulka did not put it there: move or rename it, then try again";

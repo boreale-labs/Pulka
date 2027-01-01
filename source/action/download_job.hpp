@@ -52,6 +52,8 @@ struct Outcome
 struct Hooks
 {
     std::function<void(uint64_t done, uint64_t total)> progress;
+    // A placed NSZ or XCZ being made into its NSP or XCI, once fetched: the result's bytes.
+    std::function<void(uint64_t done, uint64_t total)> converting;
     std::function<void(const install::Journal&)>       journal;
     // With each progress: where the time of this run went so far.
     std::function<void(const download::TimeSpent&, const download::LinkSeen&, const download::Said&)> spent;
@@ -94,6 +96,9 @@ Outcome run(const download::Job& job, const lantern_kit::Server& server, const s
 // version and size, in parts when the job says so. The same on every run, so a
 // resume finds its parts.
 std::vector<lantern_app::PlaceFile> place_plan(const download::Job& job);
+
+// What a converted job's result is placed as (its size not known yet): lantern_app/convert_place.
+lantern_app::Placement converted_placement(const download::Job& job);
 
 // Places `job`'s `nup` under /Games/ on the SD card from `server`: its parts
 // fetched (resumed from what a cut left, from another server when one fails),

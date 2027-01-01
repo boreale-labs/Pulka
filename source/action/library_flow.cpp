@@ -27,11 +27,13 @@
 #include "action/peer_flow.hpp"
 #include "action/popular_flow.hpp"
 #include "action/rebuilt.hpp"
+#include "action/safe_sheet.hpp"
 #include "action/server_screen_flow.hpp"
 #include "action/servers_flow.hpp"
 #include "action/titledb_flow.hpp"
 #include "install/console_core.hpp"
 #include "download/recovery.hpp"
+#include "install/unpack.hpp"
 #include "lantern_app/launchers.hpp"
 #include "lantern_app/catalog_map.hpp"
 #include "lantern_app/fetch.hpp"
@@ -607,7 +609,45 @@ struct TooNew
 };
 TooNew s_too_new;
 
+// "NSZ, XCZ": formats as a screen names them.
+std::string upper_of(const std::set<std::string>& formats)
+{
+    std::string out;
+    for (std::string f : formats) {
+        std::ranges::transform(f, f.begin(), [](unsigned char c) { return (char)std::toupper(c); });
+        out += (out.empty() ? "" : ", ") + f;
+    }
+    return out;
+}
+
 bool for_launcher_package(const download::Job& j) { return j.place && j.place_format != "nup"; }
+
+// Whether a file that large, placed, is written in parts: the setting, and under "auto" the card's file system,
+// asked only when it matters.
+void place_split_for(download::Job& j)
+{
+    const std::string& split = config::get().nup_split;
+    const uint64_t     size = j.place_convert ? std::max(j.size, j.unpacked_size) : j.size;
+    // A conversion's result may pass the limit whatever the catalogue says: the card is asked.
+    j.place_split = j.place && (j.place_convert || size >= lantern_app::FAT32_FILE_LIMIT - 1) && split == "auto"
+                        ? lantern_app::nup_split_wanted(split, lantern_app::sd_fs())
+                        : lantern_app::nup_split_wanted(split, lantern_app::SdFs::Unknown);
+}
+
+// "1.2 GB to download, 2.0 GB once converted", over every job of `jobs` to convert.
+std::string convert_room(const std::vector<download::Job>& jobs)
+{
+    uint64_t download = 0, result = 0;
+    bool     known = true;
+    for (const download::Job& j : jobs) {
+        if (!j.place || (j.place_format != "nsz" && j.place_format != "xcz")) continue;
+        download += j.size;
+        result += j.unpacked_size;
+        known = known && j.unpacked_size;
+    }
+    return known ? aurore::getStr("pulka/library/convert_room", size_text(download), size_text(result), size_text(download + result))
+                 : aurore::getStr("pulka/library/convert_room_unknown", size_text(download));
+}
 
 // The queue, with what is placed for a launcher said once when some of it is added.
 size_t add_and_say_room(std::vector<download::Job> jobs)
@@ -629,42 +669,77 @@ void say_added(size_t added)
 // is downloaded, the user is asked when two launchers read them differently,
 // or told that none of them reads a format (NSZ, XCZ...). `waits`: a question
 // is on the screen, nothing is queued yet.
-size_t queue_jobs(std::vector<download::Job> jobs, bool* waits)
+size_t queue_jobs(std::vector<download::Job> jobs, bool* waits, bool as_is = false)
 {
     *waits = false;
     if (std::ranges::none_of(jobs, [](const download::Job& j) { return j.place; })) return download_flow::add(std::move(jobs));
     const std::vector<lantern_app::Launcher> found = lantern_app::installed_launchers(paths::sd_root());
     const lantern_app::PartsChoice           choice = lantern_app::parts_choice(found, config::get().parts_for);
-    const auto in_parts = [](const download::Job& j) { return j.place && j.place_split && j.size >= lantern_app::FAT32_FILE_LIMIT; };
+    const auto in_parts = [](const download::Job& j) {
+        return j.place && j.place_split && (j.place_convert ? std::max(j.size, j.unpacked_size) : j.size) >= lantern_app::FAT32_FILE_LIMIT;
+    };
     if (choice.ask && std::ranges::any_of(jobs, in_parts)) {
         klog::info("library", "large package(s) for a launcher: nx2-flow and N Launcher are both there, asking");
         *waits = true;
-        ui::pick("pulka/library/parts_for_title"_i18n, { "nx2-flow", "N Launcher" }, 0, [jobs = std::move(jobs)](int i) {
+        ui::pick("pulka/library/parts_for_title"_i18n, { "nx2-flow", "N Launcher" }, 0, [jobs = std::move(jobs), as_is](int i) {
             config::get().parts_for = i == 0 ? "nx2-flow" : "n-launcher";
             klog::info("library", "parts made for {}", config::get().parts_for);
             ui::save_config();
             bool         again = false;
-            const size_t added = queue_jobs(jobs, &again);
+            const size_t added = queue_jobs(jobs, &again, as_is);
             if (!again) say_added(added);
         });
         return 0;
     }
-    std::set<std::string> unread;
+    std::set<std::string> unread, to_convert;   // formats no launcher reads; of those, the ones whose result one does
     for (download::Job& j : jobs) {
         if (!j.place) continue;
-        j.place_folder = in_parts(j) && choice.folder;
-        if (j.place_format == "nup") continue;
-        if (std::ranges::none_of(found, [&](const lantern_app::Launcher& l) {
-                return lantern_app::launcher_takes(l.id, j.place_format, in_parts(j), j.place_folder);
-            }))
-            unread.insert(j.place_format);
+        // A converted job's parts: its result may be large even when the download is not.
+        j.place_folder = (j.place_convert ? j.place_split : in_parts(j)) && choice.folder;
+        if (j.place_format == "nup" || j.place_convert) continue;
+        const auto reads = [&](const std::string& format) {
+            return std::ranges::any_of(found, [&](const lantern_app::Launcher& l) {
+                return lantern_app::launcher_takes(l.id, format, in_parts(j), j.place_folder);
+            });
+        };
+        if (reads(j.place_format)) continue;
+        unread.insert(j.place_format);
+        const std::string result = install::unpacked_format(j.place_format);
+        if (!result.empty() && reads(result)) to_convert.insert(j.place_format);
     }
     if (unread.empty()) return add_and_say_room(std::move(jobs));
-    std::string formats;
-    for (std::string f : unread) {
-        std::ranges::transform(f, f.begin(), [](unsigned char c) { return (char)std::toupper(c); });
-        formats += (formats.empty() ? "" : ", ") + f;
+    // NSZ or XCZ that a launcher reads once converted: the user chooses, before anything is downloaded.
+    if (!as_is && !to_convert.empty()) {
+        const std::string from = upper_of(to_convert);
+        std::set<std::string> results;
+        for (const std::string& f : to_convert) results.insert(install::unpacked_format(f));
+        klog::info("library", "no launcher on the card reads {}: asking whether to convert", from);
+        *waits = true;
+        const auto converted = [jobs]() {
+            std::vector<download::Job> made = jobs;
+            for (download::Job& j : made) {
+                if (!j.place || (j.place_format != "nsz" && j.place_format != "xcz")) continue;
+                j.place_convert = true;
+                place_split_for(j);
+            }
+            klog::info("library", "converted once downloaded: {} job(s)", made.size());
+            bool         again = false;
+            const size_t added = queue_jobs(std::move(made), &again);
+            if (!again) say_added(added);
+        };
+        const auto kept = [jobs]() {
+            bool         again = false;
+            const size_t added = queue_jobs(jobs, &again, true);
+            if (!again) say_added(added);
+        };
+        safe_sheet::open("pulka/library/convert_title"_i18n,
+                         { ui::Choice(aurore::getStr("pulka/library/convert_yes", upper_of(results)), converted, "refresh"),
+                           ui::Choice("pulka/library/convert_as_is"_i18n, kept, "download") },
+                         aurore::getStr("pulka/library/convert_body", from, upper_of(results)) + "\n" + convert_room(jobs));
+        return 0;
     }
+    if (as_is && !to_convert.empty()) return add_and_say_room(std::move(jobs));
+    const std::string formats = upper_of(unread);
     klog::info("library", "no launcher on the card reads {} ({} launcher(s) found): asking", formats, found.size());
     *waits = true;
     ui::confirm(aurore::getStr("pulka/library/no_reader_body", formats), "pulka/library/no_reader_yes"_i18n,
@@ -929,10 +1004,8 @@ Queued install(const Loaded& from, const std::vector<size_t>& items, bool repair
         // Decided now and kept in the job, so a resume finds the parts it wrote. The card is asked (once per
         // run) only for a package placed under "auto" that is large enough to matter.
         if (j.place) j.place_format = it.format;
-        const std::string& split = config::get().nup_split;
-        j.place_split = j.place && j.size >= lantern_app::FAT32_FILE_LIMIT - 1 && split == "auto"
-                          ? lantern_app::nup_split_wanted(split, lantern_app::sd_fs())
-                          : lantern_app::nup_split_wanted(split, lantern_app::SdFs::Unknown);
+        if (j.place) j.unpacked_size = it.installed_size;
+        place_split_for(j);
         lantern_app::SystemFit fit = lantern_app::system_fit(it, fw);
         bool                   with_game = false;   // its game's line says it all
         if (const auto game = held_games.find(library::base_of(it.title_id)); it.title_id && game != held_games.end())
