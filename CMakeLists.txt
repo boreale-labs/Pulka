@@ -169,8 +169,8 @@ elseif (PULKA_WEB)
     # report as QR codes (util/report_qr), WebP's decoder for the icons.
     include(FetchContent)
     FetchContent_Declare(zstd
-        URL https://github.com/facebook/zstd/releases/download/v1.5.7/zstd-1.5.7.tar.gz
-        URL_HASH SHA256=eb33e51f49a15e023950cd7825ca74a4a2b43db8354825ac24fc1b7ee09e6fa3
+        URL https://github.com/facebook/zstd/releases/download/v1.6.0/zstd-1.6.0.tar.gz
+        URL_HASH SHA256=2ba599ae2a257976278e7e71e998433a387bfd18aa7b78678229fd5d84f5e9b8
         DOWNLOAD_EXTRACT_TIMESTAMP FALSE
         SOURCE_SUBDIR none)   # its sources only: Pulka compiles what it uses
     FetchContent_MakeAvailable(zstd)
@@ -181,8 +181,8 @@ elseif (PULKA_WEB)
     target_compile_definitions(pulka_zstd PRIVATE ZSTD_DISABLE_ASM ZSTD_MULTITHREAD=0)
     target_compile_options(pulka_zstd PRIVATE -w)
     FetchContent_Declare(libwebp
-        URL https://storage.googleapis.com/downloads.webmproject.org/releases/webp/libwebp-1.5.0.tar.gz
-        URL_HASH SHA256=7d6fab70cf844bf6769077bd5d7a74893f8ffd4dfb42861745750c63c2a5c92c
+        URL https://storage.googleapis.com/downloads.webmproject.org/releases/webp/libwebp-1.6.0.tar.gz
+        URL_HASH SHA256=e4ab7009bf0629fd11982d4c2aa83964cf244cffba7347ecd39019a9e38c4564
         DOWNLOAD_EXTRACT_TIMESTAMP FALSE
         SOURCE_SUBDIR none)   # its sources only: Pulka compiles what it uses
     FetchContent_MakeAvailable(libwebp)
