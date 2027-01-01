@@ -1,4 +1,4 @@
-<!-- translated from docs/getting-started.md, sha256 6ae8e4c993cb -->
+<!-- translated from docs/getting-started.md, sha256 d66d42b24ce4 -->
 # はじめに
 
 Pulka は、自分で運用しているライブラリサーバーを参照し、そこから自分のバックアップやホームブリューをインストールします。ゲーム本体、更新データ、追加コンテンツを、NSP、NSZ、XCI、XCZ 形式で、HTTPS 経由で扱います。このページでは、SD カードの準備から最初のゲームをインストールするまでを説明します。
@@ -21,6 +21,8 @@ Pulka は、自分で運用しているライブラリサーバーを参照し�
 Pulka は設定とデータを `sd:/config/boreale/pulka/` に保存します。サーバー、ダウンロード、タイトルデータベース、レポートが入ります。
 
 PlayShelf という名前だったころにインストールしましたか？ Pulka は最初の起動時に、`sd:/config/playshelf/` に保存していた設定、サーバー、サインイン、テーマ、セーブデータをすべて引き継ぎます。そのあと、以前のアプリをカードから削除します。ほかの Homebrew がこのフォルダーに置いているファイルはそのまま残ります。
+
+HOME メニューに `switch/pulka/pulka.nro` や `switch/playshelf/playshelf.nro` へのショートカットを作っていましたか？作り直してください。Pulka は現在 `switch/boreale/pulka.nro` から起動し、以前のファイルは削除されます。
 
 ## サーバーを追加する
 

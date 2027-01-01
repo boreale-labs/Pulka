@@ -1,4 +1,4 @@
-<!-- translated from docs/getting-started.md, sha256 6ae8e4c993cb -->
+<!-- translated from docs/getting-started.md, sha256 d66d42b24ce4 -->
 # Primeiros passos
 
 O Pulka navega por um servidor de biblioteca que você mesmo mantém e instala a partir dele os seus próprios backups e homebrews: o jogo base, as atualizações e os conteúdos adicionais, em NSP, NSZ, XCI ou XCZ, por HTTPS. Esta página vai do cartão SD até o primeiro jogo instalado.
@@ -21,6 +21,8 @@ O Pulka navega por um servidor de biblioteca que você mesmo mantém e instala a
 O Pulka guarda as configurações e os dados em `sd:/config/boreale/pulka/`: os servidores, os downloads, o banco de dados de títulos e os relatórios.
 
 Instalou quando ele se chamava PlayShelf? Na primeira inicialização, o Pulka traz tudo o que guardava em `sd:/config/playshelf/`: configurações, servidores, logins, temas e saves. Depois, remove o app antigo do cartão. Os arquivos que outro homebrew mantém nessa pasta ficam onde estão.
+
+Você tinha um atalho no menu HOME para `switch/pulka/pulka.nro` ou `switch/playshelf/playshelf.nro`? Crie-o de novo: o Pulka agora inicia por `switch/boreale/pulka.nro` e remove o arquivo anterior.
 
 ## Adicionar o seu servidor
 
