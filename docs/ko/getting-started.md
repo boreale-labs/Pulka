@@ -1,4 +1,4 @@
-<!-- translated from docs/getting-started.md, sha256 6ae8e4c993cb -->
+<!-- translated from docs/getting-started.md, sha256 d66d42b24ce4 -->
 # 시작하기
 
 Pulka는 직접 운영하는 라이브러리 서버를 둘러보고, 거기서 본인의 백업과 홈브루를 설치합니다. 게임의 본편, 업데이트, 추가 콘텐츠를 NSP, NSZ, XCI, XCZ 형식으로 HTTPS를 통해 받습니다. 이 문서는 SD 카드 준비부터 첫 게임을 설치하기까지를 설명합니다.
@@ -21,6 +21,8 @@ Pulka는 직접 운영하는 라이브러리 서버를 둘러보고, 거기서 �
 Pulka는 설정과 데이터를 `sd:/config/boreale/pulka/`에 보관합니다. 서버, 다운로드, 타이틀 데이터베이스, 보고서가 여기에 들어 있습니다.
 
 PlayShelf라는 이름이던 때에 설치하셨나요? Pulka는 처음 시작할 때 `sd:/config/playshelf/`에 보관하던 설정, 서버, 로그인, 테마, 세이브를 모두 가져옵니다. 그런 다음 이전 앱을 카드에서 제거합니다. 다른 홈브루가 그 폴더에 둔 파일은 그대로 남습니다.
+
+`switch/pulka/pulka.nro` 또는 `switch/playshelf/playshelf.nro`를 가리키는 HOME 메뉴 바로가기를 만들어 두셨나요? 다시 만드세요. 이제 Pulka는 `switch/boreale/pulka.nro`에서 시작하며 이전 파일은 삭제합니다.
 
 ## 서버 추가
 

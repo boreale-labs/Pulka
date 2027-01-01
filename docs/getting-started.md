@@ -21,6 +21,8 @@ Pulka keeps its settings and its data in `sd:/config/boreale/pulka/`: its server
 
 Installed it when it was called PlayShelf? At its first start, Pulka brings over everything it kept in `sd:/config/playshelf/`: settings, servers, sign-ins, themes and saves. It then removes the earlier app from the card. Files another homebrew keeps in that folder stay where they are.
 
+Made a HOME menu shortcut to `switch/pulka/pulka.nro` or `switch/playshelf/playshelf.nro`? Make it again: Pulka now starts from `switch/boreale/pulka.nro`, and removes the earlier file.
+
 ## Add your server
 
 The first start asks which look to wear: *Horizon* or *Boréale*, each shown with a picture. Ⓐ takes the one with the focus, Ⓑ leaves it for later, with Horizon. Then **Home** welcomes you: there is no server yet.

@@ -392,20 +392,23 @@ bool is_our_nro(const std::string& path)
 
 size_t remove_app(const std::string& sd_root, const std::string& self, Lines* lines)
 {
-    const std::string dir = "/switch/playshelf", nro = dir + "/playshelf.nro";
+    const std::string dir = "/switch/playshelf";
     if (self.empty() || !paths::file_exists(join(sd_root, self))) return 0;
-    size_t gone = 0;
-    // With what the updates left beside it (util/rollback).
-    for (const char* suffix : { "", ".previous", ".old" }) {
-        const std::string file = nro + suffix;
-        if (lower(self) == file || !paths::file_exists(join(sd_root, file))) continue;
-        if (is_our_nro(join(sd_root, file))) {
-            gone += remove_file(join(sd_root, file), file, lines);
-        } else {
-            say(lines, 'D', file + ": not ours, left as it is");
+    size_t gone = 0, in_folder = 0;
+    // In its folder or alone in /switch/, with what the updates left beside it (util/rollback).
+    for (const std::string& nro : { dir + "/playshelf.nro", std::string("/switch/playshelf.nro") })
+        for (const char* suffix : { "", ".previous", ".old" }) {
+            const std::string file = nro + suffix;
+            if (lower(self) == file || !paths::file_exists(join(sd_root, file))) continue;
+            if (is_our_nro(join(sd_root, file))) {
+                const size_t one = remove_file(join(sd_root, file), file, lines);
+                gone += one;
+                if (file.starts_with(dir + "/")) in_folder += one;
+            } else {
+                say(lines, 'D', file + ": not ours, left as it is");
+            }
         }
-    }
-    if (!gone) return 0;
+    if (!in_folder) return gone;
     // The licence our zip put beside it goes when nothing else is there.
     const std::string folder = join(sd_root, dir), licence = folder + "/LICENSE.txt";
     auto files = paths::list_files(folder, "");   // "." and ".." with them

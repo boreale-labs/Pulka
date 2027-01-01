@@ -409,6 +409,14 @@ void app_file()
         CHECK(from_playshelf::remove_app(SD, self, nullptr) == 0);
     }
     // The other app's, one of a like name, a file cut short: they stay.
+    {
+        // Alone in /switch/, as a hand copy leaves it: gone too.
+        TempDir dir("from_playshelf_root", TempDir::Enter);
+        fs::write(SD + "/switch/playshelf.nro", ours);
+        fs::write(SD + self, ours);
+        CHECK(from_playshelf::remove_app(SD, self, nullptr) == 1 && !fs::exists(SD + "/switch/playshelf.nro"));
+    }
+
     for (const std::string& other : { nro("Playshelf", "dwaerrn"), nro("PlayShelf", "dwaerrn"), nro("PlayShelf 2", "JigSawFr"),
                                       nro("", ""), ours.substr(0, 0x120), ours.substr(0, 0x1000), std::string("NRO0"), std::string() }) {
         TempDir dir("from_playshelf_nro", TempDir::Enter);
