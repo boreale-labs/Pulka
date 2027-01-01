@@ -92,7 +92,7 @@ class MemorySource final : public install::Source
 
 lantern_app::Permit permit_for(const lantern_kit::Server& server, const std::string& sha256, bool wanted)
 {
-    if (!wanted || server.uid.empty() || lantern_kit::maintenance::closed(server.uid)) return nullptr;
+    if (!wanted || server.uid.empty() || lantern_kit::maintenance::closed(server.uid) || !lantern_app::may_go_without(server.uid)) return nullptr;
     auto permit = lantern_app::kept_permit(server.id, server.uid);
     return lantern_app::opens(permit, sha256, std::time(nullptr)) ? permit : nullptr;
 }

@@ -30,6 +30,10 @@ void start(std::function<void()> open);
 void tick();
 // Signed in to it again: what is known of its access is read again.
 void renew(const lantern_kit::Server& server);
+// The games left for this console are being turned off on the server's page (SPEC.md §§ 5.12 and 23.1): it is told
+// first that the console accepts none, then `apply` is called. Not told (it did not answer, or refused), `apply` is
+// not called and the switch stays on. The player's choice of what to do with a game sent is kept.
+void turn_off(const lantern_kit::Server& server, std::function<void()> apply);
 // Signed out of it, or removed: all of it forgotten.
 void forget(const lantern_kit::Server& server);
 

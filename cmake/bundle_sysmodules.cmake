@@ -1,10 +1,10 @@
-# Copies the shared agent `make agent` prepared (tools/carry_agent.py:
+# Copies the shared agent `make agent` prepared (the kit's carry_agent.py:
 # exefs.nsp and its version.txt, which says which boreale-link it is) into the
 # romfs, as sysmodules/agent/: what the kit's Components screen installs from
 # (boreale-kit's util/sysmodule). An agent not prepared (the desktop and web
 # builds, a checkout without devkitPro) is left out: the screen then says so.
 # A Switch 2 build (SKIP_AGENT) has no sysmodule: it takes the agent's kaiHEN
-# plugin instead (`make switch2`: tools/carry_agent.py --switch2), as
+# plugin instead (`make switch2`: carry_agent.py --switch2), as
 # sysmodules/agent-switch2/ (boreale-kit's util/kaihen_plugin).
 #   cmake -DAGENT=<its folder> -DDEST=… -P bundle_sysmodules.cmake
 if (SKIP_AGENT)

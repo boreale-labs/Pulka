@@ -17,11 +17,12 @@
 #include "action/not_interested.hpp"
 #include "action/notices.hpp"
 #include "action/popular_flow.hpp"
-#include "action/registry.hpp"
+#include "action/registry_flow.hpp"
 #include "action/safe_sheet.hpp"
 #include "action/screen_flow.hpp"
 #include "action/wishlist.hpp"
 #include "app.hpp"
+#include "bl_app.h"
 #include "kit_text.hpp"
 #include "lantern_kit/backup_choice.hpp"
 #include "ui/ui.hpp"
@@ -146,7 +147,7 @@ void follow_settings(const Look& before)
     ui::save_prefs();   // the look the other homebrews share too
     live_prefs::apply_theme();
     log_prefs_flow::apply();
-    registry::write();
+    registry_flow::write(app::build(BL_APP_VERSION_MAX), config::get().link_publish ? 1 : 0);
     screen_flow::changed();
     if (config::get().popular_online) popular_flow::refresh();
     const Look now = look_now();

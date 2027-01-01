@@ -754,7 +754,7 @@ int main(int argc, char** argv)
     std::printf("web_demo: %d games on the server, %zu in all, %u contents, in %s\n", served, games.size(),
                 (unsigned)(s_next_id - 0x10), out.c_str());
     // A game big enough for two servers to give it at once (PULKA_SIM_SERVERS=together). The web page
-    // fetches the package only when it is asked for (web/simulator.js).
+    // fetches the package only when it is asked for (the kit's web/simulator.js).
     {
         const size_t k = (size_t)(std::ranges::find(games, "Pixel Parade", &Game::name) - games.begin());
         if (k == games.size()) return 1;

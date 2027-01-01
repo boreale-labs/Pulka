@@ -95,7 +95,7 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: read
-      pull-requests: read   # tools/next_version.py reads the open release pull request
+      pull-requests: read   # the kit's next_version.py reads the open release pull request
     outputs:
       next_version: ${{ steps.next.outputs.next_version }}
       label: ${{ steps.label.outputs.label }}
@@ -106,8 +106,10 @@ jobs:
           ref: ${{ inputs.tag || github.ref }}
           sparse-checkout: |
             CMakeLists.txt
-            tools/next_version.py
+            .gitmodules
           sparse-checkout-cone-mode: false
+      - name: The kit (its next_version.py)
+        run: git submodule update --init --depth 1 library/boreale-kit
       - name: Build label
         id: label
         env:
@@ -130,7 +132,7 @@ jobs:
         if: ${{ !inputs.tag }}
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: echo "next_version=$(python3 tools/next_version.py)" | tee -a "$GITHUB_OUTPUT"
+        run: echo "next_version=$(python3 library/boreale-kit/tools/next_version.py)" | tee -a "$GITHUB_OUTPUT"
 
   # The host tests with gcc (ASan, UBSan), then the static checks of the
   # resources and the sources.
@@ -191,12 +193,6 @@ jobs:
       # branch) must follow a vX.Y.Z tag: release-gate.yml checks that one.
       - name: Sources
         run: python3 tools/check_sources.py --allow-unreleased-pins .
-      - name: The packed catalogs of the .nro
-        run: python3 tools/test_pack_catalogs.py
-      - name: boreale.dev's capture of a release (its pull request)
-        run: python3 tools/test_boreale_shot.py
-      - name: Which agent the .nro carries
-        run: python3 tools/test_carry_agent.py
       - name: compat.json
         run: python3 tools/gen_compat.py . build/compat.json
       - name: Logs of the suites
@@ -635,7 +631,7 @@ jobs:
           PULKA_RELEASE_PR: ${{ startsWith(github.head_ref, 'release-please--') && '1' || '0' }}
           # A release (a vX.Y.Z tag): the header's badge shows it as stable.
           PULKA_RELEASE: ${{ inputs.tag && '1' || '0' }}
-          # The release it leads to (tools/next_version.py).
+          # The release it leads to (the kit's next_version.py).
           PULKA_NEXT_VERSION: ${{ needs.meta.outputs.next_version }}
         run: |
           git config --global --add safe.directory '*'

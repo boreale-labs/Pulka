@@ -321,7 +321,7 @@ if ("$ENV{PULKA_RELEASE}" STREQUAL "1")
     set(APP_RELEASE 1)
 endif ()
 message(STATUS "Pulka release build: ${APP_RELEASE}")
-# The release a development build leads to (CI: tools/next_version.py, from
+# The release a development build leads to (CI: the kit's next_version.py, from
 # the open release pull request), shown instead of APP_VERSION, which is the
 # last release's: display only (app::display_version()), never the NACP's nor
 # the update check's. Empty when unset or not X.Y.Z.
@@ -382,7 +382,7 @@ endif ()
 # variables and write the data folder's files before main() (and run
 # dependencies to make main() wait for them or the CJK font), IDBFS to keep
 # the data folder in the browser, and ccall for what the page calls while
-# Pulka runs (source/sim/web_page.cpp, web/simulator.js).
+# Pulka runs (source/sim/web_page.cpp, the kit's web/simulator.js).
 if (PULKA_WEB)
     set(PULKA_WEB_DEMO ${CMAKE_BINARY_DIR}/demo CACHE PATH "Web simulator: the demo server's files (tools/web_demo.cpp)")
     target_link_options(${PROJECT_NAME} PRIVATE
@@ -398,7 +398,7 @@ if (PULKA_WEB)
         # SHELL: keeps each pair together (CMake drops a repeated option).
         "SHELL:--preload-file ${CMAKE_BINARY_DIR}/resources@/app/resources"
         "SHELL:--preload-file ${PULKA_WEB_DEMO}@/app/samples/demo"
-        # 2 MB that one setting alone needs (servers=together): next to the page, fetched when it is asked for (web/simulator.js).
+        # 2 MB that one setting alone needs (servers=together): next to the page, fetched when it is asked for (the kit's web/simulator.js).
         "SHELL:--exclude-file *together.nsp")
 endif ()
 # On the Switch: Aurore's userAppInit, which libnx calls before main, timed
@@ -493,11 +493,11 @@ endif ()
 if (PLATFORM_SWITCH)
     # The .nro is not compressed: the catalogs (indented in the sources) go
     # into its RomFS as <name>.json.z, which Aurore inflates
-    # (tools/pack_catalogs.py, on the assembled copy). Without Python the
+    # (the kit's pack_catalogs.py, on the assembled copy). Without Python the
     # build goes on with the readable ones.
     find_program(PULKA_PYTHON NAMES python3 python)
     if (PULKA_PYTHON)
-        set(PACK_CATALOGS COMMAND ${PULKA_PYTHON} ${CMAKE_CURRENT_SOURCE_DIR}/tools/pack_catalogs.py ${MERGED_RESOURCES})
+        set(PACK_CATALOGS COMMAND ${PULKA_PYTHON} ${CMAKE_CURRENT_SOURCE_DIR}/library/boreale-kit/tools/pack_catalogs.py ${MERGED_RESOURCES})
     else ()
         message(WARNING "No Python: the catalogs go into the .nro's RomFS as they are (about 1.3 MB larger)")
         set(PACK_CATALOGS)
@@ -531,10 +531,11 @@ if (PULKA_WEB)
         COMMAND ${CMAKE_COMMAND} -E remove_directory ${PULKA_SITE}
         COMMAND ${CMAKE_COMMAND} -E make_directory ${PULKA_SITE}
         COMMAND ${CMAKE_COMMAND} -E copy
-                ${CMAKE_CURRENT_SOURCE_DIR}/web/index.html ${CMAKE_CURRENT_SOURCE_DIR}/web/theme.js ${CMAKE_CURRENT_SOURCE_DIR}/web/sim_logic.js
-                ${CMAKE_CURRENT_SOURCE_DIR}/web/simulator.js
+                ${CMAKE_CURRENT_SOURCE_DIR}/web/index.html ${CMAKE_CURRENT_SOURCE_DIR}/web/theme.js ${CMAKE_CURRENT_SOURCE_DIR}/library/boreale-kit/web/sim_logic.js
+                ${CMAKE_CURRENT_SOURCE_DIR}/library/boreale-kit/web/simulator.js
+                ${CMAKE_CURRENT_SOURCE_DIR}/web/app.js
                 ${CMAKE_CURRENT_SOURCE_DIR}/web/params.json
-                ${CMAKE_CURRENT_SOURCE_DIR}/web/sw.js ${CMAKE_CURRENT_SOURCE_DIR}/web/manifest.webmanifest ${PROJECT_ICON}
+                ${CMAKE_CURRENT_SOURCE_DIR}/library/boreale-kit/web/sw.js ${CMAKE_CURRENT_SOURCE_DIR}/web/manifest.webmanifest ${PROJECT_ICON}
                 ${CMAKE_BINARY_DIR}/${PROJECT_NAME}.js ${CMAKE_BINARY_DIR}/${PROJECT_NAME}.wasm
                 ${CMAKE_BINARY_DIR}/${PROJECT_NAME}.data ${PULKA_WEB_DEMO}/files/together.nsp
                 ${CMAKE_CURRENT_SOURCE_DIR}/images/apple-touch-icon.png

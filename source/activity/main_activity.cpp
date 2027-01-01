@@ -1,9 +1,9 @@
 // Copyright (C) 2026 JigSawFr, (C) 2026 Taylor.  GPLv3-or-later (see LICENSE).
+#include "bl_app.h"
 #include "ui/keys.hpp"
 #include "activity/main_activity.hpp"
 
 #include "util/paths.hpp"
-#include "action/link_seal_flow.hpp"
 #include "action/shared_bell_logic.hpp"
 #include "action/direct_flow.hpp"
 #include "action/changes_flow.hpp"
@@ -18,7 +18,7 @@
 #include "action/installed_flow.hpp"
 #include "action/newer_files.hpp"
 #include "action/notices.hpp"
-#include "action/registry.hpp"
+#include "action/registry_flow.hpp"
 #include "action/nlib_flow.hpp"
 #include "action/popular_flow.hpp"
 #include "action/rollback_flow.hpp"
@@ -288,10 +288,8 @@ void MainActivity::onContentAvailable()
     // What the other Boréale homebrews read of Pulka: its entry in their
     // registry and its bell, once per start (then at each change of the bell).
     newer_files::notify();   // files a newer Pulka wrote, left as they are
-    registry::write();
-    // link.conf's password sealed or in clear, as the homebrews and the agent can read it: it goes by the entry just written.
-    ui::settle_writes(shared_bell_logic::app_file(paths::sd_root()));
-    link_seal_flow::settle();
+    // Then link.conf's password, sealed or in clear, as the homebrews and the agent can read it (the kit's rule).
+    registry_flow::start(app::build(BL_APP_VERSION_MAX), config::get().link_publish ? 1 : 0);
     notices::publish();
 
     // The look, still to be chosen; a newer version (daily when opted in, and

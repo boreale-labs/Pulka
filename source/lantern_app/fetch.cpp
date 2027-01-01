@@ -13,6 +13,12 @@
 #include "library/server_reason.hpp"
 #include "util/klog.hpp"
 
+// Defined by the kit (lantern_kit/server_probe.cpp) and named in its docs/using.md, but in none of its headers yet.
+namespace lantern_kit
+{
+bool no_library(const lantern::Client& client);
+}
+
 namespace lantern_app
 {
 using namespace lantern_kit;
@@ -99,6 +105,34 @@ void read_permit(Fetched& f, lantern::Client& client, const std::shared_ptr<cons
 }
 }   // namespace
 
+void apply_switches(Fetched& f, services::Extras off)
+{
+    using services::Extra;
+    f.games_off = off.has(Extra::GAMES);
+    if (f.games_off) {
+        f.catalog.items.clear();
+        f.catalog.skipped = 0;
+        f.catalog.truncated = false;
+    }
+    if (f.games_off || off.has(Extra::TITLES)) {
+        f.catalog.sheets.clear();
+        f.titles.clear();
+    }
+    if (f.games_off || off.has(Extra::RANKINGS)) {
+        f.catalog.sections.clear();
+        f.rankings.reset();
+    }
+    if (off.has(Extra::CHEATS)) f.cheats = false;
+    if (off.has(Extra::REQUESTS)) f.requests = false;
+}
+
+bool may_go_without(const std::string& uid)
+{
+    using services::Extra;
+    const services::Extras off = services::load(uid).off;
+    return !off.has(Extra::GAMES) && !off.has(Extra::OFFLINE) && !off.has(Extra::MIRRORS);
+}
+
 Fetched fetch(const lantern_kit::Server& server, Env& env, lantern::CredentialStore& store, const std::shared_ptr<const lantern::KeptPermit>& kept)
 {
     Fetched f;
@@ -133,11 +167,16 @@ Fetched fetch(const lantern_kit::Server& server, Env& env, lantern::CredentialSt
         klog::info("lantern", "fetch: the access does not cover the library, to sign in again");
         return f;
     }
+    const services::Extras off = services::load(c.uid).off;
+    f.no_library = lantern_kit::no_library(client);
+    f.games_off  = off.has(services::Extra::GAMES);
+    const bool games = !f.no_library && !f.games_off;
+    if (!games) klog::info("lantern", "fetch: no game is read: {}", f.no_library ? "the server has no library" : "its games are turned off");
     f.status = Status::Failed;
     f.catalog.motd = library::display_text(std::string(client.server()->motd), 512);
-    f.cheats   = client.offers(lantern::Family::cheats) > 0;
+    f.cheats   = client.offers(lantern::Family::cheats) > 0 && !off.has(services::Extra::CHEATS);
     f.saves    = client.offers(lantern::Family::saves) > 0;
-    f.requests = client.offers(lantern::Family::requests) > 0;
+    f.requests = client.offers(lantern::Family::requests) > 0 && !off.has(services::Extra::REQUESTS);
     f.account  = client.offers(lantern::Family::account) > 0;
     f.account_again = may_gain_account(server, client);
     f.app_backups   = offer_of(client);
@@ -149,7 +188,7 @@ Fetched fetch(const lantern_kit::Server& server, Env& env, lantern::CredentialSt
     query.page_size = APPS_PER_PAGE;
     std::string cursor;
     bool        again = false;
-    for (int page = 0; page < MAX_PAGES; page++) {
+    for (int page = 0; games && page < MAX_PAGES; page++) {
         query.cursor = cursor;
         const auto p0   = std::chrono::steady_clock::now();
         const auto apps = client.apps(query);
@@ -197,8 +236,9 @@ Fetched fetch(const lantern_kit::Server& server, Env& env, lantern::CredentialSt
     klog::debug("lantern", "fetch: {} items, truncated={}, {} ms", f.catalog.items.size(), f.catalog.truncated,
                 ms_since(t0));
 
-    f.rankings = ranks_from(client);
-    if (client.offers(lantern::Family::sections) > 0) {
+    const bool ranks = games && !off.has(services::Extra::RANKINGS);
+    if (ranks) f.rankings = ranks_from(client);
+    if (ranks && client.offers(lantern::Family::sections) > 0) {
         const auto sections = client.sections();
         if (sections && *sections) {
             add_sections(f.catalog, index, (*sections)->sections);
@@ -210,7 +250,7 @@ Fetched fetch(const lantern_kit::Server& server, Env& env, lantern::CredentialSt
     }
     // The sheets of the first games (name, publisher, date, genres, icon): a
     // failure only leaves them out, the catalogue is read.
-    if (client.offers(lantern::Family::titles) > 0) {
+    if (games && !off.has(services::Extra::TITLES) && client.offers(lantern::Family::titles) > 0) {
         std::vector<std::string> ids;
         for (const library::Item& item : f.catalog.items) {
             if (ids.size() >= MAX_SHEETS) break;
@@ -232,7 +272,9 @@ Fetched fetch(const lantern_kit::Server& server, Env& env, lantern::CredentialSt
         }
         klog::debug("lantern", "fetch: sheets asked for {} games", ids.size());
     }
-    read_permit(f, client, kept);
+    // Not asked for what is not used: the one kept stays as it is.
+    if (games && may_go_without(c.uid)) read_permit(f, client, kept);
+    else f.permit = kept;
     f.messages_again = may_gain_messages(server, client);
     klog::debug("lantern", "fetch: messages, to sign in again for: {}", f.messages_again);
     f.status = Status::Ok;
@@ -243,6 +285,7 @@ Fetched fetch(const lantern_kit::Server& server, Env& env, lantern::CredentialSt
 std::optional<library::Sheet> read_sheet(const lantern_kit::Server& server, lantern_kit::Env& env, lantern::CredentialStore& store,
                                          uint64_t game)
 {
+    if (!services::on(server.uid, services::Extra::TITLES) || !services::on(server.uid, services::Extra::GAMES)) return std::nullopt;
     lantern_kit::Connected c = lantern_kit::connect(server, env, store);
     if (c.status != lantern_kit::Status::Ok || !c.client || c.client->offers(lantern::Family::titles) == 0) {
         klog::debug("lantern", "sheet of {:016X}: not asked ({})", game, c.why);

@@ -1,4 +1,4 @@
-// What the web simulator's page (web/simulator.js) calls while Pulka
+// What the web simulator's page (the kit's web/simulator.js) calls while Pulka
 // runs, on the page's thread, between two frames (web/README.md).
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #include <emscripten.h>
@@ -33,7 +33,7 @@ extern "C" EMSCRIPTEN_KEEPALIVE int pulka_web_cjk_font(const char* path)
     return 1;
 }
 
-// The smoke test (tools/web_smoke.py) before a screenshot: 1 while Aurore
+// The smoke test (the kit's web_smoke.py) before a screenshot: 1 while Aurore
 // holds the input, a screen still opening or closing.
 extern "C" EMSCRIPTEN_KEEPALIVE int pulka_web_busy()
 {

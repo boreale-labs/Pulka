@@ -331,6 +331,8 @@ void CatalogueTab::show_status()
         const lantern_app::Fetched& f = this->shown_data->fetch;
         text = this->servers.alone() ? aurore::getStr(f.on_lan ? "pulka/library/count_lan" : "pulka/library/count_wan", shown_count, games)
                                      : aurore::getStr("pulka/library/count_every", shown_count, games);
+        // No server shown has a game to give: why, in place of a count of none
+        if (const std::string none = this->servers.no_games(); !none.empty()) text = none;
         if (f.catalog.truncated) text += "\n" + "pulka/library/truncated"_i18n;
         if (this->needs_facts()) {
             std::vector<size_t> known;

@@ -204,6 +204,9 @@ import time
 import urllib.error
 import urllib.request
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "library", "boreale-kit", "tools"))
+import linked_apps_fixture  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 APP = os.path.join(ROOT, "build-desktop", "pulka")
 OUT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else "smoke")
@@ -573,16 +576,7 @@ if LINKED:
     shared = os.path.join(other_sd, "config", "boreale")
     os.makedirs(os.path.join(shared, "apps"), exist_ok=True)
     open(os.path.join(shared, "apps", "playguard.conf"), "w").write("schema=1\nname=PlayGuard\nversion=1.5.0\n")
-    open(os.path.join(shared, "relay-requests.json"), "w").write(
-        '{"schema":1,"requests":[{"module":"lightmeter","name":"Light Meter","version":"0.2.0","identity":"hbl","first":1791470000}]}')
-    open(os.path.join(shared, "relay-grants.json"), "w").write(
-        '{"schema":1,"apps":{"sketchpad":{"name":"Sketch Pad","allowed":true,"publish":true,"orders":true,"programs":["hbl"]}}}')
-    open(os.path.join(shared, "relay-activity.json"), "w").write(
-        '{"schema":1,"since":1791000000,"apps":[{"module":"sketchpad","last":1791471600}]}')
-    open(os.path.join(shared, "agent.log"), "w").write(
-        "14:58:00.000 I relay app=sketchpad opened: version 0.5.0, identity hbl, protocol 1\n"
-        "14:59:00.000 I relay app=sketchpad publish state, retained, 16 B: {\"drawing\":true}\n"
-        "15:02:00.000 I relay app=sketchpad closed: 4 published, 0 order(s)\n")
+    linked_apps_fixture.write(shared)
 
 # The "cleartext" scenario: a broker at an address of the Internet set aside for documentation, TLS on.
 if CLEARTEXT:
@@ -2113,7 +2107,7 @@ if LINKED:
     key("Return")
     time.sleep(1)
     shot("02_linked_apps")
-    go_to("Light Meter")
+    go_to(linked_apps_fixture.WAITING[1])
     key("Return")
     time.sleep(1)
     shot("03_asking")
@@ -2123,11 +2117,11 @@ if LINKED:
     go_to("Allow", "Right", 3)    # then the question itself
     key("Return")
     time.sleep(1.5)
-    grants = read_json(os.path.join(other_sd, "config", "boreale", "relay-grants.json"))
-    if not grants["apps"].get("lightmeter", {}).get("allowed") or not logged("PlayGuard's code: entered", 3):
+    grants = read_json(os.path.join(shared, "relay-grants.json"))
+    if not linked_apps_fixture.allowed(shared, linked_apps_fixture.WAITING[0]) or not logged("PlayGuard's code: entered", 3):
         fail(f"allowing an app behind PlayGuard's code: {grants}")
     key("Escape")
-    go_to("Sketch Pad")
+    go_to(linked_apps_fixture.ALLOWED[1])
     key("Return")
     time.sleep(1)
     shot("04_allowed")

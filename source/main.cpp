@@ -637,6 +637,10 @@ int main(int argc, char* argv[])
     // it can use. A server ignores the rights it does not know (SPEC.md § 5.2).
     lantern_kit::set_up({ .scopes = { "library", "saves", "cheats", "requests", "account", "messages", "pickups", "sync.read", "sync.write" },
                           .services         = { services::Service::BACKUPS, services::Service::SAVES },
+                          // The families with a switch on a server's page (SPEC.md § 5.12): all of them.
+                          .extras           = { services::Extra::GAMES, services::Extra::TITLES, services::Extra::HOMEBREW, services::Extra::CHEATS,
+                                                services::Extra::REQUESTS, services::Extra::PICKUPS, services::Extra::WISHES, services::Extra::RANKINGS,
+                                                services::Extra::MIRRORS, services::Extra::OFFLINE, services::Extra::COMPANIONS },
                           .kept_connections = install::MAX_CONNECTIONS });   // one for each link of a download (lantern_app/range_source)
     save_sync_flow::carry_consent();  // a sync chosen before saves were a service keeps sending (SPEC.md § 5.12)
     server_sharing_flow::install();   // what Pulka reads: before a server is called (what some require, the ones left alone)

@@ -4,8 +4,7 @@ name: boreale-shot
 # the English Catalogue of the release's own screenshots (web.yml's run for the
 # release, started by release-please.yml: this one follows it, once it has
 # succeeded, and no other run of web.yml), offered as a pull request on
-# boreale-labs/boreale (tools/boreale_shot.py; its tests:
-# tools/test_boreale_shot.py). It merges nothing and changes no release.
+# boreale-labs/boreale (the kit's boreale_shot.py). It merges nothing and changes no release.
 #
 # By hand (Actions › boreale-shot › Run workflow) for a release whose run
 # failed, or to see what it would do: a dry run unless told otherwise, the
@@ -63,6 +62,8 @@ jobs:
         with:
           persist-credentials: false
           sparse-checkout: tools
+      - name: The kit (its boreale_shot.py)
+        run: git submodule update --init --depth 1 library/boreale-kit
       - name: The release's Catalogue, from its web run
         id: catalogue
         env:
@@ -112,7 +113,7 @@ jobs:
           set -euo pipefail
           args=(--name Pulka --tag "$RELEASE")
           [ "$DRY_RUN" = false ] || args+=(--dry-run)
-          python3 tools/boreale_shot.py "$RUNNER_TEMP/catalogue.webp" "$RUNNER_TEMP/shot" "${args[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 library/boreale-kit/tools/boreale_shot.py "$RUNNER_TEMP/catalogue.webp" "$RUNNER_TEMP/shot" "${args[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: boreale-shot

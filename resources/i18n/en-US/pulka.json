@@ -28,6 +28,9 @@
         "exit_downloads": "Press B again to quit: the downloads will be paused"
     },
     "library": {
+        "no_library": "This server has no game library",
+        "games_off": "Games from this server are turned off",
+        "no_games_any": "No server shown gives games",
         "empty_title": "No library server yet",
         "empty_text": "Add your Lantern server, or find one on this network.",
         "add_server": "Add a server",

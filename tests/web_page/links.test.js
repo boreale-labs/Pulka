@@ -9,7 +9,8 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
 
-const L = require('../../web/sim_logic.js');
+const L = require('../../library/boreale-kit/web/sim_logic.js')(require('../../web/app.js'));
+Object.assign(L, require('../../web/app.js').logic);
 const own = L.ownSite;
 
 test('own sites, and look-alikes that are not', () => {

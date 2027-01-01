@@ -28,6 +28,9 @@
         "exit_downloads": "Premi di nuovo B per uscire: i download verranno messi in pausa"
     },
     "library": {
+        "no_library": "Questo server non ha una libreria di giochi",
+        "games_off": "I giochi di questo server sono disattivati",
+        "no_games_any": "Nessun server mostrato offre giochi",
         "empty_title": "Ancora nessun server della libreria",
         "empty_text": "Aggiungi il tuo server Lantern o cercane uno su questa rete.",
         "add_server": "Aggiungi un server",

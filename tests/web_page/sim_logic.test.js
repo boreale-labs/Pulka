@@ -1,7 +1,7 @@
-// Tests for web/sim_logic.js, the web simulator's page logic that touches
+// Tests for web/app.js and the kit's sim_logic.js, the web simulator's page logic that touches
 // neither the page nor Pulka: `node --test tests/web_page/*.test.js`
 // (CI's host tests). The page itself runs in CI's headless Chromium
-// (tools/web_smoke.py).
+// (the kit's web_smoke.py).
 'use strict';
 
 const test = require('node:test');
@@ -9,7 +9,8 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
 
-const L = require('../../web/sim_logic.js');
+const L = require('../../library/boreale-kit/web/sim_logic.js')(require('../../web/app.js'));
+Object.assign(L, require('../../web/app.js').logic);
 
 const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, '../../web/params.json'), 'utf8'));
 const known = new Map(manifest.params.map((p) => [p.name, p]));

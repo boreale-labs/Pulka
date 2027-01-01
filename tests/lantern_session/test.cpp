@@ -6,8 +6,10 @@
 #include <map>
 
 #include "check.h"
+#include "temp_dir.hpp"
 #include "lantern_app/fetch.hpp"
 #include "lantern_kit/session.hpp"
+#include "util/services.hpp"
 
 using namespace lantern_app;
 using namespace lantern_kit;
@@ -182,6 +184,31 @@ void test_paired()
     CHECK(f.titles[0].facts.release_date == 20240308 && f.catalog.items[0].icon_url == "https://wan.example.org/icons/a.jpg");
 }
 
+// What the person turned off is neither asked nor shown (SPEC.md § 5.12), and what was read before loses it too.
+void test_switched_off()
+{
+    const TempDir tmp("switches", TempDir::Enter);   // services.json goes to its data folder
+    World w;
+    w.net.respond = [](const std::string& url) { return lantern_server(url, "u-1", "wan.example.org"); };
+    lantern::Credentials c;
+    c.token = "et_fictional";
+    w.store.kept["u-1"] = c;
+    const Server s = server("", "https://wan.example.org", "u-1");
+    Fetched      before = fetch(s, w.env, w.store);
+    std::string  why;
+    CHECK(services::turn("u-1", services::Extra::GAMES, false, &why));
+    w.net.asked.clear();
+    const Fetched f = fetch(s, w.env, w.store);
+    CHECK(f.status == Status::Ok && f.games_off && !f.no_library);
+    CHECK(f.catalog.items.empty() && f.catalog.sections.empty() && f.titles.empty());
+    for (const std::string& url : w.net.asked) CHECK(url.find("/v1/apps") == std::string::npos && url.find("/v1/titles") == std::string::npos);
+    apply_switches(before, services::load("u-1").off);
+    CHECK(before.games_off && before.catalog.items.empty() && before.titles.empty());
+    CHECK(!may_go_without("u-1") && may_go_without("u-2"));
+    CHECK(services::turn("u-1", services::Extra::GAMES, true, &why));
+    CHECK(fetch(s, w.env, w.store).catalog.items.size() == 3 && may_go_without("u-1"));
+}
+
 // The server started again between two pages and does not know the next one any more: read from the start, once.
 void test_pages_lost()
 {
@@ -333,6 +360,7 @@ int main()
     test_untrusted();
     test_private_server();
     test_paired();
+    test_switched_off();
     test_pages_lost();
     test_closed();
     test_other_server();

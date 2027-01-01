@@ -185,6 +185,9 @@ void                take(const Loaded& data, const std::vector<size_t>& items, b
 std::string size_text(uint64_t bytes);
 // "26 games", "1 game".
 std::string games_count(size_t games);
+// Why a server's catalogue read holds no game, neither an error: it has no library, or its games are turned off on its
+// page (SPEC.md §§ 6 and 5.12); "" else.
+std::string no_games_text(const Loaded& l);
 // What a server's catalogue read has (`games` of them), and how it was reached: "26 games · on this network".
 std::string games_text(const Loaded& l, size_t games);
 // "Update 1.2.0", the version as the game shows it; "Update v131072" when the server did not say it.

@@ -28,6 +28,9 @@
         "exit_downloads": "Druk nogmaals op B om af te sluiten: de downloads worden gepauzeerd"
     },
     "library": {
+        "no_library": "Deze server heeft geen gamebibliotheek",
+        "games_off": "De games van deze server staan uit",
+        "no_games_any": "Geen getoonde server biedt games",
         "empty_title": "Nog geen bibliotheekserver",
         "empty_text": "Voeg je Lantern-server toe of zoek er een op dit netwerk.",
         "add_server": "Server toevoegen",

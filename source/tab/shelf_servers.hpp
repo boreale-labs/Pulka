@@ -65,6 +65,8 @@ class ShelfServers
     std::vector<lantern_kit::Server> away() const;
     // Of those shown, the first that could not be read, one that failed before one in maintenance: nullptr when none.
     const Unread*              first_unread() const;
+    // Said in place of the games when every server shown was read and none has any to give: why; "" else.
+    std::string                no_games() const;
     // Those that could not be read, a line each, with its name when every one is shown.
     std::string                why() const;
     // What is shown depends on.

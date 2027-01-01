@@ -5,6 +5,7 @@
 #include <map>
 #include <utility>
 
+#include "util/services.hpp"
 #include "util/klog.hpp"
 
 namespace lantern_app
@@ -44,16 +45,19 @@ SharedIndex::Found SharedIndex::find(lantern::Client& client, const std::string&
     auto file = std::make_unique<lantern::FileSources>(mirror_memory(uid), target);
     // The one had already is this server's too, or stands for it when it has none.
     const bool known = index && (!digest || chunks->sha256 == listed);
+    // Mirrors turned off (SPEC.md § 5.12): the list of chunks alone is asked for, no source of the file.
+    const bool mirrors = services::on(uid, services::Extra::MIRRORS);
     if (known) {
         (void)file->use_index(*index);
-        client.find_sources(*file, nullptr);
+        if (mirrors) client.find_sources(*file, nullptr);
     }
     else {
         lantern::AppChunks ref;
         ref.url = chunks->url;
         ref.size = chunks->size;
         ref.sha256 = *digest;
-        client.find_sources(*file, &ref);
+        if (mirrors) client.find_sources(*file, &ref);
+        else if (const auto got = client.chunk_index(ref, target); got && *got) (void)file->use_index(**got);
         const lantern::ChunkIndex* its = usable(file->index()) ? file->index() : nullptr;
         if (its && !this->agrees(*its, chunks->sha256)) out.mixes = false;
         else if (index) (void)file->use_index(*index);   // cut another way, or not to be had: the first one goes on

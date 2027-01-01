@@ -28,6 +28,9 @@
         "exit_downloads": "再按一次 B 結束：下載將會暫停"
     },
     "library": {
+        "no_library": "此伺服器沒有遊戲庫",
+        "games_off": "此伺服器的遊戲已關閉",
+        "no_games_any": "顯示的伺服器均不提供遊戲",
         "empty_title": "還沒有遊戲庫伺服器",
         "empty_text": "新增你的 Lantern 伺服器，或在此網路中尋找。",
         "add_server": "新增伺服器",
