@@ -157,7 +157,7 @@ void test_install()
     for (const char* path : { "/switch/a.nro", "/switch/.overlays/a.ovl", "/config/tide/set.ini", "/atmosphere/contents/010000000000ABCD/exefs.nsp", "/atmosphere/exefs_patches/lamp/x.ips", "/themes/a.nxtheme" })
         CHECK(may_place(path));
     for (const char* path : { "/hbmenu.nro", "/boot.dat", "/Nintendo/Contents/x", "/atmosphere/package3", "/Atmosphere/reboot_payload.bin", "/atmosphere/config/exosphere.ini", "/atmosphere/kip_patches/x/y.ips",
-                              "/atmosphere/exefs_patches/es_patches/x.ips", "/bootloader/update.bin", "/emuMMC/emummc.ini", "/config/Pulka/settings.json", "/switch/pulka.nro", "/switch/Pulka/x", "/switch/../boot.dat", "switch/a.nro", "/switch/a?.nro" })
+                              "/atmosphere/exefs_patches/es_patches/x.ips", "/bootloader/update.bin", "/emuMMC/emummc.ini", "/config/Boreale/pulka/settings.json", "/config/boreale/lantern.json", "/switch/boreale/Pulka.nro", "/switch/../boot.dat", "switch/a.nro", "/switch/a?.nro" })
         CHECK(!may_place(path));
     CHECK(!asks("/switch/a.nro") && !asks("/config/a/b") && asks("/atmosphere/contents/1/x"));
     CHECK(wants_restart("/atmosphere/contents/1/x") && !wants_restart("/switch/a.nro"));

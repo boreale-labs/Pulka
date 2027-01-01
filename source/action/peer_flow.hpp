@@ -1,6 +1,6 @@
 // peer_flow — this console serving its files to the other consoles of its
 // network (SPEC.md 19.4), once its user turns it on (config share_files, off
-// by default). It keeps the peers book (config/pulka/peers.json): the
+// by default). It keeps the peers book (config/boreale/pulka/peers.json): the
 // grant key of each server the console paired with, and the homebrew files
 // it holds whole; while the setting is on, it runs lantern_app::PeerServer
 // over them, and while it is off nothing listens. The other way round, it

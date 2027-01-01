@@ -46,7 +46,7 @@ Om te ontvangen luistert Pulka alleen op het lokale netwerk zolang dat scherm op
 
 *Verbindingen › Homebrewbronnen › Een bron toevoegen* neemt een `https://`-adres. Pulka leest het en toont de naam en de site voordat je akkoord gaat. Bivouac controleert niets van andere bronnen: voeg alleen die van mensen toe die je vertrouwt.
 
-Elke bron kan worden uitgezet, opnieuw gelezen of verwijderd; Bivouac alleen uitgezet. Pulka leest een bron hoogstens één keer per dag en bewaart de laatste kopie voor als ze niet antwoordt. Zegt een bron dat ze verhuisd is, dan vraagt Pulka het voordat het volgt. De lijst staat in `sd:/config/pulka/sources.json`.
+Elke bron kan worden uitgezet, opnieuw gelezen of verwijderd; Bivouac alleen uitgezet. Pulka leest een bron hoogstens één keer per dag en bewaart de laatste kopie voor als ze niet antwoordt. Zegt een bron dat ze verhuisd is, dan vraagt Pulka het voordat het volgt. De lijst staat in `sd:/config/boreale/pulka/sources.json`.
 
 ## Een bron publiceren
 

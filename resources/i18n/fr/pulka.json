@@ -1780,5 +1780,8 @@
         "not_offered": "Ce serveur ne sait pas garder des sauvegardes chiffrées à synchroniser. Son propriétaire doit le mettre à jour.",
         "no_key": "La clé de la phrase de récupération n'est pas disponible sur cette console.",
         "failed_at": "échec, {}"
+    },
+    "folders": {
+        "playguard_first": "PlayGuard n'a pas encore déplacé ses fichiers. Ouvrez une fois un PlayGuard à jour, puis changez l'agent ici : d'ici là, un nouvel agent suspendrait ses pauses et ses budgets de temps."
     }
 }

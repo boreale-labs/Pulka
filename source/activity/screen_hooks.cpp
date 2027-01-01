@@ -185,7 +185,7 @@ void install_screen_hooks()
     // palette picker after Default.
     h.app_themes_dir = []() { return std::string("@res/themes"); };
     // The user's own theme files, after Aurore's presets in the palette
-    // picker (docs/themes.md): sd:/config/pulka/themes.
+    // picker (docs/themes.md): sd:/config/boreale/pulka/themes.
     h.themes_dir = []() { return paths::themes_dir(); };
     h.env_flag = [](const char* name) { return sim_env_flag((std::string("PULKA_SIM_") + name).c_str()); };
     follow_shared_look();

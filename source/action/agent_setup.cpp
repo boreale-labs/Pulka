@@ -10,6 +10,9 @@
 #include "action/link_flow.hpp"
 #include "action/ntp_pick_flow.hpp"
 #include "action/settings_facts.hpp"
+#include "ui/ui.hpp"
+#include "util/boreale_folders.hpp"
+#include "util/paths.hpp"
 #include "core/sim_env.h"
 #include "core/sys_platform.h"
 #include "kit_text.hpp"
@@ -53,6 +56,18 @@ void install()
     klog::debug("agent", "install: hooks wired to the agent manager");
     auto& h = agent_manage_flow::hooks();
     h.bundle_dir = bundle_dir;
+    // The agent carried here keeps PlayGuard's rules where PlayGuard moves its
+    // files (sd:/config/boreale/playguard/): put in place before that, it holds
+    // the pauses and budgets back until PlayGuard is opened. Goes with the
+    // takeover (util/boreale_folders).
+    h.allowed = []() {
+        if (!boreale_folders::agent_waits(paths::earlier_data_dir_of("playguard"), paths::data_dir_of("playguard"))) return true;
+        klog::warn("agent", "not changed: PlayGuard has not moved its files yet");
+        aurore::Dialog* dialog = ui::dialog(aurore::getStr("pulka/folders/playguard_first"));
+        dialog->addButton(aurore::getStr("hints/ok"), []() {});
+        dialog->open();
+        return false;
+    };
     h.hold = [](bool on) {
         klog::debug("agent", "hook hold({})", on);
         link_flow::hold(on);

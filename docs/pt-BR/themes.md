@@ -33,7 +33,7 @@ A mesma lista está no fim de *Preferências › Aparência › Tema* e do botã
 
 Um tema é um pequeno arquivo de texto cujo nome termina em `.theme` ou, quando tem imagens, uma pasta com o arquivo dele, chamado `theme.theme`, e as imagens ([abaixo](#pastas-de-tema-e-imagens)). Coloque-o na pasta `themes` da pasta de dados do Pulka:
 
-- no console: `sd:/config/pulka/themes/` (crie a pasta: o Pulka não a cria);
+- no console: `sd:/config/boreale/pulka/themes/` (crie a pasta: o Pulka não a cria);
 - no simulador de desktop: `pulka_data/themes/`, ao lado de `config.json`.
 
 Depois abra *Preferências › Aparência › Paleta* de novo: o tema aparece listado pelo `name` dele. Um arquivo que o Pulka não consegue ler de jeito nenhum fica fora da lista; uma linha que ele não consegue ler é ignorada. Nos dois casos, o que estava errado (o arquivo e a linha) é escrito no log da sessão (`logs/sessions/` na pasta de dados), com um aviso quando um texto seria difícil de ler sobre o fundo dele.
@@ -118,7 +118,7 @@ pulka/dial/teal = #6fcf8f
 Um tema com imagens é uma pasta em `themes/`, com o nome do tema, que contém o arquivo dele `theme.theme` e as imagens (PNG ou JPEG), ao lado dele ou em subpastas:
 
 ```
-config/pulka/themes/
+config/boreale/pulka/themes/
 ├── mint.theme          # um arquivo simples
 └── nightfall/          # uma pasta de tema
     ├── theme.theme
@@ -189,7 +189,7 @@ nightfall/
 ```ini
 # Nightfall: the example theme folder of docs/themes.md. Its pictures are
 # drawn by tools/make_example_theme.py. Copy the whole folder into
-# config/pulka/themes/ on the SD card.
+# config/boreale/pulka/themes/ on the SD card.
 name = Nightfall
 author = Pulka
 version = 1.0
@@ -232,11 +232,11 @@ logo = logo-dark.png
 backdrop.dialog = stars-night.png
 ```
 
-Para instalá-lo: copie a pasta `nightfall` inteira para `config/pulka/themes/` no cartão SD (`sd:/config/pulka/themes/nightfall/theme.theme`) e depois escolha *Nightfall* em *Preferências › Aparência › Paleta*. Ele tem os dois temas: *Preferências › Aparência › Tema* escolhe a noite ou o amanhecer. Para começar um tema seu, copie-o com outro nome de pasta, mude o `name` dele e troque as imagens.
+Para instalá-lo: copie a pasta `nightfall` inteira para `config/boreale/pulka/themes/` no cartão SD (`sd:/config/boreale/pulka/themes/nightfall/theme.theme`) e depois escolha *Nightfall* em *Preferências › Aparência › Paleta*. Ele tem os dois temas: *Preferências › Aparência › Tema* escolhe a noite ou o amanhecer. Para começar um tema seu, copie-o com outro nome de pasta, mude o `name` dele e troque as imagens.
 
 ## Se algo parecer errado
 
-- A paleta não aparece na lista: confira se o arquivo termina em `.theme`, está em `config/pulka/themes/` no cartão SD, e veja no log da sessão o que o Pulka não conseguiu ler.
+- A paleta não aparece na lista: confira se o arquivo termina em `.theme`, está em `config/boreale/pulka/themes/` no cartão SD, e veja no log da sessão o que o Pulka não conseguiu ler.
 - Uma pasta de tema não aparece na lista: o arquivo dela precisa se chamar `theme.theme`, logo dentro da pasta; uma imagem que ela nomeia e que não está lá também a deixa de fora (o log diz qual).
 - Uma imagem não aparece: ela precisa ser um PNG ou um JPEG (não WebP) dentro da pasta do tema, com o nome escrito exatamente como está (maiúsculas e minúsculas incluídas).
 - Sem partículas: elas só se movem com *Preferências › Aparência › Efeitos visuais* em *Sempre completos*, ou em *Automático* na TV, e pausam depois de um minuto sem nenhum botão pressionado.

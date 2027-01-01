@@ -1780,5 +1780,8 @@
         "not_offered": "Este servidor no puede guardar partidas cifradas para sincronizar. Su propietario tiene que actualizarlo.",
         "no_key": "La clave de la frase de recuperación no está disponible en esta consola.",
         "failed_at": "error, {}"
+    },
+    "folders": {
+        "playguard_first": "PlayGuard todavía no movió sus archivos. Abre una vez un PlayGuard actualizado y después cambia el agente aquí: hasta entonces, un agente nuevo dejaría en suspenso sus pausas y presupuestos de tiempo."
     }
 }

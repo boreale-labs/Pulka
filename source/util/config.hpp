@@ -1,4 +1,4 @@
-// config — small persistent settings in sd:/config/pulka/config.json.
+// config — small persistent settings in sd:/config/boreale/pulka/config.json.
 // Every key, its values and default: docs/config.md (keep it in step).
 // Copyright (C) 2026 JigSawFr, (C) 2026 Taylor.  GPLv3-or-later (see LICENSE).
 #pragma once

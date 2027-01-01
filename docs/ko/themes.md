@@ -33,7 +33,7 @@ Pulka는 모든 색을 테마에서 가져옵니다. 라이트 또는 다크 테
 
 테마는 이름이 `.theme`로 끝나는 작은 텍스트 파일이거나, 이미지가 있으면 `theme.theme`라는 파일과 이미지를 담은 폴더입니다([아래](#테마-폴더와-이미지)). Pulka 데이터 폴더의 `themes` 폴더에 넣습니다.
 
-- 본체에서: `sd:/config/pulka/themes/`(폴더는 직접 만드세요. Pulka가 만들지 않습니다).
+- 본체에서: `sd:/config/boreale/pulka/themes/`(폴더는 직접 만드세요. Pulka가 만들지 않습니다).
 - 데스크톱 시뮬레이터에서: `config.json` 옆의 `pulka_data/themes/`.
 
 그런 다음 *환경 설정 › 외관 › 팔레트*를 다시 열면 테마가 `name`으로 나열됩니다. Pulka가 전혀 읽을 수 없는 파일은 목록에서 빠지고, 읽을 수 없는 줄은 건너뜁니다. 어느 쪽이든 무엇이 잘못되었는지(파일과 줄)는 세션의 로그(데이터 폴더의 `logs/sessions/`)에 기록되며, 배경 위에서 글자가 읽기 어려울 때는 경고도 남습니다.
@@ -118,7 +118,7 @@ pulka/dial/teal = #6fcf8f
 이미지가 있는 테마는 `themes/` 안의 폴더이며 테마 이름을 따서 짓고, `theme.theme` 파일과 이미지(PNG 또는 JPEG)를 그 옆이나 하위 폴더에 담습니다.
 
 ```
-config/pulka/themes/
+config/boreale/pulka/themes/
 ├── mint.theme          # a single file
 └── nightfall/          # a theme folder
     ├── theme.theme
@@ -189,7 +189,7 @@ nightfall/
 ```ini
 # Nightfall: the example theme folder of docs/themes.md. Its pictures are
 # drawn by tools/make_example_theme.py. Copy the whole folder into
-# config/pulka/themes/ on the SD card.
+# config/boreale/pulka/themes/ on the SD card.
 name = Nightfall
 author = Pulka
 version = 1.0
@@ -232,11 +232,11 @@ logo = logo-dark.png
 backdrop.dialog = stars-night.png
 ```
 
-설치하려면 `nightfall` 폴더 전체를 SD 카드의 `config/pulka/themes/`(`sd:/config/pulka/themes/nightfall/theme.theme`)에 복사한 다음 *환경 설정 › 외관 › 팔레트*에서 *Nightfall*을 고르세요. 두 테마가 모두 있으므로 *환경 설정 › 외관 › 테마*로 밤이나 새벽을 고릅니다. 직접 만든 테마의 바탕으로 쓰려면 다른 폴더 이름으로 복사하고, `name`을 바꾸고, 이미지를 교체하세요.
+설치하려면 `nightfall` 폴더 전체를 SD 카드의 `config/boreale/pulka/themes/`(`sd:/config/boreale/pulka/themes/nightfall/theme.theme`)에 복사한 다음 *환경 설정 › 외관 › 팔레트*에서 *Nightfall*을 고르세요. 두 테마가 모두 있으므로 *환경 설정 › 외관 › 테마*로 밤이나 새벽을 고릅니다. 직접 만든 테마의 바탕으로 쓰려면 다른 폴더 이름으로 복사하고, `name`을 바꾸고, 이미지를 교체하세요.
 
 ## 문제가 있어 보일 때
 
-- 팔레트가 목록에 없음: 파일이 `.theme`로 끝나는지, SD 카드의 `config/pulka/themes/`에 있는지 확인하고, Pulka가 읽지 못한 것은 세션의 로그를 보세요.
+- 팔레트가 목록에 없음: 파일이 `.theme`로 끝나는지, SD 카드의 `config/boreale/pulka/themes/`에 있는지 확인하고, Pulka가 읽지 못한 것은 세션의 로그를 보세요.
 - 테마 폴더가 목록에 없음: 파일 이름이 폴더 바로 안의 `theme.theme`여야 합니다. 지정한 이미지가 없어도 목록에서 빠집니다(로그에 어느 것인지 나옵니다).
 - 이미지가 표시되지 않음: PNG나 JPEG(WebP 아님)여야 하고, 테마 폴더 안에 있어야 하며, 쓴 그대로의 이름(대소문자 포함)이어야 합니다.
 - 입자가 없음: *환경 설정 › 외관 › 시각 효과*가 *항상 전체*이거나, *자동*에서 TV에 연결되어 있을 때만 움직이며, 버튼을 누르지 않은 채 1분이 지나면 멈춥니다.

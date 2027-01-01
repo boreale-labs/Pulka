@@ -1,4 +1,4 @@
-// sources — the sources of homebrew the user reads (config/pulka/sources.json,
+// sources — the sources of homebrew the user reads (config/boreale/pulka/sources.json,
 // schema 1): Bivouac, there from the start, which can be turned off and never
 // removed, and the ones added by their address. And the programs already on
 // the SD card that one of a source's homebrew looks to be. Plain C++,

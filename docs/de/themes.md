@@ -33,7 +33,7 @@ Dieselbe Liste steht am Ende von *Optionen › Erscheinungsbild › Design* und 
 
 Ein Design ist eine kleine Textdatei, deren Name auf `.theme` endet, oder, wenn es Bilder hat, ein Ordner mit seiner Datei namens `theme.theme` und seinen Bildern ([unten](#designordner-und-bilder)). Legen Sie es in den Ordner `themes` im Datenordner von Pulka:
 
-- auf der Konsole: `sd:/config/pulka/themes/` (legen Sie den Ordner an: Pulka tut es nicht);
+- auf der Konsole: `sd:/config/boreale/pulka/themes/` (legen Sie den Ordner an: Pulka tut es nicht);
 - im Desktop-Simulator: `pulka_data/themes/`, neben `config.json`.
 
 Öffnen Sie dann *Optionen › Erscheinungsbild › Palette* erneut: Das Design wird unter seinem `name` aufgelistet. Eine Datei, die Pulka gar nicht lesen kann, wird aus der Liste ausgelassen; eine Zeile, die es nicht lesen kann, wird übersprungen. In beiden Fällen wird, was falsch war (die Datei und die Zeile), in das Log der Sitzung (`logs/sessions/` im Datenordner) geschrieben, mit einer Warnung, wenn ein Text auf seinem Hintergrund schwer lesbar wäre.
@@ -118,7 +118,7 @@ pulka/dial/teal = #6fcf8f
 Ein Design mit Bildern ist ein Ordner in `themes/`, benannt nach dem Design, mit seiner Datei `theme.theme` und seinen Bildern (PNG oder JPEG), daneben oder in Unterordnern:
 
 ```
-config/pulka/themes/
+config/boreale/pulka/themes/
 ├── mint.theme          # eine einzelne Datei
 └── nightfall/          # ein Designordner
     ├── theme.theme
@@ -189,7 +189,7 @@ nightfall/
 ```ini
 # Nightfall: the example theme folder of docs/themes.md. Its pictures are
 # drawn by tools/make_example_theme.py. Copy the whole folder into
-# config/pulka/themes/ on the SD card.
+# config/boreale/pulka/themes/ on the SD card.
 name = Nightfall
 author = Pulka
 version = 1.0
@@ -232,11 +232,11 @@ logo = logo-dark.png
 backdrop.dialog = stars-night.png
 ```
 
-Zum Installieren: Kopieren Sie den ganzen Ordner `nightfall` nach `config/pulka/themes/` auf der SD-Karte (`sd:/config/pulka/themes/nightfall/theme.theme`) und wählen Sie dann *Nightfall* in *Optionen › Erscheinungsbild › Palette*. Es hat beide Designs: *Optionen › Erscheinungsbild › Design* wählt die Nacht oder den Morgen. Um ein eigenes Design zu beginnen, kopieren Sie es unter einem anderen Ordnernamen, ändern Sie seinen `name` und ersetzen Sie die Bilder.
+Zum Installieren: Kopieren Sie den ganzen Ordner `nightfall` nach `config/boreale/pulka/themes/` auf der SD-Karte (`sd:/config/boreale/pulka/themes/nightfall/theme.theme`) und wählen Sie dann *Nightfall* in *Optionen › Erscheinungsbild › Palette*. Es hat beide Designs: *Optionen › Erscheinungsbild › Design* wählt die Nacht oder den Morgen. Um ein eigenes Design zu beginnen, kopieren Sie es unter einem anderen Ordnernamen, ändern Sie seinen `name` und ersetzen Sie die Bilder.
 
 ## Wenn etwas nicht stimmt
 
-- Die Palette wird nicht aufgelistet: Prüfen Sie, dass die Datei auf `.theme` endet und in `config/pulka/themes/` auf der SD-Karte liegt, und sehen Sie im Log der Sitzung nach, was Pulka nicht lesen konnte.
+- Die Palette wird nicht aufgelistet: Prüfen Sie, dass die Datei auf `.theme` endet und in `config/boreale/pulka/themes/` auf der SD-Karte liegt, und sehen Sie im Log der Sitzung nach, was Pulka nicht lesen konnte.
 - Ein Designordner wird nicht aufgelistet: Seine Datei muss `theme.theme` heißen, direkt im Ordner; ein Bild, das sie nennt und das nicht da ist, lässt ihn ebenfalls weg (das Log sagt, welches).
 - Ein Bild wird nicht angezeigt: Es muss ein PNG oder ein JPEG sein (kein WebP), im Ordner des Designs, und so benannt, wie es geschrieben steht (Groß- und Kleinschreibung eingeschlossen).
 - Keine Partikel: Sie bewegen sich nur mit *Optionen › Erscheinungsbild › Visuelle Effekte* auf *Immer vollständig* oder auf *Automatisch* am Fernseher und pausieren nach einer Minute ohne Tastendruck.

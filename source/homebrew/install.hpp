@@ -5,7 +5,7 @@
 // Then the same writing for both: a single file at its place, an archive
 // unpacked aside, checked, then moved in; what an update no longer ships is
 // removed. The installed ones are kept in a book
-// (config/pulka/homebrew.json, schema 1). Plain C++, host-tested
+// (config/boreale/pulka/homebrew.json, schema 1). Plain C++, host-tested
 // (tests/homebrew_install).
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #pragma once
