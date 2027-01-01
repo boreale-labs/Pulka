@@ -15,10 +15,10 @@ Pulka는 직접 운영하는 라이브러리 서버를 둘러보고, 거기서 �
 ## Pulka 설치
 
 1. [최신 릴리스](https://github.com/boreale-labs/Pulka/releases)에서 `pulka.zip`을 내려받습니다.
-2. SD 카드의 루트에 압축을 풉니다. `switch/pulka/pulka.nro`가 생깁니다.
+2. SD 카드의 루트에 압축을 풉니다. `switch/boreale/pulka.nro`가 생깁니다.
 3. 홈브루 메뉴에서 Pulka를 시작합니다. 게임 위에서 시작하면(게임을 시작할 때 R을 누른 채로) 본체의 메모리를 모두 쓸 수 있고, 앨범에서 시작하면 애플릿으로 실행되어 메모리가 적습니다.
 
-Pulka는 설정과 데이터를 `sd:/config/pulka/`에 보관합니다. 서버, 다운로드, 타이틀 데이터베이스, 보고서가 여기에 들어 있습니다.
+Pulka는 설정과 데이터를 `sd:/config/boreale/pulka/`에 보관합니다. 서버, 다운로드, 타이틀 데이터베이스, 보고서가 여기에 들어 있습니다.
 
 PlayShelf라는 이름이던 때에 설치하셨나요? Pulka는 처음 시작할 때 `sd:/config/playshelf/`에 보관하던 설정, 서버, 로그인, 테마, 세이브를 모두 가져옵니다. 그런 다음 이전 앱을 카드에서 제거합니다. 다른 홈브루가 그 폴더에 둔 파일은 그대로 남습니다.
 

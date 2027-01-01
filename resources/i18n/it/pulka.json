@@ -133,7 +133,9 @@
         "convert_as_is": "Scarica così com'è",
         "convert_body": "Nessun launcher sulla scheda SD legge {}. Pulka può convertirlo in {} dopo il download e poi eliminare il file scaricato.",
         "convert_room": "{} da scaricare e {} dopo la conversione: servono {} liberi.",
-        "convert_room_unknown": "{} da scaricare, poi almeno altrettanto dopo la conversione."
+        "convert_room_unknown": "{} da scaricare, poi almeno altrettanto dopo la conversione.",
+        "why_service_off": "È stato disattivato un servizio richiesto da questo server",
+        "why_saves_closed": "Questo server non accetta nuovi salvataggi"
     },
     "pairing": {
         "not_paired": "Accesso non effettuato",
@@ -1792,6 +1794,10 @@
         "sign_in": "Accedi di nuovo",
         "not_offered": "Questo server non può conservare salvataggi cifrati da sincronizzare. Il proprietario deve aggiornarlo.",
         "no_key": "La chiave della frase di recupero non è disponibile su questa console.",
-        "failed_at": "non riuscito, {}"
+        "failed_at": "non riuscito, {}",
+        "stopped": "I tuoi salvataggi non vengono più inviati a {}. Riattiva «Salvataggi dei giochi» nella sua pagina."
+    },
+    "folders": {
+        "playguard_first": "PlayGuard non ha ancora spostato i suoi file. Apri una volta un PlayGuard aggiornato, poi cambia l'agente qui: fino ad allora, un nuovo agente sospenderebbe le sue pause e i suoi budget di tempo."
     }
 }

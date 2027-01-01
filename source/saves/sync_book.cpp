@@ -97,6 +97,13 @@ void choose(Book& book, const std::string& uid)
     else book.doc["server"] = uid;
 }
 
+bool consent_to_carry(const Book& book)
+{
+    return !book.newer && !server(book).empty() && !book.doc.contains("saves_asked");
+}
+
+void consent_recorded(Book& book) { book.doc["saves_asked"] = true; }
+
 std::string person(const Book& book, const std::string& tag)
 {
     const json* people = object_at(&book.doc, "people");

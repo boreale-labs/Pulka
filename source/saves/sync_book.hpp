@@ -37,6 +37,10 @@ Book read(const std::string& data_dir);
 // The uid of the server the saves go to, "" when none was chosen.
 std::string server(const Book& book);
 void        choose(Book& book, const std::string& uid);   // "" to stop
+// A server chosen before saves were a service (SPEC.md § 5.12): the yes given
+// then is to be recorded once. Leaves with the version after the next release.
+bool        consent_to_carry(const Book& book);
+void        consent_recorded(Book& book);
 
 // The identifier of the user of this tag, "" before one was drawn. Kept whatever the server.
 std::string person(const Book& book, const std::string& tag);

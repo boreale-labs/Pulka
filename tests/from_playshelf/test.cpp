@@ -73,7 +73,7 @@ extern "C" int fsync(int)
 
 namespace
 {
-const std::string OLD = "./playshelf_data", NEW = "./pulka_data", SD = "./card";
+const std::string OLD = "./playshelf_flat", NEW = "./pulka_data", SD = "./card";
 const std::string TOKEN = "tok-very-secret-1", PEER = "peer-very-secret-2", GITHUB = "ghu_verysecret3";
 // What the other Playshelf keeps in the same folder (its README).
 const std::vector<std::string> FOREIGN = { "history.txt", "names.txt", "claims.txt", "adjust.txt", "titles.txt", "profile.txt",
@@ -127,7 +127,7 @@ void write_ours()
 {
     fs::write(OLD + "/device.key", std::string(KEY.begin(), KEY.end()));
     fs::write(OLD + "/github_token", box("playshelf", GITHUB, 3));
-    fs::write(OLD + "/config.json", R"({"schema":1,"zeta":[1,2],"language":"fr","theme_file":"./playshelf_data/themes/mine/theme.theme"})");
+    fs::write(OLD + "/config.json", R"({"schema":1,"zeta":[1,2],"language":"fr","theme_file":"./playshelf_flat/themes/mine/theme.theme"})");
     fs::write(OLD + "/servers.json", R"({"schema":2,"servers":[{"id":"a1","later":true}],"device":"PlayShelf K7QM"})");
     fs::write(OLD + "/lantern.json", R"({"schema":1,"servers":{"a":{"token":")" + box("playshelf", TOKEN, 1) + R"("},"b":{"token":")" +
                                          strange_box() + R"("}}})");

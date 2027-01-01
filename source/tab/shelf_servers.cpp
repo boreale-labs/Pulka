@@ -182,7 +182,11 @@ std::string ShelfServers::terms_note() const
 {
     const std::string id = this->terms_server();
     for (const lantern_kit::Server& s : this->servers)
-        if (s.id == id) return kit_text::str(lantern_kit::stays_away(s.uid) ? "terms/away" : "terms/line_held", s.name);
+        if (s.id == id)
+            return kit_text::str(lantern_kit::away_for_service(s.uid) ? "services/away"
+                                 : lantern_kit::stays_away(s.uid)     ? "terms/away"
+                                                                      : "terms/line_held",
+                                 s.name);
     return "";
 }
 

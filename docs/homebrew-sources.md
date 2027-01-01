@@ -45,7 +45,7 @@ To receive, Pulka listens on the local network only while that screen is open, f
 
 *Connections › Homebrew sources › Add a source* takes an `https://` address. Pulka reads it, then shows its name and its site before you accept. Bivouac checks nothing of the other sources: add only those of people you trust.
 
-Each source can be turned off, read again or removed; Bivouac can be turned off only. Pulka reads a source once a day at most, and keeps the last copy for when it does not answer. When a source says it moved, Pulka asks before it follows. The list is in `sd:/config/pulka/sources.json`.
+Each source can be turned off, read again or removed; Bivouac can be turned off only. Pulka reads a source once a day at most, and keeps the last copy for when it does not answer. When a source says it moved, Pulka asks before it follows. The list is in `sd:/config/boreale/pulka/sources.json`.
 
 ## Publish a source
 

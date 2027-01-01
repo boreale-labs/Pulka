@@ -277,6 +277,21 @@ std::string handshake_with_backups(const std::string& text, bool may)
     return doc.dump();
 }
 
+// PULKA_SIM_SERVICES=proposed|required: what it asks of the encrypted backups and
+// the saves (SPEC.md § 5.12); unset: nothing.
+std::string handshake_with_services(const std::string& text)
+{
+    const char*       value = sim_env("PULKA_SIM_SERVICES");
+    const std::string how   = value ? value : "";
+    if (how != "proposed" && how != "required") return text;
+    auto doc = nlohmann::json::parse(text, nullptr, false);
+    if (!doc.is_object()) return text;
+    nlohmann::json asked = { { "required", nlohmann::json::array() }, { "proposed", nlohmann::json::array() } };
+    asked[how]           = { "app_backups", "saves" };
+    doc["asks"]["services"] = asked;
+    return doc.dump();
+}
+
 // PULKA_SIM_SUSPENDED=reason: the person who runs the server says why and until
 // when, and leaves their messages open (SPEC.md § 5.11). Any other value: a
 // server of before, which says nothing of it.
@@ -751,6 +766,7 @@ class DemoTransport final : public lantern::Transport
             body = second::naming(body);
             body = line::handshake(line::Which::First, body);
             body = maintenance::handshake(maintenance::Which::First, body, !header_of(r, "Authorization").empty());
+            body = handshake_with_services(body);
             return answer(h, 200, sign_in_mode().empty() && backups_mode() != "old" && !pickups::old() && !wishes::old() ? body : handshake_with_pairing(body), "application/json");
         }
         if (constexpr std::string_view pairing = "/api/lantern/v1/pairing"; path.starts_with(pairing))

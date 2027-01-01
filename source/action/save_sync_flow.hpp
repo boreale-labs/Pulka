@@ -11,11 +11,19 @@
 #include <functional>
 #include <string>
 
+#include "lantern_kit/servers.hpp"
+
 namespace save_sync_flow
 {
 
-// Whether a server was chosen. A small file read: from any thread.
+// Whether a server was chosen and may be sent saves. Small files read: from any thread.
 bool on();
+// Once at start-up, before any screen: the yes of a server chosen before saves
+// were a service (SPEC.md § 5.12) is recorded.
+void carry_consent();
+// What "Manage" of a server's page opens, once its saves are on: this sync, and
+// the saves the server keeps.
+void manage(const lantern_kit::Server& server);
 // What the settings show: the server's name ("" when none), and how the last
 // sending ended ("" before the first).
 std::string server_name();

@@ -21,7 +21,7 @@
 #include "action/nlib_flow.hpp"
 #include "action/popular_flow.hpp"
 #include "action/safe_sheet.hpp"
-#include "action/services_flow.hpp"
+#include "action/server_extras_flow.hpp"
 #include "action/titledb_flow.hpp"
 #include "activity/camp_activity.hpp"
 #include "activity/game_activity.hpp"

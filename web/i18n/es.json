@@ -270,6 +270,14 @@
     "suspended": {
       "label": "Acceso suspendido por el servidor"
     },
+    "services": {
+      "label": "Lo que el servidor de demostración pide para las copias y las partidas",
+      "options": {
+        "": "Nada",
+        "proposed": "Propuestas",
+        "required": "Exigidas"
+      }
+    },
     "sharing": {
       "label": "Lo que el servidor de demostración pide compartir a la consola",
       "options": {

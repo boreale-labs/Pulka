@@ -46,7 +46,7 @@ Para receber, o Pulka só escuta na rede local enquanto essa tela está aberta, 
 
 *Conexões › Fontes de homebrew › Adicionar uma fonte* aceita um endereço `https://`. O Pulka lê o endereço e mostra o nome e o site antes de você aceitar. O Bivouac não verifica nada das outras fontes: adicione só as de pessoas em quem você confia.
 
-Cada fonte pode ser desativada, lida de novo ou removida; o Bivouac só pode ser desativado. O Pulka lê uma fonte no máximo uma vez por dia e guarda a última cópia para quando ela não responder. Quando uma fonte diz que mudou de endereço, o Pulka pergunta antes de segui-la. A lista está em `sd:/config/pulka/sources.json`.
+Cada fonte pode ser desativada, lida de novo ou removida; o Bivouac só pode ser desativado. O Pulka lê uma fonte no máximo uma vez por dia e guarda a última cópia para quando ela não responder. Quando uma fonte diz que mudou de endereço, o Pulka pergunta antes de segui-la. A lista está em `sd:/config/boreale/pulka/sources.json`.
 
 ## Publicar uma fonte
 

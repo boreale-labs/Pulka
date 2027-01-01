@@ -86,15 +86,15 @@ switch2:
 	    -DAURORE_GRAPHICS=DEKO3D $(CMAKE_ARGS) && cmake --build $(SWITCH2_BUILD) --target $(TARGET).nro -j $(JOBS)
 	@cp $(SWITCH2_BUILD)/$(TARGET).nro $(TARGET)-switch2.nro
 
-# Layout on the SD card: one folder per app (hbmenu / hb-appstore / sphaira
-# convention) + the sphaira GitHub-updater entry. The GPL text travels with
-# the binary.
+# Layout on the SD card: the folder the Boréale apps share, switch/boreale/
+# (hbmenu / hb-appstore / sphaira convention) + the sphaira GitHub-updater
+# entry. The GPL text travels with the binary.
 dist: all
 	@echo making dist ...
 	@rm -rf out/ $(TARGET).zip
-	@mkdir -p out/switch/$(TARGET) out/config/sphaira/github
-	@cp $(BUILD)/$(TARGET).nro out/switch/$(TARGET)/
-	@cp LICENSE out/switch/$(TARGET)/LICENSE.txt
+	@mkdir -p out/switch/boreale out/config/sphaira/github
+	@cp $(BUILD)/$(TARGET).nro out/switch/boreale/
+	@cp LICENSE out/switch/boreale/$(TARGET)-LICENSE.txt
 	@cp packaging/sphaira/$(TARGET).json out/config/sphaira/github/
 	@cd out && $(ZIP_TREE) ../$(TARGET).zip
 
@@ -184,7 +184,7 @@ $(LANTERN_LIB): $(wildcard library/lantern-sdk/cpp/CMakeLists.txt library/lanter
 	cmake -S library/lantern-sdk/cpp -B $(LANTERN_HOST) -DCMAKE_BUILD_TYPE=Release -DLANTERN_BUILD_TESTS=OFF -DLANTERN_BUILD_EXAMPLES=OFF -DLANTERN_INSTALL=OFF -DLANTERN_CURL=OFF -DLANTERN_MBEDTLS=OFF > $(LANTERN_HOST).log 2>&1 || { cat $(LANTERN_HOST).log; exit 1; }
 	cmake --build $(LANTERN_HOST) --target lantern -j$(JOBS) > $(LANTERN_HOST).log 2>&1 || { tail -n 30 $(LANTERN_HOST).log; exit 1; }
 # The kit's connection to a server (lantern_kit/, its suites are the kit's), under Pulka's own reading of it.
-LANTERN_SESSION := $(KIT)/util/clear_link.cpp $(KIT)/lantern_kit/session.cpp $(KIT)/lantern_kit/backup_offer.cpp $(KIT)/lantern_kit/server.cpp $(C)/util/safe_text.cpp \
+LANTERN_SESSION := $(KIT)/util/clear_link.cpp $(KIT)/lantern_kit/session.cpp $(KIT)/lantern_kit/backup_offer.cpp $(KIT)/util/services.cpp $(KIT)/lantern_kit/server.cpp $(C)/util/safe_text.cpp \
                    $(KIT)/lantern_kit/maintenance.cpp $(KIT)/util/maintenance.cpp $(KIT)/util/date.cpp \
                    $(KIT)/lantern_kit/line.cpp $(KIT)/util/waiting_line.cpp
 # Lantern's apps and sections as the neutral catalogue.
@@ -624,6 +624,7 @@ no_prices_SRC := $(KIT)/util/paths.cpp source/util/no_prices.cpp tests/no_prices
 cache_purge_SRC := source/util/cache_purge.cpp tests/cache_purge/test.cpp
 
 # What the bell had read, carried to config.json; the journals exported before exports/, moved there (migration steps).
+boreale_folders_SRC := $(KIT)/util/paths.cpp source/util/boreale_folders.cpp tests/boreale_folders/test.cpp
 notices_read_SRC := $(KIT)/util/paths.cpp $(NOTICE_RULES) source/util/notices_read.cpp tests/notices_read/test.cpp
 # What the app kept as PlayShelf, taken over under its new name (the kit's app_rename, then a migration step). The
 # console's keys are the kit's fake ones, one for each app's name, as on the Switch.

@@ -133,7 +133,9 @@
         "convert_as_is": "Transferir tal como está",
         "convert_body": "Nenhum launcher no cartão SD lê {}. O Pulka pode convertê-lo para {} depois de transferido e apagar o ficheiro transferido.",
         "convert_room": "{} a transferir e {} depois de convertido: são necessários {} livres.",
-        "convert_room_unknown": "{} a transferir e pelo menos outro tanto depois de convertido."
+        "convert_room_unknown": "{} a transferir e pelo menos outro tanto depois de convertido.",
+        "why_service_off": "Foi desativado um serviço que este servidor exige",
+        "why_saves_closed": "Este servidor não aceita novos dados gravados"
     },
     "pairing": {
         "not_paired": "Sessão não iniciada",
@@ -1792,6 +1794,10 @@
         "sign_in": "Iniciar sessão de novo",
         "not_offered": "Este servidor não consegue guardar dados cifrados para sincronizar. O proprietário tem de o atualizar.",
         "no_key": "A chave da frase de recuperação não está disponível nesta consola.",
-        "failed_at": "falhou, {}"
+        "failed_at": "falhou, {}",
+        "stopped": "Os seus dados gravados já não são enviados para {}. Volte a ativar «Dados de jogo guardados» na página dele."
+    },
+    "folders": {
+        "playguard_first": "O PlayGuard ainda não moveu os seus ficheiros. Abra uma vez um PlayGuard atualizado e depois altere o agente aqui: até lá, um agente novo suspenderia as pausas e os orçamentos de tempo."
     }
 }

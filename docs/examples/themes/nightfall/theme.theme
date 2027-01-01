@@ -1,6 +1,6 @@
 # Nightfall: the example theme folder of docs/themes.md. Its pictures are
 # drawn by tools/make_example_theme.py. Copy the whole folder into
-# config/pulka/themes/ on the SD card.
+# config/boreale/pulka/themes/ on the SD card.
 name = Nightfall
 author = Pulka
 version = 1.0

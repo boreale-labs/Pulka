@@ -270,6 +270,14 @@
     "suspended": {
       "label": "伺服器已暫停存取"
     },
+    "services": {
+      "label": "示範伺服器對備份和存檔的要求",
+      "options": {
+        "": "無",
+        "proposed": "建議",
+        "required": "必要"
+      }
+    },
     "sharing": {
       "label": "示範伺服器要求主機分享的內容",
       "options": {

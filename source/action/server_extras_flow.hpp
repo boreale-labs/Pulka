@@ -1,4 +1,4 @@
-// services_flow — an AeroFoil server's services beyond its catalogue
+// server_extras_flow — what a server has beyond its catalogue
 // (library/services), from the Catalogue tab and a game's sheet, on the
 // network in the background, each with the address, credentials and pin
 // its catalogue was read with:
@@ -22,7 +22,7 @@
 
 #include "action/library_flow.hpp"
 
-namespace services_flow
+namespace server_extras_flow
 {
 
 // Whether the server `l` was read from has these services (AeroFoil's API).
@@ -40,4 +40,4 @@ void saves(const std::shared_ptr<const library_flow::Loaded>& l, uint64_t title_
 // The user's requests, and a game asked for.
 void requests(const std::shared_ptr<const library_flow::Loaded>& l);
 
-}   // namespace services_flow
+}   // namespace server_extras_flow

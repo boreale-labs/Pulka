@@ -15,10 +15,10 @@ Pulka bladert door een bibliotheekserver die je zelf draait en installeert daarv
 ## Pulka installeren
 
 1. Download `pulka.zip` van de [nieuwste release](https://github.com/boreale-labs/Pulka/releases).
-2. Pak het uit in de hoofdmap van de SD-kaart: daarmee komt `switch/pulka/pulka.nro` op zijn plaats.
+2. Pak het uit in de hoofdmap van de SD-kaart: daarmee komt `switch/boreale/pulka.nro` op zijn plaats.
 3. Start Pulka vanuit het homebrewmenu. Gestart boven een game (houd R ingedrukt terwijl je er een start) heeft het al het geheugen van de console; vanuit het album draait het als applet, met minder.
 
-Pulka bewaart zijn instellingen en gegevens in `sd:/config/pulka/`: zijn servers, zijn downloads, zijn titeldatabase en zijn rapporten.
+Pulka bewaart zijn instellingen en gegevens in `sd:/config/boreale/pulka/`: zijn servers, zijn downloads, zijn titeldatabase en zijn rapporten.
 
 Heb je de app geïnstalleerd toen die nog PlayShelf heette? Bij de eerste start neemt Pulka alles over wat in `sd:/config/playshelf/` stond: instellingen, servers, aanmeldingen, thema's en saves. Daarna verwijdert Pulka de vorige app van de kaart. Bestanden die een andere homebrew in die map bewaart, blijven waar ze zijn.
 

@@ -133,7 +133,9 @@
         "convert_as_is": "Télécharger tel quel",
         "convert_body": "Aucun launcher de la carte SD ne lit le format {}. Pulka peut le convertir en {} une fois téléchargé, puis effacer le fichier téléchargé.",
         "convert_room": "{} à télécharger et {} une fois converti : il faut {} de libre.",
-        "convert_room_unknown": "{} à télécharger, puis au moins autant en plus une fois converti."
+        "convert_room_unknown": "{} à télécharger, puis au moins autant en plus une fois converti.",
+        "why_service_off": "Un service que ce serveur exige a été désactivé",
+        "why_saves_closed": "Ce serveur n'accepte plus de nouvelles parties"
     },
     "pairing": {
         "not_paired": "Non connectée",
@@ -1792,6 +1794,10 @@
         "sign_in": "Se reconnecter",
         "not_offered": "Ce serveur ne sait pas garder des sauvegardes chiffrées à synchroniser. Son propriétaire doit le mettre à jour.",
         "no_key": "La clé de la phrase de récupération n'est pas disponible sur cette console.",
-        "failed_at": "échec, {}"
+        "failed_at": "échec, {}",
+        "stopped": "Vos parties ne sont plus envoyées à {}. Réactivez « Parties de jeux » sur sa page."
+    },
+    "folders": {
+        "playguard_first": "PlayGuard n'a pas encore déplacé ses fichiers. Ouvrez une fois un PlayGuard à jour, puis changez l'agent ici : d'ici là, un nouvel agent suspendrait ses pauses et ses budgets de temps."
     }
 }

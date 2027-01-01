@@ -270,6 +270,14 @@
     "suspended": {
       "label": "服务器已暂停访问"
     },
+    "services": {
+      "label": "演示服务器对备份和存档的要求",
+      "options": {
+        "": "无",
+        "proposed": "建议",
+        "required": "必需"
+      }
+    },
     "sharing": {
       "label": "演示服务器请求主机共享的内容",
       "options": {

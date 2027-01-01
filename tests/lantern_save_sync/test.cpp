@@ -329,6 +329,22 @@ void test_refusals()
     const SyncLook look = look_at_saves(w.server, w.env, w.store);
     CHECK(look.got == SyncGot::DONE && look.key_ids.size() == 1 && look.key_ids[0] == std::string(w.key.id_text().data(), 16));
 }
+// L-5.12-3: asked before every save, and nothing sent without a yes.
+void test_asked_before_each()
+{
+    World w;
+    w.copy("10:00:00", "a");
+    int       asked = 0;
+    SyncHooks hooks;
+    hooks.may_send = [&](const lantern::Client&, const std::string& uid) {
+        asked++;
+        CHECK(uid == w.server.uid);
+        return false;
+    };
+    CHECK(w.send(hooks).got == SyncGot::CLOSED && asked == 1 && w.net.saves.empty());
+    hooks.may_send = [](const lantern::Client&, const std::string&) { return true; };
+    CHECK(w.send(hooks).sent == 1);
+}
 }   // namespace
 
 int main()
@@ -339,5 +355,6 @@ int main()
     test_answer_lost();
     test_stopped();
     test_refusals();
+    test_asked_before_each();
     return CHECK_DONE("save sync: sealed and in line, resumed, an answer lost, stopped, a full account and refusals");
 }

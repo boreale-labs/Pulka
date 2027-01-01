@@ -133,7 +133,9 @@
         "convert_as_is": "按原样下载",
         "convert_body": "SD 卡上没有能读取 {} 的启动器。Pulka 可以在下载后将其转换为 {}，然后删除下载的文件。",
         "convert_room": "需下载 {}，转换后为 {}：需要 {} 可用空间。",
-        "convert_room_unknown": "需下载 {}，转换后至少还需要同样大小的空间。"
+        "convert_room_unknown": "需下载 {}，转换后至少还需要同样大小的空间。",
+        "why_service_off": "此服务器要求的一项服务已关闭",
+        "why_saves_closed": "此服务器不再接收新存档"
     },
     "pairing": {
         "not_paired": "未登录",
@@ -1792,6 +1794,10 @@
         "sign_in": "重新登录",
         "not_offered": "此服务器无法保存用于同步的加密存档。需要管理者更新服务器。",
         "no_key": "本机无法使用恢复短语的密钥。",
-        "failed_at": "失败，{}"
+        "failed_at": "失败，{}",
+        "stopped": "存档不再发送到 {}。请在该服务器的页面上重新开启“游戏存档”。"
+    },
+    "folders": {
+        "playguard_first": "PlayGuard 尚未移动它的文件。请先打开一次最新版 PlayGuard，再在这里更改代理：在此之前，新代理会暂停执行它的休息时段和时间额度。"
     }
 }

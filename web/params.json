@@ -18,6 +18,7 @@
   {"name": "sign_in", "group": "library", "type": "select", "options": ["", "ok", "pending", "denied", "expired", "closed", "early"]},
   {"name": "backups", "group": "library", "type": "select", "options": ["", "slow", "old", "closed", "off"]},
   {"name": "suspended", "live": true, "group": "library", "type": "bool"},
+  {"name": "services", "group": "library", "type": "select", "options": ["", "proposed", "required"]},
   {"name": "sharing", "group": "library", "type": "select", "options": ["", "on", "requires", "requires-soon"]},
   {"name": "rankings", "group": "library", "type": "bool"},
   {"name": "sent", "group": "library", "type": "select", "options": ["", "on", "child", "old"]},

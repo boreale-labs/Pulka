@@ -396,6 +396,7 @@ void beside(const std::string& id, const download_sources::Beside& b)
 // What a job's server waits for: the agreement, or nothing more since it was refused.
 std::string terms_text(const lantern_kit::Server& server)
 {
+    if (lantern_kit::away_for_service(server.uid)) return library_flow::reason_text(library::SERVICE_OFF);
     return library_flow::reason_text(lantern_kit::stays_away(server.uid) ? library::TERMS_REFUSED : library::TERMS_HELD);
 }
 

@@ -562,9 +562,9 @@ bool may_place(const std::string& path)
     const std::string p = lower(path);
     // A file at the root is a boot file more often than not
     if (p.find('/', 1) == std::string::npos) return false;
-    for (const char* folder : { "/nintendo/", "/emummc/", "/bootloader/", "/config/pulka/", "/switch/pulka/" })
+    for (const char* folder : { "/nintendo/", "/emummc/", "/bootloader/", "/config/boreale/" })
         if (p.starts_with(folder)) return false;
-    if (p == "/switch/pulka.nro") return false;
+    if (p == "/switch/boreale/pulka.nro") return false;
     if (!p.starts_with("/atmosphere/")) return true;
     // Of Atmosphère, what a module or a theme is made of; never its core, its settings, nor what patches
     // the checks of a signature

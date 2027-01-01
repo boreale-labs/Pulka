@@ -122,7 +122,7 @@ size_t remove_file(const std::string& path, const std::string& name, Lines* line
 // The theme file chosen is kept with its whole path.
 size_t theme_choice(const std::string& data_dir, Lines* lines)
 {
-    const std::string from = paths::data_dir_of(FORMER_ID) + "/";
+    const std::string from = paths::earlier_data_dir_of(FORMER_ID) + "/";
     return rewrite_json(data_dir + "/config.json", "config.json", lines, [&](ordered_json& j) {
         const auto file = j.find("theme_file");
         if (file == j.end() || !file->is_string()) return false;

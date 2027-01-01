@@ -15,10 +15,10 @@ Pulka parcourt un serveur de bibliothèque que vous hébergez vous-même et en i
 ## Installer Pulka
 
 1. Téléchargez `pulka.zip` depuis la [dernière version](https://github.com/boreale-labs/Pulka/releases).
-2. Extrayez-le à la racine de la carte SD : il met en place `switch/pulka/pulka.nro`.
+2. Extrayez-le à la racine de la carte SD : il met en place `switch/boreale/pulka.nro`.
 3. Lancez Pulka depuis le menu homebrew. Lancé par-dessus un jeu (R maintenu en lançant un jeu), il dispose de toute la mémoire de la console ; depuis l'album, il tourne en applet, avec moins.
 
-Pulka garde ses réglages et ses données dans `sd:/config/pulka/` : ses serveurs, ses téléchargements, sa base de titres et ses rapports.
+Pulka garde ses réglages et ses données dans `sd:/config/boreale/pulka/` : ses serveurs, ses téléchargements, sa base de titres et ses rapports.
 
 Vous l'aviez installé quand il s'appelait PlayShelf ? À son premier démarrage, Pulka reprend tout ce qu'il gardait dans `sd:/config/playshelf/` : réglages, serveurs, connexions, thèmes et sauvegardes. Il retire ensuite l'ancienne app de la carte. Les fichiers qu'un autre homebrew garde dans ce dossier restent où ils sont.
 

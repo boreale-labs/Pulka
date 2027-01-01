@@ -270,6 +270,14 @@
     "suspended": {
       "label": "サーバーによるアクセス停止"
     },
+    "services": {
+      "label": "デモサーバーがバックアップとセーブに求めること",
+      "options": {
+        "": "なし",
+        "proposed": "推奨",
+        "required": "必須"
+      }
+    },
     "sharing": {
       "label": "デモサーバーが本体に共有を求める内容",
       "options": {

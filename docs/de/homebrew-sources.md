@@ -46,7 +46,7 @@ Zum Empfangen lauscht Pulka im lokalen Netzwerk nur, solange dieser Bildschirm o
 
 *Verbindungen › Homebrew-Quellen › Quelle hinzufügen* nimmt eine `https://`-Adresse. Pulka liest sie und zeigt Namen und Website, bevor Sie zustimmen. Bivouac prüft nichts an anderen Quellen: Fügen Sie nur die von Menschen hinzu, denen Sie vertrauen.
 
-Jede Quelle lässt sich ausschalten, neu lesen oder entfernen; Bivouac nur ausschalten. Pulka liest eine Quelle höchstens einmal am Tag und behält die letzte Kopie, falls sie nicht antwortet. Meldet eine Quelle, dass sie umgezogen ist, fragt Pulka, bevor es folgt. Die Liste steht in `sd:/config/pulka/sources.json`.
+Jede Quelle lässt sich ausschalten, neu lesen oder entfernen; Bivouac nur ausschalten. Pulka liest eine Quelle höchstens einmal am Tag und behält die letzte Kopie, falls sie nicht antwortet. Meldet eine Quelle, dass sie umgezogen ist, fragt Pulka, bevor es folgt. Die Liste steht in `sd:/config/boreale/pulka/sources.json`.
 
 ## Eine Quelle veröffentlichen
 

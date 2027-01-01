@@ -33,7 +33,7 @@ Pulka はすべての色をテーマから取ります。ライトまたはダ�
 
 テーマは、名前が `.theme` で終わる小さなテキストファイルです。画像があるときは、`theme.theme` という名前のファイルと画像を入れたフォルダーにします（[下記](#テーマフォルダーと画像)）。Pulka のデータフォルダーの `themes` フォルダーに置きます。
 
-- 本体では：`sd:/config/pulka/themes/`（フォルダーは自分で作ります。Pulka は作りません）。
+- 本体では：`sd:/config/boreale/pulka/themes/`（フォルダーは自分で作ります。Pulka は作りません）。
 - デスクトップのシミュレーターでは：`config.json` の隣の `pulka_data/themes/`。
 
 そのあと *オプション › 外観 › パレット* を開き直すと、テーマが `name` で一覧に表示されます。Pulka がまったく読めないファイルは、一覧から外されます。読めない行は飛ばされます。どちらの場合も、何が問題だったか（ファイルと行）がセッションのログ（データフォルダーの `logs/sessions/`）に書かれ、背景の上で文字が読みにくくなるときは警告も出ます。
@@ -118,7 +118,7 @@ pulka/dial/teal = #6fcf8f
 画像があるテーマは、`themes/` の中にそのテーマの名前で作ったフォルダーで、`theme.theme` ファイルと画像（PNG または JPEG。同じ場所か、サブフォルダー内）を入れます。
 
 ```
-config/pulka/themes/
+config/boreale/pulka/themes/
 ├── mint.theme          # 単一のファイル
 └── nightfall/          # テーマフォルダー
     ├── theme.theme
@@ -189,7 +189,7 @@ nightfall/
 ```ini
 # Nightfall：docs/themes.md の例のテーマフォルダー。画像は
 # tools/make_example_theme.py で描かれます。フォルダーごと SD カードの
-# config/pulka/themes/ にコピーしてください。
+# config/boreale/pulka/themes/ にコピーしてください。
 name = Nightfall
 author = Pulka
 version = 1.0
@@ -232,11 +232,11 @@ logo = logo-dark.png
 backdrop.dialog = stars-night.png
 ```
 
-インストールするには、`nightfall` フォルダーごと SD カードの `config/pulka/themes/` にコピーし（`sd:/config/pulka/themes/nightfall/theme.theme`）、*オプション › 外観 › パレット* で *Nightfall* を選びます。両方のテーマに対応しているので、*オプション › 外観 › テーマ* で夜か夜明けかを選べます。自分のテーマを作り始めるには、別のフォルダー名でコピーし、`name` を変更して、画像を差し替えます。
+インストールするには、`nightfall` フォルダーごと SD カードの `config/boreale/pulka/themes/` にコピーし（`sd:/config/boreale/pulka/themes/nightfall/theme.theme`）、*オプション › 外観 › パレット* で *Nightfall* を選びます。両方のテーマに対応しているので、*オプション › 外観 › テーマ* で夜か夜明けかを選べます。自分のテーマを作り始めるには、別のフォルダー名でコピーし、`name` を変更して、画像を差し替えます。
 
 ## うまくいかないとき
 
-- パレットが一覧に出ない：ファイルが `.theme` で終わり、SD カードの `config/pulka/themes/` にあることを確認してください。Pulka が読めなかったものは、セッションのログに書かれています。
+- パレットが一覧に出ない：ファイルが `.theme` で終わり、SD カードの `config/boreale/pulka/themes/` にあることを確認してください。Pulka が読めなかったものは、セッションのログに書かれています。
 - テーマフォルダーが一覧に出ない：ファイルの名前はフォルダー直下の `theme.theme` である必要があります。指定した画像がないときも、一覧から外されます（どれかはログに書かれます）。
 - 画像が表示されない：PNG または JPEG（WebP は不可）で、テーマのフォルダー内にあり、書かれたとおりの名前（大文字小文字も含む）である必要があります。
 - パーティクルが出ない：動くのは、*オプション › 外観 › 視覚効果* が *常にすべて* のとき、または *自動* でテレビに接続しているときだけで、ボタンを押さずに 1 分たつと止まります。

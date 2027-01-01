@@ -11,7 +11,7 @@
 #include "action/server_messages_flow.hpp"
 #include "action/server_sharing_flow.hpp"
 #include "action/servers_flow.hpp"
-#include "action/services_flow.hpp"
+#include "action/server_extras_flow.hpp"
 #include "action/wish_sync_flow.hpp"
 #include "kit_text.hpp"
 #include "ui/ui.hpp"
@@ -46,17 +46,17 @@ void add_views(std::vector<Choice>* choices, const Menu& menu)
 void add_requests(std::vector<Choice>* choices, const Menu& menu)
 {
     std::vector<std::shared_ptr<const library_flow::Loaded>> takers;
-    std::ranges::copy_if(menu.read, std::back_inserter(takers), [](const auto& l) { return services_flow::offered(*l) && l->fetch.requests; });
+    std::ranges::copy_if(menu.read, std::back_inserter(takers), [](const auto& l) { return server_extras_flow::offered(*l) && l->fetch.requests; });
     if (takers.empty()) return;
     const std::string group = "pulka/library/group_every"_i18n;
     if (takers.size() == 1) {
-        choices->emplace_back("pulka/services/requests"_i18n, [l = takers.front()]() { services_flow::requests(l); }, "plus", takers.front()->server.name, group);
+        choices->emplace_back("pulka/services/requests"_i18n, [l = takers.front()]() { server_extras_flow::requests(l); }, "plus", takers.front()->server.name, group);
         return;
     }
     choices->emplace_back("pulka/services/requests"_i18n, [takers]() {
         klog::info("catalogue", "server menu: requests, {} server(s) take them", takers.size());
         std::vector<Choice> to;
-        for (const auto& l : takers) to.emplace_back(l->server.name, [l]() { services_flow::requests(l); }, "server");
+        for (const auto& l : takers) to.emplace_back(l->server.name, [l]() { server_extras_flow::requests(l); }, "server");
         safe_sheet::open("pulka/services/requests"_i18n, to, "pulka/services/requests_whose"_i18n);
     }, "plus", "", group);
 }
@@ -100,13 +100,13 @@ void open(Menu menu)
                          || (!owed && wish_sync_flow::offered_by(copy) && wish_sync_flow::again(copy));
         }
         // The server's services, once its catalogue is read.
-        if (const auto data = menu.data; data && services_flow::offered(*data)) {
+        if (const auto data = menu.data; data && server_extras_flow::offered(*data)) {
             if (data->fetch.cheats)
-                choices.emplace_back("pulka/services/cheats"_i18n, [data]() { services_flow::cheats(data); }, "code", "", group);
+                choices.emplace_back("pulka/services/cheats"_i18n, [data]() { server_extras_flow::cheats(data); }, "code", "", group);
             if (data->fetch.saves)
-                choices.emplace_back("pulka/services/saves"_i18n, [data]() { services_flow::saves(data); }, "save", "", group);
+                choices.emplace_back("pulka/services/saves"_i18n, [data]() { server_extras_flow::saves(data); }, "save", "", group);
             if (data->fetch.requests)
-                choices.emplace_back("pulka/services/requests"_i18n, [data]() { services_flow::requests(data); }, "plus", "", group);
+                choices.emplace_back("pulka/services/requests"_i18n, [data]() { server_extras_flow::requests(data); }, "plus", "", group);
         }
         choices.emplace_back("pulka/library/reload"_i18n, [reload = menu.reload]() {
             klog::info("catalogue", "server menu: reload");
