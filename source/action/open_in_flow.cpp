@@ -48,6 +48,7 @@ void seedswap_then_start(const Launcher& l, const std::string& folder)
     }
     ui::confirm(aurore::getStr("pulka/library/open_in_seedswap_body", folder), "pulka/library/open_in_seedswap_yes"_i18n,
                 [l, folder]() {
+                    if (ui::refuse_read_only()) return;
                     const lantern_app::SeedSwapApplied done = lantern_app::seedswap_apply(paths::sd_root(), folder);
                     if (!done.written && done.edit != lantern_app::SeedSwapEdit::Covered) {
                         klog::warn("open_in", "seedswap settings not changed: {}", done.why);
@@ -90,6 +91,7 @@ void games_then_start(const Launcher& l, const std::string& folder)
                                  ? aurore::getStr("pulka/library/open_in_folder_body_flow", l.name, folder, now.before)
                                  : aurore::getStr("pulka/library/open_in_folder_body", l.name, folder, now.before);
     ui::confirm(body, "pulka/library/open_in_folder_yes"_i18n, [l, folder]() {
+        if (ui::refuse_read_only()) return;
         const lantern_app::GamesApplied done = lantern_app::games_folder_apply(paths::sd_root(), l.id, folder);
         if (!done.written && done.edit != lantern_app::GamesEdit::Covered) {
             klog::warn("open_in", "{}: settings not changed: {}", l.key, done.why);
@@ -100,9 +102,19 @@ void games_then_start(const Launcher& l, const std::string& folder)
     });
 }
 
-void chosen(const Launcher& l)
+// The folder the files are in: the setting may have changed since they were placed.
+std::string folder_of(const std::vector<std::string>& files)
 {
-    const std::string folder = lantern_app::deposit();
+    if (!files.empty())
+        for (const std::string& folder : { lantern_app::deposit(), std::string(lantern_app::NX2FLOW_DEPOSIT),
+                                           std::string(lantern_app::DEFAULT_DEPOSIT), std::string(lantern_app::LAUNCHER_DEPOSIT) })
+            if (files.front().starts_with(folder)) return folder;
+    return lantern_app::deposit();
+}
+
+void chosen(const Launcher& l, const std::vector<std::string>& files)
+{
+    const std::string folder = folder_of(files);
     klog::debug("open_in", "{} chosen, deposit folder {}", l.key, folder);
     switch (l.id) {
     case LauncherId::SeedSwap: seedswap_then_start(l, folder); return;
@@ -129,12 +141,12 @@ void open(const std::string& name, const std::vector<std::string>& files)
         return;
     }
     if (found.size() == 1) {
-        chosen(found[0]);
+        chosen(found[0], files);
         return;
     }
     std::vector<std::string> names;
     for (const Launcher& l : found) names.emplace_back(l.name);
-    ui::pick(aurore::getStr("pulka/library/open_in_title", name), names, 0, [found](int i) { chosen(found[(size_t)i]); });
+    ui::pick(aurore::getStr("pulka/library/open_in_title", name), names, 0, [found, files](int i) { chosen(found[(size_t)i], files); });
 }
 
 }   // namespace open_in_flow

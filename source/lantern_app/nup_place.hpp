@@ -32,6 +32,8 @@ inline const std::string DEFAULT_DEPOSIT = "/Games/";
 // The folder of a platform that cannot install (kit core/capabilities): the launchers read the card's
 // "/games/" there. The card's file system ignores the case, so it is the same folder as "/Games/".
 inline const std::string LAUNCHER_DEPOSIT = "/games/";
+// nx2-flow's own folder, offered beside the console's default.
+inline const std::string NX2FLOW_DEPOSIT = "/nx2-flow/games/";
 
 // The folder to place in: the setting when it holds one ("" means none chosen yet), else the console's own
 // default: LAUNCHER_DEPOSIT where the app cannot install, DEFAULT_DEPOSIT elsewhere.
@@ -120,6 +122,10 @@ bool taken(const std::vector<PlaceFile>& plan, const std::string& sd_root, const
 
 // Gives the checked `.part` files of the plan their final names.
 bool name_parts(const std::vector<PlaceFile>& plan, const std::string& sd_root, std::string* why);
+
+// Whether the plan's parts are on the card, whole and of that SHA-256: a file to convert needs no server then.
+bool staged_whole(const std::vector<PlaceFile>& plan, const std::string& sd_root, const std::string& sha256, uint64_t size,
+                  const std::atomic<bool>* stop);
 
 // Deletes the plan's `.part` files (a placement given up).
 void drop_parts(const std::vector<PlaceFile>& plan, const std::string& sd_root);
