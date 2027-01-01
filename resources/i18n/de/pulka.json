@@ -127,7 +127,9 @@
         "parts_for_title": "Welcher Launcher öffnet diese große Datei?",
         "no_reader_body": "Kein Launcher auf der SD-Karte liest {}. Die Dateien werden unverändert geladen, ohne Umwandlung.",
         "no_reader_yes": "Trotzdem laden",
-        "place_room": "Ihr Launcher braucht zum Vorbereiten des Spiels eventuell noch einmal so viel freien Platz."
+        "place_room": "Ihr Launcher braucht zum Vorbereiten des Spiels eventuell noch einmal so viel freien Platz.",
+        "why_service_off": "Ein von diesem Server verlangter Dienst wurde ausgeschaltet",
+        "why_saves_closed": "Dieser Server nimmt keine neuen Spielstände an"
     },
     "pairing": {
         "not_paired": "Nicht angemeldet",
@@ -1785,7 +1787,8 @@
         "sign_in": "Erneut anmelden",
         "not_offered": "Dieser Server kann keine verschlüsselten Spielstände zum Synchronisieren aufbewahren. Sein Betreiber muss ihn aktualisieren.",
         "no_key": "Der Schlüssel der Wiederherstellungsphrase ist auf dieser Konsole nicht verfügbar.",
-        "failed_at": "fehlgeschlagen, {}"
+        "failed_at": "fehlgeschlagen, {}",
+        "stopped": "Deine Spielstände werden nicht mehr an {} gesendet. Schalte „Spielstände“ auf seiner Seite wieder ein."
     },
     "folders": {
         "playguard_first": "PlayGuard hat seine Dateien noch nicht verschoben. Öffne einmal ein aktuelles PlayGuard und ändere den Agenten dann hier: Bis dahin würde ein neuer Agent seine Pausen und Zeitbudgets aussetzen."

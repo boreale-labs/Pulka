@@ -127,7 +127,9 @@
         "parts_for_title": "Quale launcher aprirà questo file grande?",
         "no_reader_body": "Nessun launcher sulla scheda SD legge {}. I file vengono scaricati così come sono, senza conversione.",
         "no_reader_yes": "Scarica comunque",
-        "place_room": "Il tuo launcher potrebbe richiedere altrettanto spazio libero per preparare il gioco."
+        "place_room": "Il tuo launcher potrebbe richiedere altrettanto spazio libero per preparare il gioco.",
+        "why_service_off": "È stato disattivato un servizio richiesto da questo server",
+        "why_saves_closed": "Questo server non accetta nuovi salvataggi"
     },
     "pairing": {
         "not_paired": "Accesso non effettuato",
@@ -1785,7 +1787,8 @@
         "sign_in": "Accedi di nuovo",
         "not_offered": "Questo server non può conservare salvataggi cifrati da sincronizzare. Il proprietario deve aggiornarlo.",
         "no_key": "La chiave della frase di recupero non è disponibile su questa console.",
-        "failed_at": "non riuscito, {}"
+        "failed_at": "non riuscito, {}",
+        "stopped": "I tuoi salvataggi non vengono più inviati a {}. Riattiva «Salvataggi dei giochi» nella sua pagina."
     },
     "folders": {
         "playguard_first": "PlayGuard non ha ancora spostato i suoi file. Apri una volta un PlayGuard aggiornato, poi cambia l'agente qui: fino ad allora, un nuovo agente sospenderebbe le sue pause e i suoi budget di tempo."

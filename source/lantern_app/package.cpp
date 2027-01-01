@@ -80,8 +80,8 @@ bool on_server(const lantern_kit::Server& server, const std::string& url, std::s
     // The token goes to the server's own addresses only.
     const std::string origin = origin_of(url);
     if (lantern_kit::stays_away(server.uid)) {
-        *why = library::TERMS_REFUSED;
-        klog::debug("download", "package link: not opened, what this server requires was refused");
+        *why = lantern_kit::away_for_service(server.uid) ? library::SERVICE_OFF : library::TERMS_REFUSED;
+        klog::debug("download", "package link: not opened, the server is left alone");
         return false;
     }
     const bool        ours = origin == without_slash(origin_of(server.lan_url)) || origin == without_slash(origin_of(server.wan_url));

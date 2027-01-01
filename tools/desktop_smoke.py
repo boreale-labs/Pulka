@@ -175,7 +175,7 @@ itself once it is over, and the focus back on the pill it left from.
 The "cleartext" scenario is what is asked before anything goes without encryption: a server's address typed in http://,
 refused, then TLS turned off for a broker on the Internet, accepted, and the reminder it leaves.
 
-Usage: tools/desktop_smoke.py <out-dir> [loading|atlas|journal|nup|hiddentabs|sheet|peers|parental|console|signin|signin_catalogue|signin_declined|account|messages|server_backup|server_sharing|sent_games|wishes|server_charts|server_down|maintenance|waiting_line|line_mirrors|two_servers|server_lost|companion|mirrors|sources|camp|horizon|game_page|tips|firstlook|earlierlook|editions|save_restore|save_sync|suspended|linked|cleartext]   (needs DISPLAY, xdotool, ImageMagick)
+Usage: tools/desktop_smoke.py <out-dir> [loading|atlas|journal|nup|hiddentabs|sheet|peers|parental|console|signin|signin_catalogue|signin_declined|account|messages|server_backup|server_sharing|server_services|sent_games|wishes|server_charts|server_down|maintenance|waiting_line|line_mirrors|two_servers|server_lost|companion|mirrors|sources|camp|horizon|game_page|tips|firstlook|earlierlook|editions|save_restore|save_sync|suspended|linked|cleartext|server_services]   (needs DISPLAY, xdotool, ImageMagick)
 Environment knobs of the simulated backend (PULKA_SIM_*) are passed
 through; the console time is fixed (PULKA_SIM_NOW, TZ), the focus glow
 still (PULKA_SIM_STILL_FOCUS) and the header's version badge on one
@@ -230,6 +230,7 @@ MESSAGES = SCENARIO == "messages"
 SERVER_BACKUP = SCENARIO == "server_backup"
 SERVER_SHARING = SCENARIO == "server_sharing"
 SERVER_TERMS = SCENARIO == "server_terms"
+SERVER_SERVICES = SCENARIO == "server_services"
 TERMS_DOWNLOAD = SCENARIO == "terms_download"
 SENT_GAMES = SCENARIO == "sent_games"
 WISHES = SCENARIO == "wishes"
@@ -258,7 +259,7 @@ EDITIONS = SCENARIO == "editions"
 SAVE_RESTORE = SCENARIO == "save_restore"
 SAVE_SYNC = SCENARIO == "save_sync"
 SWITCH2_AGENT = SCENARIO == "switch2_agent"
-if SCENARIO not in ("", "loading", "quit_reading", "quit_checking", "kept_games", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "parental", "console", "signin", "signin_catalogue", "signin_declined", "account", "messages", "server_backup", "server_sharing", "server_terms", "terms_download", "sent_games", "wishes", "releases", "server_charts", "server_down", "maintenance", "waiting_line", "line_mirrors", "two_servers", "server_lost", "two_at_once", "companion", "mirrors", "without_server", "nearby", "sources", "camp", "horizon", "game_page", "tips", "firstlook", "earlierlook", "editions", "switch2_agent", "save_restore", "save_sync", "suspended", "linked", "cleartext", "folders"):
+if SCENARIO not in ("", "loading", "quit_reading", "quit_checking", "kept_games", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "parental", "console", "signin", "signin_catalogue", "signin_declined", "account", "messages", "server_backup", "server_sharing", "server_terms", "server_services", "terms_download", "sent_games", "wishes", "releases", "server_charts", "server_down", "maintenance", "waiting_line", "line_mirrors", "two_servers", "server_lost", "two_at_once", "companion", "mirrors", "without_server", "nearby", "sources", "camp", "horizon", "game_page", "tips", "firstlook", "earlierlook", "editions", "switch2_agent", "save_restore", "save_sync", "suspended", "linked", "cleartext", "folders"):
     print("unknown scenario:", SCENARIO)
     sys.exit(2)
 os.makedirs(OUT, exist_ok=True)
@@ -493,6 +494,9 @@ if SERVER_BACKUP:
 if SERVER_SHARING:
     env.setdefault("PULKA_SIM_SHARING", "on")
     env.setdefault("PULKA_SIM_SPENT", "900,9,150,14,12")   # what a slow one measured: the demo's are too short
+
+if SERVER_SERVICES:
+    env.setdefault("PULKA_SIM_SERVICES", "proposed")
 
 if SERVER_TERMS or TERMS_DOWNLOAD:
     env.setdefault("PULKA_SIM_SHARING", "requires")
@@ -1026,6 +1030,7 @@ JOURNAL_BUDGET = {
     "sources": (420, 30000, None, None),
     "camp": (420, 30000, None, None),
     "server_terms": (600, 40000, None, None),
+    "server_services": (300, 20000, None, None),
     "terms_download": (400, 28000, None, None),
     "horizon": (330, 23000, None, None),   # its main screen made three times
     "game_page": (300, 22000, None, None),
@@ -3646,6 +3651,58 @@ if RELEASES:
     key("y")                     # the bell
     time.sleep(1)
     shot("05_bell")
+    finish()
+
+# The "server_services" scenario: a server that proposes its services (SPEC.md § 5.12). Its page lists them; the saves
+# are turned on after a yes that names the server, managed, then turned off; Messages opens the conversation.
+if SERVER_SERVICES:
+    answers = os.path.join(run_dir, "pulka_data", "services.json")
+
+    def yes_to_saves():
+        if not os.path.exists(answers):
+            return False
+        with open(answers, encoding="utf-8") as f:
+            return '"saves": true' in json.dumps(json.load(f))
+
+    time.sleep(3)                # Home reads the server
+    key("Down", 2)               # the Catalogue
+    key("Right")
+    key("Return")                # the server's sheet
+    time.sleep(1)
+    server_page()
+    go_to("Game saves")
+    shot("01_services")
+    if yes_to_saves():
+        fail("saves are on before anyone said yes")
+    key("Return")
+    time.sleep(1)
+    shot("02_ask")
+    key("Right")
+    key("Return")
+    time.sleep(1.5)
+    shot("03_on")
+    if not yes_to_saves():
+        fail("the yes to send saves was not kept")
+    key("Return")                # Manage or turn off
+    time.sleep(1)
+    shot("04_actions")
+    key("Return")                # Manage
+    time.sleep(1)
+    shot("05_manage")
+    key("Escape")
+    time.sleep(1)
+    key("Return")
+    time.sleep(1)
+    key("Down")                  # Turn off
+    key("Return")
+    time.sleep(1.5)
+    shot("06_off")
+    if yes_to_saves():
+        fail("the saves are still on once turned off")
+    go_to("Messages")
+    key("Return")                # the conversation, not the settings
+    time.sleep(2)
+    shot("07_messages")
     finish()
 
 # The "server_terms" scenario: a server whose owner requires part of what the console may share. Paired before that, the

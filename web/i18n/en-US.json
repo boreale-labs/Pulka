@@ -270,6 +270,14 @@
     "suspended": {
       "label": "Access suspended by the server"
     },
+    "services": {
+      "label": "What the demo server asks of the backups and game saves",
+      "options": {
+        "": "Nothing",
+        "proposed": "Proposed",
+        "required": "Required"
+      }
+    },
     "sharing": {
       "label": "What the demo server asks the console to share",
       "options": {

@@ -357,7 +357,7 @@ jobs:
         tips parental kept_games server_down firstlook earlierlook
         signin_declined mirrors signin_catalogue loading quit_reading
         nearby quit_checking line_mirrors editions server_terms
-        terms_download switch2_agent save_restore releases suspended save_sync linked cleartext folders
+        terms_download switch2_agent save_restore releases suspended save_sync linked cleartext folders server_services
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

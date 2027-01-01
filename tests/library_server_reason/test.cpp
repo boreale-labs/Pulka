@@ -37,6 +37,9 @@ int main()
     CHECK(reason_key(library::TERMS_REFUSED) == "pulka/library/why_terms_refused");
     CHECK(reason_key(library::TERMS_HELD) == "pulka/library/why_terms_held");
     CHECK(library::terms_owed(library::TERMS_HELD) && library::terms_owed(library::TERMS_REFUSED) && !library::terms_owed("transport: timeout"));
+    // A required service turned off is no refused agreement: the kit's words again.
+    CHECK(reason_key(library::SERVICE_OFF) == "pulka/library/why_service_off" && !library::terms_owed(library::SERVICE_OFF));
+    CHECK(reason_key(library::SAVES_CLOSED) == "pulka/library/why_saves_closed");
     CHECK(reason_key(library::SUSPENDED) == "pulka/library/why_suspended");
     // Not the client's: left as they are
     CHECK(reason_key("").empty());

@@ -14,6 +14,7 @@
 #include "action/insights.hpp"
 #include "action/library_flow.hpp"
 #include "action/pairing_flow.hpp"
+#include "action/save_sync_flow.hpp"
 #include "action/sent_games_flow.hpp"
 #include "action/server_backup_flow.hpp"
 #include "action/server_messages_flow.hpp"
@@ -87,13 +88,6 @@ Lines offers(const Server& server)
 {
     const std::string at = server.id;
 
-    Line messages = own(
-        at, "pg_messages", "bell", kit_text::str("messages/title"),
-        [](const Server& s) {
-            const int unread = server_messages_flow::unread(s);
-            return unread > 0 ? kit_text::str("messages/unread", unread) : std::string();
-        },
-        server_messages_flow::shown, [](const Server& s) { account_flow::open_messages(s); });
     // Signed out from the account, the line stays on this page and says so: the focus is on it.
     Line account = own(
         at, "pg_account", "user", kit_text::str("account/title"),
@@ -112,10 +106,6 @@ Lines offers(const Server& server)
     Line about = own(
         at, "pg_about", "info", "pulka/library/about_server"_i18n, nullptr, [](const Server&) { return true; },
         [](const Server& s) { account_flow::open_server(s); }, true);
-    Line backup = service(
-        at, "pg_backups", "lock", "pulka/backup/title"_i18n, nullptr, server_backup_flow::offered_by, server_backup_flow::again,
-        [](const Server& s) { server_backup_flow::open(s); });
-    backup.help = "pulka/help/backups";
     Line sent = service(
         at, "pg_sent", "download", "pulka/sent/title"_i18n, sent_games_flow::accept_text, sent_games_flow::offered_by,
         sent_games_flow::again, [](const Server& s) { sent_games_flow::choose(s); });
@@ -125,7 +115,7 @@ Lines offers(const Server& server)
         wish_sync_flow::again, [](const Server& s) { wish_sync_flow::choose(s); });
     wishes.help = "pulka/help/wishes";
 
-    return { messages, account, sent, wishes, backup, about };
+    return { account, sent, wishes, about };
 }
 
 bool a_download_runs()
@@ -166,6 +156,11 @@ void install()
     s_last = lantern_kit::load_servers();
     servers_flow::App app;
     app.offers = offers;
+    // The services of each server's page (SPEC.md § 5.12), the sharing with it
+    // among them. The conversation is read from the account, above.
+    app.services.backups  = [](const Server&) { return server_backup_flow::app_of(); };
+    app.services.saves    = [](const Server& s) { save_sync_flow::manage(s); };
+    app.services.messages = true;
     app.note = [](const Server& s) {
         const int unread = server_messages_flow::shown(s) && !server_sharing_flow::left_alone(s) ? server_messages_flow::unread(s) : 0;
         return unread > 0 ? kit_text::str("messages/unread", unread) : std::string();

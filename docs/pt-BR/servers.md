@@ -18,7 +18,8 @@ Para adicionar um:
 
 Depois, o Pulka se conecta a ele. A página de um servidor reúne o resto:
 
-- o que o Pulka tem lá: **Mensagens**, **Minha conta**, **Jogos enviados para cá**, **A lista de desejos da sua conta**, **Backups criptografados**, **Sobre este servidor** e **Compartilhamento com o servidor**, cada um exibido quando o servidor oferece;
+- o que o Pulka tem lá: **Minha conta**, **Jogos enviados para cá**, **A lista de desejos da sua conta** e **Sobre este servidor**, cada um exibido quando o servidor oferece;
+- [**Serviços**](#serviços): o que fica ativado ou não com este servidor;
 - **Conectar**, ou **Conectar novamente**;
 - **Nome**, como o Catálogo o mostra;
 - **Endereços**: **Nesta rede** e **Pela Internet**, pelo menos um deles, e **Qual endereço**: **Automático** usa o da rede quando o servidor responde nele, senão o da internet; ou sempre um dos dois;
@@ -92,6 +93,17 @@ O token e a chave ficam em `sd:/config/boreale/lantern.json`, selados para este 
 Quem administra um servidor pode suspender o acesso de um console. As telas do Pulka desse servidor então dizem isso, com o que fica fechado enquanto isso e a quem perguntar, e não oferecem um novo login, que não mudaria nada. O aviso some sozinho quando a suspensão é retirada. O código de login na tela é mantido enquanto valer: se você sair da tela e abrir de novo, ela mostra o mesmo.
 
 Se ela informou o motivo e a data de término, as telas também os mostram, e as mensagens dela continuam abertas, para ler e responder, se o servidor as mantiver abertas. O console guarda a chave de dispositivo de um servidor depois de sair e a envia de novo em um novo pareamento, para que a suspensão não seja retirada dessa forma.
+
+## Serviços
+
+A página de um servidor lista o que ele pode fazer com este console; cada linha diz **Ativado**, **Desativado**, **Proposto pelo servidor** ou **Obrigatório**:
+
+- **Backups criptografados**: os do Pulka. Só um servidor por vez os guarda: ativá-los em outro os move para lá.
+- **Dados salvos dos jogos**: os dados salvos que você envia a esse servidor. O Pulka pergunta uma vez, citando o servidor, antes de o primeiro sair. Com o serviço ativado, **Gerenciar** envia as cópias sozinho e abre os dados que o servidor guarda; **Desativar** deixa de enviar. Um servidor pode não aceitar dados novos: os que ele tem continuam disponíveis.
+- **Compartilhamento com o servidor**: o que você aceitou informar a ele.
+- **Mensagens**: o que o servidor pode saber das mensagens que você viu. As mensagens são lidas em **Minha conta**.
+
+Um servidor pode exigir os backups ou os dados salvos: ele avisa antes de pedir um código de acesso, e um console já conectado nunca é bloqueado. Desativar um serviço aceito como obrigatório avisa antes: o Pulka deixa de usar esse servidor até ele ser reativado.
 
 ## Backups criptografados do Pulka
 

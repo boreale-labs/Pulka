@@ -127,7 +127,9 @@
         "parts_for_title": "Which launcher will open this large file?",
         "no_reader_body": "No launcher found on the SD card reads {}. The files are downloaded as they are, without conversion.",
         "no_reader_yes": "Download anyway",
-        "place_room": "Your launcher may need as much free space again to prepare the game."
+        "place_room": "Your launcher may need as much free space again to prepare the game.",
+        "why_service_off": "A service this server requires was turned off",
+        "why_saves_closed": "This server takes no new saves"
     },
     "pairing": {
         "not_paired": "Not signed in",
@@ -1785,7 +1787,8 @@
         "sign_in": "Sign in again",
         "not_offered": "This server cannot keep encrypted saves for syncing. Its owner has to update it.",
         "no_key": "The recovery phrase's key is not available on this console.",
-        "failed_at": "failed, {}"
+        "failed_at": "failed, {}",
+        "stopped": "Your saves are no longer sent to {}. Turn Game saves on again on its page."
     },
     "folders": {
         "playguard_first": "PlayGuard has not moved its files yet. Open an up-to-date PlayGuard once, then change the agent here: until then, a new agent would hold its pauses and time budgets back."

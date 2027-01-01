@@ -34,6 +34,7 @@ enum class SyncGot
     NOT_OFFERED,   // the server cannot keep a line of saves it cannot read
     NO_RIGHT,      // this access has no right to saves
     FULL,          // the account's room for saves is full
+    CLOSED,        // the server takes no new saves
 };
 
 struct SyncLook
@@ -56,6 +57,9 @@ struct SyncReport
 
 struct SyncHooks
 {
+    // Asked before every save sent (SPEC.md § 5.12, L-5.12-3): the person's yes,
+    // and a server that takes new ones. Unset: yes.
+    std::function<bool(const lantern::Client&, const std::string& uid)> may_send;
     // Stop as soon as possible. Asked between the pieces of an upload.
     std::function<bool()> stop{};
     // Before each save: its place from 0, how many there are, and the game.

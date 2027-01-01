@@ -18,7 +18,8 @@ Zo voeg je er een toe:
 
 Daarna meldt Pulka zich erbij aan. De pagina van een server bevat de rest:
 
-- wat Pulka daar heeft: **Berichten**, **Mijn account**, **Hierheen gestuurde games**, **De verlanglijst van je account**, **Versleutelde back-ups**, **Over deze server** en **Delen met de server**, elk getoond wanneer de server het biedt;
+- wat Pulka daar heeft: **Mijn account**, **Hierheen gestuurde games**, **De verlanglijst van je account** en **Over deze server**, elk getoond wanneer de server het biedt;
+- [**Diensten**](#diensten): wat met deze server aan of uit staat;
 - **Aanmelden**, of **Opnieuw aanmelden**;
 - **Naam**, zoals de Catalogus die toont;
 - **Adressen**: **In dit netwerk** en **Via internet**, minstens één ervan, en **Welk adres**: **Automatisch** gebruikt dat van het netwerk als de server daar antwoordt, anders het internetadres; of altijd een van beide;
@@ -92,6 +93,17 @@ Het token en de sleutel worden bewaard in `sd:/config/boreale/lantern.json`, ver
 Wie een server beheert, kan de toegang van een console opschorten. De schermen van Pulka voor die server zeggen dat dan, met wat intussen gesloten is en bij wie je terecht kunt, en bieden geen nieuwe aanmelding aan, die niets zou veranderen. Het verdwijnt vanzelf zodra de opschorting is opgeheven. Een aanmeldcode op het scherm blijft bewaard zolang hij geldig is: verlaat je het scherm en open je het opnieuw, dan zie je dezelfde.
 
 Zijn er een reden en een einddatum opgegeven, dan tonen de schermen die ook, en blijven de berichten open om te lezen en te beantwoorden als de server ze openhoudt. De console bewaart na het afmelden de apparaatsleutel voor een server en stuurt die opnieuw bij een nieuwe koppeling, zodat een schorsing zo niet wordt opgeheven.
+
+## Diensten
+
+De pagina van een server somt op wat hij met deze console kan doen; elke regel zegt **Aan**, **Uit**, **Voorgesteld door de server** of **Verplicht**:
+
+- **Versleutelde back-ups**: die van Pulka. Slechts één server tegelijk bewaart ze: ze elders aanzetten verplaatst ze daarheen.
+- **Opgeslagen spellen**: de saves die je naar die server stuurt. Pulka vraagt het één keer, met de naam van de server, voordat de eerste vertrekt. Staat de dienst aan, dan verstuurt **Beheren** de kopieën vanzelf en opent het de saves die de server bewaart; **Uitzetten** verstuurt er geen meer. Een server kan nieuwe saves weigeren: die hij heeft blijven bereikbaar.
+- **Delen met de server**: wat je hebt toegestaan hem te vertellen.
+- **Berichten**: wat de server mag weten over de berichten die je hebt gezien. De berichten zelf lees je via **Mijn account**.
+
+Een server kan de back-ups of de saves verplichten: dat zegt hij voordat hij om een aanmeldcode vraagt, en een al verbonden console wordt nooit geblokkeerd. Een dienst uitzetten die je als verplicht hebt aanvaard, waarschuwt eerst: Pulka gebruikt die server dan niet meer tot de dienst weer aan staat.
 
 ## Versleutelde back-ups van Pulka
 

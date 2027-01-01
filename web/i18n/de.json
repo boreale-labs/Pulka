@@ -270,6 +270,14 @@
     "suspended": {
       "label": "Zugang vom Server gesperrt"
     },
+    "services": {
+      "label": "Was der Demoserver für Sicherungen und Spielstände verlangt",
+      "options": {
+        "": "Nichts",
+        "proposed": "Vorgeschlagen",
+        "required": "Verlangt"
+      }
+    },
     "sharing": {
       "label": "Was der Demo-Server die Konsole zu teilen bittet",
       "options": {

@@ -270,6 +270,14 @@
     "suspended": {
       "label": "Accesso sospeso dal server"
     },
+    "services": {
+      "label": "Cosa chiede il server demo per i backup e i salvataggi",
+      "options": {
+        "": "Niente",
+        "proposed": "Proposti",
+        "required": "Richiesti"
+      }
+    },
     "sharing": {
       "label": "Che cosa il server demo chiede alla console di condividere",
       "options": {

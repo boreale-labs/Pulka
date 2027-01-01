@@ -127,7 +127,9 @@
         "parts_for_title": "Qual launcher vai abrir este arquivo grande?",
         "no_reader_body": "Nenhum launcher no cartão SD lê {}. Os arquivos são baixados como estão, sem conversão.",
         "no_reader_yes": "Baixar mesmo assim",
-        "place_room": "Seu launcher pode precisar de mais o mesmo tanto de espaço livre para preparar o jogo."
+        "place_room": "Seu launcher pode precisar de mais o mesmo tanto de espaço livre para preparar o jogo.",
+        "why_service_off": "Um serviço exigido por este servidor foi desativado",
+        "why_saves_closed": "Este servidor não aceita novos dados salvos"
     },
     "pairing": {
         "not_paired": "Não conectado",
@@ -1785,7 +1787,8 @@
         "sign_in": "Entrar novamente",
         "not_offered": "Este servidor não consegue guardar dados salvos criptografados para sincronizar. O dono precisa atualizá-lo.",
         "no_key": "A chave da frase de recuperação não está disponível neste console.",
-        "failed_at": "falhou, {}"
+        "failed_at": "falhou, {}",
+        "stopped": "Seus dados salvos não são mais enviados para {}. Reative \"Dados salvos dos jogos\" na página dele."
     },
     "folders": {
         "playguard_first": "O PlayGuard ainda não moveu os arquivos dele. Abra uma vez um PlayGuard atualizado e depois mude o agente aqui: até lá, um agente novo suspenderia as pausas e os orçamentos de tempo."

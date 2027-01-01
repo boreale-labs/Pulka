@@ -20,7 +20,7 @@
 #include "action/library_flow.hpp"
 #include "action/server_messages_flow.hpp"
 #include "action/server_sharing_flow.hpp"
-#include "action/services_flow.hpp"
+#include "action/server_extras_flow.hpp"
 #include "activity/tabs.hpp"
 #include "tab/catalogue_tab.hpp"
 #include "tab/library_tab.hpp"
@@ -98,7 +98,7 @@ void open_title(const Server& server, const std::string& id)
 void open_requests(const Server& server)
 {
     with_catalogue(server, "pulka/notices/message_no_requests"_i18n, [](const Data& data) {
-        if (data->fetch.requests) return services_flow::requests(data);
+        if (data->fetch.requests) return server_extras_flow::requests(data);
         klog::info("messages", "the server of a button takes no requests from this account");
         ui::info("pulka/notices/message_no_requests"_i18n);
     });

@@ -10,19 +10,26 @@
 #include <aurore.hpp>
 
 #include "action/account_flow.hpp"
+#include "action/library_flow.hpp"
 #include "action/local_saves_flow.hpp"
+#include "action/safe_sheet.hpp"
+#include "action/server_extras_flow.hpp"
+#include "action/services_flow.hpp"
 #include "activity/recovery_phrase_activity.hpp"
 #include "app.hpp"
+#include "kit_text.hpp"
 #include "lantern_app/save_sync.hpp"
 #include "lantern_kit/key_vault.hpp"
 #include "lantern_kit/platform.hpp"
 #include "lantern_kit/servers.hpp"
 #include "lantern_kit/system.hpp"
+#include "library/server_reason.hpp"
 #include "saves/local_backups.hpp"
 #include "saves/sync_book.hpp"
 #include "ui/ui.hpp"
 #include "util/klog.hpp"
 #include "util/paths.hpp"
+#include "util/services.hpp"
 
 using namespace aurore::literals;
 
@@ -69,12 +76,26 @@ bool chosen(lantern_kit::Server* out)
 std::string why_text(const SyncReport& r)
 {
     switch (r.got) {
+        case SyncGot::CLOSED: return library_flow::reason_text(library::SAVES_CLOSED);
         case SyncGot::FULL: return "pulka/saves_sync/full"_i18n;
         case SyncGot::NO_RIGHT: return "pulka/saves_sync/no_right"_i18n;
         case SyncGot::NOT_OFFERED: return "pulka/saves_sync/not_offered"_i18n;
         default: break;
     }
     return r.why;
+}
+
+// The person's yes to send `uid` saves, as a server's page reads it.
+bool allowed(const std::string& uid) { return services::load(uid).saves; }
+
+bool allow(const std::string& uid)
+{
+    services::Record record = services::load(uid);
+    record.saves            = true;
+    std::string why;
+    if (services::save(uid, record, &why)) return true;
+    klog::error("sync", "the yes to send saves not kept: {}", why);
+    return false;
 }
 
 // What a sending came to, in one sentence.
@@ -99,8 +120,10 @@ SyncReport run(const lantern_kit::Server& server, const lantern_app::SyncHooks& 
     const std::string date = ui::today_date(), time = ui::now_hms();
     {
         const std::lock_guard hold(s_book);
-        lantern_kit::Platform platform;
-        out = lantern_app::send_saves(server, platform.env(), platform.store(), *key, paths::data_dir(), hooks);
+        lantern_kit::Platform  platform;
+        lantern_app::SyncHooks asked = hooks;
+        asked.may_send = services_flow::may_send_save;
+        out = lantern_app::send_saves(server, platform.env(), platform.store(), *key, paths::data_dir(), asked);
         klog::info("sync", "sending over: {}, {} sent, {} too big, {} refused", (int)out.got, out.sent, out.too_big, out.refused);
         sync_book::Book book = sync_book::read(paths::data_dir());
         if (!book.newer && out.got != SyncGot::STOPPED) {
@@ -114,8 +137,12 @@ SyncReport run(const lantern_kit::Server& server, const lantern_app::SyncHooks& 
 // The key is here and its phrase was checked: the choice is kept, and a first sending starts.
 void turn_on(const lantern_kit::Server& server, const std::function<void()>& after)
 {
+    if (!allow(server.uid)) return ui::error(kit_text::str("services/not_kept"));
     ui::in_background("sync on", [server, after]() {
-        with_book([&](sync_book::Book& book) { sync_book::choose(book, server.uid); });
+        with_book([&](sync_book::Book& book) {
+            sync_book::choose(book, server.uid);
+            sync_book::consent_recorded(book);
+        });
         klog::info("sync", "saves go to a server from now on");
         aurore::sync([server, after]() {
             if (after) after();
@@ -209,12 +236,45 @@ void set_up(const lantern_kit::Server& server, const std::function<void()>& afte
 }
 }   // namespace
 
-bool on() { return chosen(nullptr); }
+bool on()
+{
+    lantern_kit::Server server;
+    return chosen(&server) && allowed(server.uid);
+}
+
+void carry_consent()
+{
+    sync_book::Book book = sync_book::read(paths::data_dir());
+    if (!sync_book::consent_to_carry(book) || !allow(sync_book::server(book))) return;
+    sync_book::consent_recorded(book);
+    (void)sync_book::write(paths::data_dir(), book);
+    klog::info("sync", "the yes to send saves carried over to the server's services");
+}
+
+void manage(const lantern_kit::Server& server)
+{
+    lantern_kit::Server     chosen_now;
+    const bool              here = chosen(&chosen_now) && chosen_now.uid == server.uid;
+    std::vector<ui::Choice> choices;
+    if (here)
+        choices.emplace_back("pulka/saves_sync/now"_i18n, []() { send_now({}); }, "restore");
+    else
+        choices.emplace_back(
+            "pulka/saves_sync/action"_i18n,
+            [server]() {
+                ui::confirm(aurore::getStr("pulka/saves_sync/agree", server.name), "pulka/saves_sync/agree_yes"_i18n,
+                            [server]() { set_up(server, {}); });
+            },
+            "globe");
+    if (const auto data = library_flow::loaded(server.id); data && data->fetch.saves)
+        choices.emplace_back("pulka/services/saves"_i18n, [data]() { server_extras_flow::saves(data); }, "save");
+    safe_sheet::open(kit_text::str("services/saves"), choices, server.name);
+}
 
 std::string server_name()
 {
     lantern_kit::Server server;
-    return chosen(&server) ? server.name : std::string();
+    return chosen(&server) && allowed(server.uid) ? server.name : std::string();
 }
 
 std::string last_result()
@@ -261,7 +321,7 @@ void send_now(const std::function<void()>& after)
 {
     if (ui::refuse_read_only()) return;
     lantern_kit::Server server;
-    if (!chosen(&server)) return;
+    if (!chosen(&server) || !allowed(server.uid)) return;
     if (s_sending.exchange(true)) return ui::info("pulka/saves_sync/running"_i18n);
     auto  cancel = std::make_shared<std::atomic<bool>>(false);
     auto* line = new aurore::Label();
@@ -298,6 +358,12 @@ void send_quietly()
 {
     lantern_kit::Server server;
     if (app::read_only() || !chosen(&server)) return;
+    // Turned off on the server's page, or signed in to again: said once, and the choice goes.
+    if (!allowed(server.uid)) {
+        klog::info("sync", "the server may no longer be sent saves: the sync is off");
+        ui::in_background("sync off", []() { with_book([](sync_book::Book& book) { sync_book::choose(book, ""); }); });
+        return ui::notify(aurore::getStr("pulka/saves_sync/stopped", server.name));
+    }
     if (s_sending.exchange(true)) {
         s_again = true;
         return;

@@ -78,6 +78,7 @@
 #include "bl_hosver.h"
 #include "action/insights.hpp"
 #include "action/newer_files.hpp"
+#include "action/save_sync_flow.hpp"
 #include "action/server_backup_flow.hpp"
 #include "activity/insight_notices.hpp"
 #include "tab/about_tab.hpp"
@@ -635,7 +636,9 @@ int main(int argc, char* argv[])
     // What Pulka asks to be allowed when it signs in to a Lantern server: all
     // it can use. A server ignores the rights it does not know (SPEC.md § 5.2).
     lantern_kit::set_up({ .scopes = { "library", "saves", "cheats", "requests", "account", "messages", "pickups", "sync.read", "sync.write" },
+                          .services         = { services::Service::BACKUPS, services::Service::SAVES },
                           .kept_connections = install::MAX_CONNECTIONS });   // one for each link of a download (lantern_app/range_source)
+    save_sync_flow::carry_consent();  // a sync chosen before saves were a service keeps sending (SPEC.md § 5.12)
     server_sharing_flow::install();   // what Pulka reads: before a server is called (what some require, the ones left alone)
     server_screen_flow::install();    // the servers' screen: after they are shared, and what is sent to them is set up
     lantern_app::set_deposit(lantern_app::resolve_deposit(config::get().deposit_dir, sys_capable(SysCap_Installer)));   // where a `nup` is placed (Preferences › Downloads)

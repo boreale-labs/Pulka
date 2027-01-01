@@ -15,6 +15,11 @@
 #include "lantern_kit/servers.hpp"
 #include "library/services.hpp"
 
+namespace lantern
+{
+class Client;
+}
+
 namespace lantern_app
 {
 
@@ -27,7 +32,8 @@ namespace lantern_app
 // version of the game saved (0: not told); `profile`: the console profile's name ("" for none).
 bool upload_save(const lantern_kit::Server& server, uint64_t title_id, const std::string& zip_path, const std::string& note,
                  uint32_t game_version, const std::string& profile,
-                 const std::function<void(uint64_t, uint64_t)>& progress, const std::atomic<bool>* cancel, std::string* why);
+                 const std::function<void(uint64_t, uint64_t)>& progress, const std::atomic<bool>* cancel, std::string* why,
+                 const std::function<bool(const lantern::Client&)>& may_send);
 // The archive of `backup` written to `zip_path`, whole and checked.
 bool download_save(const lantern_kit::Server& server, const library::SaveBackup& backup, const std::string& zip_path,
                    const std::function<void(uint64_t, uint64_t)>& progress, const std::atomic<bool>* cancel, std::string* why);
