@@ -98,16 +98,106 @@ void limits()
     (void)ADDED;
 }
 
-void reads()
+void forms()
 {
-    CHECK(launcher_reads(LauncherId::Nx2BreRun, "/Games/"));
-    CHECK(launcher_reads(LauncherId::Nx2BreRun, "/games"));
-    CHECK(launcher_reads(LauncherId::Nx2BreRun, "/nx2-flow/games/"));
-    CHECK(!launcher_reads(LauncherId::Nx2BreRun, "/other"));
-    CHECK(launcher_reads(LauncherId::Nx2Flow, "/nx2-flow/games/"));
-    CHECK(!launcher_reads(LauncherId::Nx2Flow, "/games/"));
-    CHECK(!launcher_reads(LauncherId::NLauncher, "/games/"));
-    CHECK(!launcher_reads(LauncherId::Nx2Flow, ""));
+    auto is = [](const char* path, const char* format, bool split, bool folder) {
+        const PlacedForm f = placed_form(path);
+        return f.format == format && f.split == split && f.folder_parts == folder;
+    };
+    CHECK(is("/games/A [01][v0].nsp", "nsp", false, false));
+    CHECK(is("/games/A [01][v0].NSZ", "nsz", false, false));
+    CHECK(is("/games/A.nup.002", "nup", true, false));
+    CHECK(is("/games/A.xci/00", "xci", true, true));
+    CHECK(is("/games/noextension", "", false, false));
+    CHECK(formats_unread(LauncherId::Nx2Flow, { "/games/a.nsp", "/games/b.nsz", "/games/c.nsz" }) == std::vector<std::string>{ "nsz" });
+    CHECK(formats_unread(LauncherId::Nx2Flow, { "/games/a.nsp/00", "/games/a.nsp/01" }) == std::vector<std::string>{ "nsp" });
+    CHECK(formats_unread(LauncherId::NLauncher, { "/games/a.nsp.001" }) == std::vector<std::string>{ "nsp" });
+    const auto all = known_launchers();
+    const auto xcz = launchers_taking(all, { "/games/a.xcz" });
+    CHECK(xcz.size() == 1 && xcz[0].id == LauncherId::SeedSwap);
+    CHECK(launchers_taking(all, { "/games/a.nsp" }).size() == all.size());
+}
+
+GamesResult set(const std::string& file, const char* folder = "/games/")
+{
+    return set_games_folder(file, folder, "/nx2-flow/games");
+}
+
+void games_line()
+{
+    auto changed = [](const std::string& file) {
+        const GamesResult r = set(file);
+        return r.edit == GamesEdit::Changed ? r.content : "<" + std::to_string((int)r.edit) + ">";
+    };
+    CHECK(changed("") == "games=/games\n");
+    CHECK(changed("fps=on\n") == "fps=on\ngames=/games\n");
+    CHECK(changed("fps=on\r\n") == "fps=on\r\ngames=/games\r\n");
+    // Only that line changes: comments, order and line endings stay.
+    CHECK(changed("# mine\r\nstyle=x\r\n games = /old \r\n\r\nfps=on") == "# mine\r\nstyle=x\r\ngames=/games\r\n\r\nfps=on");
+    CHECK(changed("games=\n") == "games=/games\n");
+    CHECK(set("").before == "/nx2-flow/games");
+    CHECK(set("games=\n").before == "/nx2-flow/games");
+    CHECK(set("games=sd:/Old/\n").before == "sd:/Old/");
+    CHECK(set("games=/Games/\n").edit == GamesEdit::Covered);
+    CHECK(set("games=sdmc:/games\n").edit == GamesEdit::Covered);
+    CHECK(set("", "/nx2-flow/games").edit == GamesEdit::Covered);
+    // Not understood whole: left alone.
+    for (const std::string& file : { std::string("just words\n"), std::string("=x\n"), std::string("games=/a\ngames=/b\n"),
+                                     std::string("\xEF\xBB\xBF" "fps=on\n"), std::string("fps=on\rgames=/a\r"),
+                                     std::string("a=\0b\n", 5), "k=" + std::string(1100, 'x') + "\n" })
+        CHECK(set(file).edit == GamesEdit::NotUnderstood);
+    CHECK(set("k=" + std::string(1018, 'x') + "\r\n").edit == GamesEdit::Changed);
+    std::string big;
+    while (big.size() <= MENU_CFG_LIMIT) big += "# padding\n";
+    CHECK(set(big).edit == GamesEdit::TooLarge);
+    CHECK(set("", "/").edit == GamesEdit::BadFolder);
+}
+
+void games_card()
+{
+    TempDir           tmp("menucfg");
+    const std::string root = tmp.path();
+    struct stat       st;
+
+    // No settings folder: never made.
+    CHECK(menu_cfg_path(root, LauncherId::Nx2Flow) == "");
+    CHECK(!games_folder_apply(root, LauncherId::Nx2Flow, "/games/").written);
+    CHECK(stat((root + "/nx2-flow").c_str(), &st) != 0);
+    CHECK(menu_cfg_path(root, LauncherId::Nx2BreRun) == "" && menu_cfg_path(root, LauncherId::SeedSwap) == "");
+    CHECK(!launcher_reads(root, LauncherId::Nx2Flow, "/games/"));
+    CHECK(launcher_reads(root, LauncherId::Nx2BreRun, "/Games/") && !launcher_reads(root, LauncherId::Nx2BreRun, "/other"));
+
+    // No menu.cfg yet: made, with no copy to keep, and the games folder with it.
+    mkdir((root + "/switch").c_str(), 0755);
+    mkdir((root + "/switch/n-launcher").c_str(), 0755);
+    const std::string n = root + "/switch/n-launcher/menu.cfg";
+    CHECK(launcher_reads(root, LauncherId::NLauncher, "/switch/n-launcher/input"));
+    auto made = games_folder_apply(root, LauncherId::NLauncher, "/games/");
+    CHECK(made.written && fs::read(n) == "games=/games\n");
+    CHECK(fs::content_of(n + ".pulka.bak") == "<none>");
+    CHECK(stat((root + "/games").c_str(), &st) == 0 && S_ISDIR(st.st_mode));
+    CHECK(launcher_reads(root, LauncherId::NLauncher, "/games/"));
+
+    // An existing file: one copy of the first state, never written over.
+    mkdir((root + "/nx2-flow").c_str(), 0755);
+    const std::string flow = root + "/nx2-flow/menu.cfg";
+    fs::write(flow, "fps=on\ngames=/mine\n");
+    CHECK(games_folder_check(root, LauncherId::Nx2Flow, "/games").before == "/mine");
+    CHECK(games_folder_apply(root, LauncherId::Nx2Flow, "/games/").written);
+    CHECK(fs::read(flow) == "fps=on\ngames=/games\n");
+    CHECK(fs::read(flow + ".pulka.bak") == "fps=on\ngames=/mine\n");
+    CHECK(games_folder_apply(root, LauncherId::Nx2Flow, "/other").written);
+    CHECK(fs::read(flow + ".pulka.bak") == "fps=on\ngames=/mine\n");
+    auto again = games_folder_apply(root, LauncherId::Nx2Flow, "/other");
+    CHECK(!again.written && again.edit == GamesEdit::Covered);
+
+    // A file Pulka does not understand stays as it is, with no copy.
+    fs::write(flow, "not a setting\n");
+    std::remove((flow + ".pulka.bak").c_str());
+    auto refused = games_folder_apply(root, LauncherId::Nx2Flow, "/games");
+    CHECK(!refused.written && refused.edit == GamesEdit::NotUnderstood);
+    CHECK(fs::read(flow) == "not a setting\n");
+    CHECK(fs::content_of(flow + ".pulka.bak") == "<none>");
 }
 
 void card()
@@ -196,7 +286,9 @@ int main()
     edits();
     covered();
     limits();
-    reads();
+    forms();
+    games_line();
+    games_card();
     card();
     return CHECK_DONE("launchers");
 }

@@ -663,6 +663,18 @@ size_t queue_jobs(std::vector<download::Job> jobs, bool* waits)
     return 0;
 }
 
+// "NSZ, XCZ": the formats of `files`, each once.
+std::string formats_of(const std::vector<std::string>& files)
+{
+    std::string out;
+    for (const std::string& file : files) {
+        std::string f = lantern_app::placed_form(file).format;
+        std::ranges::transform(f, f.begin(), [](unsigned char c) { return (char)std::toupper(c); });
+        if (!f.empty() && out.find(f) == std::string::npos) out += (out.empty() ? "" : ", ") + f;
+    }
+    return out;
+}
+
 // The lines a dialog has room for, then how many are left.
 std::string few(const std::vector<std::string>& lines)
 {
@@ -955,6 +967,20 @@ Installed placed()
     return out;
 }
 
+namespace
+{
+// The files placed for the game `id` itself (its base, or its edition).
+std::vector<std::string> placed_files(uint64_t id)
+{
+    lantern_app::PlacedBook book;
+    if (!book.load(download_job::placed_book_file()) || book.newer) return {};
+    char app[17];
+    std::snprintf(app, sizeof app, "%016llX", (unsigned long long)id);
+    const lantern_app::PlacedRecord* rec = book.find(app);
+    return rec ? rec->files : std::vector<std::string>{};
+}
+}   // namespace
+
 std::string remove_placed(uint64_t title_id)
 {
     // With its update and add-ons placed beside it; a Switch 2 Edition is one of its own.
@@ -1114,14 +1140,18 @@ GameLines game_lines(const std::shared_ptr<const Loaded>& data, size_t index, co
     out.dlc_count = t.dlcs.size();
 
     out.more = more;
+    std::string unread;   // the formats placed that no launcher on the card reads
     // What was placed in Games for a launcher can be taken out again (the launcher's own saves stay).
     // Its Switch 2 Edition first when both were placed: the other one is offered once that is gone.
     if (const auto done = placed(); library::has_game(done, t.id)) {
         const uint64_t placed_edition = library::installed_edition(done, t.id);
         const uint64_t id = placed_edition ? placed_edition : t.id;
         const std::string name = t.name;
-        if (launcher::can_launch() && !lantern_app::installed_launchers(paths::sd_root()).empty())
-            out.more.emplace_back("pulka/library/open_in"_i18n, [name]() { open_in_flow::open(name); }, "bolt");
+        const std::vector<lantern_app::Launcher> launchers = lantern_app::installed_launchers(paths::sd_root());
+        const std::vector<std::string>           files = placed_files(id);
+        if (!launchers.empty() && lantern_app::launchers_taking(launchers, files).empty()) unread = formats_of(files);
+        if (launcher::can_launch() && !launchers.empty())
+            out.more.emplace_back("pulka/library/open_in"_i18n, [name, files]() { open_in_flow::open(name, files); }, "bolt");
         out.more.emplace_back("pulka/library/remove_placed"_i18n, [id, name]() {
             if (ui::refuse_read_only()) return;
             ui::confirm_danger(aurore::getStr("pulka/library/remove_placed_body", name), "pulka/library/remove_placed_yes"_i18n,
@@ -1138,6 +1168,7 @@ GameLines game_lines(const std::shared_ptr<const Loaded>& data, size_t index, co
     if (st.base && !library::has_game(*installed(), t.id) && library::has_game(placed(), t.id)) {
         // Only placed in Games for a launcher: not on the console.
         out.facts = "pulka/library/placed"_i18n + " · " + size_text(t.size);
+        if (!unread.empty()) out.facts += " · " + aurore::getStr("pulka/game/no_launcher_reads", unread);
     } else if (st.base) {
         const std::string version = installed_flow::version_of(t.id);
         out.facts = version.empty() ? "pulka/library/installed"_i18n : aurore::getStr("pulka/library/installed_version", version);

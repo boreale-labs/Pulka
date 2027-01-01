@@ -452,6 +452,7 @@ if EDITIONS:
     env.setdefault("PULKA_SIM_KAIHEN", "1")   # a Switch 2; PULKA_SIM_KAIHEN=0 plays the same on a Switch 1
 if NUP:
     env["PULKA_SIM_KAIHEN"] = "1"             # a Switch 1 is not shown them
+    env["PULKA_SIM_HBLOADER"] = "1"           # "Open in…" hands over to a launcher
 if TIPS:
     env.setdefault("PULKA_SIM_SPEED", "2")    # still running once everything about it has been read
     env.setdefault("PULKA_SIM_SPENT", "900,9,150,14,12")
@@ -977,7 +978,7 @@ JOURNAL_BUDGET = {
     "quit_checking": (200, 13000, None, None),
     "kept_games": (120, 8000, None, None),
     "atlas": (180, 10000, None, None),
-    "nup": (180, 12000, None, None),
+    "nup": (260, 17000, None, None),   # two games placed, then a launcher on the card and its games folder set
     "hiddentabs": (300, 16000, None, None),
     "sheet": (200, 12000, None, None),
     "peers": (360, 24000, None, None),
@@ -4123,6 +4124,45 @@ if NUP:
     print("Games:", sorted(os.listdir(games)))
     if not any(f.endswith("][v0].nsp") for f in os.listdir(games)):
         fail("the Switch game was not placed in Games: " + repr(os.listdir(games)))
+    # nx2-flow comes to the card, reading a folder of its own: asked before its setting is changed.
+    card = os.path.join(run_dir, "pulka_data", "sd")
+    for path, text in (("switch/nx2-flow/nx2-flow.nro", "x"), ("nx2-flow/menu.cfg", "fps=on\ngames=/nx2-flow/games\n")):
+        os.makedirs(os.path.dirname(os.path.join(card, path)), exist_ok=True)
+        with open(os.path.join(card, path), "w") as f:
+            f.write(text)
+    key("Right", 4)              # another game, not on the console: served as an NSP
+    key("Return")
+    time.sleep(3)
+    key("Return")                # "Base game": placed in Games
+    for _ in range(60):
+        if any(f.startswith("Paper Kingdoms [") and f.endswith(".nsp") for f in os.listdir(games)):
+            break
+        time.sleep(1)
+    time.sleep(3)
+    key("Return")                # its page: placed, a launcher on the card
+    time.sleep(3)
+    shot("07b_launcher_game_placed")
+    go_to("Remove from Games")
+    key("Return")
+    time.sleep(1)
+    shot("08_remove_asked")
+    key("Return")                # "Cancel": back in the Catalogue
+    time.sleep(1)
+    key("Return")                # the page again
+    time.sleep(3)
+    go_to("Open in…")
+    key("Return")
+    time.sleep(1)
+    shot("09_games_folder_asked")
+    menu = os.path.join(card, "nx2-flow", "menu.cfg")
+    if open(menu).read() != "fps=on\ngames=/nx2-flow/games\n":
+        fail("nx2-flow's setting was changed before the user agreed")
+    key("Right")
+    key("Return")                # "Change and open": Pulka quits, the launcher starts
+    if not logged("games=/games set in", 10):
+        fail("nx2-flow's games folder was not set")
+    if open(menu).read() != "fps=on\ngames=/games\n" or open(menu + ".pulka.bak").read() != "fps=on\ngames=/nx2-flow/games\n":
+        fail("menu.cfg or its copy is not as expected: " + repr(open(menu).read()))
     finish()
 
 if SHEET:

@@ -1,9 +1,11 @@
-// The launchers installed on the SD card that run a NUP package placed by
+// The launchers installed on the SD card that run a package placed by
 // Pulka (nup_place.hpp), and the one change Pulka may make for one of
-// them: SeedSwap's `dump_dirs` setting. The paths and the file format were
-// read from the launchers' own sources and README files (2026-12-21); nothing
-// else of theirs is written (nx2-flow, N Launcher and NX2 BreRun keep their
-// folder setting in files whose format is not documented).
+// them, after the user agreed: the folder it reads games from (SeedSwap's
+// `dump_dirs`, the `games=` line of nx2-flow's and N Launcher's menu.cfg).
+// The paths and file formats were read from the launchers' own sources
+// (nx2-flow e4f12c1, N Launcher 675e2d1, 2026-12-31); nothing else of theirs
+// is written, and a file Pulka does not understand whole is left as it is.
+// NX2 BreRun has no folder setting.
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #pragma once
 
@@ -36,11 +38,11 @@ const std::vector<Launcher>& known_launchers();
 // The ones whose .nro is on the card under `sd_root`, in the order of known_launchers().
 std::vector<Launcher> installed_launchers(const std::string& sd_root);
 
-// Whether the launcher reads `folder` (from the card's root) without the user
-// choosing it in the launcher: NX2 BreRun scans /Games and /nx2-flow/games,
-// nx2-flow reads /nx2-flow/games until told otherwise; N Launcher asks for
-// its folder in its own menu; SeedSwap is a case of its own (below).
-bool launcher_reads(LauncherId id, std::string_view folder);
+// Whether the launcher, as set on this card, reads `folder` (from the
+// card's root): NX2 BreRun scans /Games and /nx2-flow/games; nx2-flow and N
+// Launcher the one folder their menu.cfg names, else their own; SeedSwap as
+// seedswap_reads says.
+bool launcher_reads(const std::string& sd_root, LauncherId id, std::string_view folder);
 
 // ---- what each reads -----------------------------------------------------
 
@@ -62,6 +64,77 @@ struct PartsChoice
 // nx2-flow reads numbered parts only, N Launcher a folder only; the others
 // read both. `chosen`: one of PARTS_FOR.
 PartsChoice parts_choice(const std::vector<Launcher>& installed, std::string_view chosen);
+
+// How a placed file is written, told by its path: "game.nsp", a numbered part
+// "game.nsp.001", or a part "game.nsp/00" of a folder.
+struct PlacedForm
+{
+    std::string format;   // "nsp", "nup"... in lower case, "" when none
+    bool        split = false;
+    bool        folder_parts = false;
+};
+
+PlacedForm placed_form(std::string_view path);
+
+// The formats of `files` (paths as placed) the launcher does not read, or not
+// in that form of parts, each once, in lower case. Empty: it reads them all.
+std::vector<std::string> formats_unread(LauncherId id, const std::vector<std::string>& files);
+
+// The launchers of `installed` that read all of `files`.
+std::vector<Launcher> launchers_taking(const std::vector<Launcher>& installed, const std::vector<std::string>& files);
+
+// ---- nx2-flow and N Launcher: games= in menu.cfg -------------------------
+
+// A menu.cfg past this, or with a line their reader would cut (1024 bytes with
+// its end), is left alone.
+constexpr size_t MENU_CFG_LIMIT = 65536;
+constexpr size_t MENU_CFG_MAX_LINE = 1023;
+
+enum class GamesEdit
+{
+    Changed,         // `content` is the file with games= set to the folder
+    Covered,         // the launcher already reads the folder
+    NotUnderstood,   // a line that is neither a comment nor key=value, two games=, a BOM, a byte no text holds...
+    TooLarge,        // past MENU_CFG_LIMIT
+    BadFolder,       // nothing usable in `folder`
+};
+
+struct GamesResult
+{
+    GamesEdit   edit = GamesEdit::BadFolder;
+    std::string content;   // the new file, when Changed
+    std::string before;    // the folder the launcher reads now (its own when the file names none)
+};
+
+// `file` (menu.cfg as it is, "" when there is none) with games= set to
+// `folder`; `own` is the launcher's folder when the file names none. Pure: the
+// other lines, their order and their line endings stay as they are.
+GamesResult set_games_folder(std::string_view file, std::string_view folder, std::string_view own);
+
+// Where the launcher's menu.cfg is, from the SD root; "" when its folder is
+// not there (it is never made). The file itself may not be there yet. "" for
+// a launcher that has no such setting.
+std::string menu_cfg_path(const std::string& sd_root, LauncherId id);
+
+// The folder the launcher reads when menu.cfg names none; "" without one.
+std::string_view own_games_folder(LauncherId id);
+
+// What setting `folder` would do to the launcher's menu.cfg on this card.
+// Nothing is written.
+GamesResult games_folder_check(const std::string& sd_root, LauncherId id, std::string_view folder);
+
+struct GamesApplied
+{
+    GamesEdit   edit = GamesEdit::BadFolder;
+    bool        written = false;
+    std::string why;   // English, for a log, when nothing was written for a reason that is not "covered"
+};
+
+// Sets games= to `folder`: a copy "menu.cfg.pulka.bak" first (once, never over
+// an earlier copy), the folder made when it is not there (N Launcher ignores a
+// folder that does not exist), then the file written through a temporary and
+// renamed. No file is moved or deleted.
+GamesApplied games_folder_apply(const std::string& sd_root, LauncherId id, const std::string& folder);
 
 // ---- SeedSwap: dump_dirs ------------------------------------------------
 
