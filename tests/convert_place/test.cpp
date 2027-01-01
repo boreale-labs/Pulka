@@ -5,6 +5,7 @@
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #include <atomic>
 #include <filesystem>
+#include <fstream>
 #include <string>
 
 #include "../install/packages.hpp"
@@ -40,10 +41,10 @@ Bytes package(bool compressed)
 void put(const std::string& path, const Bytes& data)
 {
     stdfs::create_directories(stdfs::path(path).parent_path());
-    FILE* f = std::fopen(path.c_str(), "wb");
-    REQUIRE(f);
-    REQUIRE(std::fwrite(data.data(), 1, data.size(), f) == data.size());
-    std::fclose(f);
+    std::ofstream out(path, std::ios::binary);
+    out.write(reinterpret_cast<const char*>(data.data()), static_cast<std::streamsize>(data.size()));
+    out.close();
+    REQUIRE(out);
 }
 
 Bytes get(const std::string& path)
