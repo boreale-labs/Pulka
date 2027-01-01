@@ -131,6 +131,7 @@ std::string space_hint(const download::Job& j)
 std::string running_text(const download_flow::Live& l)
 {
     const int   percent = l.total ? (int)std::min<uint64_t>(100, l.done * 100 / l.total) : 0;
+    if (l.converting) return aurore::getStr("pulka/downloads/converting", percent);
     std::string text = aurore::getStr("pulka/downloads/progress", percent, library_flow::size_text(l.done),
                                     library_flow::size_text(l.total));
     if (l.speed > 0) text += " · " + aurore::getStr("pulka/downloads/speed", library_flow::size_text((uint64_t)l.speed));

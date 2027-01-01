@@ -31,7 +31,8 @@ series row, its Details tab with the reviews' tiles; then the charts, from Home'
 
 The "nup" scenario is a Switch 2 (a Switch 1 is not shown NUP packages): it places a game the demo serves as one,
 the file goes to Games (no .part left, placed.json written) and the game's page says so. A Switch game follows: with no
-launcher on the card it asks first, then places the NSP in Games too.
+launcher on the card it asks first, then places the NSP in Games too. Last, an NSZ with nx2-flow alone on the card, which
+does not read it: asked whether to convert, converted, the NSP placed and the downloaded file gone.
 
 The "peers" scenario installs the demo's homebrew that another console of the network has too (PULKA_SIM_PEER=new):
 the question with the fingerprint, refused (the file comes from the server), then the console pinned, listed in
@@ -4232,15 +4233,25 @@ if NUP:
         os.makedirs(os.path.dirname(os.path.join(card, path)), exist_ok=True)
         with open(os.path.join(card, path), "w") as f:
             f.write(text)
-    key("Right", 4)              # another game, not on the console: served as an NSP
+    key("Right", 4)              # another game, not on the console: served as an NSZ, which nx2-flow does not read
     key("Return")
     time.sleep(3)
-    key("Return")                # "Base game": placed in Games
+    key("Return")                # "Base game": converted or placed as it is?
+    time.sleep(2)
+    shot("07b_convert_question")
+    if not logged("asking whether to convert", 5):
+        fail("the conversion was not offered before the download")
+    key("Return")                # "Convert to NSP", the first line
     for _ in range(60):
         if any(f.startswith("Paper Kingdoms [") and f.endswith(".nsp") for f in os.listdir(games)):
             break
         time.sleep(1)
     time.sleep(3)
+    left = os.listdir(games)
+    if any(f.startswith("Paper Kingdoms [") and (f.endswith(".nsz") or f.endswith(".part")) for f in left):
+        fail("the downloaded NSZ or a .part was left after the conversion: " + repr(left))
+    if not logged("bytes placed in 1 file(s)", 5):
+        fail("the NSP was not made from the NSZ")
     key("Return")                # its page: placed, a launcher on the card
     time.sleep(3)
     shot("07b_launcher_game_placed")
@@ -4486,6 +4497,7 @@ time.sleep(2)
 shot("01_library_homebrew")
 key("Escape")                # back to the rail
 key("Down")
+time.sleep(3)                  # its covers come as the tab opens: a slow runner drew the last ones after the shot
 shot("12_catalogue")
 key("Right")                 # into the Catalogue: the server pill
 key("Right")                 # the pill that switches games and homebrew

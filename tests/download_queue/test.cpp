@@ -65,6 +65,8 @@ void test_file()
     b.place_split = false;
     b.place_folder = true;
     b.place_format = "nsz";
+    b.place_convert = true;
+    b.unpacked_size = 7000;
     std::string why;
     CHECK(save_queue({a, b}, &why));
     const std::vector<Job> back = load_queue();
@@ -80,6 +82,7 @@ void test_file()
     CHECK(back[1].internal && !back[0].internal);   // so does a choice of the internal memory
     CHECK(back[1].place && !back[1].place_split);   // a `nup` stays one, with its choice of parts, so a resume finds them
     CHECK(back[1].place_folder && back[1].place_format == "nsz" && !back[0].place_folder && back[0].place_format == "nup");
+    CHECK(back[1].place_convert && back[1].unpacked_size == 7000 && !back[0].place_convert);   // converted once fetched
     CHECK(!back[0].place && back[0].place_split);   // an older file without the keys: installed, parts kept on
     CHECK(!back[1].journal);
     // Nothing secret in it: only the server's id.

@@ -247,6 +247,8 @@ Bytes package(MetaType type, uint64_t title, uint32_t version, size_t body, cons
         t.program = content_nca(0, body, (seed + " program").c_str());
         t.control = content_nca(2, 0x900, (seed + " control").c_str());
         t.program_info = add(t.program, ContentType::Program);
+        // A compressed program is named after its hash, as a real one: converting it checks the name.
+        if (compressed) std::copy_n(t.program_info.hash.begin(), t.program_info.id.size(), t.program_info.id.begin());
         t.control_info = add(t.control, ContentType::Control);
         infos = { t.program_info, t.control_info };
         const std::string p = content_id_hex(t.program_info.id);

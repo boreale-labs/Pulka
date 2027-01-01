@@ -68,6 +68,12 @@ class ContentStream
     // content's size as the content meta gives it (0: unknown).
     ContentStream(const uint8_t header_key[32], std::optional<std::array<uint8_t, 32>> expected_hash,
                   uint64_t expected_size, HeaderFn on_header, WriteFn write);
+    // A .ncz made over into the NCA as it was published, with no key: the
+    // header is not read (it is written as it is, a game card's too), the
+    // NCA's size comes from the NCZ's sections, and finish() checks that the
+    // content is named after its hash (`id`, the first half of its SHA-256).
+    // Anything but a .ncz is refused.
+    ContentStream(const std::array<uint8_t, 16>& id, WriteFn write);
     ~ContentStream();
     ContentStream(const ContentStream&) = delete;
     ContentStream& operator=(const ContentStream&) = delete;
