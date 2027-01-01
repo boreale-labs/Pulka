@@ -16,6 +16,7 @@
 #include "lantern_kit/servers.hpp"
 #include "lantern_kit/session.hpp"
 #include "lantern_kit/system.hpp"
+#include "util/services.hpp"
 #include "util/config.hpp"
 #include "util/klog.hpp"
 #include "util/paths.hpp"
@@ -46,6 +47,8 @@ std::optional<Chosen> chosen()
     const auto now = (std::int64_t)std::time(nullptr);
     for (lantern_kit::Server& s : lantern_kit::load_servers()) {
         if (s.uid.empty()) continue;
+        // Mirrors and consoles nearby turned off on its page, or a server left alone: nothing is given for it.
+        if (!services::on(s.uid, services::Extra::MIRRORS) || lantern_kit::stays_away(s.uid)) continue;
         const auto permit = lantern_app::known_permit(s.id);
         if (permit && permit->peers && permit->good(now) && std::string_view(permit->uid) == s.uid) return Chosen{std::move(s), permit};
     }
