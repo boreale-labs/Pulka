@@ -1786,5 +1786,8 @@
         "not_offered": "Deze server kan geen versleutelde opslagbestanden bewaren om te synchroniseren. De eigenaar moet hem bijwerken.",
         "no_key": "De sleutel van de herstelzin is niet beschikbaar op deze console.",
         "failed_at": "mislukt, {}"
+    },
+    "folders": {
+        "playguard_first": "PlayGuard heeft zijn bestanden nog niet verplaatst. Open eerst een bijgewerkte PlayGuard en wijzig daarna de agent hier: tot dan zou een nieuwe agent de pauzes en tijdbudgetten niet toepassen."
     }
 }

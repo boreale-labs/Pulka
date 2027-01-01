@@ -33,7 +33,7 @@ Dezelfde lijst staat aan het eind van *Voorkeuren › Uiterlijk › Thema* en va
 
 Een thema is een klein tekstbestand waarvan de naam op `.theme` eindigt, of, als het afbeeldingen heeft, een map met zijn bestand, `theme.theme` genaamd, en zijn afbeeldingen ([hieronder](#themamappen-en-afbeeldingen)). Zet het in de map `themes` van de gegevensmap van Pulka:
 
-- op de console: `sd:/config/pulka/themes/` (maak de map aan: Pulka doet dat niet);
+- op de console: `sd:/config/boreale/pulka/themes/` (maak de map aan: Pulka doet dat niet);
 - in de desktopsimulator: `pulka_data/themes/`, naast `config.json`.
 
 Open dan *Voorkeuren › Uiterlijk › Palet* opnieuw: het thema staat in de lijst onder zijn `name`. Een bestand dat Pulka helemaal niet kan lezen, wordt uit de lijst weggelaten; een regel die het niet kan lezen, wordt overgeslagen. In beide gevallen wordt wat er mis was (het bestand en de regel) in het logboek van de sessie geschreven (`logs/sessions/` in de gegevensmap), met een waarschuwing als een tekst slecht leesbaar zou zijn op zijn achtergrond.
@@ -118,7 +118,7 @@ pulka/dial/teal = #6fcf8f
 Een thema met afbeeldingen is een map in `themes/`, genoemd naar het thema, met zijn bestand `theme.theme` en zijn afbeeldingen (PNG of JPEG), ernaast of in submappen:
 
 ```
-config/pulka/themes/
+config/boreale/pulka/themes/
 ├── mint.theme          # een enkel bestand
 └── nightfall/          # een themamap
     ├── theme.theme
@@ -189,7 +189,7 @@ nightfall/
 ```ini
 # Nightfall: the example theme folder of docs/themes.md. Its pictures are
 # drawn by tools/make_example_theme.py. Copy the whole folder into
-# config/pulka/themes/ on the SD card.
+# config/boreale/pulka/themes/ on the SD card.
 name = Nightfall
 author = Pulka
 version = 1.0
@@ -232,11 +232,11 @@ logo = logo-dark.png
 backdrop.dialog = stars-night.png
 ```
 
-Om het te installeren: kopieer de hele map `nightfall` naar `config/pulka/themes/` op de SD-kaart (`sd:/config/pulka/themes/nightfall/theme.theme`) en kies dan *Nightfall* in *Voorkeuren › Uiterlijk › Palet*. Het heeft beide thema's: *Voorkeuren › Uiterlijk › Thema* kiest de nacht of de dageraad. Om een eigen thema te beginnen, kopieer je het onder een andere mapnaam, wijzig je zijn `name` en vervang je de afbeeldingen.
+Om het te installeren: kopieer de hele map `nightfall` naar `config/boreale/pulka/themes/` op de SD-kaart (`sd:/config/boreale/pulka/themes/nightfall/theme.theme`) en kies dan *Nightfall* in *Voorkeuren › Uiterlijk › Palet*. Het heeft beide thema's: *Voorkeuren › Uiterlijk › Thema* kiest de nacht of de dageraad. Om een eigen thema te beginnen, kopieer je het onder een andere mapnaam, wijzig je zijn `name` en vervang je de afbeeldingen.
 
 ## Als er iets niet klopt
 
-- Het palet staat niet in de lijst: controleer of het bestand op `.theme` eindigt, in `config/pulka/themes/` op de SD-kaart staat, en zie het logboek van de sessie voor wat Pulka niet kon lezen.
+- Het palet staat niet in de lijst: controleer of het bestand op `.theme` eindigt, in `config/boreale/pulka/themes/` op de SD-kaart staat, en zie het logboek van de sessie voor wat Pulka niet kon lezen.
 - Een themamap staat niet in de lijst: zijn bestand moet `theme.theme` heten, direct in de map; een afbeelding die het noemt en die er niet is, laat het ook weg (het logboek zegt welke).
 - Een afbeelding wordt niet getoond: het moet een PNG of een JPEG zijn (geen WebP) in de map van het thema, genoemd zoals het is geschreven (hoofdletters inbegrepen).
 - Geen deeltjes: ze bewegen alleen met *Voorkeuren › Uiterlijk › Visuele effecten* op *Altijd volledig*, of op *Automatisch* op de tv, en pauzeren na een minuut zonder knopdruk.

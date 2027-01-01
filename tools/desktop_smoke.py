@@ -258,7 +258,7 @@ EDITIONS = SCENARIO == "editions"
 SAVE_RESTORE = SCENARIO == "save_restore"
 SAVE_SYNC = SCENARIO == "save_sync"
 SWITCH2_AGENT = SCENARIO == "switch2_agent"
-if SCENARIO not in ("", "loading", "quit_reading", "quit_checking", "kept_games", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "parental", "console", "signin", "signin_catalogue", "signin_declined", "account", "messages", "server_backup", "server_sharing", "server_terms", "terms_download", "sent_games", "wishes", "releases", "server_charts", "server_down", "maintenance", "waiting_line", "line_mirrors", "two_servers", "server_lost", "two_at_once", "companion", "mirrors", "without_server", "nearby", "sources", "camp", "horizon", "game_page", "tips", "firstlook", "earlierlook", "editions", "switch2_agent", "save_restore", "save_sync", "suspended", "linked", "cleartext"):
+if SCENARIO not in ("", "loading", "quit_reading", "quit_checking", "kept_games", "atlas", "journal", "nup", "hiddentabs", "sheet", "peers", "parental", "console", "signin", "signin_catalogue", "signin_declined", "account", "messages", "server_backup", "server_sharing", "server_terms", "terms_download", "sent_games", "wishes", "releases", "server_charts", "server_down", "maintenance", "waiting_line", "line_mirrors", "two_servers", "server_lost", "two_at_once", "companion", "mirrors", "without_server", "nearby", "sources", "camp", "horizon", "game_page", "tips", "firstlook", "earlierlook", "editions", "switch2_agent", "save_restore", "save_sync", "suspended", "linked", "cleartext", "folders"):
     print("unknown scenario:", SCENARIO)
     sys.exit(2)
 os.makedirs(OUT, exist_ok=True)
@@ -404,7 +404,7 @@ open(os.path.join(bundled_dir, "agent", "version.txt"), "w").write(
 agent_compat = os.path.join(run_dir, "agent_compat.json")
 with open(agent_compat, "w") as f:
     json.dump({"schema": 1, "tried": [], "apps": {"pulka": [{"version": "3.0.0", "library": "2.0.0", "protocols": {"relay": 2}}]},
-               "agents": [{"version": v, "protocols": {"relay": relay, "ipc": 3}, "apps": {"pulka": app}}
+               "agents": [{"version": v, "protocols": {"relay": relay, "ipc": 4}, "apps": {"pulka": app}}
                           for v, relay, app in (("2.0.0", 2, "3.0.0"), ("1.2.0", 1, "0.1.0"), ("0.9.0", 1, "0.1.0"))]}, f)
 
 env = dict(os.environ, LIBGL_ALWAYS_SOFTWARE="1")
@@ -586,6 +586,21 @@ if CLEARTEXT:
     os.makedirs(shared, exist_ok=True)
     open(os.path.join(shared, "link.conf"), "w").write(
         "schema=1\nenabled=1\nhost=203.0.113.10\nport=1883\ntls=1\nusername=console\npassword=secret\n")
+
+# The "folders" scenario: the card as a build from before left it, config/pulka/ with a theme chosen (the desktop's
+# pulka_flat/) and PlayGuard's files not moved yet (playguard_flat/).
+FOLDERS = SCENARIO == "folders"
+if FOLDERS:
+    os.makedirs(os.path.join(run_dir, "pulka_data", "themes", "mine"), exist_ok=True)
+    open(os.path.join(run_dir, "pulka_data", "themes", "mine", "theme.theme"), "w").write("name = Mine\n")
+    config_path = os.path.join(run_dir, "pulka_data", "config.json")
+    before = json.load(open(config_path)) if os.path.exists(config_path) else {"schema": 1}
+    before["theme_file"] = "./pulka_flat/themes/mine/theme.theme"
+    before.setdefault("kit", {}).setdefault("appearance", "boreale")
+    json.dump(before, open(config_path, "w"))
+    os.rename(os.path.join(run_dir, "pulka_data"), os.path.join(run_dir, "pulka_flat"))
+    os.makedirs(os.path.join(run_dir, "playguard_flat"), exist_ok=True)
+    open(os.path.join(run_dir, "playguard_flat", "sync.conf"), "w").write("schema=1\n")
 
 log = open(os.path.join(OUT, "app.log"), "w")
 
@@ -1019,6 +1034,7 @@ JOURNAL_BUDGET = {
     "earlierlook": (200, 12000, None, None),
     "editions": (300, 20000, None, None),
     "switch2_agent": (300, 20000, None, None),
+    "folders": (300, 20000, None, None),
     "save_restore": (250, 16000, None, None),
     "journal": (2200, 150000, 60, 2),
 }
@@ -2782,6 +2798,35 @@ if SWITCH2_AGENT:
     time.sleep(2)
     shot("05_running")
     go_to("Stop")
+    finish()
+
+if FOLDERS:
+    time.sleep(4)
+    if os.path.exists(os.path.join(run_dir, "pulka_flat")):
+        fail("the folder of before is still there")
+    moved = json.load(open(os.path.join(run_dir, "pulka_data", "config.json")))
+    if moved.get("theme_file") != "./pulka_data/themes/mine/theme.theme":
+        fail(f"the theme chosen still names the folder of before: {moved.get('theme_file')!r}")
+    shot("00_moved")
+    key("Down", 4)               # Connections
+    key("Right")
+    time.sleep(1)
+    go_to("Components")
+    key("Return")
+    time.sleep(1)
+    go_to("Boréale agent", "Up")
+    key("Return")
+    time.sleep(1)
+    shot("01_agent")
+    go_to("Update")
+    key("Return")
+    time.sleep(1)
+    shot("02_playguard_first")
+    if not logged("PlayGuard has not moved its files yet", 5):
+        fail("the agent is changed while PlayGuard's files are where they were")
+    card = os.path.join(run_dir, "pulka_data", "sd", "atmosphere", "contents", agent_tid, "exefs.nsp")
+    if open(card).read() != "OLD":
+        fail("the agent on the card was replaced")
     finish()
 
 if CONSOLE:

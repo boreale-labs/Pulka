@@ -1,5 +1,5 @@
 // What this console needs to serve files to its peers (SPEC.md 19.4),
-// kept in config/pulka/peers.json (schema 1): its own uid, the grant
+// kept in config/boreale/pulka/peers.json (schema 1): its own uid, the grant
 // key of each server it paired with (the handshake's `peers.key`, read over
 // the pinned connection), the files it holds whole, each with the size
 // and SHA-256 it checked at install time, the key of its certificate as a

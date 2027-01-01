@@ -1,6 +1,6 @@
 // lantern_app/given_games — the games this console may give to the consoles nearby while their server is away (SPEC.md
 // § 27.4): for each, the map made at its install (install/given) and the list of its chunks as the server gave it,
-// kept in config/pulka/given/<sha256>.json. Nothing of a game is kept there but the few bytes the console does not
+// kept in config/boreale/pulka/given/<sha256>.json. Nothing of a game is kept there but the few bytes the console does not
 // hold itself.
 //
 // GivenShelf is what the peers' service reads them by: a game is on the shelf while its contents are still installed

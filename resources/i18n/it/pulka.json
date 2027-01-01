@@ -1786,5 +1786,8 @@
         "not_offered": "Questo server non può conservare salvataggi cifrati da sincronizzare. Il proprietario deve aggiornarlo.",
         "no_key": "La chiave della frase di recupero non è disponibile su questa console.",
         "failed_at": "non riuscito, {}"
+    },
+    "folders": {
+        "playguard_first": "PlayGuard non ha ancora spostato i suoi file. Apri una volta un PlayGuard aggiornato, poi cambia l'agente qui: fino ad allora, un nuovo agente sospenderebbe le sue pause e i suoi budget di tempo."
     }
 }

@@ -67,6 +67,7 @@
 #include "activity/main_activity.hpp"
 #include "activity/screen_hooks.hpp"
 #include "app.hpp"
+#include "app_id.h"
 #include "core/capabilities.h"
 #include "core/platform.h"
 #include "core/sim_env.h"
@@ -103,6 +104,9 @@
 #include "util/diagnostics.hpp"
 #include "util/kaihen.hpp"
 #include "util/from_playshelf.hpp"
+#include "util/app_nro.hpp"
+#include "util/boreale_folders.hpp"
+#include "util/launcher.hpp"
 #include "util/journal_exports.hpp"
 #include "util/no_prices.hpp"
 #include "util/notices_read.hpp"
@@ -269,10 +273,28 @@ void log_lines(const from_playshelf::Lines& lines)
     }
 }
 
-// The PlayShelf .nro this build replaces: once this one is known to start.
+// The .nro to switch/boreale/ (boreale-kit's util/app_nro): true when the one
+// there was started, and this one must quit. Not while the data folder could
+// not be moved.
+bool take_nro()
+{
+    const app_nro::Report report = app_nro::take(paths::sd_root(), app::self_path(), app::version());
+    app_nro::log(report);
+    if (report.launch.empty()) return false;
+    if (!launcher::can_launch() || !launcher::launch_nro(report.launch, app::open_route())) {
+        klog::warn("folders", "{} cannot be started from here: going on", report.launch);
+        return false;
+    }
+    klog::info("folders", "starting {}", report.launch);
+    return true;
+}
+
+// The .nro of before in /switch/pulka/, and the PlayShelf one: once this build
+// is known to start.
 void remove_former_app()
 {
-    ui::write_later("the earlier app", [root = paths::sd_root(), self = app::self_path()]() {
+    ui::write_later("the earlier app", [root = paths::sd_root(), self = app::self_path(), version = app::version()]() {
+        app_nro::log(app_nro::remove_earlier(root, self, version));
         from_playshelf::Lines lines;
         from_playshelf::remove_app(root, self, &lines);
         log_lines(lines);
@@ -504,21 +526,31 @@ int main(int argc, char* argv[])
     app::set_self_path(argc > 0 ? argv[0] : nullptr);
     app::set_open_route(argc, argv);
 
-    // What the app kept when it was called PlayShelf, before anything reads or
-    // writes the data folder (util/from_playshelf). It goes with the first
-    // release after 1.0.0, with the step 4 below and remove_former_app().
-    const app_rename::Report renamed = app_rename::run(from_playshelf::plan());
-    if (renamed.state == app_rename::State::Stopped) {
+    // config/pulka/ to config/boreale/pulka/, before anything reads or writes
+    // the data folder (boreale-kit's util/app_rename). It goes with the first
+    // release after Pulka 1.0.0, with the step 6 below and take_nro().
+    const app_rename::Report placed = app_rename::relocate();
+    // Then what the app kept when it was called PlayShelf (util/from_playshelf).
+    // It goes with the same release, with the step 4 below and remove_former_app().
+    const app_rename::Report renamed = placed.state == app_rename::State::Stopped
+                                           ? app_rename::Report{}
+                                           : app_rename::run(from_playshelf::plan());
+    if (placed.state == app_rename::State::Stopped || renamed.state == app_rename::State::Stopped) {
         // Nothing written: settings made now would take the place of the
         // user's. Plain ASCII, in English: Aurore is not up yet.
-        platform_boot_choice("\n  Pulka (formerly PlayShelf)\n\n  The settings in sd:/config/playshelf could not be moved to\n"
-                             "  sd:/config/pulka. Nothing is lost: they are still there.\n\n"
-                             "  Check the SD card (is it full, or read-only?), then start Pulka again.\n\n  (A) / (B)  Close\n");
+        platform_boot_choice(placed.state == app_rename::State::Stopped
+                                 ? "\n  Pulka\n\n  The settings in sd:/config/pulka could not be moved to\n"
+                                   "  sd:/config/boreale/pulka. Nothing is lost: they are still there.\n\n"
+                                   "  Check the SD card (is it full, or read-only?), then start Pulka again.\n\n  (A) / (B)  Close\n"
+                                 : "\n  Pulka (formerly PlayShelf)\n\n  The settings in sd:/config/playshelf could not be moved to\n"
+                                   "  sd:/config/boreale/pulka. Nothing is lost: they are still there.\n\n"
+                                   "  Check the SD card (is it full, or read-only?), then start Pulka again.\n\n  (A) / (B)  Close\n");
         return EXIT_FAILURE;
     }
     // The card too full for the new folder: the earlier one is used, and what
     // it says of itself is still right, so the step 4 waits.
     const bool moved_in = renamed.state != app_rename::State::Waiting;
+    const bool placed_in = placed.state != app_rename::State::Waiting;
     from_playshelf::Lines tidied;
     const from_playshelf::Secrets secrets = from_playshelf::reseal(paths::data_dir(), &tidied);   // before anything opens a secret
     if (renamed.moved && moved_in) from_playshelf::tidy(paths::data_dir(), paths::sd_root(), &tidied);
@@ -528,9 +560,11 @@ int main(int argc, char* argv[])
     // step 2: the exported journals to exports/ (util/journal_exports); step
     // 3: what the bell had read to config.json (util/notices_read); step 4:
     // what else PlayShelf is written in (util/from_playshelf); step 5:
-    // Bivouac's new address (homebrew/bivouac_moved). Each goes with the first
+    // Bivouac's new address (homebrew/bivouac_moved); step 6: the paths kept
+    // under config/pulka/ (util/boreale_folders), which also tells a build from
+    // before that going back to it starts it empty. Each goes with the first
     // release after the one that brings it.
-    migrations::set_latest(moved_in ? 5 : 3);
+    migrations::set_latest(!moved_in ? 3 : placed_in ? 6 : 5);
     std::vector<migrations::Step> steps = {
         { 1, "no_prices", []() { return no_prices::clean(paths::config_file(), config::SCHEMA, paths::cache_dir()); } },
         { 2, "journal_exports", []() { return journal_exports::move(paths::logs_dir() + "/exports", paths::exports_dir()); } },
@@ -542,6 +576,11 @@ int main(int argc, char* argv[])
                           [&tidied]() { return from_playshelf::tidy(paths::data_dir(), paths::sd_root(), &tidied); } });
         steps.push_back({ 5, "bivouac_moved", []() { return bivouac_moved::carry(paths::data_dir(), paths::cache_dir()); } });
     }
+    if (moved_in && placed_in) {
+        steps.push_back({ 6, "boreale_folders", []() {
+                             return boreale_folders::rewrite_paths(paths::data_dir(), paths::earlier_data_dir_of(APP_ID));
+                         } });
+    }
     migrations::run(paths::migrations_file(), steps, app::version());
     mark_step(StartupStep_Migrations, "Migrations");
 #ifndef __SWITCH__
@@ -551,6 +590,11 @@ int main(int argc, char* argv[])
     mark_step(StartupStep_Session, "Session");
     // A way out of main() that skips the end of this function.
     std::atexit([]() { session_log::end("exit"); });
+    app_rename::log(placed);
+    if (placed_in && take_nro()) {
+        session_log::end("moved to switch/boreale");
+        return EXIT_SUCCESS;
+    }
     // Before anything that could crash: the last start of a build just
     // installed never reached its first screen? Then the previous build is
     // offered (action/rollback_flow.hpp).

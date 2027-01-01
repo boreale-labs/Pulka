@@ -1,5 +1,5 @@
 // wish_book — the wish list tied to the player's account on a Lantern server
-// (SPEC.md § 20, the collection "wishes"), as sd:/config/pulka/wish_sync.json
+// (SPEC.md § 20, the collection "wishes"), as sd:/config/boreale/pulka/wish_sync.json
 // keeps it between two runs, for each server signed in to: whether the player
 // agreed, how far the server's list was read, the games it holds, and the
 // changes made here that it was not told yet. A restart or a cut of the

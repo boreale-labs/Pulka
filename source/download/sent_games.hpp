@@ -1,5 +1,5 @@
 // sent_games — the games a server's people left for this console (SPEC.md
-// § 23), as sd:/config/pulka/sent_games.json keeps them between two runs, for
+// § 23), as sd:/config/boreale/pulka/sent_games.json keeps them between two runs, for
 // each server signed in to: what the player chose to do with one (ask first,
 // take it, none), whether that server was told so, the answers it was not
 // given yet, in their order, and the games of theirs in the downloads. A

@@ -11,7 +11,7 @@ Every file one version of Pulka writes and another reads (an older one after goi
 - A file published to installed versions keeps its old schema published while they read it (`compat.json`).
 - Each reader has its tests: no schema, a newer one (ignored, the file left intact), an unknown field (kept when written again).
 
-The schema is one named constant per format, never a number repeated in the code. Paths are under `sd:/config/pulka/` (`./pulka_data/` for the desktop simulator).
+The schema is one named constant per format, never a number repeated in the code. Paths are under `sd:/config/boreale/pulka/` (`./pulka_data/` for the desktop simulator).
 
 | File | Schema | Its constant | Read and written by | Newer schema |
 |---|---|---|---|---|
@@ -62,12 +62,16 @@ The schema is one named constant per format, never a number repeated in the code
 | The web simulator's kept state (IndexedDB) | one database per deployment, named after the page's folder | `SimLogic.keptDatabase` | `web/simulator.js` | Each deployment its own: one never reads another's files |
 | boreale.dev's `versions.json` (the website's menu) | `"schema"`, 1 with `"projects"` | boreale-site's `VERSIONS_SCHEMA` (`library/boreale-site`) | `tools/build_site.py` (boreale-site's `latest_versions()`, `read_versions()`) | No versions in the menu |
 
+## Where the files are
+
+The app is `sd:/switch/boreale/pulka.nro`, its files `sd:/config/boreale/pulka/`; what the Boréale apps share stays at the root of `sd:/config/boreale/`. Builds from before used `sd:/switch/pulka/` and `sd:/config/pulka/`. At the first start the kit's `util/app_rename::relocate()` moves the folder before anything reads it (a card that refuses keeps the earlier folder for that run), the step 6 of the migrations rewrites the full paths kept under it (`source/util/boreale_folders`), and the kit's `util/app_nro` copies the `.nro`, starts the copy and removes the earlier one once that build is known to start. `tests/boreale_folders/`.
+
 ## What it kept as PlayShelf
 
-The app was called PlayShelf (`sd:/config/playshelf/`, secrets sealed under that name). `source/util/from_playshelf.cpp` says what of it moves to `config/pulka/`; the kit's `util/app_rename` moves it before anything is read, a file at a time, then `from_playshelf::reseal()` seals its secrets again. A start cut anywhere is taken up at the next one.
+The app was called PlayShelf (`sd:/config/playshelf/`, secrets sealed under that name). `source/util/from_playshelf.cpp` says what of it moves to `config/boreale/pulka/`; the kit's `util/app_rename` moves it before anything is read, a file at a time, then `from_playshelf::reseal()` seals its secrets again. A start cut anywhere is taken up at the next one.
 
 - Another homebrew keeps its files in the same folder: only the names of the plan are looked at, and those both apps could write are read first, to tell ours by its content. Everything else stays.
-- A file already in `config/pulka/` is never written over.
+- A file already in `config/boreale/pulka/` is never written over.
 - The console makes another key for each app's name, so the accesses to the servers, the key files are shared with and the GitHub token are opened with PlayShelf's (`device_key_of("PlayShelf")`) and sealed with Pulka's, at every start: files an earlier build of Pulka moved without opening are taken up too. A secret that does not open, or that the card has no room to write back, stays as it is.
 - When the key that opens the secrets cannot be moved, the app stops and says so rather than make a new one.
 - Then migration step 4 (`source/main.cpp`) replaces the earlier name in what was moved and in the shared files, and the earlier `.nro` goes once this one has drawn its first screen, if its name and author are ours.

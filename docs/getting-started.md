@@ -14,10 +14,10 @@ Pulka browses a library server you run yourself and installs your own backups an
 ## Install Pulka
 
 1. Download `pulka.zip` from the [latest release](https://github.com/boreale-labs/Pulka/releases).
-2. Extract it to the root of the SD card: it puts `switch/pulka/pulka.nro` in place.
+2. Extract it to the root of the SD card: it puts `switch/boreale/pulka.nro` in place.
 3. Start Pulka from the homebrew menu. Started over a game (hold R while starting one), it has the console's full memory; from the album it runs as an applet, with less.
 
-Pulka keeps its settings and its data in `sd:/config/pulka/`: its servers, its downloads, its title database and its reports.
+Pulka keeps its settings and its data in `sd:/config/boreale/pulka/`: its servers, its downloads, its title database and its reports.
 
 Installed it when it was called PlayShelf? At its first start, Pulka brings over everything it kept in `sd:/config/playshelf/`: settings, servers, sign-ins, themes and saves. It then removes the earlier app from the card. Files another homebrew keeps in that folder stay where they are.
 

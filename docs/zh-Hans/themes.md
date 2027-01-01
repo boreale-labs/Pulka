@@ -33,7 +33,7 @@ Pulka 的所有颜色都取自它的主题：先是浅色或深色主题，再�
 
 主题是一个名称以 `.theme` 结尾的小文本文件；如果带有图片，则是一个文件夹，里面有它的文件（名为 `theme.theme`）和它的图片（[见下文](#主题文件夹和图片)）。把它放进 Pulka 数据文件夹的 `themes` 文件夹：
 
-- 在主机上：`sd:/config/pulka/themes/`（请自己创建这个文件夹：Pulka 不会创建）；
+- 在主机上：`sd:/config/boreale/pulka/themes/`（请自己创建这个文件夹：Pulka 不会创建）；
 - 在桌面模拟器中：`pulka_data/themes/`，与 `config.json` 放在一起。
 
 然后重新打开*偏好设置 › 外观 › 配色*：主题会以它的 `name` 出现在列表中。Pulka 完全无法读取的文件会被排除在列表之外；无法读取的行会被跳过。无论哪种情况，出错的地方（文件和行）都会写入本次运行的日志（数据文件夹中的 `logs/sessions/`），当某段文字在它的背景上难以阅读时，还会附上警告。
@@ -118,7 +118,7 @@ pulka/dial/teal = #6fcf8f
 带图片的主题是 `themes/` 中的一个文件夹，以主题命名，里面有它的文件 `theme.theme` 和它的图片（PNG 或 JPEG），放在它旁边或子文件夹中：
 
 ```
-config/pulka/themes/
+config/boreale/pulka/themes/
 ├── mint.theme          # 单个文件
 └── nightfall/          # 主题文件夹
     ├── theme.theme
@@ -189,7 +189,7 @@ nightfall/
 ```ini
 # Nightfall：docs/themes.md 的示例主题文件夹。它的图片由
 # tools/make_example_theme.py 绘制。把整个文件夹复制到 SD 卡上的
-# config/pulka/themes/ 中。
+# config/boreale/pulka/themes/ 中。
 name = Nightfall
 author = Pulka
 version = 1.0
@@ -232,11 +232,11 @@ logo = logo-dark.png
 backdrop.dialog = stars-night.png
 ```
 
-安装方法：把整个 `nightfall` 文件夹复制到 SD 卡的 `config/pulka/themes/` 中（`sd:/config/pulka/themes/nightfall/theme.theme`），然后在*偏好设置 › 外观 › 配色*中选择 *Nightfall*。它同时支持两个主题：*偏好设置 › 外观 › 主题*决定显示夜晚还是黎明。要做一个你自己的主题，请把它复制到另一个文件夹名下，修改它的 `name`，并替换图片。
+安装方法：把整个 `nightfall` 文件夹复制到 SD 卡的 `config/boreale/pulka/themes/` 中（`sd:/config/boreale/pulka/themes/nightfall/theme.theme`），然后在*偏好设置 › 外观 › 配色*中选择 *Nightfall*。它同时支持两个主题：*偏好设置 › 外观 › 主题*决定显示夜晚还是黎明。要做一个你自己的主题，请把它复制到另一个文件夹名下，修改它的 `name`，并替换图片。
 
 ## 如果看起来不对
 
-- 配色没有出现在列表中：检查文件是否以 `.theme` 结尾、是否位于 SD 卡的 `config/pulka/themes/` 中，并查看本次运行的日志，了解 Pulka 哪里读不了。
+- 配色没有出现在列表中：检查文件是否以 `.theme` 结尾、是否位于 SD 卡的 `config/boreale/pulka/themes/` 中，并查看本次运行的日志，了解 Pulka 哪里读不了。
 - 主题文件夹没有出现在列表中：它的文件必须命名为 `theme.theme`，直接位于文件夹里面；它所指的图片如果不存在，也会让它被排除（日志会说明是哪一张）。
 - 图片没有显示：必须是 PNG 或 JPEG（不是 WebP），位于主题的文件夹之内，并且名称与所写的完全一致（包括字母的大小写）。
 - 没有粒子：只有在*偏好设置 › 外观 › 视觉效果*为*始终完整*，或为*自动*且在电视上时，它们才会移动，并在一分钟没有按任何按键后暂停。

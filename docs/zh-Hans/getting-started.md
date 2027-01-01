@@ -15,10 +15,10 @@ Pulka 会浏览你自己运行的游戏库服务器，并从中安装你自己�
 ## 安装 Pulka
 
 1. 从[最新版本](https://github.com/boreale-labs/Pulka/releases)下载 `pulka.zip`。
-2. 解压到 SD 卡的根目录：它会放好 `switch/pulka/pulka.nro`。
+2. 解压到 SD 卡的根目录：它会放好 `switch/boreale/pulka.nro`。
 3. 从自制软件菜单启动 Pulka。在游戏之上启动（启动游戏时按住 R）时，它可以使用主机的全部内存；从相册启动时，它作为小程序运行，内存较少。
 
-Pulka 把设置和数据保存在 `sd:/config/pulka/` 中：它的服务器、下载、游戏信息数据库和报告。
+Pulka 把设置和数据保存在 `sd:/config/boreale/pulka/` 中：它的服务器、下载、游戏信息数据库和报告。
 
 在它还叫 PlayShelf 时就安装过？Pulka 首次启动时会接管保存在 `sd:/config/playshelf/` 中的全部内容：设置、服务器、登录、主题和存档。随后它会从存储卡中移除旧应用。其他自制程序放在该文件夹中的文件会保持原样。
 
