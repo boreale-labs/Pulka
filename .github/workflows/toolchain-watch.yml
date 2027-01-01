@@ -1,12 +1,13 @@
 name: toolchain-watch
 
-# Monthly: is the devkitPro image that build.yml pins still Docker Hub's latest?
-# The `image:` line of build.yml is the only place the digest is written
-# (run.sh and this job read it there). When `latest` moved, the job lists what
-# changed between the two images (dkp-pacman's packages) and opens, or
-# refreshes, an issue with the line to paste into build.yml. It never moves the
-# pin itself: a new devkitPro wants a build tried on a console first. Dependabot does not follow the images of
-# container jobs.
+# Monthly: did devkitPro publish a newer image than the one behind ours?
+# build.yml pins Aurore's GCC 16 image, made from a devkitpro/devkita64 image
+# (the FROM line of Aurore's platforms/switch/scripts/Dockerfile). When Docker
+# Hub's `latest` moved past that one, the job lists what differs from the
+# pinned image (dkp-pacman's packages) and opens, or refreshes, an issue. It
+# never moves a pin itself: a new devkitPro wants Aurore's recipe moved, the
+# toolchain gates of the `switch` job and a build tried on a console.
+# Dependabot does not follow the images of container jobs.
 on:
   schedule:
     - cron: '0 7 1 * *'
@@ -44,20 +45,24 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          pinned=$(sed -n 's/^ *image: \(devkitpro\/devkita64@sha256:[0-9a-f]*\)$/\1/p' .github/workflows/build.yml)
-          test -n "$pinned" || { echo "::error::no devkitpro/devkita64 digest in build.yml"; exit 1; }
+          pinned=$(sed -n 's/^ *image: \(ghcr\.io\/boreale-labs\/aurore-devkita64-r30@sha256:[0-9a-f]*\)$/\1/p' .github/workflows/build.yml)
+          test -n "$pinned" || { echo "::error::no aurore-devkita64 digest in build.yml"; exit 1; }
           latest="devkitpro/devkita64@$(docker buildx imagetools inspect devkitpro/devkita64:latest --format '{{.Manifest.Digest}}')"
+          base=$(gh api -H 'Accept: application/vnd.github.raw' repos/boreale-labs/Aurore/contents/platforms/switch/scripts/Dockerfile \
+            | sed -n 's/^FROM \(devkitpro\/devkita64@sha256:[0-9a-f]*\).*/\1/p')
+          test -n "$base" || { echo "::error::no devkitpro/devkita64 digest in Aurore's recipe"; exit 1; }
           echo "pinned: $pinned"
+          echo "base:   $base"
           echo "latest: $latest"
-          if [ "$pinned" = "$latest" ]; then
-            { echo "## 🧰 devkitPro image — ✅ the pinned image is Docker Hub's latest"; echo; echo "\`$pinned\`"; } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$base" = "$latest" ]; then
+            { echo "## 🧰 devkitPro image — ✅ ours is made from Docker Hub's latest"; echo; echo "\`$pinned\`"; } >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           packages() { docker run --rm "$1" dkp-pacman -Q devkitA64 libnx deko3d switch-tools switch-curl; }
           packages "$pinned" > pinned.txt
           packages "$latest" > latest.txt
           {
-            echo "Docker Hub's \`devkitpro/devkita64:latest\` is no longer the image \`.github/workflows/build.yml\` pins."
+            echo "Docker Hub's \`devkitpro/devkita64:latest\` is no longer the image Aurore's GCC 16 image, pinned in \`.github/workflows/build.yml\`, is made from."
             echo
             echo "| Package | Pinned | Latest |"
             echo "|---|---|---|"
@@ -65,15 +70,11 @@ jobs:
               if [ "$old" != "$new" ]; then echo "| \`$name\` | $old | **$new** |"; else echo "| \`$name\` | $old | $new |"; fi
             done
             echo
-            echo "To move to it, replace the \`image:\` line of the \`switch\` job in \`.github/workflows/build.yml\` with:"
+            echo "To move to it, move Aurore's \`platforms/switch/scripts\` recipe to \`$latest\`, then put the digest of the image it publishes on the \`image:\` line of the \`switch\` job."
             echo
-            echo '```yaml'
-            echo "      image: $latest"
-            echo '```'
+            echo "The job then checks that libnx is still 4.12.0 or newer and that the .nro carries libnx's LNY2 marker; build on a console before merging. \`./run.sh\` builds locally with the pinned image."
             echo
-            echo "Build on a console before merging. \`./run.sh\` builds locally with the pinned image."
-            echo
-            echo "_Opened by the monthly \`toolchain-watch\` workflow; it refreshes this issue while the images differ._"
+            echo "_Opened by the monthly \`toolchain-watch\` workflow; it refreshes this issue while it differs._"
           } > report.md
           { echo "## 🧰 devkitPro image — ⚠️ Docker Hub's latest moved"; echo; cat report.md; } >> "$GITHUB_STEP_SUMMARY"
           moved=$(paste -d ' ' pinned.txt latest.txt | while read -r name old _ new; do [ "$old" != "$new" ] && printf '%s %s → %s, ' "$name" "$old" "$new"; done)

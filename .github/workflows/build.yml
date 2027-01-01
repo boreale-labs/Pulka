@@ -612,11 +612,10 @@ jobs:
         shell: bash
         run: python3 library/boreale-kit/tools/draw_budget.py | tee -a "$GITHUB_STEP_SUMMARY"
 
-  # The Switch build in devkitPro's image, pinned by digest so a release can
-  # be rebuilt with the same toolchain (./run.sh reads the digest from this
-  # line). With the DOCKERHUB_USERNAME and DOCKERHUB_TOKEN secrets the pull
-  # is made logged in (Docker Hub's anonymous limit is per runner IP). The
-  # image has no bash: the steps are POSIX sh.
+  # The Switch build in Aurore's GCC 16 image (devkitPro's devkita64 with
+  # devkitA64 r31 over it, Aurore's platforms/switch/scripts), pinned by digest
+  # so a release can be rebuilt with the same toolchain (./run.sh reads the
+  # digest from this line). The image has no bash: the steps are POSIX sh.
   switch:
     needs: meta
     runs-on: ubuntu-26.04
@@ -624,8 +623,7 @@ jobs:
     # the runner goes, and pkg.devkitpro.org can take 4 more to answer.
     timeout-minutes: 70
     container:
-      image: devkitpro/devkita64@sha256:1fc388c3a0d34bd2045a6dadcb1020e069d5f876a187fd705de14b4440c00282
-      credentials: ${{ (secrets.DOCKERHUB_USERNAME != '' && secrets.DOCKERHUB_TOKEN != '') && fromJSON(format('{{"username":{0},"password":{1}}}', toJSON(secrets.DOCKERHUB_USERNAME), toJSON(secrets.DOCKERHUB_TOKEN))) || fromJSON('{}') }}
+      image: ghcr.io/boreale-labs/aurore-devkita64-r30@sha256:000fb6e7b702d1360c5062b7dc64249aa9582328686b584554bd044445333a23
     env:
       CMAKE_C_COMPILER_LAUNCHER: ccache
       CMAKE_CXX_COMPILER_LAUNCHER: ccache
@@ -778,7 +776,7 @@ jobs:
         run: git -C library/aurore submodule update --init --recursive --depth 1 library/lib/extern/nanovg
       - name: Toolchain image
         env:
-          IMAGE: ghcr.io/boreale-labs/ounce-devkit-drako3d@sha256:404169899eca214e8f85c8fabecf7868295ebe81677334760a4e3eb237dae619 # libkaihen 1.0.0, plugins also start under a newer kaiHEN (Aurore#392)
+          IMAGE: ghcr.io/boreale-labs/ounce-devkit-drako3d@sha256:dfd9fdecf72b7464dcf763332ddd9d66a7deddfb0164846ac15fec4b052f6c79 # recipe 7d604b1ad68e (Aurore#396)
         run: |
           docker pull --quiet "$IMAGE"
           docker tag "$IMAGE" pulka-switch2
