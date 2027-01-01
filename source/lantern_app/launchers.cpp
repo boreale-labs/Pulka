@@ -15,8 +15,23 @@ namespace lantern_app
 namespace
 {
 constexpr const char* KEY = "dump_dirs=";
-// Read by SeedSwap whatever the file says.
-constexpr const char* BUILT_IN[] = { "/switch/seedswap/nsp" };
+// Where a launcher of the `dump_dirs` kind keeps its config.ini, and the folder
+// it reads whatever the file says.
+struct DumpDirs
+{
+    const char* config;    // its settings folder
+    const char* older;     // one it still reads, or nullptr
+    const char* built_in;
+};
+
+const DumpDirs* dump_dirs_of(LauncherId id)
+{
+    static const DumpDirs seedswap = { "/config/seedswap", "/seedswap", "/switch/seedswap/nsp" };
+    static const DumpDirs kgi = { "/config/kgi", nullptr, "/switch/kgi/nsp" };
+    if (id == LauncherId::SeedSwap) return &seedswap;
+    if (id == LauncherId::Kgi) return &kgi;
+    return nullptr;
+}
 
 std::string join(const std::string& root, const std::string& path)
 {
@@ -81,20 +96,18 @@ std::vector<std::string> split_dirs(std::string_view value)
     while (pos <= value.size()) {
         const size_t comma = value.find(',', pos);
         const std::string_view part = value.substr(pos, comma == std::string_view::npos ? std::string_view::npos : comma - pos);
-        if (!part.empty()) out.push_back(seedswap_folder(part));
+        if (!part.empty()) out.push_back(card_folder(part));
         if (comma == std::string_view::npos) break;
         pos = comma + 1;
     }
     return out;
 }
 
-bool covers(const std::vector<std::string>& dirs, const std::string& folder)
+bool covers(const std::vector<std::string>& dirs, const std::string& built_in, const std::string& folder)
 {
     for (const std::string& d : dirs)
         if (same_folder(d, folder)) return true;
-    for (const char* b : BUILT_IN)
-        if (same_folder(b, folder)) return true;
-    return false;
+    return same_folder(built_in, folder);
 }
 
 // The first dump_dirs line, or nullptr.
@@ -110,6 +123,7 @@ const std::vector<Launcher>& known_launchers()
 {
     static const std::vector<Launcher> all = {
         { LauncherId::SeedSwap, "seedswap", "SeedSwap", "/switch/seedswap.nro" },
+        { LauncherId::Kgi, "kgi", "KaiHEN Game Installer", "/switch/kgi/kgi.nro" },
         { LauncherId::Nx2Flow, "nx2-flow", "nx2-flow", "/switch/nx2-flow/nx2-flow.nro" },
         { LauncherId::NLauncher, "n-launcher", "N Launcher", "/switch/n-launcher/n-launcher.nro" },
         { LauncherId::Nx2BreRun, "nx2-brerun", "NX2 BreRun", "/switch/nx2-brerun/nx2-brerun.nro" },
@@ -131,13 +145,14 @@ std::vector<Launcher> installed_launchers(const std::string& sd_root)
 
 bool launcher_reads(const std::string& sd_root, LauncherId id, std::string_view folder)
 {
-    const std::string dir = seedswap_folder(folder);
+    const std::string dir = card_folder(folder);
     if (dir.empty()) return false;
     switch (id) {
     case LauncherId::Nx2BreRun: return same_folder(dir, "/games") || same_folder(dir, "/nx2-flow/games");
     case LauncherId::Nx2Flow:
     case LauncherId::NLauncher: return games_folder_check(sd_root, id, dir).edit == GamesEdit::Covered;
-    case LauncherId::SeedSwap: return seedswap_reads(sd_root, dir);
+    case LauncherId::SeedSwap:
+    case LauncherId::Kgi: return dump_dirs_reads(sd_root, id, dir);
     }
     return false;
 }
@@ -149,7 +164,8 @@ bool launcher_takes(LauncherId id, std::string_view format, bool split, bool fol
     case LauncherId::Nx2Flow: return plain && !(split && folder_parts);
     case LauncherId::NLauncher: return (plain || format == "nsz") && !(split && !folder_parts);
     case LauncherId::Nx2BreRun: return plain || format == "nsz";
-    case LauncherId::SeedSwap: return plain || format == "nsz" || format == "xcz";
+    case LauncherId::SeedSwap:
+    case LauncherId::Kgi: return plain || format == "nsz" || format == "xcz";
     }
     return false;
 }
@@ -213,6 +229,7 @@ std::string_view own_games_folder(LauncherId id)
     case LauncherId::Nx2Flow: return "/nx2-flow/games";
     case LauncherId::NLauncher: return "/switch/n-launcher/input";
     case LauncherId::SeedSwap:
+    case LauncherId::Kgi:
     case LauncherId::Nx2BreRun: break;
     }
     return "";
@@ -230,7 +247,7 @@ std::string menu_cfg_path(const std::string& sd_root, LauncherId id)
 GamesResult set_games_folder(std::string_view file, std::string_view folder, std::string_view own)
 {
     GamesResult       r;
-    const std::string dir = seedswap_folder(folder);
+    const std::string dir = card_folder(folder);
     if (dir.empty()) return r;
     r.before = std::string(own);
     if (file.size() > MENU_CFG_LIMIT) {
@@ -268,7 +285,7 @@ GamesResult set_games_folder(std::string_view file, std::string_view folder, std
     }
     // An empty value leaves the launcher on its own folder.
     if (!value.empty()) r.before = std::string(value);
-    if (same_folder(seedswap_folder(r.before), dir)) {
+    if (same_folder(card_folder(r.before), dir)) {
         r.edit = GamesEdit::Covered;
         return r;
     }
@@ -359,7 +376,7 @@ GamesApplied games_folder_apply(const std::string& sd_root, LauncherId id, const
         }
         klog::debug("launchers", "copy kept at {}", bak);
     }
-    const std::string games = join(sd_root, seedswap_folder(folder));
+    const std::string games = join(sd_root, card_folder(folder));
     if (!is_dir(games) && ::mkdir(games.c_str(), 0777) != 0) {
         klog::warn("launchers", "{} cannot be made: {}", games, std::strerror(errno));
         out.why = "the games folder cannot be made";
@@ -371,11 +388,11 @@ GamesApplied games_folder_apply(const std::string& sd_root, LauncherId id, const
         return out;
     }
     out.written = true;
-    klog::info("launchers", "games={} set in {} (it was {})", seedswap_folder(folder), path, r.before);
+    klog::info("launchers", "games={} set in {} (it was {})", card_folder(folder), path, r.before);
     return out;
 }
 
-std::string seedswap_folder(std::string_view folder)
+std::string card_folder(std::string_view folder)
 {
     std::string s(folder);
     for (char& c : s) {
@@ -392,17 +409,18 @@ std::string seedswap_folder(std::string_view folder)
     return s;
 }
 
-SeedSwapResult seedswap_add_dump_dir(std::string_view file, std::string_view folder)
+DumpDirsResult add_dump_dir(LauncherId id, std::string_view file, std::string_view folder)
 {
-    SeedSwapResult r;
-    const std::string dir = seedswap_folder(folder);
-    if (dir.empty()) {
-        klog::warn("launchers", "seedswap: \"{}\" is not a folder to add", std::string(folder));
+    DumpDirsResult r;
+    const DumpDirs* of = dump_dirs_of(id);
+    const std::string dir = card_folder(folder);
+    if (!of || dir.empty()) {
+        klog::warn("launchers", "dump_dirs: \"{}\" is not a folder to add", std::string(folder));
         return r;
     }
-    if (file.size() > SEEDSWAP_READ_LIMIT) {
-        klog::warn("launchers", "seedswap: config.ini is {} bytes, SeedSwap reads {}", file.size(), SEEDSWAP_READ_LIMIT);
-        r.edit = SeedSwapEdit::TooLarge;
+    if (file.size() > DUMP_DIRS_READ_LIMIT) {
+        klog::warn("launchers", "dump_dirs: config.ini is {} bytes, the launcher reads {}", file.size(), DUMP_DIRS_READ_LIMIT);
+        r.edit = DumpDirsEdit::TooLarge;
         return r;
     }
 
@@ -410,17 +428,17 @@ SeedSwapResult seedswap_add_dump_dir(std::string_view file, std::string_view fol
     const Line* key = find_key(file, lines);
     std::vector<std::string> dirs;
     if (key) dirs = split_dirs(file.substr(key->begin + std::string_view(KEY).size(), key->end - key->begin - std::string_view(KEY).size()));
-    klog::verbose("launchers", "seedswap: {} line(s), dump_dirs {}, {} folder(s) listed", lines.size(), key ? "present" : "absent", dirs.size());
+    klog::verbose("launchers", "dump_dirs: {} line(s), dump_dirs {}, {} folder(s) listed", lines.size(), key ? "present" : "absent", dirs.size());
 
-    if (covers(dirs, dir)) {
-        klog::debug("launchers", "seedswap: {} already read", dir);
-        r.edit = SeedSwapEdit::Covered;
+    if (covers(dirs, of->built_in, dir)) {
+        klog::debug("launchers", "dump_dirs: {} already read", dir);
+        r.edit = DumpDirsEdit::Covered;
         return r;
     }
 
-    if (dirs.size() + 1 > SEEDSWAP_MAX_DIRS) {
-        klog::warn("launchers", "seedswap: {} folders listed, {} is the most", dirs.size(), SEEDSWAP_MAX_DIRS);
-        r.edit = SeedSwapEdit::TooManyDirs;
+    if (dirs.size() + 1 > DUMP_DIRS_MAX_DIRS) {
+        klog::warn("launchers", "dump_dirs: {} folders listed, {} is the most", dirs.size(), DUMP_DIRS_MAX_DIRS);
+        r.edit = DumpDirsEdit::TooManyDirs;
         return r;
     }
 
@@ -429,9 +447,9 @@ SeedSwapResult seedswap_add_dump_dir(std::string_view file, std::string_view fol
     if (key) value = std::string(file.substr(key->begin + std::string_view(KEY).size(), key->end - key->begin - std::string_view(KEY).size()));
     while (!value.empty() && (value.back() == ',' )) value.pop_back();
     value += (value.empty() ? "" : ",") + dir;
-    if (value.size() > SEEDSWAP_MAX_VALUE) {
-        klog::warn("launchers", "seedswap: the value would be {} bytes, SeedSwap keeps {}", value.size(), SEEDSWAP_MAX_VALUE);
-        r.edit = SeedSwapEdit::ValueTooLong;
+    if (value.size() > DUMP_DIRS_MAX_VALUE) {
+        klog::warn("launchers", "dump_dirs: the value would be {} bytes, the launcher keeps {}", value.size(), DUMP_DIRS_MAX_VALUE);
+        r.edit = DumpDirsEdit::ValueTooLong;
         return r;
     }
 
@@ -448,65 +466,67 @@ SeedSwapResult seedswap_add_dump_dir(std::string_view file, std::string_view fol
         if (!out.empty() && out.back() != '\n') out += eol;
         out += KEY + value + eol;
     }
-    if (out.size() > SEEDSWAP_READ_LIMIT) {
-        klog::warn("launchers", "seedswap: the result would be {} bytes, SeedSwap reads {}", out.size(), SEEDSWAP_READ_LIMIT);
-        r.edit = SeedSwapEdit::TooLarge;
+    if (out.size() > DUMP_DIRS_READ_LIMIT) {
+        klog::warn("launchers", "dump_dirs: the result would be {} bytes, SeedSwap reads {}", out.size(), DUMP_DIRS_READ_LIMIT);
+        r.edit = DumpDirsEdit::TooLarge;
         return r;
     }
-    r.edit = SeedSwapEdit::Added;
+    r.edit = DumpDirsEdit::Added;
     r.content = std::move(out);
-    klog::debug("launchers", "seedswap: {} added to dump_dirs ({} byte(s))", dir, r.content.size());
+    klog::debug("launchers", "dump_dirs: {} added to dump_dirs ({} byte(s))", dir, r.content.size());
     return r;
 }
 
-std::string seedswap_config_path(const std::string& sd_root)
+std::string dump_dirs_config_path(const std::string& sd_root, LauncherId id)
 {
-    if (is_dir(join(sd_root, "/config/seedswap"))) return join(sd_root, "/config/seedswap/config.ini");
-    if (is_dir(join(sd_root, "/seedswap"))) return join(sd_root, "/seedswap/config.ini");
+    const DumpDirs* of = dump_dirs_of(id);
+    if (!of) return "";
+    for (const char* dir : { of->config, of->older })
+        if (dir && is_dir(join(sd_root, dir))) return join(sd_root, std::string(dir) + "/config.ini");
     return "";
 }
 
-bool seedswap_reads(const std::string& sd_root, const std::string& folder)
+bool dump_dirs_reads(const std::string& sd_root, LauncherId id, const std::string& folder)
 {
-    const std::string dir = seedswap_folder(folder);
+    const std::string dir = card_folder(folder);
     if (dir.empty()) return false;
     std::string content;
-    const std::string path = seedswap_config_path(sd_root);
+    const std::string path = dump_dirs_config_path(sd_root, id);
     if (!path.empty() && is_file(path)) paths::read_file(path, content);
-    return seedswap_add_dump_dir(content, dir).edit == SeedSwapEdit::Covered;
+    return add_dump_dir(id, content, dir).edit == DumpDirsEdit::Covered;
 }
 
-SeedSwapApplied seedswap_apply(const std::string& sd_root, const std::string& folder)
+DumpDirsApplied dump_dirs_apply(const std::string& sd_root, LauncherId id, const std::string& folder)
 {
-    SeedSwapApplied out;
-    const std::string path = seedswap_config_path(sd_root);
+    DumpDirsApplied out;
+    const std::string path = dump_dirs_config_path(sd_root, id);
     if (path.empty()) {
-        klog::info("launchers", "seedswap: no config folder on the card, nothing written");
+        klog::info("launchers", "dump_dirs: no config folder on the card, nothing written");
         out.why = "no config folder";
         return out;
     }
     std::string content;
     if (is_file(path)) {
         struct stat st;
-        if (::stat(path.c_str(), &st) == 0 && (size_t)st.st_size > SEEDSWAP_READ_LIMIT) {
-            klog::warn("launchers", "seedswap: {} is {} bytes, not touched", path, (long long)st.st_size);
-            out.edit = SeedSwapEdit::TooLarge;
-            out.why = "config.ini is larger than SeedSwap reads";
+        if (::stat(path.c_str(), &st) == 0 && (size_t)st.st_size > DUMP_DIRS_READ_LIMIT) {
+            klog::warn("launchers", "dump_dirs: {} is {} bytes, not touched", path, (long long)st.st_size);
+            out.edit = DumpDirsEdit::TooLarge;
+            out.why = "config.ini is larger than the launcher reads";
             return out;
         }
         if (!paths::read_file(path, content)) {
-            klog::warn("launchers", "seedswap: {} cannot be read", path);
+            klog::warn("launchers", "dump_dirs: {} cannot be read", path);
             out.why = "config.ini cannot be read";
             return out;
         }
     }
-    const SeedSwapResult r = seedswap_add_dump_dir(content, folder);
+    const DumpDirsResult r = add_dump_dir(id, content, folder);
     out.edit = r.edit;
-    if (r.edit == SeedSwapEdit::Covered) return out;
-    if (r.edit != SeedSwapEdit::Added) {
-        out.why = r.edit == SeedSwapEdit::TooLarge       ? "the file would pass what SeedSwap reads"
-                  : r.edit == SeedSwapEdit::ValueTooLong ? "dump_dirs would be too long"
-                  : r.edit == SeedSwapEdit::TooManyDirs  ? "dump_dirs would list too many folders"
+    if (r.edit == DumpDirsEdit::Covered) return out;
+    if (r.edit != DumpDirsEdit::Added) {
+        out.why = r.edit == DumpDirsEdit::TooLarge       ? "the file would pass what the launcher reads"
+                  : r.edit == DumpDirsEdit::ValueTooLong ? "dump_dirs would be too long"
+                  : r.edit == DumpDirsEdit::TooManyDirs  ? "dump_dirs would list too many folders"
                                                          : "not a folder to add";
         return out;
     }
@@ -514,20 +534,20 @@ SeedSwapApplied seedswap_apply(const std::string& sd_root, const std::string& fo
     if (is_file(path) && !is_file(bak)) {
         std::string err;
         if (!paths::atomic_write(bak, content, &err)) {
-            klog::warn("launchers", "seedswap: the copy {} failed: {}", bak, err);
+            klog::warn("launchers", "dump_dirs: the copy {} failed: {}", bak, err);
             out.why = "the copy of config.ini failed: " + err;
             return out;
         }
-        klog::debug("launchers", "seedswap: copy kept at {}", bak);
+        klog::debug("launchers", "dump_dirs: copy kept at {}", bak);
     }
     std::string err;
     if (!paths::atomic_write(path, r.content, &err)) {
-        klog::error("launchers", "seedswap: {} not written: {}", path, err);
+        klog::error("launchers", "dump_dirs: {} not written: {}", path, err);
         out.why = "config.ini not written: " + err;
         return out;
     }
     out.written = true;
-    klog::info("launchers", "seedswap: {} added to dump_dirs in {}", folder, path);
+    klog::info("launchers", "dump_dirs: {} added to dump_dirs in {}", folder, path);
     return out;
 }
 

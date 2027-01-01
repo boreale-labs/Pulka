@@ -103,11 +103,11 @@
         "remove_placed_done": "Rimosso da Games",
         "open_in": "Apri in…",
         "open_in_title": "Apri {} in",
-        "open_in_none": "Nessun launcher trovato sulla scheda SD. SeedSwap, nx2-flow, N Launcher e NX2 BreRun vengono cercati in /switch.",
+        "open_in_none": "Nessun launcher trovato sulla scheda SD. SeedSwap, KaiHEN Game Installer, nx2-flow, N Launcher e NX2 BreRun vengono cercati in /switch.",
         "open_in_manual": "Apri {} dal menu degli homebrew.",
-        "open_in_seedswap_body": "SeedSwap non legge ancora {}. Aggiungerlo a dump_dirs nel config.ini di SeedSwap? Le altre impostazioni restano e una copia viene conservata come config.ini.pulka.bak.",
-        "open_in_seedswap_yes": "Aggiungi e apri",
-        "open_in_seedswap_failed": "Le impostazioni di SeedSwap non sono state modificate: {}",
+        "open_in_dump_dirs_body": "{} non legge ancora {}. Aggiungerlo a dump_dirs nel config.ini di {}? Le altre impostazioni restano e una copia viene conservata come config.ini.pulka.bak.",
+        "open_in_dump_dirs_yes": "Aggiungi e apri",
+        "open_in_dump_dirs_failed": "Le impostazioni di {} non sono state modificate: {}",
         "open_in_no_config": "{} non ha ancora una cartella delle impostazioni sulla scheda: aprilo una volta, poi riprova.",
         "open_in_no_reader": "Nessun launcher sulla scheda SD legge questi file.",
         "open_in_folder_body": "{} non legge ancora {}. Impostarla come sua cartella dei giochi? Non elencherà più i giochi in {}. Pulka non sposta e non elimina nulla. Le altre impostazioni restano e una copia di menu.cfg viene conservata come menu.cfg.pulka.bak.",
@@ -1503,7 +1503,7 @@
             "what": "Su una Switch 2, gli homebrew proposti solo per Switch 1 sono nascosti, a meno che non siano già sulla scheda SD. Se attivato, compaiono dopo gli altri e viene chiesta conferma prima di installarli."
         },
         "parts_for": {
-            "what": "nx2-flow legge parti numerate, N Launcher una cartella di parti. NX2 BreRun e SeedSwap leggono entrambe. In automatico si seguono i launcher sulla scheda e si chiede quando ci sono entrambi."
+            "what": "nx2-flow legge parti numerate, N Launcher una cartella di parti. NX2 BreRun, SeedSwap e KaiHEN Game Installer leggono entrambe. In automatico si seguono i launcher sulla scheda e si chiede quando ci sono entrambi."
         }
     },
     "camp": {

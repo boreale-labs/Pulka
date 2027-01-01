@@ -103,11 +103,11 @@
         "remove_placed_done": "Quitado de Games",
         "open_in": "Abrir en…",
         "open_in_title": "Abrir {} en",
-        "open_in_none": "No hay ningún launcher en la tarjeta SD. SeedSwap, nx2-flow, N Launcher y NX2 BreRun se buscan en /switch.",
+        "open_in_none": "No hay ningún launcher en la tarjeta SD. SeedSwap, KaiHEN Game Installer, nx2-flow, N Launcher y NX2 BreRun se buscan en /switch.",
         "open_in_manual": "Abre {} desde el menú de homebrew.",
-        "open_in_seedswap_body": "SeedSwap aún no lee {}. ¿Añadirlo a dump_dirs en el config.ini de SeedSwap? Tus demás ajustes se conservan y se guarda una copia como config.ini.pulka.bak.",
-        "open_in_seedswap_yes": "Añadir y abrir",
-        "open_in_seedswap_failed": "No se cambiaron los ajustes de SeedSwap: {}",
+        "open_in_dump_dirs_body": "{} aún no lee {}. ¿Añadirlo a dump_dirs en el config.ini de {}? Tus demás ajustes se conservan y se guarda una copia como config.ini.pulka.bak.",
+        "open_in_dump_dirs_yes": "Añadir y abrir",
+        "open_in_dump_dirs_failed": "No se cambiaron los ajustes de {}: {}",
         "open_in_no_config": "{} aún no tiene carpeta de ajustes en la tarjeta: ábrelo una vez y vuelve a intentarlo.",
         "open_in_no_reader": "Ningún launcher de la tarjeta SD lee estos archivos.",
         "open_in_folder_body": "{} aún no lee {}. ¿Usarla como su carpeta de juegos? Después ya no mostrará los juegos de {}. Pulka no mueve ni elimina nada. Sus demás ajustes se conservan y se guarda una copia de menu.cfg como menu.cfg.pulka.bak.",
@@ -1503,7 +1503,7 @@
             "what": "En una Switch 2, el homebrew ofrecido solo para Switch 1 se oculta, salvo que ya esté en la tarjeta SD. Si se activa, aparece después de los demás y se pide confirmación antes de instalarlo."
         },
         "parts_for": {
-            "what": "nx2-flow lee partes numeradas y N Launcher una carpeta de partes. NX2 BreRun y SeedSwap leen ambas. En automático se siguen los launchers de la tarjeta y se pregunta si están los dos."
+            "what": "nx2-flow lee partes numeradas y N Launcher una carpeta de partes. NX2 BreRun, SeedSwap y KaiHEN Game Installer leen ambas. En automático se siguen los launchers de la tarjeta y se pregunta si están los dos."
         }
     },
     "camp": {

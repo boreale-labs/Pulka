@@ -33,26 +33,26 @@ void start(const Launcher& l)
     ui::info(aurore::getStr("pulka/library/open_in_manual", l.name));
 }
 
-void seedswap_then_start(const Launcher& l, const std::string& folder)
+void dump_dirs_then_start(const Launcher& l, const std::string& folder)
 {
     const std::string root = paths::sd_root();
-    if (lantern_app::seedswap_config_path(root).empty()) {
-        klog::info("open_in", "seedswap: no settings folder, asked to open it once");
+    if (lantern_app::dump_dirs_config_path(root, l.id).empty()) {
+        klog::info("open_in", "{}: no settings folder, asked to open it once", l.key);
         ui::info(aurore::getStr("pulka/library/open_in_no_config", l.name));
         return;
     }
-    if (lantern_app::seedswap_reads(root, folder)) {
-        klog::debug("open_in", "seedswap already reads {}", folder);
+    if (lantern_app::dump_dirs_reads(root, l.id, folder)) {
+        klog::debug("open_in", "{} already reads {}", l.key, folder);
         start(l);
         return;
     }
-    ui::confirm(aurore::getStr("pulka/library/open_in_seedswap_body", folder), "pulka/library/open_in_seedswap_yes"_i18n,
+    ui::confirm(aurore::getStr("pulka/library/open_in_dump_dirs_body", l.name, folder, l.name), "pulka/library/open_in_dump_dirs_yes"_i18n,
                 [l, folder]() {
                     if (ui::refuse_read_only()) return;
-                    const lantern_app::SeedSwapApplied done = lantern_app::seedswap_apply(paths::sd_root(), folder);
-                    if (!done.written && done.edit != lantern_app::SeedSwapEdit::Covered) {
-                        klog::warn("open_in", "seedswap settings not changed: {}", done.why);
-                        ui::info(aurore::getStr("pulka/library/open_in_seedswap_failed", done.why));
+                    const lantern_app::DumpDirsApplied done = lantern_app::dump_dirs_apply(paths::sd_root(), l.id, folder);
+                    if (!done.written && done.edit != lantern_app::DumpDirsEdit::Covered) {
+                        klog::warn("open_in", "{}: settings not changed: {}", l.key, done.why);
+                        ui::info(aurore::getStr("pulka/library/open_in_dump_dirs_failed", l.name, done.why));
                         return;
                     }
                     start(l);
@@ -117,7 +117,8 @@ void chosen(const Launcher& l, const std::vector<std::string>& files)
     const std::string folder = folder_of(files);
     klog::debug("open_in", "{} chosen, deposit folder {}", l.key, folder);
     switch (l.id) {
-    case LauncherId::SeedSwap: seedswap_then_start(l, folder); return;
+    case LauncherId::SeedSwap:
+    case LauncherId::Kgi: dump_dirs_then_start(l, folder); return;
     case LauncherId::Nx2Flow:
     case LauncherId::NLauncher: games_then_start(l, folder); return;
     case LauncherId::Nx2BreRun: break;
