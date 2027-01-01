@@ -32,7 +32,9 @@ void test_purge()
     put(ROOT / "week.json", 7);
     put(ROOT / "fresh.json", 1);
     put(ROOT / "old.txt", 30);
-    CHECK(cache_purge::purge(ROOT.string(), ".json", 7 * DAY, std::time(nullptr)) == 2);
+    // A second later: time() reads a coarser clock than the files' and could give the second before,
+    // leaving the file of exactly a week one second short of it.
+    CHECK(cache_purge::purge(ROOT.string(), ".json", 7 * DAY, std::time(nullptr) + 1) == 2);
     CHECK(!fs::exists(ROOT / "old.json") && !fs::exists(ROOT / "week.json"));
     CHECK(fs::exists(ROOT / "fresh.json") && fs::exists(ROOT / "old.txt") && fs::is_directory(ROOT / "sub.json"));
     CHECK(cache_purge::purge(ROOT.string(), ".json", 7 * DAY, std::time(nullptr)) == 0);   // nothing the second time
