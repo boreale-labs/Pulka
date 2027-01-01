@@ -163,12 +163,18 @@ bool stands(const install::UnpackPlan& plan, install::Source& src, const std::ve
 {
     FILE*  file = nullptr;
     size_t i = 0;
+    // Its final name, or its `.part` when a cut fell between two renames.
+    const auto where = [&](const PlaceFile& p) {
+        const std::string final_path = absolute(sd_root, p.path);
+        struct stat       st;
+        return ::stat(final_path.c_str(), &st) == 0 ? final_path : absolute(sd_root, part_path(p));
+    };
     const auto same = [&](const uint8_t* data, size_t n) {
         std::vector<uint8_t> there;
         while (n) {
             if (stop && stop->load()) return false;
             if (i >= out.size()) return false;
-            if (!file && !(file = std::fopen(absolute(sd_root, out[i].path).c_str(), "rb"))) return false;
+            if (!file && !(file = std::fopen(where(out[i]).c_str(), "rb"))) return false;
             const size_t take = (size_t)std::min<uint64_t>(n, out[i].size - (uint64_t)ftello(file));
             there.resize(take);
             if (std::fread(there.data(), 1, take, file) != take || !std::equal(there.begin(), there.end(), data)) return false;
@@ -248,6 +254,10 @@ PlaceResult convert_placed(const std::vector<PlaceFile>& staged, Placement what,
     };
     if (taken(files, sd_root, ours)) {
         if (stands(*plan, src, files, sd_root, stop)) {
+            if (!name_parts(files, sd_root, &out.why)) {
+                klog::warn("convert", "{}", out.why);
+                return out;
+            }
             klog::info("convert", "the card holds this very result already: kept");
             return done();
         }

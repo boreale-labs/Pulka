@@ -485,6 +485,13 @@ Outcome run_place(const download::Job& job, const lantern_kit::Server& server, c
         for (const auto& p : plan) n += std::min(file_size(root + lantern_app::part_path(p)), p.size);
         return n;
     };
+    // Pulka quitting: the job pauses where it is, as an install does.
+    const auto leaving = [ctl]() {
+        if (!ui::quitting() || ctl->stop) return;
+        ctl->pause = true;
+        ctl->stop = true;
+        klog::info("place", "app quitting: job pauses");
+    };
     const auto fetched = download_sources::fetch_from_any(chooser, [&](const download::Place& place) -> download_sources::Fetched {
         used = place.server_id;
         const auto                 servers = lantern_kit::load_servers();
@@ -498,6 +505,7 @@ Outcome run_place(const download::Job& job, const lantern_kit::Server& server, c
         const auto part = download_sources::fetch_or_without(*from, permit, [&](const lantern_app::Permit& without) -> download_sources::Fetched {
             request.without = without;
             got = lantern_app::place_package(platform, *from, request, plan, root, connections, piece, &ctl->stop, [&](uint64_t n) {
+                leaving();
                 const auto t = std::chrono::steady_clock::now();
                 if (t - last < std::chrono::milliseconds(500) && n < job.size) return;
                 last = t;
@@ -536,6 +544,7 @@ Outcome run_place(const download::Job& job, const lantern_kit::Server& server, c
             return ::statvfs(root.c_str(), &now) == 0 ? (uint64_t)now.f_bavail * now.f_frsize : UINT64_MAX;
         };
         got = lantern_app::convert_placed(plan, converted_placement(job), root, ours, &ctl->stop, [&](uint64_t done, uint64_t total) {
+            leaving();
             aurore::sync([hooks, done, total]() {
                 if (hooks.converting) hooks.converting(done, total);
             });

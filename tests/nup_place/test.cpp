@@ -387,6 +387,33 @@ void test_remove_stays_under_games()
     CHECK(b.load(path) && b.all().empty());
 }
 
+// A version placed again under the same name spelled otherwise: the card has one file, which stays.
+void test_commit_keeps_the_file_across_case()
+{
+    TempDir tmp("nup_case");
+    const std::string path = tmp.path() + "/placed.json";
+    fs::write(tmp.path() + "/Games/Case [0100ABCD00010000][v0].nup", "one");
+    CHECK(commit_placed(path, tmp.path(), record(0, { "/games/case [0100ABCD00010000][v0].nup" })).empty());
+    CHECK(commit_placed(path, tmp.path(), record(0, { "/Games/Case [0100ABCD00010000][v0].nup" })).empty());
+    CHECK(fs::exists(tmp.path() + "/Games/Case [0100ABCD00010000][v0].nup"));
+}
+
+// Placed under a folder chosen before: not touched, but said and still listed.
+void test_remove_says_what_is_in_an_earlier_folder()
+{
+    TempDir tmp("nup_moved");
+    const std::string path = tmp.path() + "/placed.json";
+    fs::write(tmp.path() + "/mine/a.nup", "a");
+    fs::write(path, "{\"schema\": 1, \"placed\": [{\"app_id\": \"0100ABCD00010000\", \"version_code\": 1, "
+                    "\"files\": [\"/mine/a.nup\"]}]}");
+    set_deposit(DEFAULT_DEPOSIT);
+    std::string why;
+    CHECK(remove_placed(path, tmp.path(), "0100ABCD00010000", &why).size() == 1);
+    CHECK(fs::exists(tmp.path() + "/mine/a.nup"));
+    PlacedBook b;
+    CHECK(b.load(path) && b.all().size() == 1);
+}
+
 // The deposit folder: a launcher's own, refused when it is not a folder to write to, and the plan follows it.
 void test_deposit_folder()
 {
@@ -517,6 +544,8 @@ int main()
     test_book_keeps_unknown_keys();
     test_commit_replaces_older_version_only_after();
     test_remove_stays_under_games();
+    test_commit_keeps_the_file_across_case();
+    test_remove_says_what_is_in_an_earlier_folder();
     test_deposit_folder();
     test_never_over_another_file();
     test_read_back();

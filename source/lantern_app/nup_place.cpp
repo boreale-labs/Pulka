@@ -161,8 +161,10 @@ class PartSink final : public lantern::DownloadSink
 // The SHA-256 state after the first `have` bytes of the plan's files, each
 // read at `where` says.
 bool hash_prefix(const std::vector<PlaceFile>& plan, const std::function<std::string(const PlaceFile&)>& where,
-                 uint64_t have, lantern::Sha256::State* out, const std::atomic<bool>* stop = nullptr)
+                 uint64_t have, lantern::Sha256::State* out, const std::atomic<bool>* stop = nullptr,
+                 const std::function<void()>& tick = {})
 {
+    uint64_t chunks = 0;
     lantern::Sha256                   sha;
     std::array<std::byte, 64 * 1024> buf;
     uint64_t                          left = have;
@@ -173,6 +175,8 @@ bool hash_prefix(const std::vector<PlaceFile>& plan, const std::function<std::st
         uint64_t in_part = std::min(left, p.size);
         left -= in_part;
         while (in_part > 0) {
+            // A read-back of gigabytes: the caller looks now and then whether to stop.
+            if (tick && ++chunks % 64 == 0) tick();
             const size_t n = stop && stop->load() ? 0 : std::fread(buf.data(), 1, (size_t)std::min<uint64_t>(in_part, buf.size()), f);
             if (n == 0) {
                 std::fclose(f);
@@ -269,12 +273,30 @@ bool already_there(const std::vector<PlaceFile>& plan, const std::string& sd_roo
 
 }   // namespace
 
+bool staged_whole(const std::vector<PlaceFile>& plan, const std::string& sd_root, const std::string& sha256, uint64_t size,
+                  const std::atomic<bool>* stop)
+{
+    const auto digest = lantern::digest_from_hex(sha256);
+    if (!digest || size == 0 || plan.empty()) return false;
+    uint64_t total = 0;
+    for (const PlaceFile& p : plan) {
+        if (!safe_path(p.path) || size_of(absolute(sd_root, part_path(p))) != p.size) return false;
+        total += p.size;
+    }
+    if (total != size) return false;
+    const auto             parts = [&](const PlaceFile& p) { return absolute(sd_root, part_path(p)); };
+    lantern::Sha256::State state;
+    return hash_prefix(plan, parts, size, &state, stop) && matches(state, *digest);
+}
+
 // A path the placement may write or delete: under the deposit folder (or the
 // default ones, /Games/ and /games/, where an earlier setting may have placed files), no `..`, no
 // control character. What placed.json says is read from a card anyone can edit.
 bool safe_path(const std::string& path)
 {
-    if (!(path.starts_with(s_deposit) || path.starts_with(DEFAULT_DEPOSIT) || path.starts_with(LAUNCHER_DEPOSIT)) || path.size() > 1024)
+    if (!(path.starts_with(s_deposit) || path.starts_with(DEFAULT_DEPOSIT) || path.starts_with(LAUNCHER_DEPOSIT) ||
+          path.starts_with(NX2FLOW_DEPOSIT)) ||
+        path.size() > 1024)
         return false;
     for (const unsigned char c : path)
         if (c < 0x20 || c == 0x7f) return false;
@@ -356,7 +378,7 @@ std::string resolve_deposit(std::string_view configured, bool can_install)
 
 std::vector<std::string> deposit_choices(bool can_install)
 {
-    return { can_install ? DEFAULT_DEPOSIT : LAUNCHER_DEPOSIT, "/nx2-flow/games/" };
+    return { can_install ? DEFAULT_DEPOSIT : LAUNCHER_DEPOSIT, NX2FLOW_DEPOSIT };
 }
 
 void set_deposit(std::string_view folder)
@@ -555,7 +577,10 @@ PlaceResult place_nup(lantern::Client& client, const PackageRequest& request, co
             return out;
         }
     lantern::Sha256::State back;
-    if (!hash_prefix(plan, parts, request.size, &back, stop) || !matches(back, *digest)) {
+    const auto tick = [&]() {
+        if (progress) progress(request.size);
+    };
+    if (!hash_prefix(plan, parts, request.size, &back, stop, tick) || !matches(back, *digest)) {
         if (stop && stop->load()) {
             out.stopped = true;
             klog::info("place", "stopped while reading back: the parts are kept");
@@ -709,15 +734,32 @@ std::map<std::string, int64_t> PlacedBook::versions() const
 
 namespace
 {
+// Whether a path reads as a package Pulka placed (`x.nup`, `x.nsp.001`, `x.nup/00`), whatever its folder.
+bool package_path(const std::string& path)
+{
+    const std::string p = lower(path);
+    if (p.find("/../") != std::string::npos) return false;
+    for (const char* ext : { ".nup", ".nsp", ".nsz", ".xci", ".xcz" }) {
+        const size_t at = p.rfind(ext);
+        if (at == std::string::npos) continue;
+        const std::string rest = p.substr(at + 4);
+        if (rest.empty() || (rest.size() > 1 && (rest[0] == '.' || rest[0] == '/') && part_leaf(rest.substr(1)))) return true;
+    }
+    return false;
+}
+
 // The files of `old` that are not in `keep`, deleted; the paths that stay.
 std::vector<std::string> delete_files(const std::vector<std::string>& files, const std::set<std::string>& keep,
                                       const std::string& sd_root)
 {
     std::vector<std::string> left;
     for (const std::string& f : files) {
-        if (keep.count(f)) continue;
+        // The card takes no notice of case: a name kept under another spelling is the same file.
+        if (keep.count(lower(f))) continue;
         if (!safe_path(f)) {
+            // Placed under a folder chosen before: still listed, and said, rather than forgotten.
             klog::warn("place", "a path of the book is outside {}: not touched", s_deposit);
+            if (package_path(f) && exists(absolute(sd_root, f))) left.push_back(f);
             continue;
         }
         const std::string abs = absolute(sd_root, f);
@@ -751,12 +793,14 @@ std::string commit_placed(const std::string& book_path, const std::string& sd_ro
     if (old) {
         older = old->files;
         for (const std::string& f : old->files)
-            if (std::find(both.files.begin(), both.files.end(), f) == both.files.end()) both.files.push_back(f);
+            if (std::ranges::none_of(both.files, [&](const std::string& b) { return lower(b) == lower(f); }))
+                both.files.push_back(f);
     }
     // Both listed first, so a cut between the two writes leaves nothing unlisted.
     book.put(both);
     if (!book.save(book_path)) return "placed.json could not be written";
-    const std::set<std::string> keep(fresh.files.begin(), fresh.files.end());
+    std::set<std::string> keep;
+    for (const std::string& f : fresh.files) keep.insert(lower(f));
     std::vector<std::string>    left = delete_files(older, keep, sd_root);
     PlacedRecord                final_rec = fresh;
     final_rec.files.insert(final_rec.files.end(), left.begin(), left.end());   // what stays is still listed

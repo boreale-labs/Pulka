@@ -480,6 +480,8 @@ void take_turn()
     if (s_running.empty()) return start_next();
     const download::Job* running = find(s_running);
     if (!s_control || !running || s_control->stop) return;   // it is stopping: what comes next takes it
+    // A conversion works on the card alone: it holds no turn at a server, and starting it over would lose it.
+    if (s_live.converting) return;
     if (running->server_id == s_turn && !s_pass.in_the_way(s_jobs, s_running)) {
         s_turn.clear();
         return;

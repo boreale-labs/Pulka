@@ -575,6 +575,15 @@ PlaceResult place_package(Platform& platform, const lantern_kit::Server& server,
                           const std::vector<PlaceFile>& plan, const std::string& sd_root, int connections, uint64_t piece,
                           const std::atomic<bool>* stop, const std::function<void(uint64_t)>& progress, const std::set<std::string>& ours, bool staged)
 {
+    // A file to convert that an earlier try fetched whole: its server is not needed.
+    if (staged && staged_whole(plan, sd_root, request.sha256, request.size, stop)) {
+        klog::info("place", "the file is on the card whole and matches: no server asked");
+        if (progress) progress(request.size);
+        PlaceResult out;
+        out.ok = true;
+        out.files = plan;
+        return out;
+    }
     const auto once = [&]() {
         PlaceResult out;
         if (request.without) {

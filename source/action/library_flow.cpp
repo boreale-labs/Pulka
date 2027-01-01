@@ -1226,12 +1226,23 @@ GameLines game_lines(const std::shared_ptr<const Loaded>& data, size_t index, co
     std::string unread;   // the formats placed that no launcher on the card reads
     // What was placed in Games for a launcher can be taken out again (the launcher's own saves stay).
     // Its Switch 2 Edition first when both were placed: the other one is offered once that is gone.
-    if (const auto done = placed(); library::has_game(done, t.id)) {
+    // An update or add-on placed without its base game is taken out here too.
+    const auto done = placed();
+    const auto alone = [&]() {
+        return std::ranges::any_of(done, [&](const auto& other) {
+            return !library::is_edition(other.first) && library::base_of(other.first) == t.id;
+        });
+    };
+    if (library::has_game(done, t.id) || alone()) {
         const uint64_t placed_edition = library::installed_edition(done, t.id);
         const uint64_t id = placed_edition ? placed_edition : t.id;
         const std::string name = t.name;
         const std::vector<lantern_app::Launcher> launchers = lantern_app::installed_launchers(paths::sd_root());
-        const std::vector<std::string>           files = placed_files(id);
+        std::vector<std::string>                 files = placed_files(id);
+        if (files.empty() && !library::is_edition(id))
+            for (const auto& [other, version] : done)
+                if (!library::is_edition(other) && library::base_of(other) == id)
+                    for (std::string& f : placed_files(other)) files.push_back(std::move(f));
         if (!launchers.empty() && lantern_app::launchers_taking(launchers, files).empty()) unread = formats_of(files);
         if (launcher::can_launch() && !launchers.empty())
             out.more.emplace_back("pulka/library/open_in"_i18n, [name, files]() { open_in_flow::open(name, files); }, "bolt");
