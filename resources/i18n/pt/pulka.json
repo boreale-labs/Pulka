@@ -28,6 +28,9 @@
         "exit_downloads": "Prima B novamente para sair: as transferências ficarão em pausa"
     },
     "library": {
+        "no_library": "Este servidor não tem biblioteca de jogos",
+        "games_off": "Os jogos deste servidor estão desativados",
+        "no_games_any": "Nenhum servidor apresentado disponibiliza jogos",
         "empty_title": "Ainda não há servidor de biblioteca",
         "empty_text": "Adicione o seu servidor Lantern ou procure um nesta rede.",
         "add_server": "Adicionar um servidor",

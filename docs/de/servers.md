@@ -105,6 +105,8 @@ Die Seite eines Servers listet auf, was er mit dieser Konsole tun kann. Jede Zei
 
 Ein Server kann die Sicherungen oder die Spielstände verlangen: Er sagt es, bevor er nach einem Anmeldecode fragt, und eine bereits verbundene Konsole wird nie blockiert. Wer einen als erforderlich angenommenen Dienst ausschaltet, wird zuerst gewarnt: Pulka nutzt diesen Server dann nicht mehr, bis der Dienst wieder ein ist.
 
+Auf derselben Seite gibt es für jede Funktionsgruppe, die der Server anbietet, einen Schalter: **Spiele**, **Spielinfos und Bilder**, **Homebrew**, **Cheats**, **Spielewünsche**, **Für diese Konsole bereitgelegte Spiele**, **Wunschliste und Abos**, **Ranglisten**, **Spiegelserver und Konsolen in der Nähe**, **Ohne den Server weitermachen** und **Partnerserver**. Anfangs sind alle an. Ist einer aus, fragt Pulka den Server nicht danach und zeigt nichts davon; auf der Karte wird nichts gelöscht. Wer **Für diese Konsole bereitgelegte Spiele** ausschaltet, teilt dem Server auch mit, keine zu senden. Führt ein Server keine Spielebibliothek, sagt der *Katalog* das, statt eine leere Liste zu zeigen.
+
 ## Verschlüsselte Sicherungen von Pulka
 
 Wenn der Server es anbietet und sein Betreiber es eingeschaltet hat, bewahrt **Verschlüsselte Sicherungen** (*Verbindungen* oder die Seite des Servers) dort eine Kopie von Pulka auf: die Einstellungen, Ihre Wunschliste und die Spiele, die nicht mehr vorgeschlagen werden sollen. Sie wird auf der Konsole verschlüsselt, bevor sie gesendet wird: Der Server kann sie nicht lesen. Nie enthalten: Ihre Server und deren Zugänge, ein Schlüssel oder die Adressen, die Sie eingegeben haben (Titeldatenbanken, Zeitserver).

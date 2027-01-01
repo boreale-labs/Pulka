@@ -28,6 +28,9 @@
         "exit_downloads": "Noch einmal B zum Beenden: Die Downloads werden angehalten"
     },
     "library": {
+        "no_library": "Dieser Server hat keine Spielebibliothek",
+        "games_off": "Die Spiele dieses Servers sind ausgeschaltet",
+        "no_games_any": "Kein angezeigter Server liefert Spiele",
         "empty_title": "Noch kein Bibliotheksserver",
         "empty_text": "Fügen Sie Ihren Lantern-Server hinzu oder suchen Sie einen in diesem Netzwerk.",
         "add_server": "Server hinzufügen",

@@ -105,6 +105,8 @@ La página de un servidor enumera lo que puede hacer con esta consola; cada lín
 
 Un servidor puede exigir los respaldos o las partidas: lo dice antes de pedir un código de inicio de sesión, y una consola ya conectada nunca queda bloqueada. Desactivar un servicio que aceptaste como obligatorio avisa primero: Pulka deja entonces de usar ese servidor hasta que vuelva a estar activado.
 
+En la misma página hay un interruptor por cada familia que ofrece el servidor: **Juegos**, **Fichas e imágenes de juegos**, **Homebrew**, **Trucos**, **Solicitudes de juegos**, **Juegos dejados para esta consola**, **Deseos y seguimientos**, **Clasificaciones**, **Espejos y consolas cercanas**, **Seguir sin el servidor** y **Servidores asociados**. Al principio todos están activados. Si apagas uno, Pulka no se lo pide al servidor ni lo muestra, y no borra nada de lo guardado en la tarjeta. Al apagar **Juegos dejados para esta consola**, el servidor recibe además el aviso de no enviar ninguno. Con un servidor sin biblioteca de juegos, el *Catálogo* lo dice en vez de mostrar una lista vacía.
+
 ## Respaldos cifrados de Pulka
 
 Cuando el servidor lo ofrece y quien lo administra lo activó, **Respaldos cifrados** (*Conexiones*, o la página del servidor) guarda ahí una copia de Pulka: su configuración, tu lista de deseos y los juegos que no quieres que se te sugieran. Se cifra en la consola antes de salir: el servidor no puede leerla. Nunca incluye tus servidores ni sus accesos, ninguna clave, ni las direcciones que escribiste (bases de títulos, servidores de hora).

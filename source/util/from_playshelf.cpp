@@ -207,7 +207,7 @@ size_t move_or_drop(const std::string& from, const std::string& to, const std::s
 }
 
 // The registry's entry keeps what the user or another version put in it, and
-// registry::write() puts the new name in; the bell is written whole again at
+// registry_flow::write() puts the new name in; the bell is written whole again at
 // each start.
 size_t boreale_files(const std::string& sd_root, Lines* lines)
 {

@@ -28,6 +28,9 @@
         "exit_downloads": "Appuyez de nouveau sur B pour quitter : les téléchargements seront mis en pause"
     },
     "library": {
+        "no_library": "Ce serveur n’a pas de bibliothèque de jeux",
+        "games_off": "Les jeux de ce serveur sont désactivés",
+        "no_games_any": "Aucun serveur affiché ne donne de jeux",
         "empty_title": "Pas encore de serveur de bibliothèque",
         "empty_text": "Ajoutez votre serveur Lantern, ou trouvez-en un sur ce réseau.",
         "add_server": "Ajouter un serveur",

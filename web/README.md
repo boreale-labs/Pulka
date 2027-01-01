@@ -18,7 +18,7 @@ that Windows shows the flags too), the sites' `marks/` and the `landscape/`;
 `branding/mark.svg` is Pulka's. The language menu lists the 15 languages,
 each with its flag, the page's marked (Esc or a click elsewhere closes it,
 the focus back on the button; ↓ on the button opens it at the language in
-use, the arrows, Home and End move through it); `simulator.js` builds it.
+use, the arrows, Home and End move through it); the kit's `simulator.js` builds it.
 
 ## The demo library server
 
@@ -63,7 +63,7 @@ none of a real game's names, characters or pictures. 24 are on the server,
     game's logo would be; a series' name sits above in a badge.
   - The screenshots carry a head-up display of their kind of game: hearts
     and a map, a race's place and lap, a battle's cards, a farm's day…
-  - How: the scenes are SVG (`tools/web_demo_scenes.py`), rendered in
+  - How: the scenes are SVG (`library/boreale-kit/tools/art_scenes.py`), rendered in
     Chromium through Playwright, then saved as JPEG with Pillow.
     `make web ART_PYTHON=…` picks the Python that has both;
     `CHROMIUM=…` uses another Chromium than Playwright's.
@@ -174,11 +174,11 @@ simulated console as it starts, and fetches the title database
 - **Tour** (`tour=1`): Horizon's Home, Library and Catalogue, a game's page and its install,
   the Downloads and the Preferences, a line above the screen for each, in the
   page's language; the sidebar's tabs with `look=boreale` (`TOUR`,
-  `TOUR_SIDEBAR` in `simulator.js`).
+  `TOUR_SIDEBAR` in the kit's `simulator.js`).
 - **Report a problem** opens a new issue with the steps link, the build,
   the browser and the end of the log (as much as a URL takes). Until
   Pulka has a release and its issues, the button says "soon" and does
-  nothing (`REPORTS` in `simulator.js`), like the site's footer.
+  nothing (`REPORTS` in the kit's `simulator.js`), like the site's footer.
 - `<body data-pulka>` says where Pulka is: `loading`, `running`,
   `ready` (its first screen is up, `start-up: first screen ready` in its
   log), `error`.
@@ -219,7 +219,7 @@ builds `build-web/simulator/`; `make web-serve` serves it at
   `/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc` (Debian and
   Ubuntu's `fonts-noto-cjk`), or `-DPULKA_WEB_CJK_FONT=<file>`; without
   one, the build goes on with a warning and those languages show boxes.
-- The page: `index.html`, `simulator.js`; `sim_logic.js`,
+- The page: `index.html` and `app.js` (what is Pulka's: its names, settings and steps); the kit's (`library/boreale-kit/web/`) `simulator.js` and `sim_logic.js`,
   what of it touches neither the page nor Pulka (the languages, the URL,
   the variables, the steps' format), tested with Node (`node --test
   tests/web_page/*.test.js`, CI); `params.json`, the panel's entries;
@@ -229,7 +229,7 @@ builds `build-web/simulator/`; `make web-serve` serves it at
   matches a variable, a language of the console has no catalog, or English
   lacks a text.
 - **Threads need a cross-origin isolated page** (the COOP / COEP headers).
-  GitHub Pages cannot send them, so `sw.js` adds them from a service worker,
+  GitHub Pages cannot send them, so the kit's `sw.js` adds them from a service worker,
   which reloads the page once on the first visit. `serve.py` sends them
   itself.
 - **The next visits, and offline**: `sw.js` keeps Pulka's files
@@ -247,12 +247,12 @@ builds `build-web/simulator/`; `make web-serve` serves it at
   also counts what is done here, `sim` and a word: `started`, `played` (the
   first press), `tour`, `tour finished`, a preset or a scene to try, a
   tool, the theme (`data-audience` in `index.html`, `borealeCount()` in
-  `simulator.js`); never a setting's value, the log or a steps link. The
+  the kit's `simulator.js`); never a setting's value, the log or a steps link. The
   sites menu links to the privacy and legal notice (boreale.dev's).
   Its links to our other sites carry `utm_source=pulka&utm_medium=nav`
   (`SITE_TAGS`), for Umami's *UTM* report; a visit's own tags stay out of
   the links the page makes (`toQuery()`), so a shared link does not carry them.
-- **The smoke test** (`tools/web_smoke.py`, CI's `web` workflow): the build
+- **The smoke test** (the kit's `web_smoke.py`, with `tools/web_smoke_app.py` for what is Pulka's; CI's `web` workflow): the build
   in headless Chromium (Playwright, WebGL 2 from SwiftShader) must reach its
   first screen in each kind of start, open in Horizon and go through its
   places, play what to try first, go through every tab of the sidebar,
@@ -262,7 +262,7 @@ builds `build-web/simulator/`; `make web-serve` serves it at
   headers as GitHub Pages does, be isolated by `sw.js`, keep Pulka's
   files and start offline. A page error fails it. Its scenarios run a few at
   once (`WEB_SMOKE_JOBS`); `WEB_SMOKE_ONLY=tour,keep` runs some of them.
-  Locally, after `make web`: `python3 tools/web_smoke.py build-web/simulator
+  Locally, after `make web`: `python3 library/boreale-kit/tools/web_smoke.py build-web/simulator
   build-web/shots` (with `pip install playwright` and `playwright install
   chromium`).
 

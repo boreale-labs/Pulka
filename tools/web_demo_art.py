@@ -23,7 +23,7 @@ folder:
   (titledb/list.cpp): names, studios, releases, the coming ones among them.
 
 Every picture is drawn here, the same at every run: a scene of its kind
-(tools/web_demo_scenes.py: an open sky of islands, a kart track, a harbour
+(library/boreale-kit/tools/art_scenes.py: an open sky of islands, a kart track, a harbour
 village…) in the game's colours, as SVG rendered in Chromium; on the icon,
 framed on the scene's subject, its name in Sora (resources/font, OFL) as a
 logo; on the screenshots, a head-up display of its kind of game. Nothing of
@@ -44,8 +44,10 @@ import sys
 from PIL import Image
 
 import chromium_path
-import web_demo_scenes as scenes
 import web_demo_sources as sources
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "library", "boreale-kit", "tools"))
+import art_scenes as scenes  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FONT = os.path.join(ROOT, "resources", "font", "sora_bold_latin.ttf")

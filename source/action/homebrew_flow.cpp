@@ -21,6 +21,7 @@
 #include "library/catalog.hpp"
 #include "library/server_reason.hpp"
 #include "ui/ui.hpp"
+#include "util/services.hpp"
 #include "util/free_comm.hpp"
 #include "util/klog.hpp"
 #include "util/paths.hpp"
@@ -67,7 +68,7 @@ void read_book()
 std::vector<lantern_kit::Server> paired()
 {
     std::vector<lantern_kit::Server> out = lantern_kit::load_servers();
-    std::erase_if(out, [](const lantern_kit::Server& s) { return s.uid.empty(); });
+    std::erase_if(out, [](const lantern_kit::Server& s) { return s.uid.empty() || !services::on(s.uid, services::Extra::HOMEBREW); });
     return out;
 }
 

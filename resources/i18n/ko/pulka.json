@@ -28,6 +28,9 @@
         "exit_downloads": "B 버튼을 한 번 더 누르면 종료됩니다. 다운로드는 일시 정지됩니다"
     },
     "library": {
+        "no_library": "이 서버에는 게임 라이브러리가 없습니다",
+        "games_off": "이 서버의 게임이 꺼져 있습니다",
+        "no_games_any": "표시된 서버 중 게임을 제공하는 곳이 없습니다",
         "empty_title": "아직 라이브러리 서버가 없습니다",
         "empty_text": "Lantern 서버를 추가하거나 이 네트워크에서 찾아보세요.",
         "add_server": "서버 추가",

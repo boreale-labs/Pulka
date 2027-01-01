@@ -164,6 +164,8 @@ void ShoreCatalogue::present()
         const auto saved = ui::guarded(this->alive, [this](const std::string& id) { this->servers.saved(id); });
         offered.push_back({ "add_server", "server", "pulka/library/add_server"_i18n, [saved]() { library_flow::add(saved); } });
         offered.push_back({ "discover", "search", "pulka/library/discover"_i18n, [saved]() { library_flow::discover(saved); } });
+    } else if (const std::string cut = this->servers.no_games(); !cut.empty()) {
+        reason = { cut, "" };
     } else if (this->all.empty()) {
         if (this->servers.reading() || library_flow::loading()) reason.title = "pulka/library/loading"_i18n;
         else if (const ShelfServers::Unread* unread = this->servers.first_unread()) {

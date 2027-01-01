@@ -63,11 +63,11 @@ RENDERER := $(if $(GL),-DAURORE_GRAPHICS=GL3,-DAURORE_GRAPHICS=DEKO3D)
 # (cmake/bundle_sysmodules.cmake). It follows the submodule: a release's
 # published file on a vX.Y.Z tag, else compiled from the commit, which takes
 # boreale-kit's console helpers from the sibling submodule and needs devkitPro.
-# Either way it says what it is (tools/carry_agent.py).
+# Either way it says what it is (library/boreale-kit/tools/carry_agent.py).
 AGENT_DIR := library/boreale-link/agent
 CARRIED   := build-agent
 agent:
-	@MAKE="$(MAKE)" CARRY_RELEASE_ONLY="$(PULKA_RELEASE)" python3 tools/carry_agent.py $(CARRIED)
+	@MAKE="$(MAKE)" CARRY_RELEASE_ONLY="$(PULKA_RELEASE)" python3 library/boreale-kit/tools/carry_agent.py $(CARRIED)
 
 all: agent
 	@cmake -B $(BUILD) -S . -DAURORE_PLATFORM=SWITCH $(RENDERER) $(CMAKE_ARGS)
@@ -76,12 +76,12 @@ all: agent
 	@cp $(BUILD)/$(TARGET).nacp $(TARGET).nacp
 
 # A Switch 2 (libounce, a libnx fork, drawn with drako3d): the same code, built with ounce-devkit's toolchain
-# (docs/contributing/build.md). The agent goes in as a kaiHEN plugin (tools/carry_agent.py --switch2), not as a
+# (docs/contributing/build.md). The agent goes in as a kaiHEN plugin (library/boreale-kit/tools/carry_agent.py --switch2), not as a
 # sysmodule; it compiles only: no installer,
 # and the build has never run on a console. The result is pulka-switch2.nro.
 SWITCH2_BUILD := build-switch2
 switch2:
-	@MAKE="$(MAKE)" python3 tools/carry_agent.py --switch2 $(CARRIED)-switch2
+	@MAKE="$(MAKE)" python3 library/boreale-kit/tools/carry_agent.py --switch2 $(CARRIED)-switch2
 	@. "$$DEVKITPRO/switch2vars.sh" && aarch64-none-elf-cmake -B $(SWITCH2_BUILD) -S . -DAURORE_PLATFORM=SWITCH2 \
 	    -DAURORE_GRAPHICS=DEKO3D $(CMAKE_ARGS) && cmake --build $(SWITCH2_BUILD) --target $(TARGET).nro -j $(JOBS)
 	@cp $(SWITCH2_BUILD)/$(TARGET).nro $(TARGET)-switch2.nro
@@ -112,7 +112,7 @@ WEB_DEMO_SOURCES := tools/web_demo.cpp $(KIT)/util/aes.cpp source/install/rsa.cp
 	$(CXX) -std=c++23 -O1 -isystem library/lantern-sdk/cpp/include -Isource -Isource/kit -I$(KIT) -Itests -Itests/install -Ilibrary/boreale-kit/tests -isystem library/aurore/library/include \
 	    -Wall -Wextra -Wshadow -Werror $(WEB_DEMO_SOURCES) $(BUILD)/lantern-host/liblantern.a -lzstd -lz -o $@
 ART_PYTHON ?= python3
-%/demo/lantern/apps.json: %/web_demo tools/web_demo_games.json tools/web_demo_art.py tools/web_demo_scenes.py tools/web_demo_sources.py
+%/demo/lantern/apps.json: %/web_demo tools/web_demo_games.json tools/web_demo_art.py library/boreale-kit/tools/art_scenes.py tools/web_demo_sources.py
 	@rm -rf $*/demo
 	@$(if $(filter $*,$(DESKTOP)),PULKA_DEMO_DAY=2026-10-08 )$*/web_demo $*/demo tools/web_demo_games.json
 	@$(ART_PYTHON) tools/web_demo_art.py tools/web_demo_games.json $*/demo || { rm -rf $*/demo; exit 1; }
@@ -186,7 +186,7 @@ $(LANTERN_LIB): $(wildcard library/lantern-sdk/cpp/CMakeLists.txt library/lanter
 # The kit's connection to a server (lantern_kit/, its suites are the kit's), under Pulka's own reading of it.
 LANTERN_SESSION := $(KIT)/util/clear_link.cpp $(KIT)/lantern_kit/session.cpp $(KIT)/lantern_kit/backup_offer.cpp $(KIT)/util/services.cpp $(KIT)/lantern_kit/server.cpp $(C)/util/safe_text.cpp \
                    $(KIT)/lantern_kit/maintenance.cpp $(KIT)/util/maintenance.cpp $(KIT)/util/date.cpp \
-                   $(KIT)/lantern_kit/line.cpp $(KIT)/util/waiting_line.cpp
+                   $(KIT)/lantern_kit/line.cpp $(KIT)/util/waiting_line.cpp $(KIT)/lantern_kit/server_probe.cpp $(KIT)/util/app_backup.cpp
 # Lantern's apps and sections as the neutral catalogue.
 lantern_catalog_SRC   := source/lantern_app/catalog_map.cpp source/library/catalog.cpp source/library/facts.cpp source/library/services.cpp $(KIT)/util/sha256.cpp $(KIT)/util/paths.cpp tests/lantern_catalog/test.cpp
 lantern_catalog_FLAGS := $(TEST_CXXFLAGS) $(LANTERN_INC)
@@ -780,9 +780,6 @@ fuzz:
 check: test
 	python3 tools/check_resources.py .
 	python3 tools/check_sources.py --allow-unreleased-pins .
-	python3 tools/test_pack_catalogs.py
-	python3 tools/test_boreale_shot.py
-	python3 tools/test_carry_agent.py
 	python3 tools/gen_compat.py . $(BUILD)/compat.json
 	REPORT_QR_FIXTURE=$(BUILD)/report_qr.fixture $(BUILD)/host-tests/report_qr >/dev/null
 	python3 tests/decode_report/test.py $(BUILD)/report_qr.fixture

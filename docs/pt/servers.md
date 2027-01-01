@@ -105,6 +105,8 @@ A página de um servidor enumera o que ele pode fazer com esta consola; cada lin
 
 Um servidor pode exigir as cópias ou os dados de jogo: diz isso antes de pedir um código de início de sessão, e uma consola já ligada nunca é bloqueada. Desativar um serviço aceite como obrigatório avisa primeiro: o Pulka deixa então de usar esse servidor até voltar a estar ativado.
 
+Na mesma página há um interruptor para cada família que o servidor oferece: **Jogos**, **Fichas e imagens dos jogos**, **Homebrew**, **Batotas**, **Pedidos de jogos**, **Jogos deixados para esta consola**, **Desejos e jogos seguidos**, **Classificações**, **Espelhos e consolas próximas**, **Continuar sem o servidor** e **Servidores associados**. No início estão todos ligados. Se desligar um, o Pulka deixa de o pedir ao servidor e de o mostrar, sem apagar nada do cartão. Desligar **Jogos deixados para esta consola** também pede ao servidor que não envie nenhum. Com um servidor sem biblioteca de jogos, o *Catálogo* diz isso em vez de mostrar uma lista vazia.
+
 ## Cópias encriptadas do Pulka
 
 Quando o servidor o oferece e quem o gere o ativou, **Cópias encriptadas** (*Ligações*, ou a página do servidor) guarda lá uma cópia do Pulka: as suas definições, a sua lista de desejos e os jogos que não quer ver sugeridos. É encriptada na consola antes de sair: o servidor não a consegue ler. Nunca inclui os seus servidores nem os respetivos acessos, nenhuma chave, nem os endereços que escreveu (bases de títulos, servidores de hora).

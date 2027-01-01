@@ -23,6 +23,7 @@
 #include "lantern_kit/platform.hpp"
 #include "library/wish_book.hpp"
 #include "ui/ui.hpp"
+#include "util/services.hpp"
 #include "util/klog.hpp"
 #include "util/listeners.hpp"
 #include "util/paths.hpp"
@@ -206,6 +207,8 @@ void take_answer(const Server& server, const WishLook& look)
 void ask(const Server& server)
 {
     if (!s_started || s_newer || wishlist::newer()) return;
+    // Turned off on its page: not asked; the changes to tell it are still noted.
+    if (!services::on(server.uid, services::Extra::WISHES)) return;
     State& state = state_of(server.uid);
     if (state.asking) {
         state.ask_again = true;
@@ -341,7 +344,7 @@ void forget(const Server& server)
 bool offered_by(const Server& server)
 {
     const State* s = known(server);
-    return s && !s_newer && (s->got == WishLook::Got::Yes || s->got == WishLook::Got::Again);
+    return s && !s_newer && services::on(server.uid, services::Extra::WISHES) && (s->got == WishLook::Got::Yes || s->got == WishLook::Got::Again);
 }
 
 bool again(const Server& server)

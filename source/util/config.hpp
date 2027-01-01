@@ -41,7 +41,7 @@ struct Config : kit_settings::Settings
 
     std::string catalogue_servers = "all";    // what the Catalogue shows with several servers (tab/shelf_choice): "all" together, "each" on a row of its own, or a server's id
 
-    bool        link_publish     = true;   // Pulka's state goes out through the Boréale agent, the registry file says so (action/link_flow, action/registry)
+    bool        link_publish     = true;   // Pulka's state goes out through the Boréale agent, the registry file says so (action/link_flow, action/registry_flow)
     bool        look_shared      = true;   // the look shared with the other Boréale homebrews (action/shared_look)
     bool        share_files = false;   // this console serves its homebrew files to the other consoles of the network (action/peer_flow)
     bool        compression = false;   // the storage screen offers to compress a game (action/compress_flow)

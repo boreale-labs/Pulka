@@ -4,7 +4,7 @@ run-name: ${{ inputs.release && format('web for release {0}', inputs.release) ||
 
 # The web simulator (web/README.md): Pulka built with Emscripten, with its
 # demo library server (tools/web_demo.cpp), then played in headless Chromium
-# (tools/web_smoke.py); and the website (site/README.md) with the simulator in
+# (the kit's web_smoke.py); and the website (site/README.md) with the simulator in
 # it. For main and for each pull request (there called by build.yml, whose
 # `ci-ok` waits for it): the `site` artifact, which pages.yml publishes on
 # GitHub Pages (main's at the root, a pull request's in pr-<number>/).
@@ -152,7 +152,7 @@ jobs:
           path: build-web/simulator
           retention-days: 14
 
-  # The simulator in headless Chromium (tools/web_smoke.py): every kind
+  # The simulator in headless Chromium (the kit's web_smoke.py): every kind
   # of start, every tab, a game of the demo server installed, a live
   # setting, the steps link, the tour, the CJK font, keep=1, a phone, the
   # service worker. Its scenarios a few at once; one that hangs is
@@ -169,6 +169,7 @@ jobs:
       - name: Playwright
         run: |
           git submodule update --init --depth 1 library/aurore
+          git submodule update --init --depth 1 library/boreale-kit   # the smoke test is the kit's
           source <(grep -E '^PLAYWRIGHT_VERSION=' library/aurore/tools/versions.env)
           python3 -m venv "$RUNNER_TEMP/playwright"
           "$RUNNER_TEMP/playwright/bin/pip" install -q "playwright==$PLAYWRIGHT_VERSION"
@@ -181,7 +182,7 @@ jobs:
       - name: The simulator in a browser
         timeout-minutes: 15
         run: |
-          "$RUNNER_TEMP/playwright/bin/python" -u tools/web_smoke.py build-web/simulator build-web/shots
+          "$RUNNER_TEMP/playwright/bin/python" -u library/boreale-kit/tools/web_smoke.py build-web/simulator build-web/shots
           if [ -f build-web/shots/timings.json ]; then
             { echo; echo "Starts (s): $(python3 -c 'import json; print(", ".join(f"{k} {v}" for k, v in json.load(open("build-web/shots/timings.json")).items()))')"; } >> "$GITHUB_STEP_SUMMARY"
           fi

@@ -105,6 +105,8 @@ A página de um servidor lista o que ele pode fazer com este console; cada linha
 
 Um servidor pode exigir os backups ou os dados salvos: ele avisa antes de pedir um código de acesso, e um console já conectado nunca é bloqueado. Desativar um serviço aceito como obrigatório avisa antes: o Pulka deixa de usar esse servidor até ele ser reativado.
 
+Na mesma página há uma chave para cada família que o servidor oferece: **Jogos**, **Fichas e imagens dos jogos**, **Homebrew**, **Trapaças**, **Pedidos de jogos**, **Jogos deixados para este console**, **Desejos e jogos seguidos**, **Classificações**, **Espelhos e consoles próximos**, **Continuar sem o servidor** e **Servidores parceiros**. No começo todas ficam ligadas. Se você desligar uma, o Pulka não a pede mais ao servidor nem a mostra, sem apagar nada do cartão. Desligar **Jogos deixados para este console** também pede ao servidor que não envie nenhum. Com um servidor sem biblioteca de jogos, o *Catálogo* diz isso em vez de mostrar uma lista vazia.
+
 ## Backups criptografados do Pulka
 
 Quando o servidor oferece isso e quem o administra ativou, **Backups criptografados** (*Conexões*, ou a página do servidor) guarda lá uma cópia do Pulka: as configurações, a sua lista de desejos e os jogos que você não quer que sejam sugeridos. Ela é criptografada no console antes de sair: o servidor não consegue ler. Nunca inclui os seus servidores nem os acessos deles, nenhuma chave, nem os endereços que você digitou (bases de títulos, servidores de hora).

@@ -301,8 +301,15 @@ std::string games_count(size_t games)
     return games == 1 ? "pulka/library/shelf_games_one"_i18n : aurore::getStr("pulka/library/shelf_games", games);
 }
 
+std::string no_games_text(const Loaded& l)
+{
+    if (l.fetch.no_library) return "pulka/library/no_library"_i18n;
+    return l.fetch.games_off ? "pulka/library/games_off"_i18n : "";
+}
+
 std::string games_text(const Loaded& l, size_t games)
 {
+    if (const std::string none = no_games_text(l); !none.empty()) return none;
     return aurore::getStr(l.fetch.on_lan ? "pulka/library/has_lan" : "pulka/library/has_wan", games_count(games));
 }
 
@@ -336,7 +343,7 @@ std::shared_ptr<const Loaded> loaded(const std::string& server_id)
 
 std::shared_ptr<const lantern::KeptPermit> without_server(const lantern_kit::Server& server)
 {
-    if (!lantern_app::without_wanted(config::get().without_server)) return nullptr;
+    if (!lantern_app::without_wanted(config::get().without_server) || !lantern_app::may_go_without(server.uid)) return nullptr;
     auto permit = lantern_app::known_permit(server.id);
     return permit && std::string_view(permit->uid) == server.uid && lantern_app::opens_some(permit, std::time(nullptr)) ? permit : nullptr;
 }
@@ -429,7 +436,8 @@ void read(const lantern_kit::Server& server, const Done& all)
             aurore::sync([]() { peer_flow::permit_changed(); });
         }
         if (l->fetch.status == lantern_kit::Status::Ok) {
-            (void)lantern_app::keep_catalogue(server.id, l->fetch);
+            // Read without its games (none there, or turned off): what was kept of them stays as it was.
+            if (!l->fetch.games_off && !l->fetch.no_library) (void)lantern_app::keep_catalogue(server.id, l->fetch);
             // Those of the servers gone since.
             std::vector<std::string> ids;
             for (const lantern_kit::Server& s : lantern_kit::load_servers()) ids.push_back(s.id);
@@ -452,6 +460,8 @@ void read(const lantern_kit::Server& server, const Done& all)
                 lantern_app::note_away(server.uid, true);
             }
         }
+        // What was read before a switch was turned off shows no more of it.
+        if (l->kept) lantern_app::apply_switches(l->fetch, services::load(l->fetch.uid).off);
         if (l->fetch.status == lantern_kit::Status::Ok) {
             library::keep_runnable(l->fetch.catalog);
             l->titles = library::group_titles(l->fetch.catalog);

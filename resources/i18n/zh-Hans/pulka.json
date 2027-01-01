@@ -28,6 +28,9 @@
         "exit_downloads": "再按一次 B 退出：下载将会暂停"
     },
     "library": {
+        "no_library": "此服务器没有游戏库",
+        "games_off": "此服务器的游戏已关闭",
+        "no_games_any": "显示的服务器均不提供游戏",
         "empty_title": "还没有游戏库服务器",
         "empty_text": "添加你的 Lantern 服务器，或在此网络中查找。",
         "add_server": "添加服务器",

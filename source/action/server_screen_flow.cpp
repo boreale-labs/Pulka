@@ -14,6 +14,7 @@
 #include "action/insights.hpp"
 #include "action/library_flow.hpp"
 #include "action/pairing_flow.hpp"
+#include "action/peer_flow.hpp"
 #include "action/save_sync_flow.hpp"
 #include "action/sent_games_flow.hpp"
 #include "action/server_backup_flow.hpp"
@@ -26,6 +27,7 @@
 #include "lantern_kit/servers.hpp"
 #include "library/server_changes.hpp"
 #include "ui/ui.hpp"
+#include "util/services.hpp"
 #include "util/klog.hpp"
 #include "view/server_card.hpp"
 
@@ -40,6 +42,7 @@ namespace
 {
 std::vector<Server>                          s_last;    // the list as last looked at
 std::map<std::string, std::function<void()>> s_moved;   // to run once a server has another address
+std::map<std::string, services::Extras>      s_off;     // by uid: the switches turned off, as last looked at
 
 std::optional<Server> find(const std::string& id)
 {
@@ -118,6 +121,31 @@ Lines offers(const Server& server)
     return { account, sent, wishes, about };
 }
 
+// A switch of a server's page was turned (SPEC.md § 5.12): what was read of that server is read again, by what is on.
+// Nothing kept of it on the card is erased.
+void look_at_switches()
+{
+    bool any = false;
+    for (const Server& s : lantern_kit::load_servers()) {
+        if (s.uid.empty()) continue;
+        const services::Extras now = services::load(s.uid).off;
+        const auto             was = s_off.find(s.uid);
+        const services::Extras before = was == s_off.end() ? services::Extras{} : was->second;
+        s_off[s.uid] = now;
+        if (now == before) continue;
+        any = true;
+        klog::info("servers", "switches of a server changed: off [{}]", services::names(now));
+        library_flow::forget(s.id);
+        if (before.has(services::Extra::PICKUPS) && !now.has(services::Extra::PICKUPS)) sent_games_flow::renew(s);
+        if (before.has(services::Extra::WISHES) && !now.has(services::Extra::WISHES)) wish_sync_flow::renew(s);
+    }
+    if (!any) return;
+    download_flow::sources_changed();
+    peer_flow::permit_changed();
+    insights::refresh();
+    ui::refresh_shown_tab();
+}
+
 bool a_download_runs()
 {
     return std::ranges::any_of(download_flow::jobs(), [](const download::Job& j) { return j.state == download::State::Running; });
@@ -154,6 +182,8 @@ void when_moved(const std::string& id, std::function<void()> run) { s_moved[id] 
 void install()
 {
     s_last = lantern_kit::load_servers();
+    for (const Server& s : s_last)
+        if (!s.uid.empty()) s_off[s.uid] = services::load(s.uid).off;
     servers_flow::App app;
     app.offers = offers;
     // The services of each server's page (SPEC.md § 5.12), the sharing with it
@@ -161,6 +191,11 @@ void install()
     app.services.backups  = [](const Server&) { return server_backup_flow::app_of(); };
     app.services.saves    = [](const Server& s) { save_sync_flow::manage(s); };
     app.services.messages = true;
+    // Games left for this console: the server is told it takes none before the switch is kept (§ 23.1).
+    app.services.switching = [](const Server& s, services::Extra extra, bool on, std::function<void()> apply) {
+        if (extra == services::Extra::PICKUPS && !on) return sent_games_flow::turn_off(s, std::move(apply));
+        apply();
+    };
     app.note = [](const Server& s) {
         const int unread = server_messages_flow::shown(s) && !server_sharing_flow::left_alone(s) ? server_messages_flow::unread(s) : 0;
         return unread > 0 ? kit_text::str("messages/unread", unread) : std::string();
@@ -173,7 +208,10 @@ void install()
         companion_flow::tick();
     };
     app.removed   = [](const Server&) { look(); };
-    app.changed   = look;
+    app.changed   = []() {
+        look();
+        look_at_switches();
+    };
     app.elsewhere = true;
     servers_flow::set_app(std::move(app));
     klog::debug("servers", "the kit's screen set up: {} server(s)", s_last.size());

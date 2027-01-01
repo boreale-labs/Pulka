@@ -46,8 +46,6 @@ class ConnectionsTab : public TabBase
     Service                              wishes;
     std::string                          components;
     bool                                 components_todo = false;
-    std::string                          linked_apps;   // the kit's one line about them
-    bool                                 linked_waiting = false;
     std::vector<boreale_apps_logic::App> others;     // without Pulka
 
     cadran::List        list;

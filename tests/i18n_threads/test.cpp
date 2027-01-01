@@ -49,7 +49,7 @@ void write_catalogs()
     write("i18n/en-US/main.json", R"({"hello": "Hello", "games": "{} games", "only_en": "English"})");
     write("i18n/fr/main.json", R"({"hello": "Bonjour", "games": "{} jeux"})");
     write("i18n/de/main.json", R"({"hello": "Hallo"})");
-    // A catalog packed for the .nro (tools/pack_catalogs.py), main.json.z alone in its folder:
+    // A catalog packed for the .nro (the kit's pack_catalogs.py), main.json.z alone in its folder:
     // zlib.compress('{"hello":"Olá","games":"{} jogos"}', 9).
     static const char packed[] =
         "\170\332\253\126\312\110\315\311\311\127\262\122\362\317\071\274\120\111\107\051"

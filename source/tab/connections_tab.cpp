@@ -10,7 +10,7 @@
 #include "action/component_flow.hpp"
 #include "bl_relay_nx.h"
 #include "action/download_flow.hpp"
-#include "action/registry.hpp"
+#include "action/registry_flow.hpp"
 #include "action/sent_games_flow.hpp"
 #include "action/server_backup_flow.hpp"
 #include "action/server_sharing_flow.hpp"
@@ -31,6 +31,8 @@
 #include "activity/prefs_screens.hpp"
 #include "activity/universe_activity.hpp"
 #include "activity/without_server_screen.hpp"
+#include "app.hpp"
+#include "bl_app.h"
 #include "kit_text.hpp"
 #include "lantern_kit/servers.hpp"
 #include "ui/ui.hpp"
@@ -67,7 +69,7 @@ std::string home_says()
 }
 
 // Home Assistant: Pulka's state goes there through the agent (action/link_flow),
-// which the registry file tells (action/registry), and from the agent to the broker.
+// which the registry file tells (action/registry_flow), and from the agent to the broker.
 Lines home_assistant()
 {
     Line agent = settings_lines::opens("ha_agent", "server", kit_text::str("agent/title"), []() {
@@ -81,7 +83,7 @@ Lines home_assistant()
         klog::info("prefs", "link_publish: {} -> {}", config::get().link_publish, on);
         config::get().link_publish = on;
         ui::save_config();
-        registry::write();
+        registry_flow::write(app::build(BL_APP_VERSION_MAX), config::get().link_publish ? 1 : 0);
     });
     publish.applies = settings_facts::applies(Setting::Publish, settings_facts::agent);
     publish.help    = "pulka/help/link_publish";
@@ -187,12 +189,8 @@ Lines ConnectionsTab::menu()
         aurore::Application::pushActivity(new UniverseActivity());
     });
     // boreale-kit's screen: the other authors' apps that use the console's link, and what each may do.
-    Line linked = settings_lines::opens("pf_linked", "shield", kit_text::str("linked/title"), [this]() { return this->linked_apps; }, []() {
-        klog::info("prefs", "A: linked apps");
-        aurore::Application::pushActivity(new LinkedAppsActivity());
-    });
+    Line linked = LinkedAppsActivity::line("pf_linked");
     linked.applies = settings_facts::applies(Setting::Publish, settings_facts::agent);
-    linked.todo    = [this]() { return this->linked_waiting; };
     linked.help    = "pulka/help/linked_apps";
     // The servers first: the kit's screen, their order and what each one offers included
     return { servers_flow::line(), account, games, list_shared, shared, backup, without_server_screen::line(), console_exchange::line(), homebrew_sources::line(), game_info_screens::line(), home, linked, parts, works_with_flow::line(), universe };
@@ -219,10 +217,6 @@ void ConnectionsTab::read()
 
     const auto lists = wish_sync_flow::offering();
     this->wishes = told(lists, std::ranges::any_of(lists, wish_sync_flow::again), lists.size() == 1 ? wish_sync_flow::state_text(lists.front()) : "");
-
-    const char* tone     = nullptr;
-    this->linked_apps    = LinkedAppsActivity::summary(&tone);
-    this->linked_waiting = tone && std::string_view(tone) == AMBER;
 
     // The components with something to do, else those installed.
     std::vector<std::string> news, installed;

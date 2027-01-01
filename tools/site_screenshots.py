@@ -9,7 +9,7 @@ them, the site has the English ones of images/screenshots/, which this
 script also makes (--png: images/screenshots/<screen>.png, from the English
 screens in the light theme).
 
-The console is the smoke test's (tools/web_smoke.py): the same moment (the
+The console is the smoke test's (the kit's web_smoke.py): the same moment (the
 footer's clock too), the focus still, the demo library server, no Christmas
 decor whatever the day. Four of its games are queued on the way, on a slow
 network, so the Downloads show one installed, one coming in and two waiting, then
@@ -56,7 +56,7 @@ import chromium_path
 import site_shots
 from playwright.sync_api import sync_playwright
 
-NOW = 1791471600   # tools/web_smoke.py's
+NOW = 1791471600   # the kit's web_smoke.py
 FIXED = f"now={NOW}&still_focus=1&no_festive=1&look=horizon"
 # The demo server's speed, in KB/s: its games are about 0.1 MB, so one stays in progress while its picture is taken.
 SPEED = 5

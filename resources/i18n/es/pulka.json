@@ -28,6 +28,9 @@
         "exit_downloads": "Pulsa B otra vez para salir: las descargas quedarán en pausa"
     },
     "library": {
+        "no_library": "Este servidor no tiene biblioteca de juegos",
+        "games_off": "Los juegos de este servidor están desactivados",
+        "no_games_any": "Ningún servidor mostrado ofrece juegos",
         "empty_title": "Aún no hay servidor de biblioteca",
         "empty_text": "Añade tu servidor Lantern o busca uno en esta red.",
         "add_server": "Añadir un servidor",

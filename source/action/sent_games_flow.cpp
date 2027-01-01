@@ -24,11 +24,13 @@
 #include "core/platform.h"
 #include "core/sysinfo.h"
 #include "download/sent_games.hpp"
+#include "kit_text.hpp"
 #include "lantern_app/catalog_map.hpp"
 #include "lantern_app/sent_games.hpp"
 #include "lantern_kit/platform.hpp"
 #include "library/catalog.hpp"
 #include "ui/ui.hpp"
+#include "util/services.hpp"
 #include "util/klog.hpp"
 #include "util/paths.hpp"
 
@@ -84,6 +86,8 @@ int                          s_next_listener = 1;
 
 void settle();
 void ask(const Server& server);
+
+bool switched_on(const Server& server) { return services::on(server.uid, services::Extra::PICKUPS); }
 
 std::vector<Server> signed_in()
 {
@@ -391,6 +395,7 @@ void take_answer(const Server& server, const sent_games::Of& said_of, const Sent
 
 void ask(const Server& server)
 {
+    if (!switched_on(server)) return;   // turned off on its page: not asked, the answers owed wait
     State& state = state_of(server.uid);
     if (state.asking) {
         state.ask_again = true;
@@ -500,6 +505,35 @@ void renew(const Server& server)
     if (const Server* now = lantern_kit::find_server(all, server.id); s_started && now) ask(*now);
 }
 
+void turn_off(const Server& server, std::function<void()> apply)
+{
+    if (server.uid.empty() || ui::refuse_read_only()) return;
+    sent_games::Of none = s_book.of(server.uid);
+    none.accept = "none";
+    none.told.clear();
+    none.console.clear();
+    none.words.clear();
+    ui::in_background("Games sent off", [server, none, apply = std::move(apply)]() {
+        lantern_kit::Platform platform;
+        const SentLook        look = lantern_app::look_at_sent(server, none, platform.env(), platform.store());
+        if (ui::quitting()) return;
+        aurore::sync([server, look, apply]() {
+            // A server with no such thing for this account has nothing to be told.
+            const bool told = look.got == SentLook::Got::No || look.got == SentLook::Got::Again ||
+                              (look.got == SentLook::Got::Yes && look.accept == "none");
+            if (!told) {
+                klog::warn("sent", "not turned off, the server was not told: {}", look.why);
+                return ui::error(kit_text::str("services/not_kept"), look.why);
+            }
+            s_states.erase(server.uid);
+            notices::resolved(NOTICE + server.id);
+            notices::resolved(NOTICE_LEFT_OUT + server.id);
+            apply();
+            changed();
+        });
+    });
+}
+
 void forget(const Server& server)
 {
     if (server.uid.empty()) return;
@@ -520,7 +554,7 @@ std::vector<Game> games()
     for (const Server& server : signed_in()) {
         const sent_games::Of* of = s_book.find(server.uid);
         const auto            it = s_states.find(server.uid);
-        if (!of || it == s_states.end()) continue;
+        if (!of || it == s_states.end() || !switched_on(server)) continue;
         for (const SentGame& sent : it->second.open) {
             const bool follows = of->follows_it(sent.id);
             if (!follows && (of->decided(sent.id) || here(sent.title_id) || !library::runs_here(sent.title_id))) continue;
@@ -608,7 +642,7 @@ void seen()
 bool offered_by(const Server& server)
 {
     const auto it = s_states.find(server.uid);
-    return !server.uid.empty() && it != s_states.end() && (it->second.got == SentLook::Got::Yes || it->second.got == SentLook::Got::Again);
+    return !server.uid.empty() && switched_on(server) && it != s_states.end() && (it->second.got == SentLook::Got::Yes || it->second.got == SentLook::Got::Again);
 }
 
 bool again(const Server& server)

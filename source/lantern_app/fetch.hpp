@@ -15,6 +15,7 @@
 
 #include "lantern_app/catalog_map.hpp"
 #include "lantern_kit/session.hpp"
+#include "util/services.hpp"
 #include "library/catalog.hpp"
 #include "util/app_backup.hpp"
 
@@ -47,6 +48,10 @@ struct Fetched
     // given, or taken back. When it could not be asked for again, the one had until then.
     std::shared_ptr<const lantern::KeptPermit> permit;
     bool            took_back = false;   // its answer has the permit kept here erased (lantern::offline_erases)
+    // No game of it is shown: the server has no library (§ 6, lantern_kit::no_library), or the person turned its games off
+    // (§ 5.12). Neither is an error, and nothing kept on the card is erased.
+    bool            no_library = false;
+    bool            games_off = false;
 };
 
 // "Not signed in for that yet": the server offers accounts, this console's
@@ -62,6 +67,13 @@ bool may_gain_messages(const lantern_kit::Server& server, lantern::Client& clien
 // version shares it): signing in again gives them. Not when it did ask.
 bool lacks_library(const lantern_kit::Server& server, const lantern::Client& client);
 bool has_scope(std::span<const lantern::String> scopes, std::string_view scope);
+
+// Takes out of `f` what the person turned off of this server (SPEC.md § 5.12): for what was read before it was turned
+// off. Nothing on the card is touched.
+void apply_switches(Fetched& f, services::Extras off);
+// Whether this console may go on without the server of this uid, by its mirrors and the consoles nearby: neither its
+// games, that nor those are turned off.
+bool may_go_without(const std::string& uid);
 
 // The apps and sections of a paired server. NotPaired when no token is kept
 // for its uid (it was never paired, or the credentials were erased). `kept`:

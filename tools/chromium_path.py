@@ -1,4 +1,4 @@
-"""Which Chromium the tools that draw pages (site_screenshots.py, web_smoke.py,
+"""Which Chromium the tools that draw pages (site_screenshots.py, the kit's web_smoke.py,
 web_demo_art.py) start through Playwright.
 
 In this order: $PLAYWRIGHT_CHROMIUM, or $CHROMIUM; none (Playwright's own, when

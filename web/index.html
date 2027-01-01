@@ -36,6 +36,7 @@
   <!-- Threads need a cross-origin isolated page; GitHub Pages cannot send the
        headers, so this service worker adds them (and reloads once). It also
        keeps Pulka's files for the next visits, and offline. -->
+  <script src="app.js"></script>
   <script src="sw.js"></script>
 </head>
 <body>
@@ -59,7 +60,7 @@
     <div class="header-settings">
       <!-- The languages as on the website (tools/build_site.py): a button with
            the language's flag and name (its code on a phone), and under it
-           their menu, a popover, each with its flag (simulator.js'
+           their menu, a popover, each with its flag (the kit's simulator.js'
            setUpLanguages()). -->
       <button class="lang-button" id="language-button" type="button" popovertarget="languages">
         <span class="flag" id="language-flag" aria-hidden="true"></span>

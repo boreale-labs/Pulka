@@ -5,6 +5,7 @@
 
 #include "lantern_app/peers.hpp"
 #include "lantern_kit/system.hpp"
+#include "util/services.hpp"
 #include "util/klog.hpp"
 
 namespace lantern_app
@@ -34,6 +35,8 @@ std::vector<PeerAddress> peers_at(const std::string& server_uid, const std::stri
 
 std::vector<PeerAddress> peers_of(const std::string& server_uid)
 {
+    // "Mirrors and consoles nearby" turned off for this server (SPEC.md § 5.12): nobody is looked for.
+    if (!services::on(server_uid, services::Extra::MIRRORS)) return {};
     if (s_sim) return s_sim();
     static std::mutex                              lock;
     static std::string                             last_uid;

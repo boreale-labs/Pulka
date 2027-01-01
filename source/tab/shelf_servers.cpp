@@ -196,6 +196,22 @@ const ShelfServers::Unread* ShelfServers::unread(const std::string& id) const
     return it == this->failed.end() ? nullptr : &it->second;
 }
 
+std::string ShelfServers::no_games() const
+{
+    const lantern_kit::Server* one = this->alone();
+    std::string                why;
+    size_t                     shown = 0;
+    for (const lantern_kit::Server& s : this->servers) {
+        if (one && one->id != s.id) continue;
+        const auto l = library_flow::loaded(s.id);
+        if (!l) return "";
+        why = library_flow::no_games_text(*l);
+        if (why.empty()) return "";
+        shown++;
+    }
+    return shown > 1 ? "pulka/library/no_games_any"_i18n : why;
+}
+
 const ShelfServers::Unread* ShelfServers::first_unread() const
 {
     const lantern_kit::Server* one = this->alone();

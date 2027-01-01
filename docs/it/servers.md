@@ -105,6 +105,8 @@ La pagina di un server elenca cosa può fare con questa console; ogni riga dice 
 
 Un server può richiedere i backup o i salvataggi: lo dice prima di chiedere un codice di accesso, e una console già connessa non viene mai bloccata. Disattivare un servizio accettato come obbligatorio avvisa prima: Pulka non usa più quel server finché non è di nuovo attivo.
 
+La stessa pagina ha un interruttore per ogni famiglia offerta dal server: **Giochi**, **Schede e immagini dei giochi**, **Homebrew**, **Trucchi**, **Richieste di giochi**, **Giochi lasciati per questa console**, **Desideri e giochi seguiti**, **Classifiche**, **Mirror e console vicine**, **Continuare senza il server** e **Server associati**. All'inizio sono tutti attivi. Se ne spegni uno, Pulka non lo chiede più al server e non lo mostra, senza cancellare nulla dalla scheda. Spegnendo **Giochi lasciati per questa console** il server viene anche avvisato di non inviarne. Con un server senza libreria di giochi, il *Catalogo* lo dice invece di mostrare un elenco vuoto.
+
 ## Backup cifrati di Pulka
 
 Quando il server lo offre e chi lo gestisce lo ha attivato, **Backup cifrati** (*Connessioni*, o la pagina del server) vi conserva una copia di Pulka: le sue impostazioni, la tua lista dei desideri e i giochi che non vuoi più vedere suggeriti. È cifrata sulla console prima di partire: il server non può leggerla. Mai inclusi: i tuoi server e i loro accessi, una chiave, o gli indirizzi che hai digitato (database dei titoli, server dell'ora).
