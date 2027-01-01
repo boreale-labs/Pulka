@@ -66,7 +66,8 @@ jobs:
           # too. Only runs of this repository are taken.
           ours=".workflow_runs[] | select(.head_repository.full_name == \"$REPO\") | .id"
           # The simulator, its smoke test and the site's layout all passed.
-          web_passed='[.jobs[] | select(.name | startswith("web / ")) | .conclusion] | length > 0 and all(. == "success")'
+          # A skipped job (the screenshots, when reused) failed nothing.
+          web_passed='[.jobs[] | select(.name | startswith("web / ")) | .conclusion | select(. != "skipped")] | length > 0 and all(. == "success")'
           # main's newest site: a push's or a run by hand's, never a pull request's.
           mains=".workflow_runs | map(select(.head_repository.full_name == \"$REPO\" and (.event == \"push\" or .event == \"workflow_dispatch\"))) | .[0].id // empty"
           main=$(gh api -X GET "$runs" -f branch=main -f status=success -f per_page=20 --jq "$mains")

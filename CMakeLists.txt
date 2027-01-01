@@ -170,11 +170,10 @@ elseif (PULKA_WEB)
     include(FetchContent)
     FetchContent_Declare(zstd
         URL https://github.com/facebook/zstd/releases/download/v1.5.7/zstd-1.5.7.tar.gz
-        URL_HASH SHA256=eb33e51f49a15e023950cd7825ca74a4a2b43db8354825ac24fc1b7ee09e6fa3)
-    FetchContent_GetProperties(zstd)
-    if (NOT zstd_POPULATED)
-        FetchContent_Populate(zstd)
-    endif ()
+        URL_HASH SHA256=eb33e51f49a15e023950cd7825ca74a4a2b43db8354825ac24fc1b7ee09e6fa3
+        DOWNLOAD_EXTRACT_TIMESTAMP FALSE
+        SOURCE_SUBDIR none)   # its sources only: Pulka compiles what it uses
+    FetchContent_MakeAvailable(zstd)
     file(GLOB PULKA_ZSTD_SRC ${zstd_SOURCE_DIR}/lib/common/*.c ${zstd_SOURCE_DIR}/lib/decompress/*.c
                               ${zstd_SOURCE_DIR}/lib/compress/*.c)
     add_library(pulka_zstd STATIC ${PULKA_ZSTD_SRC})
@@ -183,11 +182,10 @@ elseif (PULKA_WEB)
     target_compile_options(pulka_zstd PRIVATE -w)
     FetchContent_Declare(libwebp
         URL https://storage.googleapis.com/downloads.webmproject.org/releases/webp/libwebp-1.5.0.tar.gz
-        URL_HASH SHA256=7d6fab70cf844bf6769077bd5d7a74893f8ffd4dfb42861745750c63c2a5c92c)
-    FetchContent_GetProperties(libwebp)
-    if (NOT libwebp_POPULATED)
-        FetchContent_Populate(libwebp)
-    endif ()
+        URL_HASH SHA256=7d6fab70cf844bf6769077bd5d7a74893f8ffd4dfb42861745750c63c2a5c92c
+        DOWNLOAD_EXTRACT_TIMESTAMP FALSE
+        SOURCE_SUBDIR none)   # its sources only: Pulka compiles what it uses
+    FetchContent_MakeAvailable(libwebp)
     file(GLOB PULKA_WEBP_SRC ${libwebp_SOURCE_DIR}/src/dec/*.c ${libwebp_SOURCE_DIR}/src/dsp/*.c
          ${libwebp_SOURCE_DIR}/src/utils/*.c)
     add_library(pulka_webp STATIC ${PULKA_WEBP_SRC})

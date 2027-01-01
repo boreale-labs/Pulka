@@ -107,15 +107,19 @@ jobs:
           # were built in emsdk's own folder and the cache above stayed empty.
           source "$RUNNER_TEMP/emsdk/emsdk_env.sh"
           export EM_CACHE="$HOME/.emscripten_cache"
+          start=$(date +%s)
           ccache --zero-stats > /dev/null || true
           make web JOBS="$(nproc)" ART_PYTHON="$RUNNER_TEMP/playwright/bin/python" CMAKE_ARGS="-DPULKA_WERROR=ON -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache"
           ccache --show-stats || true
+          # Only what this build used goes back to the cache: it grew at every
+          # save of main (850 MB a piece, 3 GB of the repository's 10).
+          ccache --evict-older-than "$(( $(date +%s) - start + 60 ))s" || true
           test -f build-web/simulator/cjk.otf || { echo "::error::no CJK font in the web build"; exit 1; }
           {
-            echo "### The web simulator"
+            echo "## 🕹️ Web simulator: ✅ built"
             echo
             echo "| File | Size | Compressed |"
-            echo "|---|---|---|"
+            echo "|---|---:|---:|"
             for f in pulka.wasm pulka.data pulka.js cjk.otf; do
               echo "| \`$f\` | $(du -k "build-web/simulator/$f" | cut -f1) KB | $(gzip -9c "build-web/simulator/$f" | wc -c | awk '{print int($1/1024)}') KB |"
             done
@@ -182,9 +186,13 @@ jobs:
       - name: The simulator in a browser
         timeout-minutes: 15
         run: |
-          "$RUNNER_TEMP/playwright/bin/python" -u library/boreale-kit/tools/web_smoke.py build-web/simulator build-web/shots
+          if ! "$RUNNER_TEMP/playwright/bin/python" -u library/boreale-kit/tools/web_smoke.py build-web/simulator build-web/shots; then
+            echo "## 🌐 Simulator in a browser: ❌ failed (see the job's log and the simulator-shots artifact)" >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          echo "## 🌐 Simulator in a browser: ✅ passed" >> "$GITHUB_STEP_SUMMARY"
           if [ -f build-web/shots/timings.json ]; then
-            { echo; echo "Starts (s): $(python3 -c 'import json; print(", ".join(f"{k} {v}" for k, v in json.load(open("build-web/shots/timings.json")).items()))')"; } >> "$GITHUB_STEP_SUMMARY"
+            { echo; echo "<sub>Starts (s): $(python3 -c 'import json; print(", ".join(f"{k} {v}" for k, v in json.load(open("build-web/shots/timings.json")).items()))')</sub>"; } >> "$GITHUB_STEP_SUMMARY"
           fi
       # What it saw: the website serves them beside the simulator.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -240,6 +248,45 @@ jobs:
           path: shots-wrong
           if-no-files-found: ignore
           retention-days: 7
+
+  # The website as the layout check reads it, built without waiting for this
+  # run's screenshots (they take 15 to 20 minutes after the simulator): with
+  # the latest ones of the cache (this commit's, else an earlier one's of this
+  # branch or of main), and the repository's English picture for a screen none
+  # of them has. The pictures are the same size either way (tools/site_shots.py),
+  # so the pages lay out the same. The published site is the next job's.
+  layout-site:
+    name: site for the layout check
+    needs: simulator
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
+          fetch-depth: 0
+          filter: blob:none
+      - name: Dependencies
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends python3-markdown python3-pil
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: simulator
+          path: build-web/simulator
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: shots
+          key: ${{ needs.simulator.outputs.shots-key }}
+          restore-keys: site-shots-
+      - name: The website
+        run: SITE_SCREENSHOTS=shots SITE_SIMULATOR=build-web/simulator python3 tools/build_site.py out .
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site-layout
+          path: out
+          include-hidden-files: true
+          retention-days: 1
 
   # The website, with the simulator and the screenshots in it: the `site`
   # artifact.
@@ -363,20 +410,19 @@ jobs:
   # the documentation's, the changelog) in each language on the four other
   # screens; axe on the English pages and each language's home page. Not the
   # simulator (built apart, its own smoke test) nor 404.html (built for
-  # SITE_BASE, unstyled from the root). On the `site` artifact above: a
-  # failure fails the run, so pages.yml (which publishes the runs that
-  # succeeded) leaves the site out.
+  # SITE_BASE, unstyled from the root). On the `site-layout` artifact above,
+  # the pages shared between four machines: a failure fails the run, so
+  # pages.yml (which publishes the runs that succeeded) leaves the site out.
   layout:
-    needs: website
-    # Said here too: the screenshots skipped above would skip this one.
-    if: ${{ !cancelled() && needs.website.result == 'success' }}
+    needs: layout-site
     permissions:
       contents: read
       pages: read   # asked by the reusable workflow
-    uses: boreale-labs/boreale-site/.github/workflows/site.yml@a710555944fdbaa21a516a100ddf7066043cf790 # main after #83
+    uses: boreale-labs/boreale-site/.github/workflows/site.yml@5f76f53d9d2bc9570a9ebdee896290c76b8c238a # main after #85
     with:
       library_only: true
-      download_artifact: site
+      download_artifact: site-layout
+      shards: 4
       download_path: out
       directory: out
       browsers: '["chromium", "firefox", "webkit"]'
