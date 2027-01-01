@@ -105,6 +105,8 @@ De pagina van een server somt op wat hij met deze console kan doen; elke regel z
 
 Een server kan de back-ups of de saves verplichten: dat zegt hij voordat hij om een aanmeldcode vraagt, en een al verbonden console wordt nooit geblokkeerd. Een dienst uitzetten die je als verplicht hebt aanvaard, waarschuwt eerst: Pulka gebruikt die server dan niet meer tot de dienst weer aan staat.
 
+Op dezelfde pagina staat een schakelaar voor elke soort die de server aanbiedt: **Games**, **Gamegegevens en afbeeldingen**, **Homebrew**, **Cheats**, **Gameverzoeken**, **Games klaargezet voor deze console**, **Wensen en gevolgde games**, **Ranglijsten**, **Mirrors en consoles in de buurt**, **Doorgaan zonder de server** en **Partnerservers**. In het begin staan ze allemaal aan. Staat er een uit, dan vraagt Pulka de server er niet om en toont het niet, en wordt er niets van de kaart gewist. **Games klaargezet voor deze console** uitzetten laat de server ook weten dat hij er geen moet sturen. Bij een server zonder gamebibliotheek zegt de *Catalogus* dat, in plaats van een lege lijst te tonen.
+
 ## Versleutelde back-ups van Pulka
 
 Als de server het aanbiedt en de beheerder het heeft aangezet, bewaart **Versleutelde back-ups** (*Verbindingen*, of de pagina van de server) er een kopie van Pulka: de instellingen, je verlanglijst en de games die je niet voorgesteld wilt krijgen. Die wordt op de console versleuteld voordat hij vertrekt: de server kan hem niet lezen. Nooit erin: je servers en hun toegang, een sleutel, of de adressen die je hebt ingevoerd (titeldatabases, tijdservers).

@@ -169,6 +169,7 @@ jobs:
       - name: Playwright
         run: |
           git submodule update --init --depth 1 library/aurore
+          git submodule update --init --depth 1 library/boreale-kit   # the smoke test is the kit's
           source <(grep -E '^PLAYWRIGHT_VERSION=' library/aurore/tools/versions.env)
           python3 -m venv "$RUNNER_TEMP/playwright"
           "$RUNNER_TEMP/playwright/bin/pip" install -q "playwright==$PLAYWRIGHT_VERSION"

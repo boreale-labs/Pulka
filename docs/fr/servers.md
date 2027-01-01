@@ -105,6 +105,8 @@ La page d'un serveur liste ce qu'il peut faire avec cette console, chaque ligne 
 
 Un serveur peut exiger les sauvegardes chiffrées ou les parties : il le dit avant de demander un code de connexion, et une console déjà connectée n'est jamais bloquée. Désactiver un service accepté comme requis prévient d'abord : Pulka n'utilise alors plus ce serveur tant qu'il n'est pas réactivé.
 
+La même page a un interrupteur pour chaque famille que le serveur propose : **Jeux**, **Fiches et images des jeux**, **Homebrew**, **Triche**, **Demandes de jeux**, **Jeux envoyés à cette console**, **Souhaits et suivis**, **Classements**, **Miroirs et consoles proches**, **Continuer sans le serveur** et **Serveurs compagnons**. Tous sont activés au départ. Quand l'un est coupé, Pulka ne le demande plus au serveur et ne l'affiche plus, sans rien effacer de la carte. Couper **Jeux envoyés à cette console** demande aussi au serveur de n'en envoyer aucun. Avec un serveur sans bibliothèque de jeux, le *Catalogue* le dit au lieu d'afficher une liste vide.
+
 ## Sauvegardes chiffrées de Pulka
 
 Quand le serveur le propose et que la personne qui le gère l'a activé, **Sauvegardes chiffrées** (*Connexions*, ou *Services* sur la page du serveur) y garde une copie de Pulka : ses réglages, votre liste de souhaits et les jeux que vous ne voulez plus voir suggérés. Elle est chiffrée sur la console avant de partir : le serveur ne peut pas la lire. Jamais dedans : vos serveurs et leurs accès, une clé, ni les adresses que vous avez tapées (bases de titres, serveurs de temps).

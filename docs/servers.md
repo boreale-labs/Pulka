@@ -104,6 +104,8 @@ A server's page lists what it can do with this console, each line saying **On**,
 
 A server can require the backups or the saves: it says so before asking for a sign-in code, and a console already connected is never blocked. Turning off a service you accepted as required warns first: Pulka then no longer uses that server until it is on again.
 
+The same page has a switch for each family the server offers: **Games**, **Game details and images**, **Homebrew**, **Cheats**, **Game requests**, **Games left for this console**, **Wishes and follows**, **Rankings**, **Mirrors and consoles nearby**, **Going on without the server** and **Companion servers**. All are on to start with. Turned off, Pulka neither asks the server for it nor shows it, and erases nothing kept on the card. Turning off **Games left for this console** also tells the server to send none. With a server that keeps no game library, the *Catalogue* says so instead of showing an empty list.
+
 ## Encrypted backups of Pulka
 
 When the server offers it and the people who run it turned it on, **Encrypted backups** (*Connections*, or *Services* on the server's page) keeps a copy of Pulka there: its settings, your wishlist and the games you do not want suggested. It is encrypted on the console before it leaves, so the server cannot read it. Never in it: your servers and their accesses, a key, or the addresses you typed (title databases, time servers).

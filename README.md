@@ -45,7 +45,7 @@ There is nothing to install yet. The first release will come as `pulka.zip`, to 
 - **Library**: the installed games, the updates and add-ons they lack. Lists exported as CSV, JSON, XLSX or PDF.
 - **Homebrew**: installed to the SD card from the server, from [Bivouac](https://github.com/boreale-labs/Bivouac) or from any source in its [open format](docs/homebrew-sources.md), each file checked against the SHA-256 announced and shown with a grade out of five and what to know before installing it; with the build made for the console, Switch 1 or Switch 2.
 - **Games for a Switch 2 launcher**: NUP packages, and your Switch games on a Switch 2, downloaded to the SD card folder your launcher reads, in parts on a FAT32 card, never installed.
-- **Server services**, when it has them: cheats, copies of your saves, requests for a game, messages, encrypted backups of Pulka's settings. A server's page turns the backups and the saves on and off.
+- **Server services**, when it has them: cheats, copies of your saves, requests for a game, messages, encrypted backups of Pulka's settings. A server's page turns the backups and the saves on and off, and each family of what it offers.
 - **Security**: HTTPS only, a certificate trusted after you compare its key, credentials sealed on the SD card, the serial number never sent.
 - **Other apps**: *Apps and companions* lists what works with Pulka, ours and other authors', and *Linked apps* is where you allow another homebrew to use the console's link to your broker, behind PlayGuard's parental code when it is installed. Not yet tried on a console.
 - **Offline names and icons**, from a title database kept on the SD card.

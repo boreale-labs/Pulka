@@ -3697,6 +3697,25 @@ if SERVER_SERVICES:
     key("Return")                # the conversation, not the settings
     time.sleep(2)
     shot("07_messages")
+    key("Escape")
+    time.sleep(1)
+    go_to("Games")               # the switches, a family each
+    key("Down", 12)              # to the last one
+    shot("08_switches")
+    go_to("Games", "Up")
+    key("Return")
+    time.sleep(1.5)
+    shot("09_games_off")
+    with open(answers, encoding="utf-8") as f:
+        if '"off"' not in f.read():
+            fail("the switch turned off was not kept")
+    key("Escape")                # the server's sheet
+    time.sleep(1)
+    key("Escape")                # the Catalogue, which says why it is empty
+    time.sleep(2)
+    key("Right")                 # out of the sidebar
+    time.sleep(1)
+    shot("10_catalogue_off")
     finish()
 
 # The "server_terms" scenario: a server whose owner requires part of what the console may share. Paired before that, the
