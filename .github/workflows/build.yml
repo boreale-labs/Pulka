@@ -358,6 +358,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.tag || github.ref }}
+      # The linked apps' registry and grants are the kit's (the `linked` scenario).
+      - name: The kit (its linked_apps_fixture.py)
+        run: git submodule update --init --depth 1 library/boreale-kit
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: desktop-build-${{ github.run_id }}

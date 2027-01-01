@@ -205,9 +205,6 @@ import time
 import urllib.error
 import urllib.request
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "library", "boreale-kit", "tools"))
-import linked_apps_fixture  # noqa: E402
-
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 APP = os.path.join(ROOT, "build-desktop", "pulka")
 OUT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else "smoke")
@@ -222,6 +219,9 @@ NUP = SCENARIO == "nup"
 HIDDENTABS = SCENARIO == "hiddentabs"
 PEERS = SCENARIO == "peers"
 LINKED = SCENARIO == "linked"
+if LINKED:   # the kit's, and only this scenario needs the submodule
+    sys.path.insert(0, os.path.join(ROOT, "library", "boreale-kit", "tools"))
+    import linked_apps_fixture  # noqa: E402
 CLEARTEXT = SCENARIO == "cleartext"
 PARENTAL = SCENARIO == "parental"
 CONSOLE = SCENARIO == "console"
