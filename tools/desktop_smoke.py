@@ -4395,6 +4395,7 @@ time.sleep(2)
 shot("01_library_homebrew")
 key("Escape")                # back to the rail
 key("Down")
+time.sleep(3)                  # its covers come as the tab opens: a slow runner drew the last ones after the shot
 shot("12_catalogue")
 key("Right")                 # into the Catalogue: the server pill
 key("Right")                 # the pill that switches games and homebrew
