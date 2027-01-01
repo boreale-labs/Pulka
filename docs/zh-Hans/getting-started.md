@@ -1,10 +1,7 @@
-<!-- translated from docs/getting-started.md, sha256 d66d42b24ce4 -->
+<!-- translated from docs/getting-started.md, sha256 5d243209f131 -->
 # 快速上手
 
 Pulka 会浏览你自己运行的游戏库服务器，并从中安装你自己的备份和自制软件：游戏的本体、更新和追加内容，格式为 NSP、NSZ、XCI 或 XCZ，通过 HTTPS 传输。本页从 SD 卡一直讲到安装好第一款游戏。
-
-> [!WARNING]
-> **即将推出。** 尚未发布任何版本。[网页模拟器](https://pulka.boreale.dev/simulator/?utm_source=github&utm_medium=docs)用一台由虚构游戏组成的演示服务器，展示 Pulka 目前的状态。
 
 ## 你需要什么
 

@@ -2,9 +2,6 @@
 
 Pulka browses a library server you run yourself and installs your own backups and homebrew from it: a game's base, its updates and its add-ons, as NSP, NSZ, XCI or XCZ, over HTTPS. This page goes from the SD card to a first game installed.
 
-> [!WARNING]
-> **Coming soon.** No release is published yet. The [web simulator](https://pulka.boreale.dev/simulator/?utm_source=github&utm_medium=docs) shows where Pulka stands, against a demo server of made-up games.
-
 ## What you need
 
 - A Nintendo Switch with [Atmosphère](https://github.com/Atmosphere-NX/Atmosphere).

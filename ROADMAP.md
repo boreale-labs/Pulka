@@ -15,17 +15,15 @@ against the SHA-256 the server announced. What a server offers is in
 
 ## Where it stands
 
-Pulka is **coming soon**: there is no release to install yet. The same
-three steps are on the [website](https://pulka.boreale.dev/?utm_source=github&utm_medium=readme)
-(keep them in step with `ROADMAP` in `tools/build_site.py`).
-
-- **Done**: the catalogue, the downloads and the copies of your saves, working in the
-  [web simulator](https://pulka.boreale.dev/simulator/?utm_source=github&utm_medium=readme).
-- **In progress**: checking them on a real console.
-- **Next**: a first release you can install.
+Pulka is released: get it from the
+[latest release](https://github.com/boreale-labs/Pulka/releases/latest). It
+has the catalogue, the downloads and the copies of your saves, which you can
+also try in the
+[web simulator](https://pulka.boreale.dev/simulator/?utm_source=github&utm_medium=readme).
 
 ## Ongoing
 
+- **Checks on real consoles**: parts of Pulka are not yet tried on one.
 - **Translations by native speakers** of the 15 catalogues (see
   [Translating Pulka](docs/contributing/translating.md)).
 - **Nintendo Switch 2**: work in progress, not supported yet.
