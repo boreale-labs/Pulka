@@ -107,6 +107,7 @@ jobs:
           sparse-checkout: |
             CMakeLists.txt
             .gitmodules
+            tools/ci_summary.py
           sparse-checkout-cone-mode: false
       - name: The kit (its next_version.py)
         run: git submodule update --init --depth 1 library/boreale-kit
@@ -133,6 +134,23 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: echo "next_version=$(python3 library/boreale-kit/tools/next_version.py)" | tee -a "$GITHUB_OUTPUT"
+      - name: Run summary
+        continue-on-error: true
+        env:
+          LABEL: ${{ steps.label.outputs.label }}
+          VERSION: ${{ steps.label.outputs.version }}
+          TITLE: ${{ github.event.pull_request.title || github.event.head_commit.message || inputs.tag }}
+          SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          BRANCH: ${{ github.event.pull_request.head.ref || github.ref_name }}
+          BASE: ${{ github.event.pull_request.base.ref }}
+          PR: ${{ github.event.pull_request.number }}
+          TAG: ${{ inputs.tag }}
+          EVENT: ${{ github.event_name }}
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          python3 tools/ci_summary.py header --label "$LABEL" --version "$VERSION" --sha "$SHA" \
+            --branch "$BRANCH" --base "$BASE" --pr "$PR" --tag "$TAG" --title "${TITLE%%$'\n'*}" \
+            --event "$EVENT" --repo-url "$REPO_URL" --runner ubuntu-26.04 >> "$GITHUB_STEP_SUMMARY"
 
   # The host tests with gcc (ASan, UBSan), then the static checks of the
   # resources and the sources.
@@ -183,6 +201,10 @@ jobs:
         with:
           path: .ccache
           key: ccache-host-gcc-${{ github.sha }}
+      - name: Test summary
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: python3 tools/ci_summary.py host-tests build/host-tests --compiler "gcc $(gcc -dumpfullversion)" --flags "ASan + UBSan" >> "$GITHUB_STEP_SUMMARY"
       - name: Resources
         run: python3 tools/check_resources.py .
       - name: The web simulator's settings and page logic
@@ -250,8 +272,17 @@ jobs:
         with:
           path: .ccache
           key: ccache-host-clang-${{ github.sha }}
+      - name: Test summary
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: python3 tools/ci_summary.py host-tests build/host-tests --compiler "clang $(clang -dumpversion)" --flags "ASan + UBSan" >> "$GITHUB_STEP_SUMMARY"
       - name: Fuzz
+        id: fuzz
         run: make fuzz FUZZ_SECONDS=30
+      - name: Fuzzing summary
+        if: ${{ !cancelled() && steps.fuzz.outcome != 'skipped' }}
+        continue-on-error: true
+        run: python3 tools/ci_summary.py fuzz build/fuzz --seconds 30 >> "$GITHUB_STEP_SUMMARY"
       - name: What the fuzzers found
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -334,8 +365,9 @@ jobs:
 
   # The smoke test through every screen of the desktop build
   # (tools/desktop_smoke.py), its scenarios shared between machines: one after
-  # the other they took 27 minutes. A new scenario goes at the end of SCENARIOS
-  # (the longest are first, so that the parts weigh about the same).
+  # the other they took 36 minutes. The n-th goes to the part (n-1) mod 6: their
+  # order makes the six parts weigh the same (measured on 2027-01-01). A new
+  # scenario goes at the end of SCENARIOS.
   smoke:
     needs: [ meta, desktop ]
     runs-on: ubuntu-26.04
@@ -346,14 +378,15 @@ jobs:
         part: [ 1, 2, 3, 4, 5, 6 ]
     env:
       SCENARIOS: >-
-        smoke messages server_backup waiting_line sources server_sharing
-        server_charts peers atlas maintenance sent_games two_servers
-        horizon companion camp nup game_page wishes
-        server_lost signin console without_server account two_at_once
-        tips parental kept_games server_down firstlook earlierlook
-        signin_declined mirrors signin_catalogue loading quit_reading
-        nearby quit_checking line_mirrors editions server_terms
-        terms_download switch2_agent save_restore releases suspended save_sync linked cleartext folders server_services
+        smoke server_backup messages waiting_line sources server_sharing
+        firstlook camp nup peers save_restore atlas
+        server_lost cleartext mirrors save_sync server_charts companion
+        server_services sent_games two_servers linked horizon game_page
+        editions account wishes maintenance two_at_once signin
+        server_down kept_games server_terms tips parental signin_catalogue
+        quit_checking releases folders suspended console without_server
+        switch2_agent earlierlook line_mirrors terms_download signin_declined nearby
+        quit_reading loading
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -397,16 +430,30 @@ jobs:
             return 1
           }
           # Every scenario of this part, whatever the ones before it did.
-          n=0; failed=""
+          n=0; failed=""; : > smoke-results.tsv; : > smoke-scenarios.txt
           for sc in $SCENARIOS; do
             n=$((n + 1))
             [ $(( (n - 1) % PARTS + 1 )) = "$PART" ] || continue
             if [ "$sc" = smoke ]; then out=smoke; else out="smoke-$(printf '%s' "$sc" | tr _ -)"; fi
+            echo "$sc" >> smoke-scenarios.txt
             echo "::group::$sc"
-            if [ "$sc" = smoke ]; then smoke "$out" || failed="$failed $sc"; else smoke "$out" "$sc" || failed="$failed $sc"; fi
+            began=$(date +%s); ok=ok
+            if [ "$sc" = smoke ]; then smoke "$out" || ok=fail; else smoke "$out" "$sc" || ok=fail; fi
+            if [ "$ok" = fail ]; then failed="$failed $sc"; fi
+            printf '%s\t%s\t%s\n' "$sc" "$ok" "$(( $(date +%s) - began ))" >> smoke-results.tsv
             echo "::endgroup::"
           done
           if [ -n "$failed" ]; then echo "::error title=Smoke test::failed:$failed"; exit 1; fi
+      - name: Part summary
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        env:
+          PART: ${{ matrix.part }}
+          PARTS: ${{ strategy.job-total }}
+        run: |
+          [ -s smoke-scenarios.txt ] || exit 0
+          python3 tools/ci_summary.py smoke --part "$PART/$PARTS" --scenarios $(cat smoke-scenarios.txt) \
+            --results smoke-results.tsv >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
@@ -479,12 +526,14 @@ jobs:
         env:
           EXPECTED: ${{ steps.announced.outputs.screens }}
         run: |
-          failed=""
+          failed=""; checks=""
           for sc in smoke loading atlas; do
             if [ "$sc" = smoke ]; then out=smoke; else out="smoke-$sc"; fi
             echo "::group::$sc"
             if [ "$KEEP" = 1 ]; then
-              python3 library/boreale-kit/tools/visual_refs.py keep "$out" "$sc" || failed="$failed $sc"
+              python3 library/boreale-kit/tools/visual_refs.py keep "$out" "$sc" > "$out-visual.txt" 2>&1 || failed="$failed $sc"
+              cat "$out-visual.txt"
+              checks="$checks $sc=$out-visual.txt"
             elif [ ! -d ".visual-refs/$sc" ]; then
               echo "::warning title=Visual check ($sc)::no references of main yet (no cache): nothing compared"
             elif ! python3 library/boreale-kit/tools/visual_check.py "$out" ".visual-refs/$sc" --screens "tests/visual/$sc/SCREENS" \
@@ -496,8 +545,13 @@ jobs:
             else
               cat "$out-visual.txt"
             fi
+            if [ -f "$out-visual.txt" ] && [ "$KEEP" != 1 ]; then checks="$checks $sc=$out-visual.txt"; fi
             echo "::endgroup::"
           done
+          if [ -n "$checks" ]; then
+            python3 tools/ci_summary.py visual $checks --failed $failed $([ "$KEEP" != 1 ] || echo --keep) \
+              >> "$GITHUB_STEP_SUMMARY" || true
+          fi
           [ -z "$failed" ]
       - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         if: ${{ !cancelled() && needs.smoke.result == 'success' && github.ref == 'refs/heads/main' && inputs.tag == '' }}
@@ -646,6 +700,7 @@ jobs:
           ccache --zero-stats > /dev/null
           make dist CMAKE_ARGS=-DPULKA_WERROR=ON
           ccache --show-stats
+          ccache --print-stats > ccache-stats.txt || true
           # Only what this build used goes back to the cache.
           ccache --evict-older-than "$(( $(date +%s) - start + 60 ))s"
           python3 library/boreale-kit/tools/check_nro.py --romfs pulka.nro
@@ -658,12 +713,14 @@ jobs:
           path: .ccache
           key: ccache-switch-${{ github.sha }}
       - name: The .nro
+        id: nro
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: pulka-${{ env.LABEL }}-nro
           path: pulka.nro
           if-no-files-found: error
       - name: The SD-card zip
+        id: sdcard
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: pulka-${{ env.LABEL }}-sdcard
@@ -673,6 +730,32 @@ jobs:
             compat-1.json
             SHA256SUMS.txt
           if-no-files-found: error
+      # The .nro's size on main's last build (a small JSON in the Actions
+      # cache, written by the pushes to main below), for the summary's "vs main".
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: ${{ !inputs.tag }}
+        with:
+          path: baseline-nro
+          key: baseline-nro-main-${{ github.sha }}
+          restore-keys: baseline-nro-main-
+      - name: Build summary
+        continue-on-error: true
+        env:
+          NRO_URL: ${{ steps.nro.outputs.artifact-url }}
+          SDCARD_URL: ${{ steps.sdcard.outputs.artifact-url }}
+          VERSION: ${{ needs.meta.outputs.version }}
+          SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          python3 tools/ci_summary.py build --version "$VERSION" --ref "$LABEL" --sha "$SHA" --ccache ccache-stats.txt \
+            --baseline baseline-nro/size.json --write-baseline baseline-nro/size.json \
+            --artifact "pulka-$LABEL-nro|$NRO_URL|pulka.nro" \
+            --artifact "pulka-$LABEL-sdcard|$SDCARD_URL|pulka.zip (unzip at the SD-card root), compat.json, SHA256SUMS.txt" \
+            >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: ${{ !inputs.tag && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+        with:
+          path: baseline-nro
+          key: baseline-nro-main-${{ github.sha }}
 
   # The Switch 2 (compile only: the build has never run on a console, and the
   # release does not ship it). Aurore's Switch 2 image holds ounce-devkit (libounce,
@@ -699,6 +782,15 @@ jobs:
         run: |
           docker pull --quiet "$IMAGE"
           docker tag "$IMAGE" pulka-switch2
+      # main's objects, as for the Switch build (a cold one takes 35 minutes).
+      # Not for a release. The key names this job, not the image: ccache tells
+      # compilers apart by itself.
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: ${{ !inputs.tag }}
+        with:
+          path: .ccache-switch2
+          key: ccache-switch2-${{ github.sha }}
+          restore-keys: ccache-switch2-
       - name: Toolchain versions
         run: docker run --rm pulka-switch2 sh -c 'dkp-pacman -Q libounce ouncevk libkaihen devkitA64; uam2 --version'
       - name: Build pulka-switch2.nro
@@ -706,17 +798,39 @@ jobs:
           PULKA_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
           LABEL: ${{ needs.meta.outputs.label }}
           PULKA_NEXT_VERSION: ${{ needs.meta.outputs.next_version }}
+          CCACHE_DIR: /src/.ccache-switch2
+          CCACHE_BASEDIR: /src
+          CCACHE_COMPRESS: "1"
+          CCACHE_MAXSIZE: 2G   # above one build's objects, as for the Switch build
+          CCACHE_DISABLE: ${{ inputs.tag && '1' || '' }}
+          CMAKE_C_COMPILER_LAUNCHER: ccache
+          CMAKE_CXX_COMPILER_LAUNCHER: ccache
         run: |
-          docker run --rm -v "$PWD:/src" -w /src -e PULKA_COMMIT -e PULKA_NEXT_VERSION pulka-switch2 sh -c '
+          [ -n "$CCACHE_DISABLE" ] || unset CCACHE_DISABLE
+          docker run --rm -v "$PWD:/src" -w /src -e PULKA_COMMIT -e PULKA_NEXT_VERSION -e CCACHE_DIR -e CCACHE_BASEDIR \
+            -e CCACHE_COMPRESS -e CCACHE_MAXSIZE -e CCACHE_DISABLE -e CMAKE_C_COMPILER_LAUNCHER -e CMAKE_CXX_COMPILER_LAUNCHER \
+            pulka-switch2 sh -c '
+            set -e
+            command -v ccache > /dev/null || { apt-get update -qq && apt-get install -y -qq --no-install-recommends ccache; }
             git config --global --add safe.directory "*" 2> /dev/null
             # The portlibs of the Switch build that run on libounce unchanged (C library and libnx only)
             for p in switch-libwebp switch-mbedtls switch-zstd switch-zlib; do
               dkp-pacman -Q "$p" > /dev/null 2>&1 && continue
               for try in 1 2 3; do dkp-pacman -Sy --noconfirm "$p" && break; sleep $((try * 20)); done
             done
-            make switch2 JOBS="$(nproc)" CMAKE_ARGS=-DPULKA_WERROR=ON'
+            start=$(date +%s)
+            ccache --zero-stats > /dev/null
+            make switch2 JOBS="$(nproc)" CMAKE_ARGS=-DPULKA_WERROR=ON
+            ccache --show-stats
+            ccache --evict-older-than "$(( $(date +%s) - start + 60 ))s"'
           # The container wrote as root
           sudo chown -R "$(id -u):$(id -g)" build-switch2 pulka-switch2.nro
+          [ ! -d .ccache-switch2 ] || sudo chown -R "$(id -u):$(id -g)" .ccache-switch2
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: ${{ !inputs.tag && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+        with:
+          path: .ccache-switch2
+          key: ccache-switch2-${{ github.sha }}
       - name: The .nro
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
