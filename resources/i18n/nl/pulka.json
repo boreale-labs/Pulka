@@ -127,7 +127,13 @@
         "parts_for_title": "Welke launcher opent dit grote bestand?",
         "no_reader_body": "Geen launcher op de SD-kaart leest {}. De bestanden worden ongewijzigd gedownload, zonder omzetting.",
         "no_reader_yes": "Toch downloaden",
-        "place_room": "Je launcher heeft mogelijk nog eens zoveel vrije ruimte nodig om de game voor te bereiden."
+        "place_room": "Je launcher heeft mogelijk nog eens zoveel vrije ruimte nodig om de game voor te bereiden.",
+        "convert_title": "De launcher leest dit formaat niet",
+        "convert_yes": "Omzetten naar {}",
+        "convert_as_is": "Ongewijzigd downloaden",
+        "convert_body": "Geen launcher op de SD-kaart leest {}. Pulka kan het na het downloaden omzetten naar {} en daarna het gedownloade bestand wissen.",
+        "convert_room": "{} te downloaden en {} na het omzetten: er is {} vrije ruimte nodig.",
+        "convert_room_unknown": "{} te downloaden, daarna minstens nog eens zoveel na het omzetten."
     },
     "pairing": {
         "not_paired": "Niet ingelogd",
@@ -473,6 +479,7 @@
         "state_failed": "Mislukt: {}",
         "state_unsigned": "Gestopt: een inhoud is niet ondertekend door Nintendo",
         "state_quiet": "al {} geen gegevens",
+        "converting": "Omzetten: {} %",
         "state_later": "de server vraagt {} te wachten",
         "state_retry": "Nieuwe poging over {}: {}",
         "seconds": "{} s",

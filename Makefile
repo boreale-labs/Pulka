@@ -263,6 +263,12 @@ $(TESTOUT)/lantern_link: $(LANTERN_LIB)
 sd_fs_SRC := source/lantern_app/sd_fs.cpp $(KIT)/util/paths.cpp tests/sd_fs/test.cpp
 
 # A launcher found on the card, and SeedSwap's dump_dirs completed with the deposit folder.
+# A downloaded NSZ made into its NSP on the card.
+convert_place_SRC = $(sort $(INSTALL_FORMATS) source/install/package.cpp source/install/content_stream.cpp source/install/unpack.cpp source/lantern_app/convert_place.cpp $(filter-out tests/%,$(nup_place_SRC))) tests/convert_place/test.cpp
+convert_place_FLAGS = $(nup_place_FLAGS)
+convert_place_LIBS  = $(nup_place_LIBS) -lzstd
+$(TESTOUT)/convert_place: $(LANTERN_LIB)
+
 launchers_SRC   := source/lantern_app/launchers.cpp $(KIT)/util/paths.cpp tests/launchers/test.cpp
 
 # An app's whole life: read, installed, updated by a delta from the SD card's copy, removed.
@@ -323,6 +329,9 @@ install_SRC := $(INSTALL_FORMATS) tests/install/test.cpp
 # from the system (libzstd-dev), compression too, for the NCZ it builds.
 install_stream_SRC  := $(INSTALL_FORMATS) source/install/content_stream.cpp tests/install_stream/test.cpp
 install_stream_LIBS := -lzstd
+# An NSZ made into its NSP, an XCZ into its XCI, with no key.
+unpack_SRC  := $(INSTALL_FORMATS) source/install/package.cpp source/install/content_stream.cpp source/install/unpack.cpp tests/unpack/test.cpp
+unpack_LIBS := -lzstd
 # The integrity tree of a RomFS section.
 ivfc_SRC := source/install/ivfc.cpp $(KIT)/util/sha256.cpp tests/ivfc/test.cpp
 # The compression layer of an NCA section (blocks and bucket tree); liblz4 from
@@ -720,6 +729,8 @@ install_nca_FUZZ  := $(filter-out tests/%,$(install_SRC)) tests/fuzz/install_nca
 compressed_storage_FUZZ := $(filter-out tests/%,$(compressed_storage_SRC)) tests/fuzz/compressed_storage/fuzz.cpp
 install_stream_FUZZ      := $(filter-out tests/%,$(install_stream_SRC)) tests/fuzz/install_stream/fuzz.cpp
 install_stream_FUZZ_LIBS := -lzstd
+unpack_FUZZ      := $(filter-out tests/%,$(unpack_SRC)) tests/fuzz/unpack/fuzz.cpp
+unpack_FUZZ_LIBS := -lzstd
 install_package_FUZZ      := $(filter-out tests/%,$(install_txn_SRC)) tests/fuzz/install_package/fuzz.cpp
 install_package_FUZZ_LIBS := -lzstd
 install_bktr_FUZZ       := $(filter-out tests/%,$(bktr_SRC)) tests/fuzz/install_bktr/fuzz.cpp

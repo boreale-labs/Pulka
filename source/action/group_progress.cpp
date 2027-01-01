@@ -99,7 +99,9 @@ Progress of(const download::Group& group)
     } else switch (out.state) {
         case State::Running:
             if (live.pausing) add("pulka/downloads/state_pausing"_i18n);
-            else if (!live.total) {
+            else if (live.converting) {
+                add(download_actions::running_text(live));
+            } else if (!live.total) {
                 add("pulka/downloads/state_starting"_i18n);
                 if (size) add(library_flow::size_text(size));
             } else {

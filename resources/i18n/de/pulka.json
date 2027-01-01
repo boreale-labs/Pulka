@@ -127,7 +127,13 @@
         "parts_for_title": "Welcher Launcher öffnet diese große Datei?",
         "no_reader_body": "Kein Launcher auf der SD-Karte liest {}. Die Dateien werden unverändert geladen, ohne Umwandlung.",
         "no_reader_yes": "Trotzdem laden",
-        "place_room": "Ihr Launcher braucht zum Vorbereiten des Spiels eventuell noch einmal so viel freien Platz."
+        "place_room": "Ihr Launcher braucht zum Vorbereiten des Spiels eventuell noch einmal so viel freien Platz.",
+        "convert_title": "Der Launcher liest dieses Format nicht",
+        "convert_yes": "In {} umwandeln",
+        "convert_as_is": "Unverändert laden",
+        "convert_body": "Kein Launcher auf der SD-Karte liest {}. Pulka kann die Datei nach dem Laden in {} umwandeln und die geladene Datei dann löschen.",
+        "convert_room": "{} zu laden und {} nach der Umwandlung: Es werden {} freier Platz benötigt.",
+        "convert_room_unknown": "{} zu laden, danach mindestens noch einmal so viel für die Umwandlung."
     },
     "pairing": {
         "not_paired": "Nicht angemeldet",
@@ -473,6 +479,7 @@
         "state_failed": "Fehlgeschlagen: {}",
         "state_unsigned": "Angehalten: Ein Inhalt ist nicht von Nintendo signiert",
         "state_quiet": "seit {} keine Daten",
+        "converting": "Umwandlung: {} %",
         "state_later": "der Server bittet, {} zu warten",
         "state_retry": "Neuer Versuch in {}: {}",
         "seconds": "{} s",

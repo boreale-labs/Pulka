@@ -127,7 +127,13 @@
         "parts_for_title": "Que launcher vai abrir este ficheiro grande?",
         "no_reader_body": "Nenhum launcher no cartão SD lê {}. Os ficheiros são transferidos tal como estão, sem conversão.",
         "no_reader_yes": "Transferir mesmo assim",
-        "place_room": "O seu launcher pode precisar de outro tanto de espaço livre para preparar o jogo."
+        "place_room": "O seu launcher pode precisar de outro tanto de espaço livre para preparar o jogo.",
+        "convert_title": "O launcher não lê este formato",
+        "convert_yes": "Converter para {}",
+        "convert_as_is": "Transferir tal como está",
+        "convert_body": "Nenhum launcher no cartão SD lê {}. O Pulka pode convertê-lo para {} depois de transferido e apagar o ficheiro transferido.",
+        "convert_room": "{} a transferir e {} depois de convertido: são necessários {} livres.",
+        "convert_room_unknown": "{} a transferir e pelo menos outro tanto depois de convertido."
     },
     "pairing": {
         "not_paired": "Sessão não iniciada",
@@ -473,6 +479,7 @@
         "state_failed": "Falhou: {}",
         "state_unsigned": "Parado: um conteúdo não está assinado pela Nintendo",
         "state_quiet": "sem dados há {}",
+        "converting": "A converter: {} %",
         "state_later": "o servidor pede para esperar {}",
         "state_retry": "Nova tentativa dentro de {}: {}",
         "seconds": "{} s",

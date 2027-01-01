@@ -21,6 +21,8 @@
 #include "install/console_core.hpp"
 #include "install/prefix_source.hpp"
 #include "lantern_app/without_server.hpp"
+#include "install/unpack.hpp"
+#include "lantern_app/convert_place.hpp"
 #include "lantern_app/nup_place.hpp"
 #include "lantern_app/package.hpp"
 #include "library/titles.hpp"
@@ -426,6 +428,15 @@ std::vector<lantern_app::PlaceFile> place_plan(const download::Job& job)
                                       .folder_parts = job.place_folder });
 }
 
+lantern_app::Placement converted_placement(const download::Job& job)
+{
+    char id[17];
+    std::snprintf(id, sizeof id, "%016llX", (unsigned long long)job.title_id);
+    return { .title = job.game.empty() ? library::clean_name(job.name) : job.game, .app_id = id,
+             .version_code = (int64_t)job.version.value_or(0), .format = install::unpacked_format(job.place_format),
+             .size = 0, .split = job.place_split, .folder_parts = job.place_folder };
+}
+
 // On the worker thread.
 Outcome run_place(const download::Job& job, const lantern_kit::Server& server, const std::shared_ptr<Control>& ctl,
                   const Hooks& hooks)
@@ -441,16 +452,20 @@ Outcome run_place(const download::Job& job, const lantern_kit::Server& server, c
     }
     const std::vector<lantern_app::PlaceFile> plan = place_plan(job);
     const std::string                         root = paths::sd_root();
+    // What a conversion cut short left goes first: it is made again from the start, and takes room meanwhile.
+    if (job.place_convert) lantern_app::drop_converted(converted_placement(job), root);
     // Room for what is still to write (a resume keeps what is there), with 64 MiB to spare.
     uint64_t have = 0;
     for (const auto& p : plan) have += std::min(file_size(root + lantern_app::part_path(p)), p.size);
     struct statvfs fs;
     if (::statvfs(root.c_str(), &fs) == 0) {
         const uint64_t room = (uint64_t)fs.f_bavail * fs.f_frsize, need = job.size - std::min(have, job.size);
-        klog::debug("place", "SD card: {} byte(s) free, {} to write", room, need);
-        if (room < need + (64ull << 20)) {
+        // A conversion needs the result beside the downloaded file: what the catalogue says, else at least as much again.
+        const uint64_t result = job.place_convert ? std::max(job.unpacked_size, job.size) : 0;
+        klog::debug("place", "SD card: {} byte(s) free, {} to write, {} to convert to", room, need, result);
+        if (room < need + result + (64ull << 20)) {
             klog::warn("place", "no room: {} free, {} needed", room, need);
-            o.why = "the SD card has no room for this package: " + std::to_string((need + (64ull << 20) - room) >> 20) +
+            o.why = "the SD card has no room for this package: " + std::to_string((need + result + (64ull << 20) - room) >> 20) +
                     " MiB more are needed";
             return o;
         }
@@ -488,7 +503,7 @@ Outcome run_place(const download::Job& job, const lantern_kit::Server& server, c
                 last = t;
                 klog::verbose("place", "progress {} / {} byte(s)", n, job.size);
                 aurore::sync([hooks, n, total = job.size]() { hooks.progress(n, total); });
-            }, ours);
+            }, ours, job.place_convert);
             mirrors += got.from_mirrors;
             return { .ok = got.ok, .stopped = got.stopped, .why = got.why };
         }, [hooks](const std::string& id, bool on) { aurore::sync([hooks, id, on]() { hooks.away(id, on); }); });
@@ -507,12 +522,35 @@ Outcome run_place(const download::Job& job, const lantern_kit::Server& server, c
         o.cancelled = ctl->cancel.load();
         klog::info("place", "stopped: {}", o.cancelled ? "cancelled" : "paused");
         if (o.cancelled) lantern_app::drop_parts(plan, root);
+        if (o.cancelled && job.place_convert) lantern_app::drop_converted(converted_placement(job), root);
         return o;
     }
     if (!got.ok) {
         o.why = got.why;
         klog::warn("place", "job failed: {}", o.why);
         return o;
+    }
+    if (job.place_convert) {
+        const auto free = [&]() -> uint64_t {
+            struct statvfs now;
+            return ::statvfs(root.c_str(), &now) == 0 ? (uint64_t)now.f_bavail * now.f_frsize : UINT64_MAX;
+        };
+        got = lantern_app::convert_placed(plan, converted_placement(job), root, ours, &ctl->stop, [&](uint64_t done, uint64_t total) {
+            aurore::sync([hooks, done, total]() {
+                if (hooks.converting) hooks.converting(done, total);
+            });
+        }, free);
+        if (got.stopped) {
+            o.paused = ctl->pause.load() && !ctl->cancel.load();
+            o.cancelled = ctl->cancel.load();
+            if (o.cancelled) lantern_app::drop_parts(plan, root);
+            return o;
+        }
+        if (!got.ok) {
+            o.why = got.why;
+            klog::warn("place", "job failed: {}", o.why);
+            return o;
+        }
     }
     // Placed and checked: the book, then the older version of the game goes (L-A.1-5).
     lantern_app::PlacedRecord rec;
@@ -524,13 +562,18 @@ Outcome run_place(const download::Job& job, const lantern_kit::Server& server, c
     const auto servers = lantern_kit::load_servers();
     const lantern_kit::Server* gave = lantern_kit::find_server(servers, used);
     rec.server_uid = gave ? gave->uid : server.uid;
-    rec.size = job.size;
-    for (const auto& f : got.files) rec.files.push_back(f.path);
+    rec.size = 0;
+    for (const auto& f : got.files) {
+        rec.size += f.size;
+        rec.files.push_back(f.path);
+    }
     if (const std::string why = lantern_app::commit_placed(placed_book_file(), root, rec); !why.empty()) {
         // The files are in place: the game is there, only the list is not.
         klog::warn("place", "placed, but not listed: {}", why);
         aurore::Logger::warning("downloads: {} placed, but placed.json says nothing of it: {}", job.name, why);
     }
+    // The downloaded NSZ or XCZ goes once what was made of it is in place.
+    if (job.place_convert) lantern_app::drop_parts(plan, root);
     o.ok = true;
     klog::info("place", "job done in {} ms: {} file(s)",
                std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t_start).count(),

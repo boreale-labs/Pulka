@@ -72,6 +72,7 @@ struct Live
     double                later = 0;   // seconds left of a wait its server asked for: nothing comes until then
     bool                  held = false;      // its server is in maintenance: it goes on by itself when it is over
     bool                  pausing = false;   // asked to pause: it stops once what it waits for comes, or not
+    bool                  converting = false;   // fetched: its NSZ or XCZ is being made into an NSP or XCI, `done` of `total`
 };
 Live live();
 

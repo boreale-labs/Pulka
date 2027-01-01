@@ -127,7 +127,13 @@
         "parts_for_title": "Which launcher will open this large file?",
         "no_reader_body": "No launcher found on the SD card reads {}. The files are downloaded as they are, without conversion.",
         "no_reader_yes": "Download anyway",
-        "place_room": "Your launcher may need as much free space again to prepare the game."
+        "place_room": "Your launcher may need as much free space again to prepare the game.",
+        "convert_title": "The launcher cannot read this format",
+        "convert_yes": "Convert to {}",
+        "convert_as_is": "Download as it is",
+        "convert_body": "No launcher on the SD card reads {}. Pulka can convert it to {} once downloaded, then delete the downloaded file.",
+        "convert_room": "{} to download and {} once converted: {} of free space are needed.",
+        "convert_room_unknown": "{} to download, then at least as much again once converted."
     },
     "pairing": {
         "not_paired": "Not signed in",
@@ -473,6 +479,7 @@
         "state_failed": "Failed: {}",
         "state_unsigned": "Stopped: a content is not signed by Nintendo",
         "state_quiet": "no data for {}",
+        "converting": "Converting: {} %",
         "state_later": "the server asks to wait {}",
         "state_retry": "Trying again in {}: {}",
         "seconds": "{} s",

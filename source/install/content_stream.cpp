@@ -50,6 +50,8 @@ struct ContentStream::Impl
     uint64_t             out = 0;   // NCA bytes written
     Sha256               sha;
     bool                 ncz = false;
+    // As published, without the console's key (unpack.hpp): the content's id.
+    std::optional<std::array<uint8_t, 16>> published;
     bool                 counter_offsets = false;   // NCZSECT2: each section entry carries one
 
     std::vector<Section> sections;
@@ -147,10 +149,29 @@ struct ContentStream::Impl
         return emit(buf.data(), buf.size(), why, true);
     }
 
+    // The header and its padding as they are, when no key reads them.
+    bool header_as_published(std::string* why)
+    {
+        nca = NCA_FULL_HEADER;   // until the sections say how long the NCA is
+        padded = true;
+        return emit(buf.data(), buf.size(), why);
+    }
+
     bool parse_sections(std::string* why)
     {
         const uint64_t count = le64(buf.data() + 8);
         sections.clear();
+        if (published) {
+            for (uint64_t i = 0; i < count; i++) {
+                uint64_t end = 0;
+                if (!add_ok(le64(buf.data() + 16 + i * SECTION_ENTRY), le64(buf.data() + 16 + i * SECTION_ENTRY + 8), &end) ||
+                    end > (1ull << 40)) {
+                    *why = "an NCZ section out of range";
+                    return false;
+                }
+                nca = std::max(nca, end);
+            }
+        }
         for (uint64_t i = 0; i < count; i++) {
             const uint8_t* e = buf.data() + 16 + i * SECTION_ENTRY;
             Section        s;
@@ -275,6 +296,13 @@ struct ContentStream::Impl
         while (n || phase == Phase::BodyKind) {
             switch (phase) {
             case Phase::Header:
+                if (published) {
+                    if (!gather(buf, NCA_FULL_HEADER, &p, &n)) return true;
+                    if (!header_as_published(why)) return false;
+                    buf.clear();
+                    phase = Phase::Body;
+                    break;
+                }
                 if (!gather(buf, NCA_HEADER, &p, &n)) return true;
                 if (!header(why)) return false;
                 buf.clear();
@@ -300,6 +328,10 @@ struct ContentStream::Impl
                 // The other NCZSECT… of NXPress (NCZSECT3: Nintendo's LZ4 blocks kept
                 // decompressed, rebuilt after the stream) is read by no installer. Left to
                 // the plain NCA path it would be written whole, then fail the hash.
+                if (published && (le64(buf.data()) & MAGIC_SECT_MASK) != (MAGIC_SECTN & MAGIC_SECT_MASK)) {
+                    *why = "a .ncz that is not an NCZ";
+                    return false;
+                }
                 if ((le64(buf.data()) & MAGIC_SECT_MASK) == (MAGIC_SECTN & MAGIC_SECT_MASK)) {
                     *why = "an NCZ in an NXPress extension (NCZSECT3 or later) that installers do not read: "
                            "decompress it with NXPress first";
@@ -459,6 +491,10 @@ struct ContentStream::Impl
             return false;
         }
         auto digest = sha.digest();
+        if (published && (!ncz || !std::equal(published->begin(), published->end(), digest.begin()))) {
+            *why = "a content does not match its fingerprint (the SHA-256 its name says)";
+            return false;
+        }
         if (expected_hash && digest != *expected_hash) {
             *why = "the content's SHA-256 differs from the content meta's";
             return false;
@@ -477,6 +513,12 @@ ContentStream::ContentStream(const uint8_t header_key[32], std::optional<std::ar
     impl->expected_hash = expected_hash;
     impl->expected_size = expected_size;
     impl->on_header = std::move(on_header);
+    impl->write = std::move(write);
+}
+
+ContentStream::ContentStream(const std::array<uint8_t, 16>& id, WriteFn write) : impl(std::make_unique<Impl>())
+{
+    impl->published = id;
     impl->write = std::move(write);
 }
 
