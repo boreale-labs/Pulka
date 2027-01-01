@@ -23,6 +23,7 @@
 #include "action/library_flow.hpp"
 #include "action/safe_sheet.hpp"
 #include "action/sharing_flow.hpp"
+#include "action/servers_flow.hpp"
 #include "app.hpp"
 #include "core/platform.h"
 #include "core/sys_platform.h"
@@ -210,6 +211,11 @@ void install()
 void held(const Server& server, bool asked, std::function<void()> done)
 {
     if (app::read_only() || server.uid.empty()) return;
+    // Left for a required service turned off: its page is where it is turned on again.
+    if (lantern_kit::away_for_service(server.uid)) {
+        if (asked) servers_flow::open_server(server.id);
+        return;
+    }
     if (!asked && !s_shown_terms.insert(server.uid).second) return;
     klog::info("sharing", "what a server requires is shown, {}", asked ? "asked for" : "by itself");
     sharing_flow::held(server, app_of(), [server, done = std::move(done)]() {

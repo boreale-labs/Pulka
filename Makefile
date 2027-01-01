@@ -184,7 +184,7 @@ $(LANTERN_LIB): $(wildcard library/lantern-sdk/cpp/CMakeLists.txt library/lanter
 	cmake -S library/lantern-sdk/cpp -B $(LANTERN_HOST) -DCMAKE_BUILD_TYPE=Release -DLANTERN_BUILD_TESTS=OFF -DLANTERN_BUILD_EXAMPLES=OFF -DLANTERN_INSTALL=OFF -DLANTERN_CURL=OFF -DLANTERN_MBEDTLS=OFF > $(LANTERN_HOST).log 2>&1 || { cat $(LANTERN_HOST).log; exit 1; }
 	cmake --build $(LANTERN_HOST) --target lantern -j$(JOBS) > $(LANTERN_HOST).log 2>&1 || { tail -n 30 $(LANTERN_HOST).log; exit 1; }
 # The kit's connection to a server (lantern_kit/, its suites are the kit's), under Pulka's own reading of it.
-LANTERN_SESSION := $(KIT)/util/clear_link.cpp $(KIT)/lantern_kit/session.cpp $(KIT)/lantern_kit/backup_offer.cpp $(KIT)/lantern_kit/server.cpp $(C)/util/safe_text.cpp \
+LANTERN_SESSION := $(KIT)/util/clear_link.cpp $(KIT)/lantern_kit/session.cpp $(KIT)/lantern_kit/backup_offer.cpp $(KIT)/util/services.cpp $(KIT)/lantern_kit/server.cpp $(C)/util/safe_text.cpp \
                    $(KIT)/lantern_kit/maintenance.cpp $(KIT)/util/maintenance.cpp $(KIT)/util/date.cpp \
                    $(KIT)/lantern_kit/line.cpp $(KIT)/util/waiting_line.cpp
 # Lantern's apps and sections as the neutral catalogue.

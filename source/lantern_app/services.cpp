@@ -210,7 +210,8 @@ bool list_saves(const lantern_kit::Server& server, std::vector<library::SaveBack
 }
 
 bool upload_save(const lantern_kit::Server& server, uint64_t title_id, const std::string& zip_path, const std::string& note,
-                 uint32_t game_version, const std::string& profile, const std::function<void(uint64_t, uint64_t)>& progress, const std::atomic<bool>* cancel, std::string* why)
+                 uint32_t game_version, const std::string& profile, const std::function<void(uint64_t, uint64_t)>& progress, const std::atomic<bool>* cancel, std::string* why,
+                 const std::function<bool(const lantern::Client&)>& may_send)
 {
     const uint64_t total = size_of(zip_path);
     klog::info("lantern", "save upload: {:016X}, {} bytes, game version {}", title_id, total, game_version);
@@ -234,6 +235,12 @@ bool upload_save(const lantern_kit::Server& server, uint64_t title_id, const std
     }
     auto link = open(server, lantern::Family::saves, why);
     if (!link) return false;
+    // Agreed to before this, and asked before every save sent (L-5.12-3).
+    if (!may_send(*link->client())) {
+        *why = library::SAVES_CLOSED;
+        klog::info("lantern", "save upload: the server takes no new saves");
+        return false;
+    }
     progress(0, total);
     lantern::SaveInfo info;
     info.kind = "account";

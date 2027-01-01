@@ -270,6 +270,14 @@
     "suspended": {
       "label": "서버가 접근을 정지함"
     },
+    "services": {
+      "label": "데모 서버가 백업과 저장 데이터에 요구하는 것",
+      "options": {
+        "": "없음",
+        "proposed": "권장",
+        "required": "필수"
+      }
+    },
     "sharing": {
       "label": "데모 서버가 본체에 공유를 요청하는 항목",
       "options": {

@@ -28,6 +28,8 @@ std::string reason_key(const std::string& why)
 {
     if (why == TERMS_REFUSED) return "pulka/library/why_terms_refused";
     if (why == TERMS_HELD) return "pulka/library/why_terms_held";
+    if (why == SERVICE_OFF) return "pulka/library/why_service_off";
+    if (why == SAVES_CLOSED) return "pulka/library/why_saves_closed";
     if (why == SUSPENDED) return "pulka/library/why_suspended";
     if (why == "not paired") return "pulka/pairing/not_paired";
     if (why.starts_with("the server closed this console's session")) return "pulka/pairing/closed";

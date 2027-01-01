@@ -127,7 +127,9 @@
         "parts_for_title": "用哪个启动器打开这个大文件？",
         "no_reader_body": "SD 卡上没有能读取 {} 的启动器。文件将按原样下载，不做转换。",
         "no_reader_yes": "仍然下载",
-        "place_room": "启动器准备游戏时，可能还需要同样大小的可用空间。"
+        "place_room": "启动器准备游戏时，可能还需要同样大小的可用空间。",
+        "why_service_off": "此服务器要求的一项服务已关闭",
+        "why_saves_closed": "此服务器不再接收新存档"
     },
     "pairing": {
         "not_paired": "未登录",
@@ -1785,7 +1787,8 @@
         "sign_in": "重新登录",
         "not_offered": "此服务器无法保存用于同步的加密存档。需要管理者更新服务器。",
         "no_key": "本机无法使用恢复短语的密钥。",
-        "failed_at": "失败，{}"
+        "failed_at": "失败，{}",
+        "stopped": "存档不再发送到 {}。请在该服务器的页面上重新开启“游戏存档”。"
     },
     "folders": {
         "playguard_first": "PlayGuard 尚未移动它的文件。请先打开一次最新版 PlayGuard，再在这里更改代理：在此之前，新代理会暂停执行它的休息时段和时间额度。"

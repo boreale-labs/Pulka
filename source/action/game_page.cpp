@@ -10,7 +10,7 @@
 #include "action/local_saves_flow.hpp"
 #include "action/nlib_flow.hpp"
 #include "action/popular_flow.hpp"
-#include "action/services_flow.hpp"
+#include "action/server_extras_flow.hpp"
 #include "activity/game_activity.hpp"
 #include "core/capabilities.h"
 #include "lantern_kit/servers.hpp"
@@ -74,7 +74,7 @@ void open(const std::shared_ptr<const library_flow::Loaded>& data, size_t index)
     page.index = index;
     // An AeroFoil server's own for this game: its cheats, its save backups.
     page.again = [data, index]() {
-        library_flow::GameLines lines = library_flow::game_lines(data, index, services_flow::game_choices(data, data->titles[index].id));
+        library_flow::GameLines lines = library_flow::game_lines(data, index, server_extras_flow::game_choices(data, data->titles[index].id));
         lines.first_seen = insights::first_seen(insights::Pick{ data, index });
         return lines;
     };
@@ -200,7 +200,7 @@ void open_console(uint64_t game_id, const std::function<void(const Games&)>& del
     std::vector<ui::Choice> lines = console_lines(game_id, page.name, deleted);
     if (found.data) {
         // Its server's cheats and save backups, when it is an AeroFoil one.
-        const auto services = services_flow::game_choices(found.data, game_id);
+        const auto services = server_extras_flow::game_choices(found.data, game_id);
         lines.insert(lines.begin(), services.begin(), services.end());
         page.again = [found, lines]() { return library_flow::game_lines(found.data, found.index, lines); };
         page.lines = page.again();

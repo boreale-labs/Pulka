@@ -1,5 +1,5 @@
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
-#include "action/services_flow.hpp"
+#include "action/server_extras_flow.hpp"
 
 #include <algorithm>
 #include <atomic>
@@ -23,6 +23,7 @@
 #include "core/saves.h"
 #include "action/save_restore_flow.hpp"
 #include "action/save_sync_flow.hpp"
+#include "action/services_flow.hpp"
 #include "lantern_app/services.hpp"
 #include "lantern_kit/servers.hpp"
 #include "library/catalog.hpp"
@@ -40,7 +41,7 @@
 
 using namespace aurore::literals;
 
-namespace services_flow
+namespace server_extras_flow
 {
 namespace
 {
@@ -345,7 +346,17 @@ std::string backup_label(const library::SaveBackup& s)
     return s.encrypted ? label + " · " + "pulka/services/save_encrypted"_i18n : label;
 }
 
+void send_backup(const Loaded& l, const CoreSaveUser& user, uint64_t title_id, const std::string& note);
+
+// The yes to send this server saves, asked the first time (SPEC.md § 5.12).
 void back_up(const Loaded& l, const CoreSaveUser& user, uint64_t title_id, const std::string& note)
+{
+    services_flow::ask_saves(l->server, [l, user, title_id, note](bool yes) {
+        if (yes) send_backup(l, user, title_id, note);
+    });
+}
+
+void send_backup(const Loaded& l, const CoreSaveUser& user, uint64_t title_id, const std::string& note)
 {
     const lantern_kit::Server link = l->server;
     const uint32_t        version = installed_version(title_id);
@@ -371,7 +382,8 @@ void back_up(const Loaded& l, const CoreSaveUser& user, uint64_t title_id, const
         if (ok && !*b->cancel) {
             ok = lantern_app::upload_save(link, title_id, zip, note, version, user.name,
                                       [b](uint64_t done, uint64_t total) { show_progress(b, done, total); },
-                                      b->cancel.get(), &why);
+                                      b->cancel.get(), &why,
+                                      [uid = link.uid](const lantern::Client& client) { return services_flow::may_send_save(client, uid); });
             klog::debug("saves", "backup {:016X}: upload {} ({}), {} ms since start", title_id, ok ? "ok" : "failed", why,
                         ms_since(t0));
         }
@@ -386,7 +398,7 @@ void back_up(const Loaded& l, const CoreSaveUser& user, uint64_t title_id, const
             }
             if (!ok) {
                 klog::warn("saves", "backup of {:016X} failed: {}", title_id, why);
-                say_failed(l->server, "pulka/services/save_send_failed"_i18n, why, [l, user, title_id, note]() { back_up(l, user, title_id, note); });
+                say_failed(l->server, "pulka/services/save_send_failed"_i18n, why, [l, user, title_id, note]() { send_backup(l, user, title_id, note); });
                 return;
             }
             klog::info("saves", "backup of {:016X} sent", title_id);
@@ -861,4 +873,4 @@ void requests(const Loaded& l)
     });
 }
 
-}   // namespace services_flow
+}   // namespace server_extras_flow

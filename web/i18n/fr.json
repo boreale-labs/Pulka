@@ -270,6 +270,14 @@
     "suspended": {
       "label": "Accès suspendu par le serveur"
     },
+    "services": {
+      "label": "Ce que le serveur de démo demande pour les sauvegardes et les parties",
+      "options": {
+        "": "Rien",
+        "proposed": "Proposées",
+        "required": "Exigées"
+      }
+    },
     "sharing": {
       "label": "Ce que le serveur de démo demande à la console de partager",
       "options": {

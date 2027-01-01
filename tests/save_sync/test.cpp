@@ -108,6 +108,19 @@ void test_newer()
     book = sync_book::read(tmp.path());
     CHECK(book.doc["more"] == true && sync_book::person(book, NOOR) == std::string(32, 'a'));
 }
+// A server chosen before saves were a service: its yes is recorded once.
+void test_consent_carried()
+{
+    sync_book::Book book;
+    CHECK(!sync_book::consent_to_carry(book));   // no server
+    sync_book::choose(book, "u-1");
+    CHECK(sync_book::consent_to_carry(book));
+    sync_book::consent_recorded(book);
+    CHECK(!sync_book::consent_to_carry(book));
+    sync_book::choose(book, "");
+    sync_book::choose(book, "u-2");
+    CHECK(!sync_book::consent_to_carry(book));   // chosen since: asked then
+}
 }   // namespace
 
 int main()
@@ -117,5 +130,6 @@ int main()
     test_restored();
     test_pending();
     test_newer();
+    test_consent_carried();
     return CHECK_DONE("sync book: copies named after the one before, what is due, the base after a restore, the upload kept, a newer file");
 }

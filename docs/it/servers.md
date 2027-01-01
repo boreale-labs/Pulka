@@ -18,7 +18,8 @@ Per aggiungerne uno:
 
 Poi Pulka vi accede. La pagina di un server raccoglie il resto:
 
-- ciò che Pulka ha lì: **Messaggi**, **Il mio account**, **Giochi inviati qui**, **La lista dei desideri del tuo account**, **Backup cifrati**, **Informazioni su questo server** e **Condivisione con il server**, ciascuno mostrato quando il server lo offre;
+- ciò che Pulka ha lì: **Il mio account**, **Giochi inviati qui**, **La lista dei desideri del tuo account** e **Informazioni su questo server**, ciascuno mostrato quando il server lo offre;
+- [**Servizi**](#servizi): cosa è attivo o no con questo server;
 - **Accedi**, o **Accedi di nuovo**;
 - **Nome**, come lo mostra il Catalogo;
 - **Indirizzi**: **In questa rete** e **Via Internet**, almeno uno dei due, e **Quale indirizzo**: **Automatico** usa quello di rete quando il server vi risponde, altrimenti quello Internet; oppure sempre uno dei due;
@@ -92,6 +93,17 @@ Il token e la chiave sono conservati in `sd:/config/boreale/lantern.json`, sigil
 Chi gestisce un server può sospendere l'accesso di una console. Le schermate di Pulka di quel server allora lo dicono, con ciò che resta chiuso nel frattempo e a chi rivolgersi, e non propongono un nuovo accesso, che non cambierebbe nulla. L'avviso scompare da solo quando la sospensione è tolta. Il codice di accesso sullo schermo resta lo stesso finché è valido: se esci dalla schermata e la riapri, mostra lo stesso.
 
 Se ha indicato il motivo e la data di fine, le schermate dicono anche quelli, e i suoi messaggi restano aperti, da leggere e a cui rispondere, se il server li tiene aperti. La console conserva la chiave del dispositivo di un server dopo la disconnessione e la invia di nuovo a un nuovo abbinamento, così la sospensione non si toglie in questo modo.
+
+## Servizi
+
+La pagina di un server elenca cosa può fare con questa console; ogni riga dice **Attivo**, **Non attivo**, **Proposto dal server** o **Obbligatorio**:
+
+- **Backup crittografati**: quelli di Pulka. Li conserva un solo server alla volta: attivarli altrove li sposta lì.
+- **Salvataggi dei giochi**: i salvataggi che invii a quel server. Pulka chiede una volta, nominando il server, prima che parta il primo. Una volta attivo, **Gestisci** invia le copie da sé e apre i salvataggi che il server conserva; **Disattiva** non ne invia più. Un server può non accettare nuovi salvataggi: quelli che ha restano disponibili.
+- **Condivisione con il server**: ciò che hai accettato di dirgli.
+- **Messaggi**: cosa il server può sapere dei messaggi che hai visto. I messaggi si leggono da **Il mio account**.
+
+Un server può richiedere i backup o i salvataggi: lo dice prima di chiedere un codice di accesso, e una console già connessa non viene mai bloccata. Disattivare un servizio accettato come obbligatorio avvisa prima: Pulka non usa più quel server finché non è di nuovo attivo.
 
 ## Backup cifrati di Pulka
 

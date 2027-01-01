@@ -17,7 +17,8 @@ To add one:
 
 Pulka then signs in to it. A server's own page holds the rest:
 
-- what Pulka has there: **Messages**, **My account**, **Games sent here**, **Your account's wishlist**, **Encrypted backups**, **About this server** and **Sharing with the server**, each shown when the server has it;
+- what Pulka has there: **My account**, **Games sent here**, **Your account's wishlist** and **About this server**, each shown when the server has it;
+- [**Services**](#services): what is turned on or off with this server;
 - **Sign in**, or **Sign in again**;
 - **Name**, as the Catalogue shows it;
 - **Addresses**: **On this network** and **Over the Internet**, one of them at least, and **Which address**: **Automatic** uses the network's when the server answers there, else the Internet one; or always one of them;
@@ -92,9 +93,20 @@ The person who runs a server can suspend a console's access. Pulka's screens of 
 
 When they said why and until when, the screens say that too, and their messages stay open, to read and answer, if the server keeps them open. The console keeps its device key for a server after signing out, and sends it again when pairing again, so that a suspension is not lifted that way.
 
+## Services
+
+A server's page lists what it can do with this console, each line saying **On**, **Off**, **Proposed by the server** or **Required**:
+
+- **Encrypted backups**: [Pulka's own](#encrypted-backups-of-pulka). Only one server at a time keeps them: turning them on elsewhere moves them there.
+- **Game saves**: the saves you send to that server. Pulka asks once, naming the server, before the first save leaves. Once on, **Manage** sends [the copies by themselves](downloads.md) and opens the saves the server keeps; **Turn off** stops sending any. A server may take no new saves: those it has stay within reach.
+- **Sharing with the server**: [what you agreed to tell it](#sharing-with-the-server).
+- **Messages**: what the server may be told of the messages you saw. The messages themselves are read from **My account**.
+
+A server can require the backups or the saves: it says so before asking for a sign-in code, and a console already connected is never blocked. Turning off a service you accepted as required warns first: Pulka then no longer uses that server until it is on again.
+
 ## Encrypted backups of Pulka
 
-When the server offers it and the people who run it turned it on, **Encrypted backups** (*Connections*, or the server's page) keeps a copy of Pulka there: its settings, your wishlist and the games you do not want suggested. It is encrypted on the console before it leaves, so the server cannot read it. Never in it: your servers and their accesses, a key, or the addresses you typed (title databases, time servers).
+When the server offers it and the people who run it turned it on, **Encrypted backups** (*Connections*, or *Services* on the server's page) keeps a copy of Pulka there: its settings, your wishlist and the games you do not want suggested. It is encrypted on the console before it leaves, so the server cannot read it. Never in it: your servers and their accesses, a key, or the addresses you typed (title databases, time servers).
 
 The first time, Pulka asks for your agreement and shows a **recovery phrase** to write on paper; three of its groups are asked for again. Without it, and without a console that still holds it, nobody can open these backups. It is the same one for all the Boréale homebrews of the console: with PlayGuard's already there, nothing new is written down. Then one leaves a day at most, when Pulka starts and something changed, or at once with *Back up now*. One the server refuses is told in the bell.
 
@@ -108,7 +120,7 @@ Restoring one replaces Pulka's settings, the wishlist and the games not to sugge
 
 When the people who run the server ask what your console has, one screen says it once you are signed in, or as Pulka starts: what the console would send, what the server does with it and for how long, then **Turn it all on**, **Choose** or **No thanks**. Nothing leaves before you agree, and nothing is proposed by a server that does not ask. Pulka can say the system (its version, the console's model, Atmosphère and the Boréale agent), the games, updates and add-ons installed and their versions, the homebrew on the SD card by the name and version it gives itself, and which messages you saw. When the server asks for it, Pulka can also say how fast your downloads from that server went over 4 weeks: how many, their usual speed, what slowed them, Wi-Fi and its signal or cable, console memory or SD card. Never the game nor the day, and no server gets another's figures. They are kept on the SD card only once you agree, and erased when you change your mind; **See the speeds sent**, on the same screen, shows exactly what leaves. Never the serial number, who plays, when or how long, a file's name, or the room left. The server knows the console by the name you gave it at sign-in and by an id drawn at random for that server alone. Keeping a history of the console and counting your games in the rankings are lines of their own: *Choose* leaves out what you do not want.
 
-Then Pulka sends it once a day at most, and after a change; never by itself while a game is open. **Sharing with the server** (*Connections*, or the server's page) shows what is on, and stops one thing or all of it: what you turn off is erased from the server. Signing out, deleting the server or changing its address erases all of it there too, and keeps your encrypted backups. When the server cannot be reached then, Pulka says so: remove this console from your account there, and what it shared goes with it.
+Then Pulka sends it once a day at most, and after a change; never by itself while a game is open. **Sharing with the server** (*Connections*, or *Services* on the server's page) shows what is on, and stops one thing or all of it: what you turn off is erased from the server. Signing out, deleting the server or changing its address erases all of it there too, and keeps your encrypted backups. When the server cannot be reached then, Pulka says so: remove this console from your account there, and what it shared goes with it.
 
 A server can **require** some of this, and **propose** other lines. Before it gives a sign-in code, one screen then shows what is asked: the required lines are locked, the proposed ones start on, and nothing leaves until you choose. Refuse, and nothing is sent, not even the refusal, and no code is asked for. A server you were already signed in to that starts to require something says so (*This server now asks for more*), at once or from the date it gives. Until you agree, its *Catalogue* says *Waiting for your agreement*; after a refusal, Pulka no longer calls it and says *No longer used*, without counting it as a failure. **See what it asks for**, on the *Catalogue*, brings the question back at any time. Turning a required line off later warns you first. A version of Pulka from before this cannot sign in to a server that requires something. A download, cheats, saves, a request or a homebrew asked of such a server says the same, and leads to that screen: once you agree, what you asked goes on. The server's messages, *My account* and *Encrypted backups* stay within reach: they say what the server waits for and lead to the same screen. A download stays in the queue meanwhile, or takes the file from another of your servers that has it, and no screen comes up by itself for it.
 

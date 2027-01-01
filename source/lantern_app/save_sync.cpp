@@ -178,6 +178,11 @@ struct Run
     // `due`'s copy sent, `p` (under way) with it. `fresh`: nothing was sent of it yet.
     One send(const sync_book::Due& due, sync_book::Pending p, bool fresh)
     {
+        if (hooks.may_send && !hooks.may_send(client, uid)) {
+            report.got = SyncGot::CLOSED;
+            klog::info("sync", "no more saves are sent to this server");
+            return One::STOP;
+        }
         FileSource file;
         file.stopped = hooks.stop;
         if (!file.open(due.dir + "/" + p.file)) {

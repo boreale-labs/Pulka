@@ -270,6 +270,14 @@
     "suspended": {
       "label": "Toegang door de server opgeschort"
     },
+    "services": {
+      "label": "Wat de demoserver vraagt voor back-ups en saves",
+      "options": {
+        "": "Niets",
+        "proposed": "Voorgesteld",
+        "required": "Vereist"
+      }
+    },
     "sharing": {
       "label": "Wat de demoserver de console vraagt te delen",
       "options": {

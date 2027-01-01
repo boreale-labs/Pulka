@@ -18,6 +18,10 @@ inline constexpr const char* NO_ANSWER = "pulka/library/why_no_answer";
 // The first is the kit's own words for a server it no longer calls (Connected::why).
 inline constexpr const char* TERMS_REFUSED = "what this server requires was refused";
 inline constexpr const char* TERMS_HELD = "agreement: the server requires more than was agreed to";
+// A service it requires was turned off: nothing failed either (the kit's words, as above).
+inline constexpr const char* SERVICE_OFF = "a service this server requires was turned off";
+// The server takes no new saves (SPEC.md § 5.12); those it has stay.
+inline constexpr const char* SAVES_CLOSED = "the server takes no new saves";
 inline bool terms_owed(const std::string& why) { return why == TERMS_REFUSED || why == TERMS_HELD; }
 
 // The kit's words for an access the server suspended (lantern_kit/session, sign_in).

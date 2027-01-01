@@ -127,7 +127,9 @@
         "parts_for_title": "¿Qué launcher abrirá este archivo grande?",
         "no_reader_body": "Ningún launcher de la tarjeta SD lee {}. Los archivos se descargan tal como están, sin conversión.",
         "no_reader_yes": "Descargar de todos modos",
-        "place_room": "Tu launcher puede necesitar otro tanto de espacio libre para preparar el juego."
+        "place_room": "Tu launcher puede necesitar otro tanto de espacio libre para preparar el juego.",
+        "why_service_off": "Se desactivó un servicio que este servidor exige",
+        "why_saves_closed": "Este servidor no admite partidas nuevas"
     },
     "pairing": {
         "not_paired": "Sesión no iniciada",
@@ -1785,7 +1787,8 @@
         "sign_in": "Volver a iniciar sesión",
         "not_offered": "Este servidor no puede guardar partidas cifradas para sincronizar. Su propietario tiene que actualizarlo.",
         "no_key": "La clave de la frase de recuperación no está disponible en esta consola.",
-        "failed_at": "error, {}"
+        "failed_at": "error, {}",
+        "stopped": "Tus partidas ya no se envían a {}. Vuelve a activar «Partidas guardadas» en su página."
     },
     "folders": {
         "playguard_first": "PlayGuard todavía no movió sus archivos. Abre una vez un PlayGuard actualizado y después cambia el agente aquí: hasta entonces, un agente nuevo dejaría en suspenso sus pausas y presupuestos de tiempo."

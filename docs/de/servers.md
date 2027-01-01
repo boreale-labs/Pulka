@@ -18,7 +18,8 @@ So fügen Sie einen hinzu:
 
 Danach meldet Pulka sich bei ihm an. Die Seite eines Servers enthält alles Weitere:
 
-- was Pulka dort hat: **Nachrichten**, **Mein Konto**, **Hierher gesendete Spiele**, **Die Wunschliste Ihres Kontos**, **Verschlüsselte Sicherungen**, **Über diesen Server** und **Teilen mit dem Server**, jeweils angezeigt, wenn der Server es anbietet;
+- was Pulka dort hat: **Mein Konto**, **Hierher gesendete Spiele**, **Die Wunschliste Ihres Kontos** und **Über diesen Server**, jeweils angezeigt, wenn der Server es anbietet;
+- [**Dienste**](#dienste): was mit diesem Server ein- oder ausgeschaltet ist;
 - **Anmelden** oder **Erneut anmelden**;
 - **Bezeichnung**, so wie der Katalog sie zeigt;
 - **Adressen**: **In diesem Netzwerk** und **Über das Internet**, mindestens eine davon, und **Welche Adresse**: **Automatisch** nimmt die des Netzwerks, wenn der Server dort antwortet, sonst die Internetadresse; oder immer eine von beiden;
@@ -92,6 +93,17 @@ Das Token und der Schlüssel liegen in `sd:/config/boreale/lantern.json`, für d
 Wer einen Server betreibt, kann den Zugang einer Konsole sperren. Die Bildschirme von Pulka zu diesem Server sagen es dann, mit dem, was solange geschlossen ist, und an wen man sich wendet, und bieten keine neue Anmeldung an, die nichts ändern würde. Der Hinweis verschwindet von selbst, sobald die Sperre aufgehoben ist. Ein angezeigter Anmeldecode bleibt erhalten, solange er gilt: Verlassen Sie den Bildschirm und öffnen Sie ihn wieder, erscheint derselbe.
 
 Wurden ein Grund und ein Enddatum angegeben, nennen die Bildschirme auch diese, und die Nachrichten bleiben zum Lesen und Beantworten offen, wenn der Server sie offen lässt. Die Konsole behält nach dem Abmelden ihren Geräteschlüssel für einen Server und sendet ihn beim erneuten Koppeln wieder, damit eine Sperre so nicht aufgehoben wird.
+
+## Dienste
+
+Die Seite eines Servers listet auf, was er mit dieser Konsole tun kann. Jede Zeile sagt **Ein**, **Aus**, **Vom Server vorgeschlagen** oder **Erforderlich**:
+
+- **Verschlüsselte Sicherungen**: die von Pulka. Nur ein Server gleichzeitig bewahrt sie auf: Werden sie anderswo eingeschaltet, ziehen sie dorthin um.
+- **Spielstände**: die Spielstände, die Sie an diesen Server senden. Pulka fragt einmal und nennt dabei den Server, bevor der erste weggeht. Ist der Dienst ein, sendet **Verwalten** die Kopien von selbst und öffnet die Spielstände, die der Server aufbewahrt; **Ausschalten** sendet keine mehr. Ein Server kann neue Spielstände ablehnen: Die vorhandenen bleiben erreichbar.
+- **Teilen mit dem Server**: was Sie ihm mitzuteilen zugestimmt haben.
+- **Nachrichten**: was der Server über die von Ihnen gesehenen Nachrichten erfahren darf. Die Nachrichten selbst lesen Sie unter **Mein Konto**.
+
+Ein Server kann die Sicherungen oder die Spielstände verlangen: Er sagt es, bevor er nach einem Anmeldecode fragt, und eine bereits verbundene Konsole wird nie blockiert. Wer einen als erforderlich angenommenen Dienst ausschaltet, wird zuerst gewarnt: Pulka nutzt diesen Server dann nicht mehr, bis der Dienst wieder ein ist.
 
 ## Verschlüsselte Sicherungen von Pulka
 
