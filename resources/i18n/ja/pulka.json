@@ -103,11 +103,11 @@
         "remove_placed_done": "Gamesから削除しました",
         "open_in": "別のアプリで開く…",
         "open_in_title": "{}を開くアプリ",
-        "open_in_none": "SDカードにランチャーが見つかりません。SeedSwap、nx2-flow、N Launcher、NX2 BreRunを/switchで探します。",
+        "open_in_none": "SDカードにランチャーが見つかりません。SeedSwap、KaiHEN Game Installer、nx2-flow、N Launcher、NX2 BreRunを/switchで探します。",
         "open_in_manual": "Homebrewメニューから{}を開いてください。",
-        "open_in_seedswap_body": "SeedSwapはまだ{}を読み込みません。SeedSwapのconfig.iniのdump_dirsに追加しますか？ほかの設定はそのままで、コピーをconfig.ini.pulka.bakとして残します。",
-        "open_in_seedswap_yes": "追加して開く",
-        "open_in_seedswap_failed": "SeedSwapの設定は変更されませんでした：{}",
+        "open_in_dump_dirs_body": "{}はまだ{}を読み込みません。{}のconfig.iniのdump_dirsに追加しますか？ほかの設定はそのままで、コピーをconfig.ini.pulka.bakとして残します。",
+        "open_in_dump_dirs_yes": "追加して開く",
+        "open_in_dump_dirs_failed": "{}の設定は変更されませんでした：{}",
         "open_in_no_config": "SDカードに{}の設定フォルダがまだありません。一度開いてから、もう一度お試しください。",
         "open_in_no_reader": "SDカードのどのランチャーもこれらのファイルを読み込めません。",
         "open_in_folder_body": "{}はまだ{}を読み込みません。ゲームフォルダに設定しますか？設定すると、{}のゲームは一覧に表示されなくなります。Pulkaはファイルの移動も削除もしません。ほかの設定はそのままで、menu.cfgのコピーをmenu.cfg.pulka.bakとして残します。",
@@ -1503,7 +1503,7 @@
             "what": "Switch 2では、Switch 1専用として公開されているhomebrewは、SDカードにすでにある場合を除いて表示されません。オンにすると他の項目の後に表示され、インストール前に確認します。"
         },
         "parts_for": {
-            "what": "nx2-flowは番号付きの分割ファイル、N Launcherは分割フォルダーを読み込みます。NX2 BreRunとSeedSwapは両方に対応します。自動ではカード上のランチャーに合わせ、両方ある場合は確認します。"
+            "what": "nx2-flowは番号付きの分割ファイル、N Launcherは分割フォルダーを読み込みます。NX2 BreRun、SeedSwap、KaiHEN Game Installerは両方に対応します。自動ではカード上のランチャーに合わせ、両方ある場合は確認します。"
         }
     },
     "camp": {

@@ -359,7 +359,7 @@ size_t tidy(const std::string& data_dir, const std::string& sd_root, Lines* line
     done += theme_files(data_dir, lines);
     done += boreale_files(sd_root, lines);
     done += sphaira_file(sd_root, lines);
-    if (const std::string ini = lantern_app::seedswap_config_path(sd_root); !ini.empty())
+    if (const std::string ini = lantern_app::dump_dirs_config_path(sd_root, lantern_app::LauncherId::SeedSwap); !ini.empty())
         done += move_or_drop(ini + ".playshelf.bak", ini + "." APP_ID ".bak", "seedswap's config.ini.playshelf.bak", lines);
     return done;
 }

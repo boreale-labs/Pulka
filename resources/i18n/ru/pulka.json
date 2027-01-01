@@ -103,11 +103,11 @@
         "remove_placed_done": "Удалено из Games",
         "open_in": "Открыть в…",
         "open_in_title": "Открыть {} в",
-        "open_in_none": "На SD-карте не найден лаунчер. SeedSwap, nx2-flow, N Launcher и NX2 BreRun ищутся в /switch.",
+        "open_in_none": "На SD-карте не найден лаунчер. SeedSwap, KaiHEN Game Installer, nx2-flow, N Launcher и NX2 BreRun ищутся в /switch.",
         "open_in_manual": "Откройте {} из меню homebrew.",
-        "open_in_seedswap_body": "SeedSwap пока не читает {}. Добавить в dump_dirs в файле config.ini SeedSwap? Остальные настройки сохранятся, а копия останется в config.ini.pulka.bak.",
-        "open_in_seedswap_yes": "Добавить и открыть",
-        "open_in_seedswap_failed": "Настройки SeedSwap не изменены: {}",
+        "open_in_dump_dirs_body": "{} пока не читает {}. Добавить в dump_dirs в файле config.ini {}? Остальные настройки сохранятся, а копия останется в config.ini.pulka.bak.",
+        "open_in_dump_dirs_yes": "Добавить и открыть",
+        "open_in_dump_dirs_failed": "Настройки {} не изменены: {}",
         "open_in_no_config": "У {} ещё нет папки настроек на карте: откройте его один раз и попробуйте снова.",
         "open_in_no_reader": "Ни один лаунчер на SD-карте не читает эти файлы.",
         "open_in_folder_body": "{} пока не читает {}. Сделать её папкой игр? Игры из {} после этого не будут отображаться. Pulka ничего не перемещает и не удаляет. Остальные настройки сохранятся, а копия menu.cfg останется в menu.cfg.pulka.bak.",
@@ -1503,7 +1503,7 @@
             "what": "На Switch 2 программы homebrew, предлагаемые только для Switch 1, скрыты, если их ещё нет на SD-карте. Если включить, они показываются после остальных, а перед установкой запрашивается подтверждение."
         },
         "parts_for": {
-            "what": "nx2-flow читает нумерованные части, N Launcher — папку с частями. NX2 BreRun и SeedSwap читают оба варианта. В автоматическом режиме учитываются лаунчеры на карте, а если есть оба, будет задан вопрос."
+            "what": "nx2-flow читает нумерованные части, N Launcher — папку с частями. NX2 BreRun, SeedSwap и KaiHEN Game Installer читают оба варианта. В автоматическом режиме учитываются лаунчеры на карте, а если есть оба, будет задан вопрос."
         }
     },
     "camp": {

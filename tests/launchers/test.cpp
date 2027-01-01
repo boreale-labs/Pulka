@@ -16,22 +16,22 @@ namespace
 {
 std::string added(const std::string& file, const std::string& folder)
 {
-    const SeedSwapResult r = seedswap_add_dump_dir(file, folder);
-    return r.edit == SeedSwapEdit::Added ? r.content : "<" + std::to_string((int)r.edit) + ">";
+    const DumpDirsResult r = add_dump_dir(LauncherId::SeedSwap, file, folder);
+    return r.edit == DumpDirsEdit::Added ? r.content : "<" + std::to_string((int)r.edit) + ">";
 }
 constexpr const char* ADDED = "<0>";
 
 void folders()
 {
-    CHECK(seedswap_folder("/games/") == "/games");
-    CHECK(seedswap_folder("games") == "/games");
-    CHECK(seedswap_folder("sd:/games") == "/games");
-    CHECK(seedswap_folder("sdmc:\\nx2-flow\\games\\") == "/nx2-flow/games");
-    CHECK(seedswap_folder("/") == "");
-    CHECK(seedswap_folder("") == "");
-    CHECK(seedswap_folder("/a,b") == "");
-    CHECK(seedswap_folder("/a\nb") == "");
-    CHECK(seedswap_folder(" /a") == "");
+    CHECK(card_folder("/games/") == "/games");
+    CHECK(card_folder("games") == "/games");
+    CHECK(card_folder("sd:/games") == "/games");
+    CHECK(card_folder("sdmc:\\nx2-flow\\games\\") == "/nx2-flow/games");
+    CHECK(card_folder("/") == "");
+    CHECK(card_folder("") == "");
+    CHECK(card_folder("/a,b") == "");
+    CHECK(card_folder("/a\nb") == "");
+    CHECK(card_folder(" /a") == "");
 }
 
 void edits()
@@ -62,39 +62,39 @@ void edits()
 
 void covered()
 {
-    auto edit = [](const char* file, const char* folder) { return seedswap_add_dump_dir(file, folder).edit; };
-    CHECK(edit("dump_dirs=/games\n", "/games/") == SeedSwapEdit::Covered);
-    CHECK(edit("dump_dirs=/Games\n", "/games/") == SeedSwapEdit::Covered);   // the card ignores the case
-    CHECK(edit("dump_dirs=/x,sd:/games/,/y\n", "/games") == SeedSwapEdit::Covered);
-    CHECK(edit("dump_dirs=/x\n", "/switch/seedswap/nsp") == SeedSwapEdit::Covered);   // read whatever the file says
-    CHECK(edit("", "/switch/seedswap/nsp/") == SeedSwapEdit::Covered);
-    CHECK(edit("dump_dirs=/games2\n", "/games") == SeedSwapEdit::Added);
+    auto edit = [](const char* file, const char* folder) { return add_dump_dir(LauncherId::SeedSwap, file, folder).edit; };
+    CHECK(edit("dump_dirs=/games\n", "/games/") == DumpDirsEdit::Covered);
+    CHECK(edit("dump_dirs=/Games\n", "/games/") == DumpDirsEdit::Covered);   // the card ignores the case
+    CHECK(edit("dump_dirs=/x,sd:/games/,/y\n", "/games") == DumpDirsEdit::Covered);
+    CHECK(edit("dump_dirs=/x\n", "/switch/seedswap/nsp") == DumpDirsEdit::Covered);   // read whatever the file says
+    CHECK(edit("", "/switch/seedswap/nsp/") == DumpDirsEdit::Covered);
+    CHECK(edit("dump_dirs=/games2\n", "/games") == DumpDirsEdit::Added);
     // Only the first key counts.
-    CHECK(edit("dump_dirs=/x\ndump_dirs=/games\n", "/games") == SeedSwapEdit::Added);
-    CHECK(edit("", "/") == SeedSwapEdit::BadFolder);
-    CHECK(edit("", "") == SeedSwapEdit::BadFolder);
+    CHECK(edit("dump_dirs=/x\ndump_dirs=/games\n", "/games") == DumpDirsEdit::Added);
+    CHECK(edit("", "/") == DumpDirsEdit::BadFolder);
+    CHECK(edit("", "") == DumpDirsEdit::BadFolder);
 }
 
 void limits()
 {
     // 4096 bytes: read as far as that, so a larger file is left alone.
-    CHECK(seedswap_add_dump_dir(std::string(4097, 'x'), "/games").edit == SeedSwapEdit::TooLarge);
+    CHECK(add_dump_dir(LauncherId::SeedSwap, std::string(4097, 'x'), "/games").edit == DumpDirsEdit::TooLarge);
     // The line would end past 4096.
     const std::string near = "# " + std::string(4096 - 2 - 1, 'c') + "\n";
     CHECK(near.size() == 4096);
-    CHECK(seedswap_add_dump_dir(near, "/games").edit == SeedSwapEdit::TooLarge);
+    CHECK(add_dump_dir(LauncherId::SeedSwap, near, "/games").edit == DumpDirsEdit::TooLarge);
     // A file of exactly 4096 bytes whose key line is edited in place and stays inside.
     // 32 folders is the most.
     std::string many = "dump_dirs=";
     for (int i = 0; i < 32; ++i) many += (i ? ",/d" : "/d") + std::to_string(i);
     many += "\n";
-    CHECK(seedswap_add_dump_dir(many, "/games").edit == SeedSwapEdit::TooManyDirs);
+    CHECK(add_dump_dir(LauncherId::SeedSwap, many, "/games").edit == DumpDirsEdit::TooManyDirs);
     many = "dump_dirs=";
     for (int i = 0; i < 31; ++i) many += (i ? ",/d" : "/d") + std::to_string(i);
-    CHECK(seedswap_add_dump_dir(many, "/games").edit == SeedSwapEdit::Added);
+    CHECK(add_dump_dir(LauncherId::SeedSwap, many, "/games").edit == DumpDirsEdit::Added);
     // 1023 bytes of value at most.
     const std::string long_value = "dump_dirs=/" + std::string(1020, 'a') + "\n";
-    CHECK(seedswap_add_dump_dir(long_value, "/games").edit == SeedSwapEdit::ValueTooLong);
+    CHECK(add_dump_dir(LauncherId::SeedSwap, long_value, "/games").edit == DumpDirsEdit::ValueTooLong);
     (void)ADDED;
 }
 
@@ -114,7 +114,7 @@ void forms()
     CHECK(formats_unread(LauncherId::NLauncher, { "/games/a.nsp.001" }) == std::vector<std::string>{ "nsp" });
     const auto all = known_launchers();
     const auto xcz = launchers_taking(all, { "/games/a.xcz" });
-    CHECK(xcz.size() == 1 && xcz[0].id == LauncherId::SeedSwap);
+    CHECK(xcz.size() == 2 && xcz[0].id == LauncherId::SeedSwap && xcz[1].id == LauncherId::Kgi);
     CHECK(launchers_taking(all, { "/games/a.nsp" }).size() == all.size());
 }
 
@@ -216,38 +216,38 @@ void card()
     }
 
     // No SeedSwap config folder: never made.
-    CHECK(seedswap_config_path(root) == "");
-    auto none = seedswap_apply(root, "/games/");
+    CHECK(dump_dirs_config_path(root, LauncherId::SeedSwap) == "");
+    auto none = dump_dirs_apply(root, LauncherId::SeedSwap, "/games/");
     CHECK(!none.written);
     struct stat st;
     CHECK(stat((root + "/config").c_str(), &st) != 0);
-    CHECK(!seedswap_reads(root, "/games"));
-    CHECK(seedswap_reads(root, "/switch/seedswap/nsp"));
+    CHECK(!dump_dirs_reads(root, LauncherId::SeedSwap, "/games"));
+    CHECK(dump_dirs_reads(root, LauncherId::SeedSwap, "/switch/seedswap/nsp"));
 
     // The older folder is used while the newer one is absent.
     mkdir((root + "/seedswap").c_str(), 0755);
-    CHECK(seedswap_config_path(root) == root + "/seedswap/config.ini");
+    CHECK(dump_dirs_config_path(root, LauncherId::SeedSwap) == root + "/seedswap/config.ini");
     // The config folder, no file yet: the file is made, with no copy to keep.
     mkdir((root + "/config").c_str(), 0755);
     mkdir((root + "/config/seedswap").c_str(), 0755);
     const std::string ini = root + "/config/seedswap/config.ini";
-    CHECK(seedswap_config_path(root) == ini);
-    auto first = seedswap_apply(root, "/games/");
-    CHECK(first.written && first.edit == SeedSwapEdit::Added);
+    CHECK(dump_dirs_config_path(root, LauncherId::SeedSwap) == ini);
+    auto first = dump_dirs_apply(root, LauncherId::SeedSwap, "/games/");
+    CHECK(first.written && first.edit == DumpDirsEdit::Added);
     CHECK(fs::read(ini) == "dump_dirs=/games\n");
     CHECK(fs::content_of(ini + ".pulka.bak") == "<none>");
-    CHECK(seedswap_reads(root, "/games"));
+    CHECK(dump_dirs_reads(root, LauncherId::SeedSwap, "/games"));
     // Done twice: nothing more to write.
-    auto again = seedswap_apply(root, "/games/");
-    CHECK(!again.written && again.edit == SeedSwapEdit::Covered);
+    auto again = dump_dirs_apply(root, LauncherId::SeedSwap, "/games/");
+    CHECK(!again.written && again.edit == DumpDirsEdit::Covered);
 
     // An existing file: its copy is made once, the other lines stay.
     fs::write(ini, "a=1\r\ndump_dirs=/x\r\nb=2\r\n");
-    auto second = seedswap_apply(root, "/nx2-flow/games");
+    auto second = dump_dirs_apply(root, LauncherId::SeedSwap, "/nx2-flow/games");
     CHECK(second.written);
     CHECK(fs::read(ini) == "a=1\r\ndump_dirs=/x,/nx2-flow/games\r\nb=2\r\n");
     CHECK(fs::read(ini + ".pulka.bak") == "a=1\r\ndump_dirs=/x\r\nb=2\r\n");
-    auto third = seedswap_apply(root, "/more");
+    auto third = dump_dirs_apply(root, LauncherId::SeedSwap, "/more");
     CHECK(third.written);
     CHECK(fs::read(ini + ".pulka.bak") == "a=1\r\ndump_dirs=/x\r\nb=2\r\n");   // the first copy stays
 
@@ -255,10 +255,37 @@ void card()
     const std::string big = "# " + std::string(5000, 'z') + "\n";
     fs::write(ini, big);
     std::remove((ini + ".pulka.bak").c_str());
-    auto large = seedswap_apply(root, "/games");
-    CHECK(!large.written && large.edit == SeedSwapEdit::TooLarge);
+    auto large = dump_dirs_apply(root, LauncherId::SeedSwap, "/games");
+    CHECK(!large.written && large.edit == DumpDirsEdit::TooLarge);
     CHECK(fs::read(ini) == big);
     CHECK(fs::content_of(ini + ".pulka.bak") == "<none>");
+}
+
+// KaiHEN Game Installer: SeedSwap's dump_dirs, in its own folder.
+void kgi()
+{
+    TempDir           tmp("kgi");
+    const std::string root = tmp.path();
+    const std::string ini = root + "/config/kgi/config.ini";
+
+    CHECK(dump_dirs_config_path(root, LauncherId::Kgi) == "");
+    CHECK(!dump_dirs_apply(root, LauncherId::Kgi, "/games/").written);
+    CHECK(dump_dirs_reads(root, LauncherId::Kgi, "/switch/kgi/nsp"));
+    CHECK(!dump_dirs_reads(root, LauncherId::Kgi, "/switch/seedswap/nsp"));
+    CHECK(!dump_dirs_reads(root, LauncherId::SeedSwap, "/switch/kgi/nsp"));
+
+    mkdir((root + "/config").c_str(), 0755);
+    mkdir((root + "/config/seedswap").c_str(), 0755);
+    // SeedSwap's folder is not KGI's.
+    CHECK(dump_dirs_config_path(root, LauncherId::Kgi) == "");
+    mkdir((root + "/config/kgi").c_str(), 0755);
+    CHECK(dump_dirs_config_path(root, LauncherId::Kgi) == ini);
+    CHECK(dump_dirs_apply(root, LauncherId::Kgi, "/games/").written);
+    CHECK(fs::read(ini) == "dump_dirs=/games\n");
+    CHECK(launcher_reads(root, LauncherId::Kgi, "/games/"));
+    CHECK(!launcher_reads(root, LauncherId::SeedSwap, "/games/"));
+    CHECK(launcher_takes(LauncherId::Kgi, "nup", true, true) && launcher_takes(LauncherId::Kgi, "xcz", false, false));
+    CHECK(menu_cfg_path(root, LauncherId::Kgi) == "" && own_games_folder(LauncherId::Kgi).empty());
 }
 
 void readers()
@@ -270,7 +297,7 @@ void readers()
     CHECK(launcher_takes(LauncherId::SeedSwap, "xcz", true, true) && launcher_takes(LauncherId::Nx2BreRun, "xci", true, false));
 
     const auto                  all = known_launchers();
-    const std::vector<Launcher> flow{ all[1] }, n{ all[2] }, both{ all[1], all[2] };
+    const std::vector<Launcher> flow{ all[2] }, n{ all[3] }, both{ all[2], all[3] };
     CHECK(!parts_choice({}, "auto").folder && !parts_choice({}, "auto").ask);
     CHECK(!parts_choice(flow, "auto").folder && parts_choice(n, "auto").folder);
     CHECK(parts_choice(both, "auto").ask);
@@ -290,5 +317,6 @@ int main()
     games_line();
     games_card();
     card();
+    kgi();
     return CHECK_DONE("launchers");
 }

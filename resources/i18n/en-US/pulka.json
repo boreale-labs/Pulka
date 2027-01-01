@@ -103,11 +103,11 @@
         "remove_placed_done": "Removed from Games",
         "open_in": "Open in…",
         "open_in_title": "Open {} in",
-        "open_in_none": "No launcher found on the SD card. SeedSwap, nx2-flow, N Launcher and NX2 BreRun are looked for in /switch.",
+        "open_in_none": "No launcher found on the SD card. SeedSwap, KaiHEN Game Installer, nx2-flow, N Launcher and NX2 BreRun are looked for in /switch.",
         "open_in_manual": "Open {} from the Homebrew Menu.",
-        "open_in_seedswap_body": "SeedSwap does not read {} yet. Add it to dump_dirs in SeedSwap's config.ini? Your other settings stay, and a copy is kept as config.ini.pulka.bak.",
-        "open_in_seedswap_yes": "Add and open",
-        "open_in_seedswap_failed": "SeedSwap's settings were not changed: {}",
+        "open_in_dump_dirs_body": "{} does not read {} yet. Add it to dump_dirs in {}'s config.ini? Your other settings stay, and a copy is kept as config.ini.pulka.bak.",
+        "open_in_dump_dirs_yes": "Add and open",
+        "open_in_dump_dirs_failed": "{}'s settings were not changed: {}",
         "open_in_no_config": "{} has no settings folder on the card yet: open it once, then try again.",
         "open_in_no_reader": "No launcher on the SD card reads these files.",
         "open_in_folder_body": "{} does not read {} yet. Set it as its games folder? It will then no longer list the games in {}. Pulka moves and deletes nothing. Its other settings stay, and a copy of menu.cfg is kept as menu.cfg.pulka.bak.",
@@ -1503,7 +1503,7 @@
             "what": "Homebrew listed for the Switch 1 alone is hidden on a Switch 2, unless it is already on the SD card. Turned on, it is shown after the others, and asked about before it is installed."
         },
         "parts_for": {
-            "what": "nx2-flow reads numbered parts, N Launcher a folder of parts. NX2 BreRun and SeedSwap read both. Automatic follows the launchers on the card, and asks when both are there."
+            "what": "nx2-flow reads numbered parts, N Launcher a folder of parts. NX2 BreRun, SeedSwap and KaiHEN Game Installer read both. Automatic follows the launchers on the card, and asks when both are there."
         }
     },
     "camp": {

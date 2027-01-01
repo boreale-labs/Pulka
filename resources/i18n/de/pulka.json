@@ -103,11 +103,11 @@
         "remove_placed_done": "Aus Games entfernt",
         "open_in": "Öffnen in …",
         "open_in_title": "{} öffnen in",
-        "open_in_none": "Kein Launcher auf der SD-Karte gefunden. SeedSwap, nx2-flow, N Launcher und NX2 BreRun werden in /switch gesucht.",
+        "open_in_none": "Kein Launcher auf der SD-Karte gefunden. SeedSwap, KaiHEN Game Installer, nx2-flow, N Launcher und NX2 BreRun werden in /switch gesucht.",
         "open_in_manual": "Öffnen Sie {} über das Homebrew-Menü.",
-        "open_in_seedswap_body": "SeedSwap liest {} noch nicht. Zu dump_dirs in der config.ini von SeedSwap hinzufügen? Ihre anderen Einstellungen bleiben, und eine Kopie wird als config.ini.pulka.bak aufbewahrt.",
-        "open_in_seedswap_yes": "Hinzufügen und öffnen",
-        "open_in_seedswap_failed": "Die Einstellungen von SeedSwap wurden nicht geändert: {}",
+        "open_in_dump_dirs_body": "{} liest {} noch nicht. Zu dump_dirs in der config.ini von {} hinzufügen? Ihre anderen Einstellungen bleiben, und eine Kopie wird als config.ini.pulka.bak aufbewahrt.",
+        "open_in_dump_dirs_yes": "Hinzufügen und öffnen",
+        "open_in_dump_dirs_failed": "Die Einstellungen von {} wurden nicht geändert: {}",
         "open_in_no_config": "{} hat noch keinen Einstellungsordner auf der Karte: Öffnen Sie es einmal und versuchen Sie es dann erneut.",
         "open_in_no_reader": "Kein Launcher auf der SD-Karte liest diese Dateien.",
         "open_in_folder_body": "{} liest {} noch nicht. Als Spieleordner festlegen? Die Spiele in {} werden dann nicht mehr aufgelistet. Pulka verschiebt und löscht nichts. Die anderen Einstellungen bleiben, und eine Kopie der menu.cfg wird als menu.cfg.pulka.bak aufbewahrt.",
@@ -1503,7 +1503,7 @@
             "what": "Auf einer Switch 2 wird Homebrew, das nur für die Switch 1 angeboten wird, ausgeblendet, sofern es nicht schon auf der SD-Karte ist. Eingeschaltet erscheint es nach den anderen, und vor der Installation wird nachgefragt."
         },
         "parts_for": {
-            "what": "nx2-flow liest nummerierte Teile, N Launcher einen Ordner mit Teilen. NX2 BreRun und SeedSwap lesen beides. Automatisch richtet sich nach den Launchern auf der Karte und fragt, wenn beide vorhanden sind."
+            "what": "nx2-flow liest nummerierte Teile, N Launcher einen Ordner mit Teilen. NX2 BreRun, SeedSwap und KaiHEN Game Installer lesen beides. Automatisch richtet sich nach den Launchern auf der Karte und fragt, wenn beide vorhanden sind."
         }
     },
     "camp": {
