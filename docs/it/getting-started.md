@@ -1,10 +1,7 @@
-<!-- translated from docs/getting-started.md, sha256 d66d42b24ce4 -->
+<!-- translated from docs/getting-started.md, sha256 5d243209f131 -->
 # Per iniziare
 
 Pulka sfoglia un server della libreria che gestisci tu e ne installa i tuoi backup e i tuoi homebrew: il gioco base, i suoi aggiornamenti e i suoi contenuti aggiuntivi, in NSP, NSZ, XCI o XCZ, tramite HTTPS. Questa pagina va dalla scheda SD al primo gioco installato.
-
-> [!WARNING]
-> **In arrivo.** Non è ancora stata pubblicata alcuna versione. Il [simulatore web](https://pulka.boreale.dev/simulator/?utm_source=github&utm_medium=docs) mostra a che punto è Pulka, con un server dimostrativo di giochi inventati.
 
 ## Cosa serve
 

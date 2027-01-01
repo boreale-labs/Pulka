@@ -1,10 +1,7 @@
-<!-- translated from docs/getting-started.md, sha256 d66d42b24ce4 -->
+<!-- translated from docs/getting-started.md, sha256 5d243209f131 -->
 # 開始使用
 
 Pulka 會瀏覽你自己架設的遊戲庫伺服器，並從中安裝你自己的備份和自製軟體：遊戲的本體、更新和追加內容，格式為 NSP、NSZ、XCI 或 XCZ，透過 HTTPS 傳輸。本頁從 SD 卡一路說明到安裝好第一款遊戲。
-
-> [!WARNING]
-> **即將推出。** 尚未發布任何版本。[網頁模擬器](https://pulka.boreale.dev/simulator/?utm_source=github&utm_medium=docs)以一個由虛構遊戲組成的示範伺服器，展示 Pulka 目前的進度。
 
 ## 你需要什麼
 

@@ -13,14 +13,14 @@ A Nintendo Switch homebrew that browses a library server you run yourself and in
 
 A server of another kind (AeroFoil, Ownfoil, RomM, a Tinfoil shop) needs a bridge: [lantern-bridge](https://github.com/boreale-labs/lantern-bridge).
 
-[![status: coming soon](https://img.shields.io/badge/status-coming%20soon-orange)](ROADMAP.md)
+[![release](https://img.shields.io/github/v/release/boreale-labs/Pulka)](https://github.com/boreale-labs/Pulka/releases/latest)
 [![build](https://github.com/boreale-labs/Pulka/actions/workflows/build.yml/badge.svg)](https://github.com/boreale-labs/Pulka/actions/workflows/build.yml)
 [![license: GPLv3](https://img.shields.io/badge/license-GPLv3-blue.svg)](LICENSE)
 
 [Documentation](https://pulka.boreale.dev/?utm_source=github&utm_medium=readme) · [Simulator in the browser](https://pulka.boreale.dev/simulator/?utm_source=github&utm_medium=readme) · [Roadmap](ROADMAP.md)
 
 > [!WARNING]
-> **Coming soon.** Nothing is released yet. The app runs in the [simulator](https://pulka.boreale.dev/simulator/?utm_source=github&utm_medium=readme), and parts of it are still to be checked on a console. Use at your own risk.
+> Custom firmware, at your own risk. Not every part of Pulka has been tried on every console.
 
 > [!IMPORTANT]
 > Pulka installs content you own. It does not support, and will not support, encrypted Tinfoil indexes, Tinfoil's authentication headers or any service that distributes games without the rights to do so.
@@ -33,7 +33,7 @@ A server of another kind (AeroFoil, Ownfoil, RomM, a Tinfoil shop) needs a bridg
 
 ## Install
 
-There is nothing to install yet. The first release will come as `pulka.zip`, to extract to the root of the SD card. Until then, [build it](#build) or run the simulator.
+Download `pulka.zip` from the [latest release](https://github.com/boreale-labs/Pulka/releases/latest), extract it to the root of the SD card, then open Pulka from the homebrew menu. [Getting started](https://pulka.boreale.dev/docs/getting-started/?utm_source=github&utm_medium=readme) walks through the first server.
 
 ## Features
 

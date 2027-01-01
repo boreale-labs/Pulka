@@ -1,10 +1,7 @@
-<!-- translated from docs/getting-started.md, sha256 d66d42b24ce4 -->
+<!-- translated from docs/getting-started.md, sha256 5d243209f131 -->
 # Aan de slag
 
 Pulka bladert door een bibliotheekserver die je zelf draait en installeert daarvandaan je eigen back-ups en homebrew: de basisgame van een game, zijn updates en zijn extra content, als NSP, NSZ, XCI of XCZ, via HTTPS. Deze pagina loopt van de SD-kaart tot een eerste geïnstalleerde game.
-
-> [!WARNING]
-> **Binnenkort.** Er is nog geen release gepubliceerd. De [websimulator](https://pulka.boreale.dev/simulator/?utm_source=github&utm_medium=docs) laat zien waar Pulka nu staat, tegen een demoserver met verzonnen games.
 
 ## Wat je nodig hebt
 
