@@ -16,6 +16,8 @@
 std::string reading_count(const library::ReadProgress& p);
 // "42 %"
 std::string reading_share(const library::ReadProgress& p);
+// How long is left, in words: nothing when it is not known, or about to end.
+std::string reading_left(const library::ReadProgress& p);
 
 class ReadingCard : public horizon_parts::Glass
 {

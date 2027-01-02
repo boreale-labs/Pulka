@@ -27,7 +27,7 @@ Made a HOME menu shortcut to `switch/pulka/pulka.nro` or `switch/playshelf/plays
 
 The first start asks which look to wear: *Horizon* or *Boréale*, each shown with a picture. Ⓐ takes the one with the focus, Ⓑ leaves it for later, with Horizon. Then **Home** welcomes you: there is no server yet.
 
-Pulka then reads the games of the console: their names, covers, size and play time. With many games the first read takes a few minutes: a screen shows the covers as they come, the share done and the game being read. Ⓐ goes on to Pulka while it ends, and a small card in the corner says where it is. Pulka keeps what it read, so the next starts only read what changed.
+Pulka then reads the games of the console: their names, covers, size and play time. With many games the first read takes a few minutes: a screen shows the covers as they come in a ring that closes as the read goes on, the game being read, the share done and about how long is left. Each game read becomes a star in the sky behind, under northern lights that grow with the read (without movement when *Visual effects* are reduced). Ⓐ goes on to Pulka while it ends, and a small card in the corner says where it is. Pulka keeps what it read, so the next starts only read what changed.
 
 - **Add a server**: find it on your network, or type its `https://` address; then **sign in** with your phone, from the QR code Pulka shows, or with an invitation code. See [Adding a server](servers.md#adding-a-server) and [Pairing](servers.md#pairing).
 - **Install homebrew** without a server: the Catalogue's *Homebrew* lists those of Bivouac, each with a grade out of five and what to know before installing it. See [Homebrew sources](homebrew-sources.md).

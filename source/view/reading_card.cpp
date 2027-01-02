@@ -2,6 +2,7 @@
 #include "view/reading_card.hpp"
 
 #include <format>
+#include <optional>
 
 #include <aurore/cadran/ui/cadran_kit.hpp>
 
@@ -23,6 +24,15 @@ std::string reading_count(const library::ReadProgress& p)
 std::string reading_share(const library::ReadProgress& p)
 {
     return std::format("{} %", library::percent(p));
+}
+
+std::string reading_left(const library::ReadProgress& p)
+{
+    const std::optional<int64_t> left = library::left_ms(p);
+    if (!p.reading || !left || *left < 5000) return "";
+    const int64_t seconds = *left / 1000;
+    if (seconds < 55) return aurore::getStr("pulka/reading/left_seconds", (seconds + 9) / 10 * 10);   // rounded: it is a guess
+    return aurore::getStr("pulka/reading/left_minutes", (seconds + 30) / 60);
 }
 
 ReadingCard::ReadingCard() : Glass(aurore::Axis::COLUMN)

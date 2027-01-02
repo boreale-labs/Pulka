@@ -312,7 +312,9 @@
     "reading": {
         "title": "게임을 읽는 중",
         "count": "{} / {}",
-        "note": "처음에만 오래 걸립니다. Pulka는 읽은 내용을 보관합니다."
+        "note": "처음에만 오래 걸립니다. Pulka는 읽은 내용을 보관합니다.",
+        "left_seconds": "약 {}초 남음",
+        "left_minutes": "약 {}분 남음"
     },
     "installed": {
         "summary": "이 본체",

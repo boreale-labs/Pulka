@@ -312,7 +312,9 @@
     "reading": {
         "title": "ゲームを読み込んでいます",
         "count": "{} / {}",
-        "note": "時間がかかるのは初回だけです。読み込んだ内容はPulkaが保存します。"
+        "note": "時間がかかるのは初回だけです。読み込んだ内容はPulkaが保存します。",
+        "left_seconds": "残り約{}秒",
+        "left_minutes": "残り約{}分"
     },
     "installed": {
         "summary": "この本体",

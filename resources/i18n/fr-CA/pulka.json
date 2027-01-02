@@ -312,7 +312,9 @@
     "reading": {
         "title": "Lecture de vos jeux",
         "count": "{} sur {}",
-        "note": "Aussi long la première fois seulement : Pulka garde ce qu’il lit."
+        "note": "Aussi long la première fois seulement : Pulka garde ce qu’il lit.",
+        "left_seconds": "encore {} s environ",
+        "left_minutes": "encore {} min environ"
     },
     "installed": {
         "summary": "Sur cette console",
