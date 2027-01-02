@@ -14,6 +14,7 @@
 #include "util/paths.hpp"
 #include "util/sha256.hpp"
 
+#include <filesystem>
 #include <map>
 
 using namespace titledb;
@@ -221,6 +222,28 @@ void test_priority()
     db.open({ b, a });
     CHECK(db.title(COMET)->name == "Comet");
 }
+// A title asked again comes from memory, one known to be in no source too.
+// Opened again: nothing of before.
+void test_kept()
+{
+    TempDir           tmp("titledb_kept", TempDir::Enter);
+    Server            s;
+    const std::string titles = titles_pack({ { COMET, "Comet", "Northfox", 3 }, { ASTER, "Aster", "Northfox", 0 } });
+    s.files[URL] = manifest("1", titles, "");
+    s.files["https://db.test/titles.pack"] = titles;
+    const std::string dir = source_dir(tmp.path(), URL);
+    std::string       why;
+    CHECK(update(URL, dir, s.net(), nullptr, &why) == Outcome::Updated);
+    State st;
+    CHECK(read_state(dir, &st));
+    Database db;
+    db.open({ dir });
+    CHECK(db.kept() == 0 && db.title(COMET)->name == "Comet" && !db.title(0x0100000000099000) && db.kept() == 2);
+    std::filesystem::resize_file(dir + "/" + st.titles, 0);
+    CHECK(db.title(COMET)->name == "Comet" && db.title(COMET)->version == 3u && !db.title(0x0100000000099000) && db.kept() == 2);
+    db.open({ dir });
+    CHECK(db.kept() == 0 && !db.title(COMET));
+}
 }   // namespace
 
 int main()
@@ -228,5 +251,6 @@ int main()
     test_update();
     test_list_source();
     test_priority();
+    test_kept();
     return CHECK_DONE("title database store: updates, resume, a hash refused, no room, title lists, priority passed");
 }

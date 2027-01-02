@@ -316,6 +316,10 @@ void Database::open(const std::vector<std::string>& dirs)
     const auto t0 = std::chrono::steady_clock::now();
     this->list.clear();
     this->skipped.clear();
+    {
+        const std::lock_guard<std::mutex> g(this->titles_lock);
+        this->titles.clear();
+    }
     for (const std::string& dir : dirs) {
         Source s;
         if (!read_state(dir, &s.state)) {
@@ -342,7 +346,25 @@ void Database::open(const std::vector<std::string>& dirs)
                this->skipped.size(), (long long)std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count());
 }
 
+size_t Database::kept() const
+{
+    const std::lock_guard<std::mutex> g(this->titles_lock);
+    return this->titles.size();
+}
+
 std::optional<Title> Database::title(uint64_t id) const
+{
+    {
+        const std::lock_guard<std::mutex> g(this->titles_lock);
+        if (const auto it = this->titles.find(id); it != this->titles.end()) return it->second;
+    }
+    std::optional<Title>              t = this->read_title(id);
+    const std::lock_guard<std::mutex> g(this->titles_lock);
+    if (this->titles.size() < KEPT) this->titles.emplace(id, t);
+    return t;
+}
+
+std::optional<Title> Database::read_title(uint64_t id) const
 {
     std::optional<Title> other;
     for (const Source& s : this->list) {

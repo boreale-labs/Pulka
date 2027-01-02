@@ -49,6 +49,7 @@ constexpr uint64_t IDLE_SIZE = 1000000000;   // and taking 1 GB or more
 std::shared_ptr<const Snapshot>      s_now = std::make_shared<Snapshot>();
 Listeners                            s_listeners;
 bool                                 s_started = false;
+int                                  s_opened = 0;        // the title databases' openings seen
 bool                                 s_pending = false;   // a make() asked for the next frame
 
 // One cover a game in a row (editions.json): the game itself when the row
@@ -477,7 +478,16 @@ void start()
     changes_flow::listen(soon);
     wishlist::listen(soon);
     not_interested::listen(soon);
-    titledb_flow::listen(soon);
+    titledb_flow::listen([]() {
+        const int opened = titledb_flow::status().opened;
+        if (opened == s_opened) return;   // an update's progress: nothing new to show
+        s_opened = opened;
+        // The games coming out, which make() asks the databases of: read off the UI thread first.
+        ui::in_background("games coming out", []() {
+            titledb_flow::keep_ready(titledb_flow::released(today(1), today(62), 400));
+            aurore::sync([]() { soon(); });
+        });
+    });
     download_flow::listen([]() {
         // A running download's speed, for its server's rank.
         const download_flow::Live live = download_flow::live();

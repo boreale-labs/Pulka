@@ -29,6 +29,10 @@ void start();
 
 // What the databases know of a title, nothing before they are open.
 std::optional<titledb::Title> title(uint64_t id);
+// On a worker: what the databases know of each of `ids` read into memory, so
+// that title() answers at once on the UI thread, now and each time they are
+// opened again. The ids are remembered: once is enough.
+void keep_ready(const std::vector<uint64_t>& ids);
 // The base games released between `from` and `to` (YYYYMMDD), `max` at
 // most: Home's "Coming soon".
 std::vector<uint64_t> released(uint32_t from, uint32_t to, size_t max);
