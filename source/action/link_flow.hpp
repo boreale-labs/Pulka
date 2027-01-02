@@ -30,6 +30,11 @@ void start();
 // right away when it ends, whether it came back or not.
 void hold(bool on);
 
+// Pulka quits: the session is given back to the agent. The next homebrew runs
+// in the same process, so one left open stays so, and the agent refuses
+// Pulka's own next start (`already-open`).
+void stop();
+
 // The broker is reached without TLS through an agent that asks before no order:
 // one from before BL_RELAY_FEATURE_CONFIRMS, to update. False with no session.
 bool agent_old();

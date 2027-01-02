@@ -92,6 +92,7 @@
 #include "tab/tab_base.hpp"
 #include "ui/festive_overlay.hpp"
 #include "action/led_flow.hpp"
+#include "action/link_flow.hpp"
 #include "action/critical_section_flow.hpp"
 #include "util/appearance.hpp"
 #include "util/keep_awake.hpp"
@@ -425,6 +426,7 @@ void shut_down()
     ui::finish_background(std::chrono::seconds(3));
     dev_hooks::remove();
     frame_stats_flow::stop();
+    link_flow::stop();
     direct_flow::shutdown();   // the link between two consoles, and their network back
     peer_flow::shutdown();
     screen_flow::stop();
