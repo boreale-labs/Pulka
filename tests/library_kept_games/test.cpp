@@ -95,6 +95,7 @@ void test_written_and_read()
 {
     KeptGames book;
     book.language = 3;
+    book.played = { 5120, 1798000100 };
     book.put(ASTER, kept_of(aster()));
     KeptGame never;   // never played, no name: the console had none
     never.made = "b0u0d0";
@@ -111,6 +112,9 @@ void test_written_and_read()
     const KeptGame* c = back.find(COMET);
     CHECK(c && c->name.empty() && c->play_known && c->play_s == 0 && c->size == 0);
     CHECK(!KeptGames::newer(text));
+    CHECK(back.played.upto == 5120 && back.played.when == 1798000100);
+    back.played.upto++;
+    CHECK(!(back == book));
     // Play time the console could not say then: not known, not zero.
     KeptGame unknown = kept_of(aster());
     unknown.play_known = false;

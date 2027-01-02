@@ -491,6 +491,8 @@ library_recommend_SRC := source/library/signals.cpp source/library/popular.cpp s
 library_installed_SRC := source/library/catalog.cpp source/library/facts.cpp source/library/titles.cpp source/library/installed.cpp tests/library_installed/test.cpp
 # What the console said of its games at the last read, kept on the SD card.
 library_kept_games_SRC := source/library/kept_games.cpp tests/library_kept_games/test.cpp
+# The games played since the last read, from the console's play log.
+library_play_since_SRC := source/library/play_since.cpp source/library/catalog.cpp tests/library_play_since/test.cpp
 # The downloads' queue (source/download/): its file, the journals in it, the
 # speed, the placeholders no job keeps.
 download_queue_SRC  := $(filter-out tests/%,$(install_txn_SRC)) source/download/queue.cpp source/library/catalog.cpp $(KIT)/util/paths.cpp \

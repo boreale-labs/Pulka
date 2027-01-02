@@ -25,8 +25,20 @@ typedef struct {
 bool core_play_open(void);
 void core_play_close(void);
 
-// `app_id`'s statistics; false when it has none (never played).
+// `app_id`'s statistics, all zero when it was never played; false when the
+// console did not answer.
 bool core_play_stats(u64 app_id, CorePlay *out);
+
+// The console's play log (between open and close): its entries' indexes,
+// [*start, *end[, and up to `max` of them from `index` on. library/play_since
+// tells from it which games were played since the last read.
+typedef struct {
+    u64 app_id;   // the application the entry is about, 0 when about none
+    u64 when;     // POSIX (the console's clock)
+} CorePlayEntry;
+
+bool core_play_log_range(u64 *start, u64 *end);
+size_t core_play_log_read(u64 index, CorePlayEntry *out, size_t max);
 
 #ifdef __cplusplus
 }
