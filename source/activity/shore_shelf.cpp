@@ -27,6 +27,7 @@ namespace
 {
 constexpr float  CHIPS_TOP = 104, CHIP = 50, GRID_TOP = 166, GRID_BOTTOM = 645;
 constexpr float  COVER = 134, STEP_X = 156, STEP_Y = 220, RING = 10;   // RING: room for the focus around a cover
+constexpr float  PANE_TOP = GRID_TOP + 2 * RING;   // the top of the first covers
 constexpr float  LINE = 72, LINE_COVER = 52;
 constexpr size_t COLUMNS = 5, PAGE = 30, FEW_CHIPS = 5;
 constexpr float  GRID_W = STEP_X * COLUMNS;
@@ -123,13 +124,13 @@ ShoreShelf::ShoreShelf(horizon_scene::Canvas& laid, LastGame& kept) : canvas(lai
     this->pane = new GamePane([this]() { this->get(); }, [this]() {
         if (const Entry* e = this->current()) this->open_page(*e);
     });
-    this->canvas.put(this->pane, CHIPS_TOP + 6);
+    this->canvas.put(this->pane, PANE_TOP);
     this->pane->setPositionLeft(aurore::View::AUTO);
     this->pane->setWidth(aurore::dp(GamePane::WIDTH));
 
     this->homebrew = std::make_unique<HomebrewPanel>(this->homebrew_box, this->homebrew_status);
     this->homebrew_pane = new HomebrewPane([this]() { this->homebrew->take_current(); }, [this]() { this->homebrew->open_current(); });
-    this->canvas.put(this->homebrew_pane, CHIPS_TOP + 6);
+    this->canvas.put(this->homebrew_pane, PANE_TOP);
     this->homebrew_pane->setPositionLeft(aurore::View::AUTO);
     this->homebrew_pane->setWidth(aurore::dp(GamePane::WIDTH));
     this->homebrew->beside(COLUMNS, [this](const HomebrewPanel::Item* item) {
@@ -186,7 +187,7 @@ void ShoreShelf::set_keys(const std::string& y_text)
 
 void ShoreShelf::lay_for(bool homebrew_shown)
 {
-    const float right = aurore::dp(scene_::SIDES + GamePane::WIDTH + 20 - RING);
+    const float right = aurore::dp(scene_::SIDES - RING);   // over the grid and the pane beside it
     this->chips_frame->setPositionRight(right);
     // A few pills shrink to stand together; with what is chosen beside them, they are read whole and the row scrolls
     const bool few = this->chips->getChildren().size() <= FEW_CHIPS;

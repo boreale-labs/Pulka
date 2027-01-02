@@ -16,7 +16,7 @@
 class GamePane : public horizon_parts::Glass
 {
   public:
-    static constexpr float WIDTH = 354, HEIGHT = 526;
+    static constexpr float WIDTH = 354, HEIGHT = 454;
 
     struct Game
     {

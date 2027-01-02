@@ -21,7 +21,7 @@ namespace scene_ = horizon_scene;
 
 namespace
 {
-constexpr float WIDTH = GamePane::WIDTH, PICTURE_H = 172, ICON = 116, TEXT_W = WIDTH - 48, MARK = 26;
+constexpr float WIDTH = GamePane::WIDTH, PICTURE_H = 140, ICON = 116, TEXT_W = WIDTH - 48, MARK = 26;
 constexpr float LARGE_TEXT = 1.2f;   // over it, the text is at its largest size
 }   // namespace
 

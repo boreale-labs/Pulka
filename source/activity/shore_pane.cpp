@@ -20,7 +20,7 @@ namespace scene_ = horizon_scene;
 
 namespace
 {
-constexpr float BANNER_H = 199, TEXT_W = GamePane::WIDTH - 48;
+constexpr float BANNER_H = 150, TEXT_W = GamePane::WIDTH - 48;
 constexpr int   LINES = 3;   // what it is about, and the servers that have it
 
 bool large_text()
