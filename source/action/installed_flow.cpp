@@ -15,8 +15,9 @@
 #include "core/games.h"
 #include "core/play.h"
 #include "library/catalog.hpp"
+#include "library/home_order.hpp"
 #include "library/kept_games.hpp"
-#include "library/play_since.hpp"
+#include "library/play_times.hpp"
 #include "ui/ui.hpp"
 #include "util/klog.hpp"
 #include "util/listeners.hpp"
@@ -113,6 +114,8 @@ void share(const std::vector<std::pair<uint64_t, Control>>& read)
 library::KeptGames s_kept;
 bool               s_kept_read = false;
 bool               s_kept_newer = false;   // the file is a newer build's: left as it is
+// How much each game was played, over the file the Boréale homebrews share; the worker's only.
+library::PlayTimes s_times;
 
 std::string kept_file()
 {
@@ -156,11 +159,12 @@ void save_kept(const std::vector<uint64_t>& on_console, const library::KeptGames
             klog::verbose("library", "kept: {:016X} left the console, forgotten", id);
         }
     s_kept.keep_only(on_console);
-    if (s_kept_newer || s_kept == before) {
+    if (s_kept_newer || (s_kept == before && !s_kept.old_times)) {
         klog::verbose("library", "kept games not written: newer file {}, nothing changed {}", s_kept_newer, !s_kept_newer);
         return;
     }
     ui::keep_copy("installed games", kept_file(), s_kept.to_json());
+    s_kept.old_times = false;
     klog::debug("library", "kept games written: {}", s_kept.size());
 }
 
@@ -170,26 +174,6 @@ std::shared_ptr<const std::vector<uint8_t>> kept_icon(uint64_t id)
     std::string bytes;
     if (!paths::read_file(icon_file(id), bytes) || bytes.size() < 4 || bytes.size() > CORE_GAME_ICON_MAX) return nullptr;
     return std::make_shared<const std::vector<uint8_t>>(bytes.begin(), bytes.end());
-}
-
-// The console's play log, for library::played_since; the play service open.
-library::PlayLog play_log()
-{
-    return { .range = [](uint64_t* start, uint64_t* end) {
-                u64        s = 0, e = 0;
-                const bool ok = core_play_log_range(&s, &e);
-                *start = s;
-                *end = e;
-                return ok;
-            },
-             .read = [](uint64_t index, size_t max) {
-                 std::vector<CorePlayEntry> raw(max);
-                 raw.resize(core_play_log_read(index, raw.data(), raw.size()));
-                 std::vector<library::PlayEntry> out;
-                 out.reserve(raw.size());
-                 for (const CorePlayEntry& e : raw) out.push_back({ e.app_id, e.when });
-                 return out;
-             } };
 }
 
 // The log's entries looked at for the games played last: some weeks of them, read in a moment.
@@ -208,6 +192,15 @@ struct Cost
 long long ms_since(std::chrono::steady_clock::time_point t)
 {
     return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t).count();
+}
+
+// A game's play time as the console said it, now or at an earlier read.
+void show_time(Game& game, const BlPlayTime& t)
+{
+    game.play_known = true;
+    game.play_s = t.total_s;
+    game.launches = t.launches;
+    game.last_played = t.last_played;
 }
 
 Listeners s_listeners;
@@ -280,6 +273,12 @@ void read(std::function<void(std::shared_ptr<const std::vector<Game>>)> done, bo
             std::vector<uint64_t>    ids;
             for (const library::InstalledGame& g : games) ids.push_back(g.id);
 
+            // Asked before any play time: a game played meanwhile is read again the next time.
+            const bool play = core_play_open();
+            klog::debug("library", "play statistics {}", play ? "open" : "not available");
+            const BlPlayLog log = core_play_log();
+            if (play) s_times.refresh(paths::sd_root(), log);
+
             // At once, nothing asked of the console: every game that is there, with what is known of it.
             std::vector<Game> out(games.size());
             std::vector<bool> control_due(games.size()), size_due(games.size());
@@ -307,11 +306,10 @@ void read(std::function<void(std::shared_ptr<const std::vector<Game>>)> done, bo
                 control_due[i] = !in_memory && !same;
                 size_due[i] = !same;
                 if (same) game.size = same->size;
-                if (last) {
-                    game.play_known = last->play_known;
-                    game.play_s = last->play_s;
-                    game.launches = last->launches;
-                    game.last_played = last->last_played;
+                if (play) {
+                    const BlPlayTime* t = s_times.get(g.id);
+                    if (!t) t = s_times.before(g.id);   // played since: shown until the console says
+                    if (t) show_time(game, *t);
                 }
                 if (!control_due[i]) known++;
                 game.game = g;
@@ -346,11 +344,6 @@ void read(std::function<void(std::shared_ptr<const std::vector<Game>>)> done, bo
             }
 
             // Then what the console says of each: its play time when it was played since, the rest when it changed.
-            const bool play = core_play_open();
-            klog::debug("library", "play statistics {}", play ? "open" : "not available");
-            // Asked before any play time: a game played meanwhile is read again the next time.
-            const library::PlayedSince since = play ? library::played_since(play_log(), s_kept.played) : library::PlayedSince {};
-            bool                       plays_whole = play;   // every play time kept is the console's
             std::vector<std::pair<uint64_t, Control>> read;
             Cost                                      cost;
             auto                                      told = std::chrono::steady_clock::now();
@@ -360,7 +353,7 @@ void read(std::function<void(std::shared_ptr<const std::vector<Game>>)> done, bo
             std::vector<library::LastPlayed> last;
             last.reserve(out.size());
             for (const Game& g : out) last.push_back({ g.game.id, g.last_played });
-            const std::vector<size_t> order = library::home_first(last, play ? library::played_lately(play_log(), LATELY) : std::vector<uint64_t>{});
+            const std::vector<size_t> order = library::home_first(last, play ? library::played_lately(log, LATELY) : std::vector<uint64_t>{});
             for (; filled < games.size(); filled++) {
                 // Each game the console is asked of costs about half a second there (ns and pdm): the read ends at
                 // the game it is at once the app quits, since a thread that outlives the app ends it with an error
@@ -410,22 +403,25 @@ void read(std::function<void(std::shared_ptr<const std::vector<Game>>)> done, bo
                     cost.size_ms += ms_since(t);
                 }
                 t = std::chrono::steady_clock::now();
-                const bool played = !since.games || since.games->contains(library::base_of(g.id));   // its Switch 2 Edition's too
                 CorePlay stats;
                 if (!play) {
                     game.play_known = false;
                     game.play_s = game.launches = 0;
                     game.last_played = 0;
-                } else if (!played && game.play_known) {
+                } else if (const BlPlayTime* kept = s_times.get(g.id)) {   // its Switch 2 Edition's log entries count too
+                    show_time(game, *kept);
                     klog::verbose("library", "game {:016X}: not played since the last read", g.id);
                 } else if (cost.plays++; !core_play_stats(g.id, &stats)) {
-                    plays_whole = false;   // what was known of it stays; asked again the next time
+                    // Not kept: asked again the next time. Not known, which is not "never played".
+                    game.play_known = false;
+                    game.play_s = game.launches = 0;
+                    game.last_played = 0;
                     klog::debug("library", "game {:016X}: play time not read", g.id);
                 } else {
-                    game.play_known = true;
-                    game.play_s = stats.total_s;
-                    game.launches = stats.launches;
-                    game.last_played = stats.last_played;
+                    const BlPlayTime said = { .id = g.id, .total_s = stats.total_s, .launches = stats.launches,
+                                              .first_played = stats.first_played, .last_played = stats.last_played, .more = {} };
+                    s_times.put(said);
+                    show_time(game, said);
                     klog::verbose("library", "game {:016X}: {} s played, {} launch(es)", g.id, stats.total_s,
                                   stats.launches);
                 }
@@ -440,14 +436,11 @@ void read(std::function<void(std::shared_ptr<const std::vector<Game>>)> done, bo
                 keep.version = game.version;
                 keep.size = game.size;
                 keep.icon = game.icon != nullptr;
-                keep.play_known = game.play_known;
-                keep.play_s = game.play_s;
-                keep.launches = game.launches;
-                keep.last_played = game.last_played;
                 s_kept.put(g.id, std::move(keep));
                 // As it goes, every few seconds while there is something slow to wait for: each time, the lists
                 // that show the games are made again.
                 if (first && filled + 1 < games.size() && ms_since(told) >= SHOWN_EVERY_MS) {
+                    if (play) s_times.save(paths::sd_root());
                     tell(out, filled + 1, false);
                     told = std::chrono::steady_clock::now();
                 }
@@ -458,7 +451,7 @@ void read(std::function<void(std::shared_ptr<const std::vector<Game>>)> done, bo
                 s_at.reading = false;
                 s_at.done = filled;
             }
-            if (plays_whole && !left) s_kept.played = since.mark;
+            if (play && !s_times.save(paths::sd_root())) klog::debug("library", "play times not saved");
             save_kept(ids, before);
             const long long took = ms_since(t_start);
             // A later read of the run that asked ns for nothing and took no time is not news.

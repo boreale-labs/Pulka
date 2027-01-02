@@ -100,12 +100,10 @@ std::vector<uint64_t> KeptGames::ids() const
 
 bool KeptGames::operator==(const KeptGames& other) const
 {
-    if (this->language != other.language || this->played != other.played || this->games.size() != other.games.size()) return false;
+    if (this->language != other.language || this->games.size() != other.games.size()) return false;
     return std::ranges::equal(this->games, other.games, [](const auto& a, const auto& b) {
         const KeptGame &x = a.second, &y = b.second;
-        return a.first == b.first && x.made == y.made && x.name == y.name && x.version == y.version && x.size == y.size && x.icon == y.icon &&
-               x.play_known == y.play_known && x.play_s == y.play_s && x.last_played == y.last_played &&
-               x.launches == y.launches;
+        return a.first == b.first && x.made == y.made && x.name == y.name && x.version == y.version && x.size == y.size && x.icon == y.icon;
     });
 }
 
@@ -118,19 +116,10 @@ std::string KeptGames::to_json() const
         if (!g.version.empty()) j["version"] = g.version;
         if (g.size) j["size"] = g.size;
         if (g.icon) j["icon"] = true;
-        if (g.play_known) {
-            j["play"] = g.play_s;
-            if (g.launches) j["launches"] = g.launches;
-            if (g.last_played) j["last"] = g.last_played;
-        }
         put_back(j, g.more);
         list[title_id::text(id)] = std::move(j);
     }
     json root = { { "schema", SCHEMA }, { "language", this->language }, { "games", std::move(list) } };
-    if (this->played.upto) {
-        root["play_upto"] = this->played.upto;
-        root["play_when"] = this->played.when;
-    }
     put_back(root, this->more);
     klog::verbose("library", "kept games serialised: {} games", this->games.size());
     return root.dump();
@@ -141,7 +130,7 @@ bool KeptGames::from_json(const std::string& text)
     this->games.clear();
     this->more.clear();
     this->language = 0;
-    this->played = {};
+    this->old_times = false;
     const json root = json::parse(text, nullptr, false);
     if (!root.is_object()) {
         klog::warn("library", "kept games: not a JSON object ({} bytes)", text.size());
@@ -155,8 +144,10 @@ bool KeptGames::from_json(const std::string& text)
         return false;
     }
     this->language = (uint8_t)number_of(root, "language", UINT8_MAX);
+    // Provisional (1.0.0 and the builds before it kept the play times here): the
+    // members are dropped at the first read; to remove after 1.0.0 (workbench plans/pulka/suivi.md).
+    this->old_times = root.contains("play_upto") || root.contains("play_when");
     this->more = others(root, { "schema", "language", "play_upto", "play_when", "games" });
-    this->played = { number_of(root, "play_upto"), number_of(root, "play_when") };
     for (const auto& [key, j] : list->items()) {
         if (key.size() != 16 || key.find_first_not_of("0123456789ABCDEF") != std::string::npos || !j.is_object()) continue;
         KeptGame g;
@@ -167,13 +158,7 @@ bool KeptGames::from_json(const std::string& text)
         g.size = number_of(j, "size");
         const auto icon = j.find("icon");
         g.icon = icon != j.end() && icon->is_boolean() && icon->get<bool>();
-        const auto play = j.find("play");
-        g.play_known = play != j.end() && play->is_number_unsigned();
-        if (g.play_known) {
-            g.play_s = play->get<uint64_t>();
-            g.launches = (uint32_t)number_of(j, "launches", UINT32_MAX);
-            g.last_played = number_of(j, "last");
-        }
+        this->old_times = this->old_times || j.contains("play") || j.contains("launches") || j.contains("last");
         g.more = others(j, { "made", "name", "version", "size", "icon", "play", "launches", "last" });
         if (!this->put(*number::parse<uint64_t>(key, 16), std::move(g))) break;   // 16 hex digits, checked above
     }

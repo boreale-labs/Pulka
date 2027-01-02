@@ -247,6 +247,7 @@ set(BOREALE_LINK ${CMAKE_CURRENT_SOURCE_DIR}/library/boreale-link/source)
 list(APPEND PULKA_SRC ${BOREALE_LINK}/bl_kv.c ${BOREALE_LINK}/bl_app.c ${BOREALE_LINK}/bl_json.c
                           ${BOREALE_LINK}/bl_jread.c ${BOREALE_LINK}/bl_notices.c ${BOREALE_LINK}/bl_updates.c
                           ${BOREALE_LINK}/bl_cache.c ${BOREALE_LINK}/bl_prefs.c
+                          ${BOREALE_LINK}/bl_playtime.c
                           ${BOREALE_LINK}/bl_relay.c ${BOREALE_LINK}/bl_relay_nx.c ${BOREALE_LINK}/bl_link_conf.c
                           ${BOREALE_LINK}/bl_log.c ${BOREALE_LINK}/bl_trace.c
                           ${BOREALE_LINK}/bl_agent_conf.c ${BOREALE_LINK}/bl_hosver.c
@@ -255,7 +256,7 @@ list(APPEND PULKA_SRC ${BOREALE_LINK}/bl_kv.c ${BOREALE_LINK}/bl_app.c ${BOREALE
 set(BOREALE_CONSOLE ${CMAKE_CURRENT_SOURCE_DIR}/library/boreale-link/modules/playguard/core)
 list(APPEND PULKA_SRC ${BOREALE_CONSOLE}/console_info_pure.c)
 if (PLATFORM_SWITCH)
-    list(APPEND PULKA_SRC ${BOREALE_CONSOLE}/console_info.c ${BOREALE_LINK}/bl_awake.c)
+    list(APPEND PULKA_SRC ${BOREALE_CONSOLE}/console_info.c ${BOREALE_LINK}/bl_awake.c ${BOREALE_LINK}/bl_playtime_nx.c)
 endif ()
 
 if (PLATFORM_SWITCH)

@@ -1,11 +1,9 @@
 // kept_games — what the console said of its games at the last read, kept on
 // the SD card (cache/installed.json) so that the next start shows them at
-// once: a game's name and the version it shows (ns' control data), the room
-// it takes (ns works it out, slowly) and how much it was played. Reading
-// them from the console takes about half a second a game, two minutes for
-// two hundred; a game made of the same titles as when it was kept is not
-// asked again, nor for its play time when the play log has nothing of it
-// since (library/play_since).
+// once: a game's name and the version it shows (ns' control data) and the
+// room it takes (ns works it out, slowly). A game made of the same titles as
+// when it was kept is not asked again. How much it was played is not here:
+// the file every Boréale homebrew shares holds it (library/play_times).
 //
 // Plain C++ for the host tests (tests/library_kept_games).
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
@@ -18,7 +16,6 @@
 #include <vector>
 
 #include "library/installed.hpp"
-#include "library/play_since.hpp"
 
 namespace library
 {
@@ -31,10 +28,6 @@ struct KeptGame
     std::string name, version;   // the console's, "" when it has none
     uint64_t    size = 0;        // the bytes it takes, 0 when the console did not say
     bool        icon = false;    // it has an icon, kept beside the file: one without is not asked for it again
-    // How much it was played then: shown until the console is asked again.
-    bool        play_known = false;
-    uint64_t    play_s = 0, last_played = 0;
-    uint32_t    launches = 0;
     std::string more;            // the members this build does not know, written back as read (a JSON object, or "")
 };
 
@@ -53,8 +46,8 @@ class KeptGames
     // read in another one, they are all asked again.
     uint8_t language = 0;
 
-    // How far the console's play log was read when the play times kept were all up to date.
-    PlayMark played;
+    // The file held the play times an earlier build kept here: to be written again without them.
+    bool old_times = false;
 
     // What is kept of `g`, when it is still made of the same; nullptr else.
     const KeptGame* same(const InstalledGame& g) const;

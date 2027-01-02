@@ -1,4 +1,4 @@
-<!-- translated from docs/getting-started.md, sha256 b887efb71dc2 -->
+<!-- translated from docs/getting-started.md, sha256 f1b36101fcbc -->
 # Prise en main
 
 Pulka parcourt un serveur de bibliothèque que vous hébergez vous-même et en installe vos propres sauvegardes et homebrews : le jeu de base, ses mises à jour et ses contenus additionnels, en NSP, NSZ, XCI ou XCZ, en HTTPS. Cette page va de la carte SD au premier jeu installé.
@@ -62,7 +62,7 @@ Le **Catalogue** montre les jeux du serveur en jaquettes, avec leur taille et le
 
 **Exporter**, dans le menu de la dernière pastille de la Bibliothèque (**…** ; il relit aussi les jeux et passe des jaquettes à la liste), écrit une liste dans le dossier `exports/` de Pulka sur la carte SD, en CSV, JSON, XLSX (Excel) ou PDF : la bibliothèque telle qu'elle est affichée (filtres et ordre appliqués ; pour chaque jeu, sa version, ses contenus additionnels, sa taille et son temps de jeu), les mises à jour et contenus à récupérer, ou la liste de souhaits ; avec *Afficher* sur *Homebrews*, les homebrews installés. Un fichier dit si un serveur a un jeu, jamais lequel, et rien de la console ni de ses utilisateurs. Le PDF n'écrit que les lettres latines : pour des noms en japonais, chinois, coréen ou russe, prenez XLSX ou CSV.
 
-La première fois, Pulka interroge la console sur chaque jeu (son nom, son image, sa taille, son temps de jeu), ce qui prend environ une demi-seconde par jeu : la Bibliothèque liste les jeux tout de suite, indique **Lecture…** avec l'avancement, et les complète au fur et à mesure. Ce que la console a répondu est gardé sur la carte SD : aux démarrages suivants les jeux s'affichent tout de suite, et seul un jeu mis à jour ou qui a reçu un contenu additionnel est redemandé.
+La première fois, Pulka interroge la console sur chaque jeu (son nom, son image, sa taille, son temps de jeu), ce qui prend environ une demi-seconde par jeu : la Bibliothèque liste les jeux tout de suite, indique **Lecture…** avec l'avancement, et les complète au fur et à mesure. Ce que la console a répondu est gardé sur la carte SD : aux démarrages suivants les jeux s'affichent tout de suite, et seul un jeu mis à jour, qui a reçu un contenu additionnel ou auquel on a joué depuis est redemandé. Les temps de jeu sont partagés avec PlayGuard quand les deux sont sur la carte : ce que l'un a lu, l'autre ne le redemande pas à la console.
 
 | Catalogue | La fiche d'un jeu |
 |---|---|

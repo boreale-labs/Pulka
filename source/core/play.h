@@ -8,6 +8,7 @@
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #pragma once
 
+#include "bl_playtime.h"
 #include "core/nx_types.h"
 
 #ifdef __cplusplus
@@ -17,7 +18,7 @@ extern "C" {
 typedef struct {
     u64 total_s;       // all-time play time, seconds
     u32 launches;
-    u64 last_played;   // POSIX (the console's clock), 0 when unknown
+    u64 first_played, last_played;   // POSIX (the console's clock), 0 when unknown
 } CorePlay;
 
 // The service opened for a batch of core_play_stats(), then closed. False
@@ -29,16 +30,10 @@ void core_play_close(void);
 // console did not answer.
 bool core_play_stats(u64 app_id, CorePlay *out);
 
-// The console's play log (between open and close): its entries' indexes,
-// [*start, *end[, and up to `max` of them from `index` on. library/play_since
-// tells from it which games were played since the last read.
-typedef struct {
-    u64 app_id;   // the application the entry is about, 0 when about none
-    u64 when;     // POSIX (the console's clock)
-} CorePlayEntry;
-
-bool core_play_log_range(u64 *start, u64 *end);
-size_t core_play_log_read(u64 index, CorePlayEntry *out, size_t max);
+// The console's play log (between open and close): what tells which games
+// were played since their times were last read (boreale-link's bl_playtime,
+// library/home_order).
+BlPlayLog core_play_log(void);
 
 #ifdef __cplusplus
 }
