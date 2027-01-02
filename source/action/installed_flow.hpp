@@ -15,6 +15,7 @@
 #include <vector>
 
 #include "library/installed.hpp"
+#include "library/read_progress.hpp"
 
 namespace installed_flow
 {
@@ -72,6 +73,16 @@ struct Progress
     size_t done = 0, total = 0;
 };
 Progress progress();
+// The same game by game, for who shows it as it goes (view/reading_view): the one being read, for how long.
+// `reading` once what the last start knew is out, until the console said all.
+library::ReadProgress read_progress();
+// The last game that read came to whose icon the console has: 0 and nullptr before one.
+struct LastRead
+{
+    uint64_t                                    id = 0;
+    std::shared_ptr<const std::vector<uint8_t>> icon;
+};
+LastRead last_read();
 // The last read's, or what the read under way has so far; nullptr before the first.
 std::shared_ptr<const std::vector<Game>> games();
 

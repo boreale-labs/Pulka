@@ -309,6 +309,11 @@
         "why_empty": "holds no file",
         "why_newer": "a newer version of Pulka wrote this game's history"
     },
+    "reading": {
+        "title": "Reading your games",
+        "count": "{} of {}",
+        "note": "Only this long the first time: Pulka keeps what it reads."
+    },
     "installed": {
         "summary": "On this console",
         "reading": "Reading…",

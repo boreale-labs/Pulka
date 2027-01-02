@@ -309,6 +309,11 @@
         "why_empty": "enthält keine Datei",
         "why_newer": "eine neuere Pulka-Version hat den Verlauf dieses Spiels geschrieben"
     },
+    "reading": {
+        "title": "Deine Spiele werden gelesen",
+        "count": "{} von {}",
+        "note": "So lange dauert es nur beim ersten Mal: Pulka merkt sich, was es liest."
+    },
     "installed": {
         "summary": "Auf dieser Konsole",
         "reading": "Wird gelesen…",

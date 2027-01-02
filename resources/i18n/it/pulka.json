@@ -309,6 +309,11 @@
         "why_empty": "non contiene alcun file",
         "why_newer": "una versione più recente di Pulka ha scritto la cronologia di questo gioco"
     },
+    "reading": {
+        "title": "Lettura dei tuoi giochi",
+        "count": "{} di {}",
+        "note": "Così a lungo solo la prima volta: Pulka conserva ciò che legge."
+    },
     "installed": {
         "summary": "Su questa console",
         "reading": "Lettura…",

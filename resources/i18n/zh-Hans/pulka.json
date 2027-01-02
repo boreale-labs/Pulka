@@ -309,6 +309,11 @@
         "why_empty": "不含任何文件",
         "why_newer": "此游戏的历史记录由更新版本的 Pulka 写入"
     },
+    "reading": {
+        "title": "正在读取游戏",
+        "count": "{} / {}",
+        "note": "只有第一次需要这么久：Pulka 会保存读取的内容。"
+    },
     "installed": {
         "summary": "此主机上",
         "reading": "正在读取…",

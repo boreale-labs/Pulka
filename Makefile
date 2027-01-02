@@ -497,6 +497,8 @@ library_play_times_CSRC   := library/boreale-link/source/bl_playtime.c library/b
 library_play_times_CFLAGS := -std=gnu11 -Ilibrary/boreale-link/source
 # Which games the console is asked about first: those the play log saw last.
 library_home_order_SRC := source/library/home_order.cpp source/library/catalog.cpp tests/library_home_order/test.cpp
+# Where the first read of the games is, and when it is said on screen.
+library_read_progress_SRC := source/library/read_progress.cpp tests/library_read_progress/test.cpp
 # The downloads' queue (source/download/): its file, the journals in it, the
 # speed, the placeholders no job keeps.
 download_queue_SRC  := $(filter-out tests/%,$(install_txn_SRC)) source/download/queue.cpp source/library/catalog.cpp $(KIT)/util/paths.cpp \

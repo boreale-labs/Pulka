@@ -470,7 +470,7 @@ env.setdefault("PULKA_SIM_SPEED", "0")
 if LOADING:
     env["PULKA_SIM_HOLD_LOADING"] = "1"
 if KEPT_GAMES:
-    env["PULKA_SIM_GAME_MS"] = "1000"   # a game's name and icon, then its size: two seconds a game
+    env["PULKA_SIM_GAME_MS"] = "1600"   # a game's name and icon, then its size: three seconds a game
 if QUIT_READING:
     env["PULKA_SIM_PLAY_MS"] = "1500"   # a game: longer than half the app's wait for its tasks at the end
 if QUIT_CHECKING:
@@ -1196,6 +1196,15 @@ if KEPT_GAMES:
         fail("the first start did not say how many games it knew")
     if logged("installed game(s) read"):
         fail("the installed games were read before the Library was shown: the console is not slow enough")
+    if not logged("the read of the games shown on a whole screen", 15):
+        fail("nothing known of the games and a slow read: no screen says so")
+    time.sleep(8)
+    shot("00_first_start_screen")    # the covers as they are read, the share, the game being read
+    key("Return")                # goes on to Pulka, the read with it
+    if not logged("the read's screen left: asked", 5) or not logged("the read of the games shown on a card", 5):
+        fail("the read's screen did not give way to the card")
+    time.sleep(0.7)
+    shot("00_first_start_card")      # Home, where the read is in the corner
     key("Down")                  # the Library
     time.sleep(1.5)
     shot("01_first_start_reading")   # every game there, the read said to go on

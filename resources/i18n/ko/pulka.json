@@ -309,6 +309,11 @@
         "why_empty": "파일이 없음",
         "why_newer": "더 새로운 버전의 Pulka가 이 게임의 기록을 작성함"
     },
+    "reading": {
+        "title": "게임을 읽는 중",
+        "count": "{} / {}",
+        "note": "처음에만 오래 걸립니다. Pulka는 읽은 내용을 보관합니다."
+    },
     "installed": {
         "summary": "이 본체",
         "reading": "읽는 중…",
