@@ -10,6 +10,7 @@
 #include <mutex>
 
 #include "action/library_flow.hpp"
+#include "action/titledb_flow.hpp"
 #include "bl_cache.h"
 #include "core/games.h"
 #include "core/play.h"
@@ -276,7 +277,18 @@ void read(std::function<void(std::shared_ptr<const std::vector<Game>>)> done, bo
                     s_listeners.notify();
                 });
             };
-            if (first) tell(out, 0, false);
+            if (first) {
+                // Each game and its update: what Home and the Library ask the title databases of, on the UI
+                // thread, each time they are made.
+                std::vector<uint64_t> asked;
+                asked.reserve(ids.size() * 2);
+                for (const uint64_t id : ids) {
+                    asked.push_back(id);
+                    asked.push_back(id | 0x800);
+                }
+                titledb_flow::keep_ready(asked);
+                tell(out, 0, false);
+            }
 
             // Then what the console says of each: its play time always, the rest when it changed.
             const bool play = core_play_open();

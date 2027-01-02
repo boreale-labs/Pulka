@@ -6,9 +6,11 @@
 #include <atomic>
 #include <chrono>
 #include <cstdio>
+#include <iterator>
 #include <map>
 #include <memory>
 #include <mutex>
+#include <set>
 #include <sys/statvfs.h>
 
 #include "action/download_job.hpp"
@@ -32,6 +34,7 @@ constexpr double TARGET_AGE = 120;         // seconds a signed address is used f
 
 std::mutex                                   s_lock;   // s_db
 std::shared_ptr<const titledb::Database>     s_db;
+std::set<uint64_t>                           s_ready;  // keep_ready()'s ids, read at each opening (s_lock)
 Status                                       s_status;
 std::atomic<bool>                            s_stop{ false };
 Listeners                                    s_listeners;
@@ -53,6 +56,18 @@ std::shared_ptr<const titledb::Database> current()
 {
     const std::lock_guard<std::mutex> g(s_lock);
     return s_db;
+}
+
+// On a worker: `ids` read into the database's memory.
+void warm(const titledb::Database& db, const std::vector<uint64_t>& ids)
+{
+    const auto t0 = std::chrono::steady_clock::now();
+    for (const uint64_t id : ids) {
+        if (ui::quitting()) return;
+        (void)db.title(id);
+    }
+    klog::debug("titledb", "{} title(s) made ready in {} ms, {} in memory", ids.size(),
+                std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count(), db.kept());
 }
 
 void tell()
@@ -85,9 +100,19 @@ void reopen(const std::vector<std::string>& sources)
         klog::verbose("titledb", "source {}: {}, titles {}, icons {}", states.size(), "state",
                       s.titles ? "open" : "none", s.icons ? "open" : "none");
     }
-    {
-        const std::lock_guard<std::mutex> g(s_lock);
-        s_db = std::move(db);
+    // Each title asked for read before the screens ask it, those keep_ready() adds meanwhile too.
+    for (std::set<uint64_t> read;;) {
+        std::vector<uint64_t> due;
+        {
+            const std::lock_guard<std::mutex> g(s_lock);
+            std::ranges::set_difference(s_ready, read, std::back_inserter(due));
+            if (due.empty()) {
+                s_db = std::move(db);
+                break;
+            }
+        }
+        warm(*db, due);
+        read.insert(due.begin(), due.end());
     }
     aurore::sync([states]() {
         s_status.open = true;
@@ -211,6 +236,17 @@ std::optional<titledb::Title> title(uint64_t id)
 {
     const auto db = current();
     return db ? db->title(id) : std::nullopt;
+}
+
+void keep_ready(const std::vector<uint64_t>& ids)
+{
+    std::shared_ptr<const titledb::Database> db;
+    {
+        const std::lock_guard<std::mutex> g(s_lock);
+        s_ready.insert(ids.begin(), ids.end());
+        db = s_db;
+    }
+    if (db) warm(*db, ids);
 }
 
 std::vector<uint64_t> released(uint32_t from, uint32_t to, size_t max)

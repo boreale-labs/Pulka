@@ -15,7 +15,9 @@
 
 #include <cstdint>
 #include <functional>
+#include <map>
 #include <memory>
+#include <mutex>
 #include <optional>
 #include <string>
 #include <vector>
@@ -89,7 +91,13 @@ class Database
     };
 
     void open(const std::vector<std::string>& dirs);
+    // Read from the SD card the first time, then kept in memory (nothing
+    // known of it too): Home and the Library ask for every game again each
+    // time they are made. From any thread.
     std::optional<Title> title(uint64_t id) const;
+    // The titles kept in memory, KEPT at most: the ones after are read each time.
+    size_t kept() const;
+    static constexpr size_t KEPT = 8192;
     // The base games released between `from` and `to` (YYYYMMDD), each once,
     // `max` at most (titledb::TitlePack::released, every source).
     std::vector<uint64_t> released(uint32_t from, uint32_t to, size_t max) const;
@@ -98,7 +106,11 @@ class Database
     std::vector<std::string>   skipped;
 
   private:
-    std::vector<Source> list;
+    std::optional<Title> read_title(uint64_t id) const;
+
+    std::vector<Source>                             list;
+    mutable std::mutex                              titles_lock;   // never held while the card is read
+    mutable std::map<uint64_t, std::optional<Title>> titles;
 };
 
 }   // namespace titledb

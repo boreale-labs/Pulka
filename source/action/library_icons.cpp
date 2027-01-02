@@ -143,6 +143,27 @@ std::string file_of(const std::string& url)
     return dir() + "/" + h.hex().substr(0, 32) + ".img";
 }
 
+// Once a run, and only when it added icons to the folder: the oldest files go
+// when it outgrew its bound. Looking at each file takes the console some 15 s
+// for 800 of them: well after the start, and never in front of an icon.
+constexpr long PRUNE_AFTER_MS = 60000;
+std::once_flag s_prune_asked;
+
+void prune_later()
+{
+    std::call_once(s_prune_asked, []() {
+        aurore::sync([]() {
+            aurore::delay(PRUNE_AFTER_MS, []() {
+                ui::in_background("icon cache", []() {
+                    const size_t gone = icon_cache::prune_dir(dir(), DISK_BYTES);
+                    if (gone) aurore::Logger::debug("library: {} old icons removed from the cache", gone);
+                    klog::debug("icons", "cache pruned to {} MB: {} old file(s) removed", DISK_BYTES / (1024 * 1024), gone);
+                });
+            });
+        });
+    });
+}
+
 // On the worker: the bytes at `url`, from the cache, else fetched (1 MB
 // at most) and kept there; "" when none came.
 std::string fetched(const std::string& url, const http::Headers& headers, const std::string& pin, int timeout)
@@ -163,6 +184,7 @@ std::string fetched(const std::string& url, const http::Headers& headers, const 
     }
     klog::debug("icons", "icon fetched: {} byte(s)", r.body.size());
     ui::keep_copy("library icon", file, r.body);
+    prune_later();
     return r.body;
 }
 
@@ -247,14 +269,6 @@ void ask(uint64_t title_id, std::shared_ptr<const std::vector<uint8_t>> own, Don
 
 void drain()
 {
-    // Once per start, before the first icon is read: the oldest files of the
-    // folder go when it outgrew its bound.
-    static std::once_flag pruned;
-    std::call_once(pruned, []() {
-        const size_t gone = icon_cache::prune_dir(dir(), DISK_BYTES);
-        if (gone) aurore::Logger::debug("library: {} old icons removed from the cache", gone);
-        klog::debug("icons", "cache pruned to {} MB: {} old file(s) removed", DISK_BYTES / (1024 * 1024), gone);
-    });
     for (;;) {
         Job job;
         {
