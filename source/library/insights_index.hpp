@@ -24,7 +24,10 @@ struct IndexEntry
 class InsightsIndex
 {
   public:
-    static constexpr size_t   MAX_FILES = 256;
+    // Well above what Atlas lists (349 files in January 2027), and room for as
+    // many in the text: an index cut short is an index that knows nothing.
+    static constexpr size_t   MAX_FILES = 2048;
+    static constexpr size_t   MAX_TEXT = 1024 * 1024;
     static constexpr size_t   MAX_NAME = 64;
     static constexpr uint64_t MAX_BYTES = 64ull * 1024 * 1024;
 
