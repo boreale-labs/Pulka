@@ -234,6 +234,15 @@ void hold(bool on)
     if (!on) s_idle = LOOK_EVERY;   // look for the agent at the next turn
 }
 
+void stop()
+{
+    s_held = true;   // no turn opens another one
+    if (!s_open) return;
+    bl_relay_close();
+    s_open = false;
+    klog::debug("link", "session closed: Pulka quits");
+}
+
 bool agent_old()
 {
     if (!s_open || (s_features & BL_RELAY_FEATURE_CONFIRMS)) return false;
