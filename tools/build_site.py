@@ -95,6 +95,10 @@ class Pulka(product.Product):
     download_path = "/releases"
     home_body_class = "home"
 
+    def home_title(self, t):
+        """Names the console, which the tagline does not: people search for it."""
+        return f"{self.name} · Nintendo Switch — {t('tagline', escape=False)}"
+
     # ---- The console's screens.
 
     def screenshot(self, lang, name, theme="light", phone=False):
