@@ -192,6 +192,9 @@ library::PlayLog play_log()
              } };
 }
 
+// The log's entries looked at for the games played last: some weeks of them, read in a moment.
+constexpr size_t LATELY = 512;
+
 // How often the first read of a run shows what it has so far.
 constexpr long long SHOWN_EVERY_MS = 4000;
 
@@ -323,6 +326,11 @@ void read(std::function<void(std::shared_ptr<const std::vector<Game>>)> done, bo
             auto                                      told = std::chrono::steady_clock::now();
             size_t                                    filled = 0;
             bool                                      left = false;
+            // Home's games first, so that it is right within seconds on a first start too: the ones the log saw last.
+            std::vector<library::LastPlayed> last;
+            last.reserve(out.size());
+            for (const Game& g : out) last.push_back({ g.game.id, g.last_played });
+            const std::vector<size_t> order = library::home_first(last, play ? library::played_lately(play_log(), LATELY) : std::vector<uint64_t>{});
             for (; filled < games.size(); filled++) {
                 // Each game the console is asked of costs about half a second there (ns and pdm): the read ends at
                 // the game it is at once the app quits, since a thread that outlives the app ends it with an error
@@ -332,11 +340,12 @@ void read(std::function<void(std::shared_ptr<const std::vector<Game>>)> done, bo
                     left = true;
                     break;
                 }
-                const library::InstalledGame& g = games[filled];
-                Game&                         game = out[filled];
+                const size_t                  at = order[filled];
+                const library::InstalledGame& g = games[at];
+                Game&                         game = out[at];
                 auto                          t = std::chrono::steady_clock::now();
                 const library::KeptGame* was = s_kept.same(g);
-                if (!control_due[filled] && !game.icon && (!was || was->icon)) {
+                if (!control_due[at] && !game.icon && (!was || was->icon)) {
                     game.icon = kept_icon(g.id);
                     cost.icons++;
                     cost.icons_ms += ms_since(t);
@@ -344,10 +353,10 @@ void read(std::function<void(std::shared_ptr<const std::vector<Game>>)> done, bo
                         const std::lock_guard<std::mutex> hold(s_control_lock);
                         s_controls[g.id] = { game.name, game.version, game.icon, library::running_version(g) };
                     } else {
-                        control_due[filled] = true;   // its icon is not on the SD card any more
+                        control_due[at] = true;   // its icon is not on the SD card any more
                     }
                 }
-                if (control_due[filled]) {
+                if (control_due[at]) {
                     t = std::chrono::steady_clock::now();
                     bool          fresh = false;
                     const Control c = control_of(g.id, library::running_version(g), &fresh);
@@ -360,7 +369,7 @@ void read(std::function<void(std::shared_ptr<const std::vector<Game>>)> done, bo
                     cost.controls++;
                     cost.control_ms += ms_since(t);
                 }
-                if (size_due[filled]) {
+                if (size_due[at]) {
                     t = std::chrono::steady_clock::now();
                     u64 size = 0;
                     if (core_game_size(g.id, &size)) game.size = size;

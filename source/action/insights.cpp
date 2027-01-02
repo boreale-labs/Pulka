@@ -50,6 +50,8 @@ std::shared_ptr<const Snapshot>      s_now = std::make_shared<Snapshot>();
 Listeners                            s_listeners;
 bool                                 s_started = false;
 int                                  s_opened = 0;        // the title databases' openings seen
+std::shared_ptr<const library_flow::Loaded> s_servers;         // the servers' games make() shows: their titles are in memory
+bool                                 s_readying = false;  // the next ones' being read
 bool                                 s_pending = false;   // a make() asked for the next frame
 
 // One cover a game in a row (editions.json): the game itself when the row
@@ -168,6 +170,32 @@ void read_all()
     }
 }
 
+// The servers' games as they are now, their titles read off the UI thread
+// first: Home shows the console's games at once, and the servers' (those of
+// before meanwhile) once they can be.
+std::shared_ptr<const library_flow::Loaded> servers_games()
+{
+    const auto now = library_flow::together();
+    if (!now || now == s_servers) return s_servers = now;
+    if (!s_readying) {
+        s_readying = true;
+        std::vector<uint64_t> ids;
+        ids.reserve(now->titles.size());
+        for (const library::Title& t : now->titles)
+            if (t.id) ids.push_back(t.id);
+        klog::debug("insights", "the servers' {} games: titles read first", ids.size());
+        ui::in_background("servers' games", [now, ids = std::move(ids)]() {
+            titledb_flow::keep_ready(ids);
+            aurore::sync([now]() {
+                s_readying = false;
+                s_servers = now;
+                soon();
+            });
+        });
+    }
+    return s_servers;
+}
+
 // The newest update of `t`'s catalogue, -1 when it has none.
 long newest_update(const library::Title& t)
 {
@@ -185,7 +213,8 @@ void make()
     s.servers = all;
     const auto  installed = library_flow::installed();
     const auto  games = installed_flow::games();
-    s.loading = library_flow::loading();
+    const auto  served_games = servers_games();
+    s.loading = library_flow::loading() || s_readying;
     s.space = installed_flow::space();
     s.console_games = games ? games->size() : 0;
     const shown_kinds::Kinds kinds = shown_kinds::of_word(config::get().home_kinds);
@@ -194,7 +223,7 @@ void make()
     // The games of the servers, each once, with every server's packages of it.
     std::vector<Pick>                  every;
     std::unordered_map<uint64_t, Pick> where;
-    if (const auto l = library_flow::together())
+    if (const auto& l = served_games)
         for (size_t i = 0; i < l->titles.size(); i++) {
             const library::Title& t = l->titles[i];
             if (!t.id) continue;
@@ -238,7 +267,7 @@ void make()
             // The newest update any server has, against the databases' newest.
             if (const long u = found.data ? newest_update(found.title()) : -1; u >= 0) served = found.data->fetch.catalog.items[(size_t)u].version;
             if (const auto known = titledb_flow::title(g.game.id | 0x800))
-                if (known->version && *known->version > std::max(served, g.game.update) && !all.empty())
+                if (known->version && *known->version > std::max(served, g.game.update) && served_games)
                     s.missing.push_back({ g.game.id, name_of(g.game.id, g.name), *known->version, served });
             // Not played for months, and large.
             if (g.size >= IDLE_SIZE && (!g.last_played || (now > g.last_played && now - g.last_played > IDLE_S)))   // a clock set back since: just played

@@ -54,4 +54,16 @@ constexpr uint64_t PLAY_SINCE_MAX = 4096;
 // Before any play time is read: a game played after it has its entry after the mark.
 PlayedSince played_since(const PlayLog& log, const PlayMark& kept);
 
+// The games of the log's last `most` entries (base games), the latest first.
+std::vector<uint64_t> played_lately(const PlayLog& log, size_t most);
+
+// The order to ask the console about its games in: those of Home's first row
+// before the others. The ones of `lately` first, then by when they were last
+// played as far as is known (0: not), then as they come. Indexes of `games`.
+struct LastPlayed
+{
+    uint64_t id = 0, when = 0;
+};
+std::vector<size_t> home_first(const std::vector<LastPlayed>& games, const std::vector<uint64_t>& lately);
+
 }   // namespace library
