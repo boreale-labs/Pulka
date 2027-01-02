@@ -123,6 +123,7 @@
 #include "view/horizon_scene.hpp"
 #include "view/notice_bell.hpp"
 #include "view/theme_dial.hpp"
+#include "view/reading_covers.hpp"
 
 using namespace aurore::literals;
 
@@ -405,6 +406,7 @@ void register_views()
 
     aurore::Application::registerXMLView("LoadingMark",     LoadingMark::create);
     aurore::Application::registerXMLView("LoadingDial",     ThemeDial::create);
+    aurore::Application::registerXMLView("ReadingCovers",   ReadingCovers::create);
     aurore::Application::registerXMLView("LoadingBar",      LoadingBar::create);
     aurore::Application::registerXMLView("CadranIcon",      CadranIcon::create);
     aurore::Application::registerXMLView("CadranDigits",    CadranDigits::create);

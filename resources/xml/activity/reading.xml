@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- The first read of the console's games (activity/reading_activity.hpp),
+     after the kit's loading screen: the covers as they are read, the game
+     being read, how many are done and the share, a bar. -->
+
+<aurore:AppletFrame
+    headerHidden="true">
+
+<aurore:Box
+    grow="1.0"
+    id="reading_root"
+    width="auto"
+    height="auto"
+    axis="column"
+    justifyContent="center"
+    alignItems="center"
+    backgroundColor="@theme/aurore/background">
+
+    <ReadingCovers
+        id="reading_covers"
+        width="1280"
+        height="176"
+        marginBottom="36"/>
+
+    <aurore:Label
+        id="reading_title"
+        text="@i18n/pulka/reading/title"
+        fontSize="32"
+        horizontalAlign="center"
+        textColor="@theme/cadran/text"
+        marginBottom="34"/>
+
+    <!-- The game being read, then how far the read is, over the bar. -->
+    <aurore:Box
+        width="600"
+        height="auto"
+        axis="row"
+        alignItems="flexEnd"
+        marginBottom="14">
+
+        <aurore:Label
+            id="reading_name"
+            text=" "
+            fontSize="20"
+            grow="1.0"
+            shrink="1.0"
+            singleLine="true"
+            textColor="@theme/cadran/text"/>
+
+        <aurore:Label
+            id="reading_count"
+            text=" "
+            fontSize="20"
+            singleLine="true"
+            marginLeft="24"
+            textColor="@theme/cadran/text2"/>
+
+    </aurore:Box>
+
+    <LoadingBar
+        id="reading_bar"
+        width="600"
+        height="10"
+        marginBottom="22"/>
+
+    <aurore:Label
+        text="@i18n/pulka/reading/note"
+        width="900"
+        fontSize="18"
+        horizontalAlign="center"
+        textColor="@theme/cadran/text2"/>
+
+    <!-- Holds the focus: nothing to choose here. -->
+    <aurore:Rectangle
+        width="1"
+        height="1"
+        color="@theme/cadran/none"
+        focusable="true"
+        hideHighlight="true"/>
+
+</aurore:Box>
+
+</aurore:AppletFrame>

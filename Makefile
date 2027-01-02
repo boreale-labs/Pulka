@@ -493,6 +493,8 @@ library_installed_SRC := source/library/catalog.cpp source/library/facts.cpp sou
 library_kept_games_SRC := source/library/kept_games.cpp tests/library_kept_games/test.cpp
 # The games played since the last read, from the console's play log.
 library_play_since_SRC := source/library/play_since.cpp source/library/catalog.cpp tests/library_play_since/test.cpp
+# Where the first read of the games is, and when it is said on screen.
+library_read_progress_SRC := source/library/read_progress.cpp tests/library_read_progress/test.cpp
 # The downloads' queue (source/download/): its file, the journals in it, the
 # speed, the placeholders no job keeps.
 download_queue_SRC  := $(filter-out tests/%,$(install_txn_SRC)) source/download/queue.cpp source/library/catalog.cpp $(KIT)/util/paths.cpp \

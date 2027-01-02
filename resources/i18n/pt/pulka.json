@@ -309,6 +309,11 @@
         "why_empty": "não tem nenhum ficheiro",
         "why_newer": "uma versão mais recente do Pulka escreveu o histórico deste jogo"
     },
+    "reading": {
+        "title": "A ler os teus jogos",
+        "count": "{} de {}",
+        "note": "Só demora tanto da primeira vez: o Pulka guarda o que lê."
+    },
     "installed": {
         "summary": "Nesta consola",
         "reading": "A ler…",

@@ -309,6 +309,11 @@
         "why_empty": "不含任何檔案",
         "why_newer": "此遊戲的歷史紀錄由較新版本的 Pulka 寫入"
     },
+    "reading": {
+        "title": "正在讀取遊戲",
+        "count": "{} / {}",
+        "note": "只有第一次需要這麼久：Pulka 會保存讀取的內容。"
+    },
     "installed": {
         "summary": "此主機上",
         "reading": "正在讀取…",

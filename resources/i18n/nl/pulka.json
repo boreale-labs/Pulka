@@ -309,6 +309,11 @@
         "why_empty": "bevat geen bestand",
         "why_newer": "een nieuwere versie van Pulka heeft de geschiedenis van dit spel geschreven"
     },
+    "reading": {
+        "title": "Je games worden gelezen",
+        "count": "{} van {}",
+        "note": "Alleen de eerste keer duurt het zo lang: Pulka bewaart wat het leest."
+    },
     "installed": {
         "summary": "Op deze console",
         "reading": "Bezig met lezen…",

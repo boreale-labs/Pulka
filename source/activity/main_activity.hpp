@@ -14,6 +14,8 @@ namespace horizon_home
 class HorizonHome;
 }
 
+class ReadingWatch;
+
 class MainActivity : public aurore::Activity
 {
   public:
@@ -45,6 +47,7 @@ class MainActivity : public aurore::Activity
     // The servers' messages (action/server_messages_flow): a look at what may come
     // over this screen, each minute it is in use.
     aurore::RepeatingTimer minute_timer;
+    std::shared_ptr<ReadingWatch> reading;   // the first read of the games, said while it goes
     void renew(int frames);   // made again, for the tabs hidden or shown in Preferences
 
     std::shared_ptr<bool>  alive = std::make_shared<bool>(true);

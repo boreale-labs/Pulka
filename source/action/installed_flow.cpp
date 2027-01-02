@@ -212,6 +212,19 @@ long long ms_since(std::chrono::steady_clock::time_point t)
 
 Listeners s_listeners;
 Progress  s_progress;
+
+// Where the first read is: written by its thread, read by the UI's.
+std::mutex                            s_at_lock;
+library::ReadProgress                 s_at;
+LastRead                              s_last_read;
+std::chrono::steady_clock::time_point s_at_since;
+
+void at_game(size_t done, const std::string& name)
+{
+    const std::lock_guard<std::mutex> hold(s_at_lock);
+    s_at.done = done;
+    if (!name.empty()) s_at.name = name;
+}
 }   // namespace
 
 int listen(std::function<void()> changed)
@@ -227,6 +240,20 @@ void unlisten(int id)
 Progress progress()
 {
     return s_progress;
+}
+
+library::ReadProgress read_progress()
+{
+    const std::lock_guard<std::mutex> hold(s_at_lock);
+    library::ReadProgress             now = s_at;
+    if (now.reading) now.elapsed_ms = ms_since(s_at_since);
+    return now;
+}
+
+LastRead last_read()
+{
+    const std::lock_guard<std::mutex> hold(s_at_lock);
+    return s_last_read;
 }
 
 void read(std::function<void(std::shared_ptr<const std::vector<Game>>)> done, bool anew)
@@ -313,6 +340,9 @@ void read(std::function<void(std::shared_ptr<const std::vector<Game>>)> done, bo
                 }
                 titledb_flow::keep_ready(asked);
                 tell(out, 0, false);
+                const std::lock_guard<std::mutex> hold(s_at_lock);
+                s_at = { .reading = true, .known = known, .total = games.size() };
+                s_at_since = std::chrono::steady_clock::now();
             }
 
             // Then what the console says of each: its play time when it was played since, the rest when it changed.
@@ -344,6 +374,7 @@ void read(std::function<void(std::shared_ptr<const std::vector<Game>>)> done, bo
                 const library::InstalledGame& g = games[at];
                 Game&                         game = out[at];
                 auto                          t = std::chrono::steady_clock::now();
+                if (first) at_game(filled, game.name);
                 const library::KeptGame* was = s_kept.same(g);
                 if (!control_due[at] && !game.icon && (!was || was->icon)) {
                     game.icon = kept_icon(g.id);
@@ -364,6 +395,7 @@ void read(std::function<void(std::shared_ptr<const std::vector<Game>>)> done, bo
                     game.name = c.name;
                     game.version = c.version;
                     game.icon = c.icon;
+                    if (first) at_game(filled, c.name);
                     if (c.icon && !s_kept_newer)
                         ui::keep_copy("game icon", icon_file(g.id), std::string(c.icon->begin(), c.icon->end()));
                     cost.controls++;
@@ -398,6 +430,10 @@ void read(std::function<void(std::shared_ptr<const std::vector<Game>>)> done, bo
                                   stats.launches);
                 }
                 cost.play_ms += ms_since(t);
+                if (first && game.icon) {
+                    const std::lock_guard<std::mutex> hold(s_at_lock);
+                    s_last_read = { g.id, game.icon };
+                }
                 library::KeptGame keep;
                 keep.made = library::made_of(g);
                 keep.name = game.name;
@@ -417,6 +453,11 @@ void read(std::function<void(std::shared_ptr<const std::vector<Game>>)> done, bo
                 }
             }
             if (play) core_play_close();
+            if (first) {
+                const std::lock_guard<std::mutex> hold(s_at_lock);
+                s_at.reading = false;
+                s_at.done = filled;
+            }
             if (plays_whole && !left) s_kept.played = since.mark;
             save_kept(ids, before);
             const long long took = ms_since(t_start);

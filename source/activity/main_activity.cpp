@@ -48,6 +48,7 @@
 #include "activity/look_activity.hpp"
 #include "activity/maintenance_sheet.hpp"
 #include "activity/message_links.hpp"
+#include "activity/reading_activity.hpp"
 #include "activity/sent_games_activity.hpp"
 #include "activity/shore_home.hpp"
 #include "activity/tab_screen_activity.hpp"
@@ -315,6 +316,7 @@ void MainActivity::onContentAvailable()
     }) });
     sent_games_flow::start([]() { SentGamesActivity::open(); });
     wish_sync_flow::start([]() { WishesActivity::open(); });
+    this->reading = std::make_shared<ReadingWatch>(this);
     this->minute_timer.setPeriod(60000);
     this->minute_timer.setCallback([this]() {
         if (!app::in_focus() || !ui::on_top(this)) return;
