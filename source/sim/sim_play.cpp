@@ -33,24 +33,30 @@ bool core_play_stats(u64 app_id, CorePlay* out)
     out->total_s = (h % 120 + 1) * 3600 + (h >> 8) % 3600;
     out->launches = (u32)((h >> 16) % 200 + 1);
     out->last_played = (u64)std::time(nullptr) - (h >> 24) % (30 * 86400);
+    out->first_played = out->last_played - out->total_s;
     return true;
 }
 
 namespace
 {
-constexpr u64 LOG_END = 8, LOG_TIME = 1700000000;
-}
+constexpr uint64_t LOG_END = 8, LOG_TIME = 1700000000;
 
-bool core_play_log_range(u64* start, u64* end)
+bool log_range(void*, uint64_t* start, uint64_t* end)
 {
     *start = 0;
     *end = LOG_END;
     return true;
 }
 
-size_t core_play_log_read(u64 index, CorePlayEntry* out, size_t max)
+size_t log_read(void*, uint64_t index, BlPlayEntry* out, size_t max)
 {
     size_t n = 0;
-    for (; n < max && index + n < LOG_END; n++) out[n] = { .app_id = 0, .when = LOG_TIME + index + n };
+    for (; n < max && index + n < LOG_END; n++) out[n] = { .app = 0, .when = LOG_TIME + index + n };
     return n;
+}
+}   // namespace
+
+BlPlayLog core_play_log(void)
+{
+    return { log_range, log_read, nullptr };
 }
