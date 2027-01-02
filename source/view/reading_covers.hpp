@@ -22,7 +22,7 @@ class ReadingCovers : public aurore::View
     ~ReadingCovers() override;
 
     // The game just read, its cover as the console gave it. The one shown last: nothing.
-    void come(uint64_t id, const std::shared_ptr<const std::vector<uint8_t>>& icon);
+    void come(uint64_t game, const std::shared_ptr<const std::vector<uint8_t>>& icon);
     // How many are left after it: as many places at most on the right.
     void set_left(size_t left);
 
@@ -32,15 +32,9 @@ class ReadingCovers : public aurore::View
     static aurore::View* create() { return new ReadingCovers(); }
 
   private:
-    struct Tile
-    {
-        uint64_t id = 0;
-        int      texture = 0;
-    };
+    void put(const library_icons::Picture& picture);
 
-    void put(uint64_t id, const library_icons::Picture& picture);
-
-    std::deque<Tile>     tiles;   // the newest first
+    std::deque<int>      tiles;   // the covers' textures, the newest first
     size_t               left = 0;
     uint64_t             asked = 0;
     aurore::Time         since = 0;   // the newest came then, 0: at rest

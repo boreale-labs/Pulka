@@ -38,8 +38,8 @@ ReadingCovers::ReadingCovers()
 
 ReadingCovers::~ReadingCovers()
 {
-    for (const Tile& t : this->tiles)
-        if (t.texture) nvgDeleteImage(aurore::Application::getNVGContext(), t.texture);
+    for (const int texture : this->tiles)
+        if (texture) nvgDeleteImage(aurore::Application::getNVGContext(), texture);
 }
 
 void ReadingCovers::set_left(size_t count)
@@ -49,23 +49,23 @@ void ReadingCovers::set_left(size_t count)
     aurore::Application::requestRedraw();
 }
 
-void ReadingCovers::come(uint64_t id, const std::shared_ptr<const std::vector<uint8_t>>& icon)
+void ReadingCovers::come(uint64_t game, const std::shared_ptr<const std::vector<uint8_t>>& icon)
 {
-    if (!id || !icon || id == this->asked) return;
-    this->asked = id;
-    library_icons::decode(icon, [this, id, held = std::weak_ptr<int>(this->alive)](const library_icons::Picture& p) {
-        if (!held.expired()) this->put(id, p);
+    if (!game || !icon || game == this->asked) return;
+    this->asked = game;
+    library_icons::decode(icon, [this, held = std::weak_ptr<int>(this->alive)](const library_icons::Picture& p) {
+        if (!held.expired()) this->put(p);
     }, COVER_PX, COVER_PX);
 }
 
-void ReadingCovers::put(uint64_t id, const library_icons::Picture& p)
+void ReadingCovers::put(const library_icons::Picture& p)
 {
     if (!p || p->width <= 0 || p->height <= 0) return;
     NVGcontext* vg = aurore::Application::getNVGContext();
-    this->tiles.push_front({ id, nvgCreateImageRGBA(vg, p->width, p->height, 0, p->rgba.data()) });
+    this->tiles.push_front(nvgCreateImageRGBA(vg, p->width, p->height, 0, p->rgba.data()));
     // One more than shown: the last one fades away as the new one comes
     while (this->tiles.size() > SIDE + 2) {
-        if (this->tiles.back().texture) nvgDeleteImage(vg, this->tiles.back().texture);
+        if (this->tiles.back()) nvgDeleteImage(vg, this->tiles.back());
         this->tiles.pop_back();
     }
     this->since = effects::motion() ? motion::now() : 0;
@@ -86,13 +86,13 @@ void ReadingCovers::draw(NVGcontext* vg, float x, float y, float width, float he
     }
     const float     cx = x + width / 2, cy = y + height / 2, round = aurore::dp(ROUND);
     const NVGcolor  well = ctx->theme["cadran/well"], line = ctx->theme["cadran/line"];
-    const auto square = [&](const Spot& s, int texture, float alpha) {
+    const auto square = [&](const Spot& s, int texture, float how) {
         const float side = aurore::dp(s.side), left_edge = cx + aurore::dp(s.x) - side / 2, top = cy - side / 2;
-        alpha *= s.alpha * this->getAlpha();
-        if (alpha <= 0) return;
+        how *= s.alpha * this->getAlpha();
+        if (how <= 0) return;
         const float corner = round * s.side / LARGE;
         nvgSave(vg);
-        nvgGlobalAlpha(vg, alpha);
+        nvgGlobalAlpha(vg, how);
         nvgBeginPath(vg);
         nvgRoundedRect(vg, left_edge, top, side, side, corner);
         nvgFillColor(vg, well);
@@ -111,5 +111,5 @@ void ReadingCovers::draw(NVGcontext* vg, float x, float y, float width, float he
     const size_t places = std::min(SIDE, this->left);
     for (size_t i = places; i >= 1; i--) square(spot((float)i), 0, 0.7f);
     if (this->tiles.empty()) square(spot(0), 0, 1);
-    for (size_t i = this->tiles.size(); i-- > 0;) square(spot(behind - (float)i), this->tiles[i].texture, 1);
+    for (size_t i = this->tiles.size(); i-- > 0;) square(spot(behind - (float)i), this->tiles[i], 1);
 }
