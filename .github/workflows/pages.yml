@@ -179,3 +179,14 @@ jobs:
             gh api -X POST "repos/$REPO/issues/$pr/comments" -f body="$body" > /dev/null
           fi
           echo "[pr-$pr]($sim)" >> "$GITHUB_STEP_SUMMARY"
+
+  # The pages that changed, told to Bing and the engines that share IndexNow
+  # (library/boreale-site's tools/indexnow.py; the build serves its key).
+  indexnow:
+    needs: deploy
+    if: github.event.workflow_run.event != 'pull_request'
+    permissions:
+      contents: read
+    uses: boreale-labs/boreale-site/.github/workflows/indexnow.yml@c59f100da4942ca2b1748bd0e44c6a898990db7c # main after #91
+    with:
+      url: https://pulka.boreale.dev/
