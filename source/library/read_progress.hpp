@@ -18,7 +18,7 @@ struct ReadProgress
     bool        reading = false;
     size_t      known = 0;      // the games the last start already knew
     size_t      done = 0, total = 0;
-    std::string name;           // the game being read, or the last one read while it has no name yet
+    std::string name{};         // the game being read, or the last one read while it has no name yet
     int64_t     elapsed_ms = 0;
 };
 
