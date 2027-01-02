@@ -24,7 +24,7 @@ constexpr int          COVER_EVERY = 2;   // ticks: a cover rests before the nex
 constexpr int          WHOLE_FOR = 2;     // ticks: the bar is seen full before the screen leaves
 constexpr float        SHORE = 634;   // as the loading screen's: under the texts, over the hints
 constexpr float        RIGHT = 54, BOTTOM = 92;   // the card's, over the footer
-constexpr float        SKY_TOP = 104;   // ...and in the sky of a landscape: the covers are at its foot
+constexpr float        SKY_TOP = 92;   // ...and in the sky of a landscape: the covers are at its foot
 
 bool s_screen_offered = false;   // once a run, whatever main screen asks
 }   // namespace
