@@ -312,7 +312,9 @@
     "reading": {
         "title": "Je games worden gelezen",
         "count": "{} van {}",
-        "note": "Alleen de eerste keer duurt het zo lang: Pulka bewaart wat het leest."
+        "note": "Alleen de eerste keer duurt het zo lang: Pulka bewaart wat het leest.",
+        "left_seconds": "nog ongeveer {} s",
+        "left_minutes": "nog ongeveer {} min"
     },
     "installed": {
         "summary": "Op deze console",

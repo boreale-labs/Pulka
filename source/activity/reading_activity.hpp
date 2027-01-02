@@ -1,7 +1,7 @@
 // reading_activity — the first read of the console's games on screen (library/read_progress).
 // ReadingActivity, the whole screen of a first start, while next to nothing is known of the games:
-// the loading screen's look, the covers as they are read, the share, the game being read and how many are done; A goes on to
-// Pulka while the read goes on, and the screen leaves by itself at its end. ReadingWatch, the main
+// the covers as they are read in a ring that closes, the game being read, the share, how many are
+// done and how long is left, under a sky where each game becomes a star (view/reading_sky); A goes on to Pulka while the read goes on, and the screen leaves by itself at its end. ReadingWatch, the main
 // screen's: opens that screen once a run when it is called for, else shows view/reading_card in
 // the corner until the read ends.
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
@@ -10,11 +10,11 @@
 #include <memory>
 
 #include <aurore.hpp>
-#include <aurore/cadran/view/loading_bar.hpp>
 
 #include "library/read_progress.hpp"
 #include "view/horizon_scene.hpp"
 #include "view/reading_covers.hpp"
+#include "view/reading_sky.hpp"
 
 class ReadingCard;
 
@@ -31,7 +31,9 @@ class ReadingActivity : public aurore::Activity
     void tick();
     void leave(const char* why);
 
+    ReadingSky*            sky = nullptr;
     horizon_scene::Hills*  shore = nullptr;
+    library::ReadProgress  progress;   // as of the last reading of it
     aurore::RepeatingTimer timer;
     int                    ticks = 0;
     int                    whole = 0;   // ticks since the read ended
@@ -44,7 +46,7 @@ class ReadingActivity : public aurore::Activity
     AURORE_BIND(aurore::Label, title, "reading_title");
     AURORE_BIND(aurore::Label, name, "reading_name");
     AURORE_BIND(aurore::Label, count, "reading_count");
-    AURORE_BIND(LoadingBar, bar, "reading_bar");
+    AURORE_BIND(aurore::Label, share, "reading_share");
 };
 
 class ReadingWatch

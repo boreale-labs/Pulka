@@ -312,7 +312,9 @@
     "reading": {
         "title": "Deine Spiele werden gelesen",
         "count": "{} von {}",
-        "note": "So lange dauert es nur beim ersten Mal: Pulka merkt sich, was es liest."
+        "note": "So lange dauert es nur beim ersten Mal: Pulka merkt sich, was es liest.",
+        "left_seconds": "noch etwa {} s",
+        "left_minutes": "noch etwa {} Min."
     },
     "installed": {
         "summary": "Auf dieser Konsole",

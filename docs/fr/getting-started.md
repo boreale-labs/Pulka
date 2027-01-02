@@ -1,4 +1,4 @@
-<!-- translated from docs/getting-started.md, sha256 f1b36101fcbc -->
+<!-- translated from docs/getting-started.md, sha256 4bee08bd8614 -->
 # Prise en main
 
 Pulka parcourt un serveur de bibliothèque que vous hébergez vous-même et en installe vos propres sauvegardes et homebrews : le jeu de base, ses mises à jour et ses contenus additionnels, en NSP, NSZ, XCI ou XCZ, en HTTPS. Cette page va de la carte SD au premier jeu installé.
@@ -28,7 +28,7 @@ Vous aviez un raccourci du menu HOME vers `switch/pulka/pulka.nro` ou `switch/pl
 
 Le premier démarrage demande quelle apparence adopter : *Horizon* ou *Boréale*, chacune avec une image. Ⓐ prend celle qui est sélectionnée, Ⓑ remet le choix à plus tard, avec Horizon. L'**Accueil** vous souhaite ensuite la bienvenue : il n'y a pas encore de serveur.
 
-Pulka lit ensuite les jeux de la console : leurs noms, jaquettes, taille et temps de jeu. Avec beaucoup de jeux, cette première lecture prend quelques minutes : un écran montre les jaquettes à mesure qu'elles arrivent, la part déjà lue et le jeu en cours. Ⓐ passe à Pulka pendant qu'elle se termine, et une petite carte dans le coin dit où elle en est. Pulka garde ce qu'il a lu : les démarrages suivants ne lisent que ce qui a changé.
+Pulka lit ensuite les jeux de la console : leurs noms, jaquettes, taille et temps de jeu. Avec beaucoup de jeux, cette première lecture prend quelques minutes : un écran montre les jaquettes à mesure qu'elles arrivent, dans un anneau qui se ferme au fil de la lecture, le jeu en cours, la part déjà lue et le temps qui reste environ. Chaque jeu lu devient une étoile dans le ciel derrière, sous une aurore boréale qui grandit avec la lecture (sans mouvement quand les *Effets visuels* sont réduits). Ⓐ passe à Pulka pendant qu'elle se termine, et une petite carte dans le coin dit où elle en est. Pulka garde ce qu'il a lu : les démarrages suivants ne lisent que ce qui a changé.
 
 - **Ajouter un serveur** : trouvez-le sur votre réseau, ou saisissez son adresse `https://` ; puis **se connecter** avec son téléphone, à partir du QR code que Pulka affiche, ou avec un code d'invitation. Voir [Ajouter un serveur](servers.md#ajouter-un-serveur) et [L'appairage](servers.md#lappairage).
 - **Installer des homebrews** sans serveur : *Homebrews*, dans le Catalogue, liste ceux de Bivouac, chacun avec une note sur cinq et ce qu'il faut savoir avant de l'installer. Voir [Sources de homebrews](homebrew-sources.md).

@@ -312,7 +312,9 @@
     "reading": {
         "title": "正在讀取遊戲",
         "count": "{} / {}",
-        "note": "只有第一次需要這麼久：Pulka 會保存讀取的內容。"
+        "note": "只有第一次需要這麼久：Pulka 會保存讀取的內容。",
+        "left_seconds": "還剩約 {} 秒",
+        "left_minutes": "還剩約 {} 分鐘"
     },
     "installed": {
         "summary": "此主機上",

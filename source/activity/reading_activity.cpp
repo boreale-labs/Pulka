@@ -2,6 +2,8 @@
 #include "activity/reading_activity.hpp"
 
 #include <algorithm>
+#include <cmath>
+#include <format>
 #include <utility>
 
 #include <aurore/cadran/ui/guarded.hpp>
@@ -20,8 +22,11 @@ using library::ReadShown;
 namespace
 {
 constexpr aurore::Time EVERY_MS = 250;
-constexpr int          COVER_EVERY = 2;   // ticks: a cover rests before the next one comes
-constexpr int          WHOLE_FOR = 2;     // ticks: the bar is seen full before the screen leaves
+constexpr aurore::Time SHARE_MS = 50;     // the whole screen's: its figure runs with the ring
+constexpr int          READ_EVERY = 5;    // ticks of it: where the read is
+constexpr int          COVER_EVERY = 15;  // ticks of it: a cover rests before the next one comes
+constexpr int          WHOLE_FOR = 24;    // ticks of it: the ring closes and spreads before the screen leaves
+constexpr float        COVERS_Y = 206;    // the middle of the covers, where the stars leave from
 constexpr float        SHORE = 634;   // as the loading screen's: under the texts, over the hints
 constexpr float        RIGHT = 54, BOTTOM = 92;   // the card's, over the footer
 constexpr float        SKY_TOP = 104;   // ...and in the sky of a landscape: the covers are at its foot
@@ -37,7 +42,6 @@ ReadingActivity::~ReadingActivity()
 void ReadingActivity::take_theme()
 {
     const aurore::ThemeVariant variant = aurore::Application::getPlatform()->getThemeVariant();
-    this->bar->setBrand(variant != aurore::ThemeVariant::LIGHT);
     // The theme's picture behind the screens shows through this one too
     this->root->setThemeColor("backgroundColor", aurore::Theme::getBackground(variant).hasImage() ? "cadran/none" : "aurore/background");
 }
@@ -45,11 +49,20 @@ void ReadingActivity::take_theme()
 void ReadingActivity::onContentAvailable()
 {
     klog::info("library", "the read of the games shown on a whole screen");
-    cadran::mosaic::make_strong(this->title);
+    for (aurore::Label* label : { this->name.getView(), this->share.getView() }) cadran::mosaic::make_strong(label);
     if (cadran::horizon::wanted()) {
         this->shore = new horizon_scene::Hills(SHORE, 0.0f);
         this->root->addView(this->shore, 0);
     }
+    this->sky = new ReadingSky();
+    this->sky->setPositionType(aurore::PositionType::ABSOLUTE);
+    this->sky->setPositionTop(0);
+    this->sky->setPositionLeft(0);
+    this->sky->setWidth(aurore::Application::contentWidth);
+    this->sky->setHeight(aurore::Application::contentHeight);
+    this->sky->set_source(640, COVERS_Y);
+    this->root->addView(this->sky, this->shore ? 1 : 0);   // over the landscape, which has a sky of its own
+    this->covers->on_color([this](NVGcolor color) { this->sky->set_tint(color); });
     this->take_theme();
     this->theme_changed = aurore::Application::getThemeChangedEvent()->subscribe([this](aurore::ThemeVariant) { this->take_theme(); });
     this->following = true;
@@ -60,24 +73,36 @@ void ReadingActivity::onContentAvailable()
     this->getContentView()->registerAction("hints/continue"_i18n, aurore::BUTTON_A, go_on);
     this->getContentView()->registerAction("", aurore::BUTTON_B, go_on, true);
     this->timer.setCallback([this]() { this->tick(); });
-    this->timer.start(EVERY_MS);
+    this->timer.start(SHARE_MS);
     this->tick();
 }
 
 void ReadingActivity::tick()
 {
-    const library::ReadProgress p = installed_flow::read_progress();
-    ui::set_text(this->name, p.name);
-    ui::set_text(this->count, reading_count(p) + " · " + reading_share(p));
-    if (!p.reading || ++this->ticks % COVER_EVERY == 0) {
+    const int now = this->ticks++;
+    if (now % READ_EVERY == 0) {
+        this->progress = installed_flow::read_progress();
+        const library::ReadProgress& p = this->progress;
+        ui::set_text(this->name, p.name);
+        const std::string left = reading_left(p);
+        ui::set_text(this->count, left.empty() ? reading_count(p) : reading_count(p) + " · " + left);
+        this->covers->set_left(p.total - std::min(p.done + 1, p.total));
+        const float done = (float)library::percent(p) / 100;
+        this->covers->set_share(done);
+        this->sky->set_read(p.done, p.total, done);
+        if (this->shore) this->shore->set_lit(done);   // someone is coming home, as on the loading screen
+    }
+    if (!this->progress.reading || now % COVER_EVERY == 0) {
         const installed_flow::LastRead last = installed_flow::last_read();
         this->covers->come(last.id, last.icon);
     }
-    this->covers->set_left(p.total - std::min(p.done + 1, p.total));
-    const float done = (float)library::percent(p) / 100;
-    this->bar->setProgress(done);
-    if (this->shore) this->shore->set_lit(done);   // someone is coming home, as on the loading screen
-    if (!p.reading && ++this->whole > WHOLE_FOR) this->leave("read");
+    ui::set_text(this->share, std::format("{} %", (int)std::lround(this->covers->ring() * 100)));
+    if (this->progress.reading || this->covers->ring() < 0.99f) return;
+    if (!this->whole++) {
+        this->covers->finish();
+        this->sky->finish();
+    }
+    if (this->whole > WHOLE_FOR) this->leave("read");
 }
 
 void ReadingActivity::leave(const char* why)
