@@ -45,7 +45,7 @@ void test_room()
     for (size_t i = 0; i < InsightsIndex::MAX_FILES; i++)
         text += std::string(i ? ", " : "") + "\"sources/a-folder/file-" + std::to_string(i) +
                 R"(.json": {"generated": "2027-01-01", "bytes": 2128, "sha256": "7779e249e206b57c", "source": ")" + std::string(120, 's') +
-                R"(", "license": "CC0-1.0", "attribution": "Atlas (github.com/boreale-labs/Atlas)"})";
+                R"x(", "license": "CC0-1.0", "attribution": "Atlas (github.com/boreale-labs/Atlas)"})x";
     text += "}}";
     InsightsIndex index;
     CHECK(text.size() <= InsightsIndex::MAX_TEXT && index.from_json(text) && index.size() == InsightsIndex::MAX_FILES);
