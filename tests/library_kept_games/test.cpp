@@ -30,10 +30,6 @@ KeptGame kept_of(const InstalledGame& g)
     k.version = "1.2.0";
     k.size = 14ull << 30;
     k.icon = true;
-    k.play_known = true;
-    k.play_s = 7200;
-    k.launches = 12;
-    k.last_played = 1798000000;
     return k;
 }
 
@@ -77,7 +73,7 @@ void test_same()
     CHECK(book.put(ASTER, kept_of(g)));
     if (!CHECK(book.same(g) != nullptr)) return;
     CHECK(book.same(g)->name == "The Ballad of Aster" && book.same(g)->size == 14ull << 30);
-    // Updated since: what was kept is still there (its play time shows meanwhile), but does not hold.
+    // Updated since: what was kept is still there (its name shows meanwhile), but does not hold.
     InstalledGame updated = g;
     updated.update = 196608;
     CHECK(book.same(updated) == nullptr && book.find(ASTER) != nullptr);
@@ -95,11 +91,9 @@ void test_written_and_read()
 {
     KeptGames book;
     book.language = 3;
-    book.played = { 5120, 1798000100 };
     book.put(ASTER, kept_of(aster()));
-    KeptGame never;   // never played, no name: the console had none
+    KeptGame never;   // no name: the console had none
     never.made = "b0u0d0";
-    never.play_known = true;
     book.put(COMET, never);
     const std::string text = book.to_json();
     KeptGames back;
@@ -108,21 +102,22 @@ void test_written_and_read()
     const KeptGame* a = back.find(ASTER);
     if (!CHECK(a != nullptr)) return;
     CHECK(a->icon && !back.find(COMET)->icon);
-    CHECK(a->version == "1.2.0" && a->play_known && a->play_s == 7200 && a->launches == 12 && a->last_played == 1798000000);
+    CHECK(a->version == "1.2.0" && !back.old_times);
     const KeptGame* c = back.find(COMET);
-    CHECK(c && c->name.empty() && c->play_known && c->play_s == 0 && c->size == 0);
+    CHECK(c && c->name.empty() && c->size == 0);
     CHECK(!KeptGames::newer(text));
-    CHECK(back.played.upto == 5120 && back.played.when == 1798000100);
-    back.played.upto++;
-    CHECK(!(back == book));
-    // Play time the console could not say then: not known, not zero.
-    KeptGame unknown = kept_of(aster());
-    unknown.play_known = false;
-    KeptGames quiet;
-    quiet.put(ASTER, unknown);
-    KeptGames quiet_back;
-    CHECK(quiet_back.from_json(quiet.to_json()) && !quiet_back.find(ASTER)->play_known && quiet_back.find(ASTER)->play_s == 0);
-    CHECK(!(quiet_back == back));
+}
+
+// The play times an earlier build kept here: dropped, and the file to be written again without them.
+void test_old_times()
+{
+    KeptGames book;
+    CHECK(book.from_json("{\"schema\":1,\"language\":2,\"play_upto\":5,\"play_when\":6,\"games\":{"
+                         "\"0100000000010000\":{\"made\":\"b0u0d0\",\"play\":7200,\"launches\":3,\"last\":1798000000}}}"));
+    CHECK(book.old_times && book.size() == 1);
+    const std::string out = book.to_json();
+    CHECK(out.find("play") == std::string::npos && out.find("launches") == std::string::npos && out.find("\"last\"") == std::string::npos);
+    CHECK(book.from_json(out) && !book.old_times);
 }
 
 // Absent, empty, not JSON, not this file: nothing kept, and not "newer".
@@ -145,7 +140,7 @@ void test_absent_or_broken()
                          "\"01000000000500zz\":{\"made\":\"b0u0d0\"}}}"));
     CHECK(book.size() == 1 && book.language == 2);
     const KeptGame* a = book.find(ASTER);
-    CHECK(a && a->name == "Aster" && a->size == 0 && !a->play_known);
+    CHECK(a && a->name == "Aster" && a->size == 0);
 }
 
 // A newer schema: read as absent, and told apart so that it is never written over.
@@ -196,6 +191,7 @@ int main()
     test_made_of();
     test_same();
     test_written_and_read();
+    test_old_times();
     test_absent_or_broken();
     test_newer();
     test_unknown_members();
