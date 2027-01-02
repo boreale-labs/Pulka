@@ -100,7 +100,7 @@ std::vector<uint64_t> KeptGames::ids() const
 
 bool KeptGames::operator==(const KeptGames& other) const
 {
-    if (this->language != other.language || this->games.size() != other.games.size()) return false;
+    if (this->language != other.language || this->played != other.played || this->games.size() != other.games.size()) return false;
     return std::ranges::equal(this->games, other.games, [](const auto& a, const auto& b) {
         const KeptGame &x = a.second, &y = b.second;
         return a.first == b.first && x.made == y.made && x.name == y.name && x.version == y.version && x.size == y.size && x.icon == y.icon &&
@@ -127,6 +127,10 @@ std::string KeptGames::to_json() const
         list[title_id::text(id)] = std::move(j);
     }
     json root = { { "schema", SCHEMA }, { "language", this->language }, { "games", std::move(list) } };
+    if (this->played.upto) {
+        root["play_upto"] = this->played.upto;
+        root["play_when"] = this->played.when;
+    }
     put_back(root, this->more);
     klog::verbose("library", "kept games serialised: {} games", this->games.size());
     return root.dump();
@@ -137,6 +141,7 @@ bool KeptGames::from_json(const std::string& text)
     this->games.clear();
     this->more.clear();
     this->language = 0;
+    this->played = {};
     const json root = json::parse(text, nullptr, false);
     if (!root.is_object()) {
         klog::warn("library", "kept games: not a JSON object ({} bytes)", text.size());
@@ -150,7 +155,8 @@ bool KeptGames::from_json(const std::string& text)
         return false;
     }
     this->language = (uint8_t)number_of(root, "language", UINT8_MAX);
-    this->more = others(root, { "schema", "language", "games" });
+    this->more = others(root, { "schema", "language", "play_upto", "play_when", "games" });
+    this->played = { number_of(root, "play_upto"), number_of(root, "play_when") };
     for (const auto& [key, j] : list->items()) {
         if (key.size() != 16 || key.find_first_not_of("0123456789ABCDEF") != std::string::npos || !j.is_object()) continue;
         KeptGame g;

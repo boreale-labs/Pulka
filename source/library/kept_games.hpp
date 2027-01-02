@@ -4,7 +4,8 @@
 // it takes (ns works it out, slowly) and how much it was played. Reading
 // them from the console takes about half a second a game, two minutes for
 // two hundred; a game made of the same titles as when it was kept is not
-// asked again, but for its play time.
+// asked again, nor for its play time when the play log has nothing of it
+// since (library/play_since).
 //
 // Plain C++ for the host tests (tests/library_kept_games).
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
@@ -17,6 +18,7 @@
 #include <vector>
 
 #include "library/installed.hpp"
+#include "library/play_since.hpp"
 
 namespace library
 {
@@ -50,6 +52,9 @@ class KeptGames
     // The console language the names are in (SetLanguage + 1, 0 unknown):
     // read in another one, they are all asked again.
     uint8_t language = 0;
+
+    // How far the console's play log was read when the play times kept were all up to date.
+    PlayMark played;
 
     // What is kept of `g`, when it is still made of the same; nullptr else.
     const KeptGame* same(const InstalledGame& g) const;
