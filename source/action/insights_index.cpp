@@ -21,7 +21,6 @@ namespace insights_index
 namespace
 {
 constexpr const char* URL = "https://cdn.jsdelivr.net/gh/boreale-labs/Atlas@data/index.json";
-constexpr size_t      MAX_BYTES = 64 * 1024;
 constexpr long        KEEP = 24 * 3600;   // asked again a day after
 constexpr long        RETRY = 3600;       // after a failure, not asked again before
 
@@ -69,7 +68,7 @@ std::shared_ptr<const library::InsightsIndex> today()
                 klog::url_label(URL));
     http::Response r;
     std::string    why;
-    if (!http::request(URL, {}, "", &r, &why, MAX_BYTES, 30) || r.status != 200) {
+    if (!http::request(URL, {}, "", &r, &why, library::InsightsIndex::MAX_TEXT, 30) || r.status != 200) {
         aurore::Logger::debug("insights data: index.json not fetched ({} {})", r.status, why);
         klog::warn("insights", "index fetch failed: status {} ({}), retry in {} s", r.status, why, RETRY);
         return s_index = nullptr;

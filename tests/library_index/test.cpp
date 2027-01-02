@@ -38,6 +38,19 @@ void test_read()
     CHECK(index.from_json(R"({"schema":1,"files":{}})") && index.size() == 0);
 }
 
+// Every file Atlas can list is read, in a text no longer than what is fetched.
+void test_room()
+{
+    std::string text = R"({"schema": 1, "files": {)";
+    for (size_t i = 0; i < InsightsIndex::MAX_FILES; i++)
+        text += std::string(i ? ", " : "") + "\"sources/a-folder/file-" + std::to_string(i) +
+                R"(.json": {"generated": "2027-01-01", "bytes": 2128, "sha256": "7779e249e206b57c", "source": ")" + std::string(120, 's') +
+                R"(", "license": "CC0-1.0", "attribution": "Atlas (github.com/boreale-labs/Atlas)"})";
+    text += "}}";
+    InsightsIndex index;
+    CHECK(text.size() <= InsightsIndex::MAX_TEXT && index.from_json(text) && index.size() == InsightsIndex::MAX_FILES);
+}
+
 void test_hash()
 {
     CHECK(short_hash("abc") == "ba7816bf8f01cfea");
@@ -67,6 +80,7 @@ void test_must_fetch()
 int main()
 {
     test_read();
+    test_room();
     test_hash();
     test_must_fetch();
     return CHECK_DONE("library_index");
